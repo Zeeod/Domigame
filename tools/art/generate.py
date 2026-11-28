@@ -23,8 +23,9 @@ ROOT = HERE.parent.parent
 MODEL = "Lykon/dreamshaper-xl-lightning"
 VAE = "madebyollin/sdxl-vae-fp16-fix"
 
-STYLE = ("medieval fantasy oil painting of {subject}, "
-         "soft natural lighting, muted earthy palette, painterly brushstrokes")
+STYLE = ("semi-realistic medieval fantasy oil painting of {subject}, picturesque and charming scene, "
+         "lifelike faces and textures, expressive characters, soft natural lighting, warm earthy palette, "
+         "fine painterly detail")
 NEGATIVE = ("text, letters, words, writing, watermark, signature, logo, frame, border, playing cards, board game, "
             "blurry, lowres, deformed, ugly, bad anatomy, extra fingers, extra limbs, oversaturated, "
             "hdr, neon, cleavage, nsfw, nude")
