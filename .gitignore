@@ -25,3 +25,4 @@ Thumbs.db
 .idea/
 data/card-images/*
 !data/card-images/.gitkeep
+tools/art/cards.json

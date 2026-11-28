@@ -24,7 +24,26 @@ L'identifiant de la carte (colonne **Fichier**), en minuscules, puis `.jpg` ou `
 - Pas de texte, de cadre ni de bordure dans l'image : le jeu dessine le nom, le coût et le texte par-dessus.
 - Une image aux mauvaises proportions s'affiche quand même (recadrée au centre), mais perd ses bords.
 
-## Conseils pour la génération locale (Stable Diffusion / ComfyUI / Fooocus…)
+## Génération automatique (PC avec carte NVIDIA)
+
+Tout est dans `tools/art/` :
+
+| Fichier | Rôle |
+|---|---|
+| `generer-images.bat` | Double-clic : installe le nécessaire au premier lancement (dans `..\DomigameArt`, ~12 Go avec le modèle), puis génère toutes les images manquantes dans `data/card-images`. On peut l'arrêter (fermer la fenêtre) et le relancer : il reprend où il s'était arrêté. |
+| `envoyer-nas.bat` | Copie les images générées vers `\\NAS_ZEEOD\docker\dominion\data\card-images`. |
+| `prompts/*.json` | La description visuelle de chaque carte (en anglais), par extension. Modifiez-en une puis refaites la carte. |
+| `generate.py` | Le générateur (modèle DreamShaper XL Lightning, style peinture fantasy). |
+
+Refaire une carte qui ne plaît pas, avec un autre tirage (en ligne de commande, depuis le dossier du jeu) :
+
+```
+tools\art\generer-images.bat --only village --force --seed 2
+```
+
+Autres options : `--expansion base` (une extension), `--limit 10`.
+
+## Conseils pour la génération avec un autre outil (ComfyUI, Fooocus…)
 
 - Garder le même style pour toutes les cartes : un préfixe fixe, par exemple
   `fantasy medieval painting, oil painting style, warm lighting, detailed, no text, no border` + la description de la carte.
