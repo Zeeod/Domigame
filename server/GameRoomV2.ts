@@ -167,8 +167,8 @@ const DEFAULT_CONFIG: RoomConfig = {
 const COLOR_PALETTE = [
     '#e74c3c', '#2ecc71', '#3498db', '#f1c40f', // Row 1
     '#9b59b6', '#e67e22', '#1abc9c', '#e91e63', // Row 2
-    '#badc58', '#7ed6df', '#be2edd', '#6d4c41', // Row 3 (New: Lime, Cyan, Magenta, Brown)
-    '#34495e', '#bdc3c7', '#ecf0f1', '#7f8c8d'  // Row 4
+    '#badc58', '#7ed6df', '#be2edd', '#c49a6c', // Row 3 (Lime, Cyan, Magenta, Tan)
+    '#7f9fd1', '#bdc3c7', '#ecf0f1', '#ff9f9f'  // Row 4
 ];
 
 export class GameRoomV2 {

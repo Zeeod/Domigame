@@ -72,7 +72,7 @@ body {
     /* 3. Game Area (Play Area): 220px */
     /* 4. Action Bar (Decision Zone): 80px */
     /* 5. Player Hand: 200px */
-    grid-template-rows: 80px 1fr 220px 80px 200px;
+    grid-template-rows: 80px 1fr 208px 92px 200px;
     grid-template-areas:
         "opponent-header"
         "kingdom"
@@ -166,6 +166,9 @@ body {
 /* Zone 14: Player Hand - UPDATED */
 .zone-14-hand {
     grid-area: player-hand;
+    /* A lifted (selected or hovered) card may overlap the bottom edge of the action bar */
+    position: relative;
+    z-index: 101;
     display: flex;
     justify-content: center;
     align-items: center;

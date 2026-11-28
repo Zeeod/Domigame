@@ -16,7 +16,14 @@ interface NonSupplyPile {
 
 interface SideSupplyBarProps {
     nonSupply: Record<string, NonSupplyPile>;
+    /** Supply pile ids: tells which card set a pile aside (Ferryman) */
+    supplyIds?: string[];
 }
+
+/** Kingdom-type piles set aside by a card in the Supply (shown under the name) */
+const SET_ASIDE_BY: { card: string; label: string; test: (id: string) => boolean }[] = [
+    { card: 'ferryman', label: 'Passeur', test: id => !!CardRegistry.get(id)?.types?.some(t => String(t).toLowerCase() === 'action' || String(t).toLowerCase() === 'treasure') && !['horse', 'spoils', 'madman', 'mercenary'].includes(id) && !id.startsWith('ruin') },
+];
 
 // French names for non-supply piles
 const PILE_NAMES: Record<string, string> = {
@@ -26,7 +33,7 @@ const PILE_NAMES: Record<string, string> = {
     mercenary: 'Mercenaires'
 };
 
-export const SideSupplyBar: React.FC<SideSupplyBarProps> = ({ nonSupply }) => {
+export const SideSupplyBar: React.FC<SideSupplyBarProps> = ({ nonSupply, supplyIds = [] }) => {
     const { setHovered, clearHovered, setZoomed } = useCardInspect();
 
     const piles = Object.entries(nonSupply);
@@ -37,12 +44,13 @@ export const SideSupplyBar: React.FC<SideSupplyBarProps> = ({ nonSupply }) => {
 
     return (
         <div className="side-supply-bar">
-            <div className="side-supply-title">Extra</div>
+            <div className="side-supply-title" title="Piles hors Réserve : on ne peut pas les acheter">Hors Réserve</div>
             {piles.map(([pileId, pile]) => {
                 // Use topCardId for mixed piles (like Ruins), otherwise use the pile's cardId
                 const displayCardId = pile.topCardId || pile.cardId;
                 const cardDef = CardRegistry.get(displayCardId);
                 const pileName = PILE_NAMES[pileId] || cardDef?.name || pileId;
+                const origin = SET_ASIDE_BY.find(o => supplyIds.includes(o.card) && o.test(displayCardId));
 
                 return (
                     <div
@@ -52,11 +60,13 @@ export const SideSupplyBar: React.FC<SideSupplyBarProps> = ({ nonSupply }) => {
                         onMouseMove={(e) => setHovered(displayCardId, e.clientX, e.clientY)}
                         onMouseLeave={clearHovered}
                         onClick={() => setZoomed(displayCardId)}
+                        title={origin ? `${pileName} : mise de côté pour le ${origin.label}` : `${pileName} : pile hors Réserve`}
                     >
                         <div className="side-supply-icon">
                             {getPileIcon(pileId)}
                         </div>
                         <div className="side-supply-name">{pileName}</div>
+                        {origin && <div className="side-supply-origin">pour {origin.label}</div>}
                         <div className="side-supply-count">{pile.count}</div>
                     </div>
                 );

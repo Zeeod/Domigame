@@ -38,8 +38,8 @@ interface LobbyProps {
 const COLOR_PALETTE = [
     '#e74c3c', '#2ecc71', '#3498db', '#f1c40f',
     '#9b59b6', '#e67e22', '#1abc9c', '#e91e63',
-    '#badc58', '#7ed6df', '#be2edd', '#6d4c41',
-    '#34495e', '#bdc3c7', '#ecf0f1', '#7f8c8d'
+    '#badc58', '#7ed6df', '#be2edd', '#c49a6c',
+    '#7f9fd1', '#bdc3c7', '#ecf0f1', '#ff9f9f'
 ];
 
 import { LobbyKingdomSelector } from './LobbyKingdomSelector';
@@ -194,7 +194,7 @@ export const Lobby: React.FC<LobbyProps> = ({
                                     )}
                                 </div>
 
-                                <span className="player-name" style={{ color: player.color }}>
+                                <span className="player-name">
                                     {player.name}
                                     {player.isHost && <span className="host-badge">👑</span>}
                                     {player.isBot && <span className="bot-badge">🤖</span>}

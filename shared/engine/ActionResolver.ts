@@ -572,19 +572,20 @@ export class ActionResolver {
             }
         }
 
-        // Process all queued effects (ON_BUY, ON_GAIN, etc.)
-        const processResult = EffectEngine.processStack(state);
-        state = processResult.state;
-
+        // Log the buy before its effects (ON_BUY, ON_GAIN…) so the journal reads in order
         const msg = `${player.name} achète et reçoit ${actualCardDef.name}.`;
         this.logEvent(state, {
-            actionType: 'GAIN_CARD',
+            actionType: 'BUY_CARD',
             activePlayerId: player.id,
             message: msg,
             payload: { cardId: cardToGainId, destZone: 'discardPile' }
         });
 
         this.log(state, msg, player.id);
+
+        // Process all queued effects (ON_BUY, ON_GAIN, etc.)
+        const processResult = EffectEngine.processStack(state);
+        state = processResult.state;
 
         // Auto-end turn if no buys remaining AND no pending effects/decisions
         // (Flourishing Trade: Actions left can be used as Buys)
@@ -857,7 +858,7 @@ export class ActionResolver {
             const msg = (treasureValue > 0 && cardDef.types.includes('TREASURE'))
                 ? `${player.name} joue ${count} ${cardDef.name}${count > 1 ? 's' : ''} (+${totalValue} 💰)`
                 : `${player.name} joue ${count} ${cardDef.name}${count > 1 ? 's' : ''}`;
-            this.logEvent(state, { actionType: 'PLAY_CARD', activePlayerId: player.id, sourceCard: cardDef.id, message: msg, payload: { cardId: cardDef.id } });
+            this.logEvent(state, { actionType: 'PLAY_CARD', activePlayerId: player.id, sourceCard: cardDef.id, message: msg, payload: { cardId: cardDef.id, count, coins: treasureValue > 0 ? totalValue : undefined } as any });
         }
 
         // Execute each treasure (without logging since we already logged)
@@ -917,6 +918,7 @@ export class ActionResolver {
 
         // Current player 0
         const firstPlayer = state.players[0];
+        firstPlayer.turnNumber = 1; // the others count theirs when their first turn starts
         this.log(state, `Tour 1 - ${firstPlayer.name}`);
         this.logEvent(state, {
             actionType: 'TURN_START',

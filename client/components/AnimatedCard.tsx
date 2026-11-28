@@ -36,7 +36,7 @@ export const AnimatedCard: React.FC<AnimatedCardProps> = ({
         }),
         selected: {
             opacity: 1, // Ensure visibility
-            y: liftOnSelect ? -30 : 0, // Conditional lifting
+            y: liftOnSelect ? -14 : 0, // Conditional lifting (small: the hand sits right under the action bar)
             scale: 1.05,
             zIndex: 20,
             transition: { type: "spring", stiffness: 400, damping: 20 }

@@ -107,18 +107,27 @@ export const SupplyGrid: React.FC<SupplyGridProps> = ({
         return a.localeCompare(b);
     });
 
+    // Kingdom order: by cost ($ and Debt, then Potion), then name. A split pile is priced by its top card.
+    const kingdomSortKey = (pileId: string): [number, number, string] => {
+        const top = (supply[pileId] as any)?.topCardId ?? pileId;
+        const def: any = CardRegistry.get(top) ?? CardRegistry.get(pileId);
+        return [(def?.cost ?? 0) + (def?.debtCost ?? 0), def?.potionCost ?? 0, def?.name ?? pileId];
+    };
     kingdom.sort((a, b) => {
-        const costDiff = getBaseCardCost(a) - getBaseCardCost(b);
-        if (costDiff !== 0) return costDiff;
-        return a.localeCompare(b);
+        const [ca, pa, na] = kingdomSortKey(a);
+        const [cb, pb, nb] = kingdomSortKey(b);
+        return ca - cb || pa - pb || na.localeCompare(nb, 'fr');
     });
 
     // The Kingdom shows 10 piles on 2 rows; extra piles go to the strip row under it
     const extraLabel = new Map(extraPiles.map(p => [p.cardId, p.label] as [string, string]));
     const extraSource = new Map(extraPiles.map(p => [p.cardId, p.sourceId] as [string, string | undefined]));
     const extras: string[] = kingdom.filter(id => extraLabel.has(id));
-    const mainKingdom = kingdom.filter(id => !extraLabel.has(id));
+    let mainKingdom = kingdom.filter(id => !extraLabel.has(id));
     if (mainKingdom.length > 10) extras.push(...mainKingdom.splice(10));
+    // Cheapest at the bottom left, most expensive at the top right: the (full) top row holds the 5 dearest
+    const bottomCount = Math.max(0, mainKingdom.length - 5);
+    mainKingdom = [...mainKingdom.slice(bottomCount), ...mainKingdom.slice(0, bottomCount)];
 
     const getEffectiveCost = (cardId: string) => {
         // The server sends what the card on top of each pile costs now (all cost changes included)

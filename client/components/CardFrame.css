@@ -1625,20 +1625,44 @@
     z-index: 150;
 }
 
+/* Selected card: a gold check in the corner, the card itself stays fully visible */
 .selection-indicator {
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    font-size: 40px;
-    color: white;
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
-    background: rgba(0, 100, 255, 0.4);
-    width: 60px;
-    height: 60px;
+    top: 26px;
+    right: 6px;
+    width: 26px;
+    height: 26px;
     border-radius: 50%;
+    background: #f1c40f;
+    color: #1a1a1a;
+    border: 2px solid #fff;
+    font-size: 15px;
+    font-weight: 900;
     display: flex;
     align-items: center;
     justify-content: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+/* How many cards of a stacked group are selected */
+.card-selection-index {
+    position: absolute;
+    top: 26px;
+    right: 36px;
+    min-width: 26px;
+    height: 26px;
+    padding: 0 6px;
+    border-radius: 13px;
+    background: #f1c40f;
+    color: #1a1a1a;
+    border: 2px solid #fff;
+    font-size: 13px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 150;
+    pointer-events: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
 }
 
 .selection-index-badge {

@@ -463,7 +463,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
     const isZoneSearch = isMyChoice && (
         (pendingDecision?.type === PromptType.ZONE_SEARCH || pendingDecision?.type === PromptType.CHOOSE_CARDS) &&
         pendingDecision?.constraints?.sourceZone &&
-        pendingDecision.constraints.sourceZone !== 'HAND' &&
+        String(pendingDecision.constraints.sourceZone).toUpperCase() !== 'HAND' &&
         !String(pendingDecision.constraints.sourceZone).toUpperCase().includes('SUPPLY') && // Case-insensitive check
 
         // HACK: If there is a maxCost constraint or message implies cost limit, it's likely a Supply Gain -> Grid View, not Inspector
@@ -693,8 +693,11 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                 return hasActions ? 'Jouez des cartes Action' : "Aucune action possible. Passez à l'achat.";
             }
             if (pub.phase === 'BUY') {
-                return `Phase d'Achat : ${myPlayer?.coins ?? 0}💰, ${myPlayer?.buys ?? 0} achats`;
+                const buys = myPlayer?.buys ?? 0;
+                const hasTreasure = priv?.hand.some((c: any) => CardRegistry.get(c.id)?.types.includes('TREASURE'));
+                return hasTreasure ? 'Jouez vos Trésors, puis achetez' : (buys > 1 ? `Achetez jusqu'à ${buys} cartes` : 'Achetez une carte');
             }
+            if (pub.phase === 'NIGHT') return 'Jouez vos cartes Nuit';
             if (pub.phase === 'CLEANUP') return 'Phase de Nettoyage...';
         }
     }
@@ -1177,7 +1180,8 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
 
                     {/* Selection Tray - Floating Draggable Window (When NOT in Zone Search AND NOT Supply Selection) */}
                     <AnimatePresence>
-                        {isSelectionMode && !isZoneSearch && pendingDecision?.constraints?.sourceZone !== 'supply' && (
+                        {/* Cards chosen in the hand are picked right there (the action bar confirms): no extra window */}
+                        {isSelectionMode && !isZoneSearch && !['SUPPLY', 'HAND'].includes(String(pendingDecision?.constraints?.sourceZone ?? 'HAND').toUpperCase()) && (
                             <DraggableWindow
                                 title={pendingDecision?.message ?? "Sélection"}
                                 initialX={window.innerWidth / 2 - 450}
@@ -1206,7 +1210,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                             <FitToBox className="kingdom-fit">
                             <div className="kingdom-with-side-supply">
                                 {pub.nonSupply && Object.keys(pub.nonSupply).length > 0 && (
-                                    <SideSupplyBar nonSupply={pub.nonSupply} />
+                                    <SideSupplyBar nonSupply={pub.nonSupply} supplyIds={Object.keys(pub.supply || {})} />
                                 )}
                                 <SupplyGrid
                                     supply={pub.supply}
@@ -1316,7 +1320,16 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                                 hasPendingDecision={!!isMyChoice}
                                 isValid={isValid}
                                 canPass={pendingDecision?.optional ?? false}
-                                confirmText={pendingDecision ? "Valider" : "Terminer"}
+                                confirmText={(() => {
+                                    if (!pendingDecision) return 'Terminer';
+                                    if (!isSelectionMode) return 'Valider';
+                                    const n = selectedCards.length;
+                                    const min = pendingDecision.constraints?.min ?? 0;
+                                    const max = pendingDecision.constraints?.max ?? 1;
+                                    if (n === 0 && min === 0) return 'Aucune carte';
+                                    if (max > 1 && max < 50) return `Valider (${n}/${max})`;
+                                    return max > 1 ? `Valider (${n})` : 'Valider';
+                                })()}
 
                                 // Handlers
                                 onPlayTreasures={hasTreasures ? onPlayAllTreasures : undefined}
@@ -1467,8 +1480,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                                         // Visual State
                                         disabled={isFiltered || isHandLocked}
                                         selected={isGroupSelected}
-                                        selectionIndex={isGroupSelected ? firstSelectedIndex : undefined}
-                                        dimmed={isGroupSelected}
+                                        selectionIndex={isGroupSelected && visibleInstances.length > 1 ? selectedCards.filter(s => instances.some(inst => inst.instanceId === s.id)).length : undefined}
                                         playable={isPlayable}
                                         onClick={handleStackedClick}
                                     />

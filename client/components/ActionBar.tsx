@@ -1,6 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { PhaseNotification } from './PhaseNotification';
 import { useSound } from '../hooks/useSound';
 import './ActionBar.css';
 
@@ -183,7 +182,7 @@ export const ActionBar: React.FC<ActionBarProps> = ({
                     </div>
                 )}
                 {/* Tokens (Generic) */}
-                {tokens && Object.entries(tokens).length > 0 && (
+                {tokens && Object.values(tokens).some(v => Number(v) > 0) && (
                     <div className="res-group tokens">
                         {Object.entries(tokens).map(([key, val]) => {
                             if (val <= 0) return null;
@@ -309,15 +308,6 @@ export const ActionBar: React.FC<ActionBarProps> = ({
                         </div>
                     )}
                 </div>
-            </div>
-
-            {/* NOTIFICATION ZONE (New) */}
-            <div className="ab-section notification-zone">
-                <PhaseNotification
-                    phase={phase}
-                    isMyTurn={isMyTurn}
-                    turnNumber={turnNumber}
-                />
             </div>
 
             {/* RIGHT: Active Player Info & Utils */}

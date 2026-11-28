@@ -381,3 +381,13 @@
     opacity: 0.4;
     cursor: default;
 }
+
+.log-count {
+    font-weight: 700;
+    color: #f5deb3;
+}
+
+.log-coins {
+    color: #ffd700;
+    font-size: 0.85em;
+}

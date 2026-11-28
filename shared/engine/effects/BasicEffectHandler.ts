@@ -56,7 +56,7 @@ export class BasicEffectHandler {
         if (resource === 'potions') player.tokens.potion = (player.tokens.potion || 0) + diff;
 
         if (!suppressLog && diff !== 0) {
-            const label = this.getResourceLabel(resource);
+            const label = this.getResourceLabel(resource, diff);
             const msg = diff > 0
                 ? `${player.name} obtient +${diff} ${label}.`
                 : `${player.name} perd ${Math.abs(diff)} ${label}.`;
@@ -73,17 +73,18 @@ export class BasicEffectHandler {
         return { state, needsChoice: false };
     }
 
-    private static getResourceLabel(resource: string): string {
+    private static getResourceLabel(resource: string, count: number): string {
+        const pl = Math.abs(count) > 1 ? 's' : '';
         switch (resource) {
-            case 'actions': return 'Action' + (Math.random() > 0.5 ? 's' : ''); // Simplified for now
-            case 'buys': return 'Achat' + (Math.random() > 0.5 ? 's' : '');
+            case 'actions': return 'Action' + pl;
+            case 'buys': return 'Achat' + pl;
             case 'coins': return '💰';
-            case 'potions': return 'Potion' + (Math.random() > 0.5 ? 's' : '');
-            case 'coffers': return 'Coffre' + (Math.random() > 0.5 ? 's' : '');
+            case 'potions': return 'Potion' + pl;
+            case 'coffers': return 'Coffre' + pl;
             case 'villagers': return 'Villageois';
-            case 'favors': return 'Faveur' + (Math.random() > 0.5 ? 's' : '');
+            case 'favors': return 'Faveur' + pl;
             case 'debt': return 'Dette';
-            case 'vpTokens': return 'Point' + (Math.random() > 0.5 ? 's' : '') + ' de Victoire';
+            case 'vpTokens': return 'Point' + pl + ' de Victoire';
             default: return resource;
         }
     }

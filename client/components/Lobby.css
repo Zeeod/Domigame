@@ -491,3 +491,40 @@
     opacity: 0.4;
     cursor: default;
 }
+
+/* Player row: the name stays readable whatever the player colour (the colour shows on the dot and the border) */
+.player-row .player-name {
+    flex: 1;
+    min-width: 0;
+    color: #f2e8d5;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.player-row .player-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+}
+
+.remove-bot-btn {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.06);
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 0.8rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.remove-bot-btn:hover {
+    background: rgba(231, 76, 60, 0.25);
+    border-color: rgba(231, 76, 60, 0.6);
+    color: #ff8a7a;
+}

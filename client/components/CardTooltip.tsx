@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import ReactDOM from 'react-dom';
 import { useCardInspect } from '../context/CardInspectContext';
 import { CardRegistry } from '../../shared/cards';
+import { typeLabelFr } from './CardFrame';
 
 const TYPE_COLORS: Record<string, string> = {
     victory: '#27ae60',
@@ -28,8 +29,16 @@ import { GameState } from '../hooks/useSocket';
 
 export const CardTooltip: React.FC<{ gameState?: GameState | null }> = ({ gameState }) => {
     const { hoveredCardId, hoveredInstanceId, hoveredPosition } = useCardInspect();
+    // Shown after a short pause on the card, so moving the mouse across the board stays quiet
+    const [shownId, setShownId] = useState<string | null>(null);
+    useEffect(() => {
+        setShownId(null);
+        if (!hoveredCardId) return;
+        const t = setTimeout(() => setShownId(hoveredCardId), 400);
+        return () => clearTimeout(t);
+    }, [hoveredCardId]);
 
-    if (!hoveredCardId || !hoveredPosition) return null;
+    if (!hoveredCardId || !hoveredPosition || shownId !== hoveredCardId) return null;
 
     const card = CardRegistry.get(hoveredCardId);
     if (!card) return null;
@@ -53,6 +62,11 @@ export const CardTooltip: React.FC<{ gameState?: GameState | null }> = ({ gameSt
     // Adjust for bottom edge
     if (y + tooltipHeight > window.innerHeight - margin) {
         y = hoveredPosition.y - tooltipHeight - margin;
+    }
+    // Never over the action bar (its buttons must stay clickable): cards below it get the tooltip above it
+    const bar = document.querySelector('.action-bar-zone')?.getBoundingClientRect();
+    if (bar && y + tooltipHeight > bar.top && y < bar.bottom && x < bar.right && x + tooltipWidth > bar.left) {
+        y = Math.max(margin, bar.top - tooltipHeight - 8);
     }
 
     // Dynamic Status Calculation
@@ -140,7 +154,7 @@ export const CardTooltip: React.FC<{ gameState?: GameState | null }> = ({ gameSt
                         textTransform: 'uppercase',
                         fontWeight: 'bold'
                     }}>
-                        {type}
+                        {typeLabelFr(type)}
                     </span>
                 ))}
             </div>

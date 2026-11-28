@@ -301,55 +301,61 @@ function getExpansionIcon(set: string): string {
 }
 
 
+/** French names of the card types (any missing one would show in English) */
+export const TYPE_LABELS_FR: Record<string, string> = {
+    treasure: 'Trésor',
+    victory: 'Victoire',
+    action: 'Action',
+    attack: 'Attaque',
+    reaction: 'Réaction',
+    curse: 'Malédiction',
+    duration: 'Durée',
+    looter: 'Pillard',
+    shelter: 'Abri',
+    knight: 'Chevalier',
+    ruins: 'Ruine',
+    event: 'Événement',
+    project: 'Projet',
+    landmark: 'Jalon',
+    way: 'Voie',
+    trait: 'Trait',
+    prophecy: 'Prophétie',
+    night: 'Nuit',
+    spirit: 'Esprit',
+    reserve: 'Réserve',
+    traveller: 'Voyageur',
+    // All the other official types (any missing one would show in English)
+    shadow: 'Ombre',
+    omen: 'Présage',
+    command: 'Ordre',
+    loot: 'Butin',
+    liaison: 'Liaison',
+    ally: 'Allié',
+    castle: 'Château',
+    gathering: 'Rassemblement',
+    heirloom: 'Héritage',
+    fate: 'Destin',
+    doom: 'Malheur',
+    zombie: 'Zombie',
+    boon: 'Bienfait',
+    hex: 'Maléfice',
+    state: 'État',
+    artifact: 'Artefact',
+    prize: 'Prix',
+    reward: 'Récompense',
+    augur: 'Augure',
+    clash: 'Affrontement',
+    fort: 'Fort',
+    odyssey: 'Odyssée',
+    townsfolk: 'Citadin',
+    wizard: 'Magicien'
+};
+
+/** French name of one card type */
+export const typeLabelFr = (t: string): string => TYPE_LABELS_FR[String(t).toLowerCase()] ?? String(t);
+
 function getTypeBadge(types: CardType[], variant: 'full' | 'mini' | 'micro'): string {
-    const badges: Record<string, string> = {
-        treasure: 'Trésor',
-        victory: 'Victoire',
-        action: 'Action',
-        attack: 'Attaque',
-        reaction: 'Réaction',
-        curse: 'Malédiction',
-        duration: 'Durée',
-        looter: 'Pillard',
-        shelter: 'Abri',
-        knight: 'Chevalier',
-        ruins: 'Ruine',
-        event: 'Événement',
-        project: 'Projet',
-        landmark: 'Repère',
-        way: 'Voie',
-        trait: 'Trait',
-        prophecy: 'Prophétie',
-        night: 'Nuit',
-        spirit: 'Esprit',
-        reserve: 'Réserve',
-        traveller: 'Voyageur',
-        // All the other official types (any missing one would show in English)
-        shadow: 'Ombre',
-        omen: 'Présage',
-        command: 'Ordre',
-        loot: 'Butin',
-        liaison: 'Liaison',
-        ally: 'Allié',
-        castle: 'Château',
-        gathering: 'Rassemblement',
-        heirloom: 'Héritage',
-        fate: 'Destin',
-        doom: 'Malheur',
-        zombie: 'Zombie',
-        boon: 'Bienfait',
-        hex: 'Maléfice',
-        state: 'État',
-        artifact: 'Artefact',
-        prize: 'Prix',
-        reward: 'Récompense',
-        augur: 'Augure',
-        clash: 'Affrontement',
-        fort: 'Fort',
-        odyssey: 'Odyssée',
-        townsfolk: 'Citadin',
-        wizard: 'Magicien'
-    };
+    const badges = TYPE_LABELS_FR;
 
     if (variant === 'mini') {
         const displayTypes = types.filter(t => t !== 'action');

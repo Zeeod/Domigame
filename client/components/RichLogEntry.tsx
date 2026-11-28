@@ -54,12 +54,12 @@ export const RichLogEntry: React.FC<RichLogEntryProps> = ({ entry, players, isRe
                 >
                     <div className="log-card-micro-icon">
                         <img
-                            src={pngPath}
+                            src={jpgPath}
                             alt=""
                             onError={(e) => {
                                 const target = e.currentTarget;
-                                if (target.src.endsWith('.png')) {
-                                    target.src = jpgPath;
+                                if (target.src.endsWith('.jpg')) {
+                                    target.src = pngPath;
                                 } else {
                                     target.style.display = 'none';
                                 }
@@ -87,7 +87,8 @@ export const RichLogEntry: React.FC<RichLogEntryProps> = ({ entry, players, isRe
             case 'PLAY_CARD':
                 return (
                     <>
-                        joue {payload.cardId && renderCard(payload.cardId)}
+                        joue {(payload as any).count > 1 && <span className="log-count">{(payload as any).count} ×</span>} {payload.cardId && renderCard(payload.cardId)}
+                        {(payload as any).coins > 0 && <span className="log-coins"> (+{(payload as any).coins} 💰)</span>}
                         {payload.wayId && <> en tant que {renderCard(payload.wayId)}</>}
                     </>
                 );
@@ -126,8 +127,12 @@ export const RichLogEntry: React.FC<RichLogEntryProps> = ({ entry, players, isRe
             case 'EFFECT_CHOICE':
                 return <>choisit: {payload.text || '...'}</>;
             case 'TEXT':
-            default:
-                return <span>{payload.text || (entry as any).message || ''}</span>;
+            default: {
+                let text: string = payload.text || (entry as any).message || '';
+                // The player's name is already shown in front of the line
+                if (player && text.startsWith(player.name + ' ')) text = text.slice(player.name.length + 1);
+                return <span>{text}</span>;
+            }
         }
     };
 

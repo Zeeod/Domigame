@@ -40,6 +40,8 @@ export const LogView: React.FC<LogViewProps> = ({ logs, history, players, canRew
         const seenIds = new Set<string>();
 
         const addEntry = (entry: LogEntry, isHistory: boolean, index: number) => {
+            // "X made a choice" says nothing: the effect itself logs what was chosen
+            if ((entry.type as string) === 'EFFECT_CHOICE' && !(entry.payload as any)?.text) return;
             // De-dupe by ID if present
             if (entry.id && seenIds.has(entry.id)) return;
             if (entry.id) seenIds.add(entry.id);

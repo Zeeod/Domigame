@@ -264,7 +264,7 @@ export class EffectEngine {
         const ctx = decision.context || {};
         const follow = ctx.onSelect || ctx.next;
         if (follow) {
-            this.pushEffectsToStack(state, playerId, Array.isArray(follow) ? follow : [follow], true, ctx.sourceCardInstanceId, {
+            this.pushEffectsToStack(state, playerId, Array.isArray(follow) ? follow : [follow], false, ctx.sourceCardInstanceId, {
                 namedCardId: cardId,
                 attackerId: ctx.attackerId,
                 originSourceCardInstanceId: ctx.originSourceCardInstanceId,
@@ -306,7 +306,7 @@ export class EffectEngine {
             else if (bucket === 'keep') player.limbo.push(...cards);
             else cards.forEach(c => EffectUtils.addCardToZone(player, c, bucket, state));
         }
-        if (ctx.next) this.pushEffectsToStack(state, playerId, Array.isArray(ctx.next) ? ctx.next : [ctx.next], true, ctx.sourceCardInstanceId);
+        if (ctx.next) this.pushEffectsToStack(state, playerId, Array.isArray(ctx.next) ? ctx.next : [ctx.next], false, ctx.sourceCardInstanceId);
     }
 
     /**
@@ -342,6 +342,7 @@ export class EffectEngine {
         // Collect all effects to be applied to selected cards
         const perCardEffects = context.effects || [];
 
+        const discardedIds: string[] = [];
         for (const selectedCard of selectedCards) {
             const card = EffectUtils.removeCardFromPlayer(state, player, selectedCard.instanceId);
             if (!card) {
@@ -350,6 +351,7 @@ export class EffectEngine {
 
             if (action === 'DISCARD') {
                 discardCard(state, player, card);
+                discardedIds.push(card.id);
             } else if (action === 'TRASH') {
                 TrashEffectHandler.trashCard(state, player, card);
             } else if (action === 'MOVE' && destination) {
@@ -368,9 +370,11 @@ export class EffectEngine {
             }
 
             if (perCardEffects.length > 0) {
-                this.pushEffectsToStack(state, playerId, perCardEffects, true, selectedCard.instanceId);
+                this.pushEffectsToStack(state, playerId, perCardEffects, false, selectedCard.instanceId);
             }
         }
+
+        EffectEngine.logDiscards(state, player, discardedIds);
 
         // Apply 'next' or 'onSuccess' effects pipeline
         const next = context.next || context.onSuccess;
@@ -380,9 +384,9 @@ export class EffectEngine {
         const success = (requiredCount !== undefined) ? (selectedCards.length === requiredCount) : (selectedCards.length > 0);
 
         if (success && next) {
-            this.pushEffectsToStack(state, playerId, Array.isArray(next) ? next : [next], true);
+            this.pushEffectsToStack(state, playerId, Array.isArray(next) ? next : [next], false);
         } else if (!success && failure) {
-            this.pushEffectsToStack(state, playerId, Array.isArray(failure) ? failure : [failure], true);
+            this.pushEffectsToStack(state, playerId, Array.isArray(failure) ? failure : [failure], false);
         }
     }
 
@@ -429,7 +433,7 @@ export class EffectEngine {
         // Apply 'next' or 'onSuccess' or 'onGainEffects' effects pipeline
         const next = context.next || context.onSuccess || context.onGainEffects;
         if (next) {
-            this.pushEffectsToStack(state, playerId, Array.isArray(next) ? next : [next], true);
+            this.pushEffectsToStack(state, playerId, Array.isArray(next) ? next : [next], false);
         }
     }
 
@@ -460,7 +464,7 @@ export class EffectEngine {
         }
 
         if (selectedCards.length > 0) {
-            this.pushEffectsToStack(state, playerId, [{ type: 'DRAW', amount: selectedCards.length }], true);
+            this.pushEffectsToStack(state, playerId, [{ type: 'DRAW', amount: selectedCards.length }], false);
         }
     }
 
@@ -614,7 +618,7 @@ export class EffectEngine {
         // Apply 'next' effects if any
         const next = context.next || context.onSuccess;
         if (next) {
-            this.pushEffectsToStack(state, playerId, Array.isArray(next) ? next : [next], true);
+            this.pushEffectsToStack(state, playerId, Array.isArray(next) ? next : [next], false);
         }
     }
 
@@ -742,6 +746,7 @@ export class EffectEngine {
 
         const isFromSupply = (context.sourceZone || decision.constraints?.sourceZone || '').toLowerCase() === 'supply';
 
+        const discardedIds: string[] = [];
         for (const selectedCard of selectedCards) {
             if (isFromSupply) {
                 GainEffectHandler.handleGainCard(state, player, {
@@ -754,6 +759,7 @@ export class EffectEngine {
                 if (card) {
                     if (action === 'DISCARD') {
                         discardCard(state, player, card);
+                        discardedIds.push(card.id);
                     } else if (action === 'TRASH') {
                         TrashEffectHandler.trashCard(state, player, card);
                     } else if (action === 'MOVE' && destination) {
@@ -770,9 +776,11 @@ export class EffectEngine {
             }
 
             if (perCardEffects.length > 0) {
-                this.pushEffectsToStack(state, playerId, perCardEffects, true, selectedCard.instanceId, originContext);
+                this.pushEffectsToStack(state, playerId, perCardEffects, false, selectedCard.instanceId, originContext);
             }
         }
+
+        EffectEngine.logDiscards(state, player, discardedIds);
 
         // Apply 'next' or 'onSuccess' effects pipeline
         const next = context.next || context.onSuccess;
@@ -782,10 +790,22 @@ export class EffectEngine {
         const success = (requiredCount !== undefined) ? (selectedCards.length === requiredCount) : (selectedCards.length > 0);
 
         if (success && next) {
-            this.pushEffectsToStack(state, playerId, Array.isArray(next) ? next : [next], true);
+            this.pushEffectsToStack(state, playerId, Array.isArray(next) ? next : [next], false);
         } else if (!success && failure) {
-            this.pushEffectsToStack(state, playerId, Array.isArray(failure) ? failure : [failure], true);
+            this.pushEffectsToStack(state, playerId, Array.isArray(failure) ? failure : [failure], false);
         }
+    }
+
+    /** One journal line for cards discarded by a choice: "X défausse Domaine, Cuivre." */
+    private static logDiscards(state: GameState, player: { id: string; name: string }, cardIds: string[]): void {
+        if (!cardIds.length) return;
+        const names = cardIds.map(id => CardRegistry.get(id)?.name || id).join(', ');
+        EffectUtils.logEvent(state, {
+            actionType: 'DISCARD_CARDS',
+            activePlayerId: player.id,
+            message: `${player.name} défausse ${names}.`,
+            payload: { cardIds },
+        });
     }
 
     private static handleSetAsideLinkedDecision(state: GameState, playerId: string, payload: any, decision: any): void {
@@ -840,7 +860,7 @@ export class EffectEngine {
         }
 
         if (context.onSelect) {
-            this.pushEffectsToStack(state, playerId, context.onSelect, true);
+            this.pushEffectsToStack(state, playerId, context.onSelect, false);
         }
     }
 
@@ -891,7 +911,7 @@ export class EffectEngine {
         }
 
         if (effectsToPush.length > 0) {
-            this.pushEffectsToStack(state, playerId, effectsToPush, true, context.sourceCardInstanceId, {
+            this.pushEffectsToStack(state, playerId, effectsToPush, false, context.sourceCardInstanceId, {
                 originSourceCardInstanceId: context.originSourceCardInstanceId,
                 attackerId: context.attackerId,
                 isAttack: context.isAttack,
