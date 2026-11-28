@@ -246,7 +246,7 @@ export const RisingSunCardsModule: ExpansionModule = {
                         if (debt > 0) {
                             pile.tokens.debt = 0;
                             p.debt = (p.debt || 0) + debt;
-                            EffectUtils.log(state, `Hiver rude : ${p.name} prend ${debt} Dette(s).`, p.id);
+                            EffectUtils.log(state, `Hiver rude : ${p.name} prend ${debt} Dette${(debt) > 1 ? 's' : ''}.`, p.id);
                         } else {
                             pile.tokens.debt = 2;
                             EffectUtils.log(state, `Hiver rude : 2 Dettes sur la pile ${nameOf(cid)}.`, p.id);
@@ -350,7 +350,7 @@ export const RisingSunCardsModule: ExpansionModule = {
                 const g = state.lastGainedCard;
                 if (!g) return done(state);
                 const n = Math.max(0, costOf(state, player, g.id) - effect.base);
-                if (n) { player.debt = (player.debt || 0) + n; EffectUtils.log(state, `${player.name} prend ${n} Dette(s).`, player.id); }
+                if (n) { player.debt = (player.debt || 0) + n; EffectUtils.log(state, `${player.name} prend ${n} Dette${(n) > 1 ? 's' : ''}.`, player.id); }
                 return done(state);
             }
         },

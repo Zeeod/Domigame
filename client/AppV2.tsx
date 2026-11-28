@@ -101,7 +101,6 @@ export const AppV2: React.FC = () => {
 
                                 <button
                                     className="secondary-btn"
-                                    style={{ marginTop: '1rem', background: '#2c3e50' }}
                                     onClick={() => setShowLibrary(true)}
                                 >
                                     Cartes du jeu

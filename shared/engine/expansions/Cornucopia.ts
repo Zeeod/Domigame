@@ -360,7 +360,7 @@ export const CornucopiaModule: ExpansionModule = {
                 if (!n) return done(state);
                 state.pendingDecision = {
                     id: `herald_${Date.now()}`, playerId: player.id, type: 'CHOOSE_CARDS' as any,
-                    message: `Héraut : placez jusqu'à ${n} carte(s) de votre défausse sur votre pioche`,
+                    message: `Héraut : placez jusqu'à ${n} carte${(n) > 1 ? 's' : ''} de votre défausse sur votre pioche`,
                     constraints: { min: 0, max: n, sourceZone: 'discardPile' },
                     context: { specialAction: 'TOPDECK_FROM_DISCARD' }
                 } as any;

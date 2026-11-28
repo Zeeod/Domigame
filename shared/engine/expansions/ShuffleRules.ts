@@ -73,9 +73,9 @@ export const ShuffleRulesModule: ExpansionModule = {
                         return ask(state, player, 'keep', `Esquive : choisissez jusqu'à ${n} cartes qui restent dans votre défausse`, free(player), n);
                     }
                     case 'masons':
-                        return ask(state, player, 'masons', `Ordre des maçons : jusqu'à 2 cartes par Faveur dépensée restent dans votre défausse (${favors} Faveur(s))`, free(player), 2 * favors);
+                        return ask(state, player, 'masons', `Ordre des maçons : jusqu'à 2 cartes par Faveur dépensée restent dans votre défausse (${favors} Faveur${(favors) > 1 ? 's' : ''})`, free(player), 2 * favors);
                     case 'astrologers':
-                        return ask(state, player, 'astrologers', `Ordre des astrologues : une carte par Faveur dépensée va sur le dessus (${favors} Faveur(s))`, free(player), favors);
+                        return ask(state, player, 'astrologers', `Ordre des astrologues : une carte par Faveur dépensée va sur le dessus (${favors} Faveur${(favors) > 1 ? 's' : ''})`, free(player), favors);
                     case 'fated_top':
                         return ask(state, player, 'top', `Destiné : quelles cartes ${nameOf(fp!)} placer sur le dessus ?`, free(player).filter(c => c.id === fp), 99);
                     case 'fated_bottom':

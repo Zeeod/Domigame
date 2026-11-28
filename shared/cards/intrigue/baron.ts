@@ -17,7 +17,7 @@ export const baron: CardDefinition = {
             onFailure: [{ type: 'GAIN_CARD', cardId: 'estate', destination: 'discardPile' }]
         }
     ],
-    description: '+1 Achat. Vous pouvez défausser une carte Domaine pour obtenir +4 ??. Si vous ne le faites pas, gagnez un Domaine.',
+    description: '+1 Achat. Vous pouvez défausser une carte Domaine pour obtenir +4 💰. Si vous ne le faites pas, gagnez un Domaine.',
     image: '/card-images/baron.jpg',
 
     expansion: 'intrigue'

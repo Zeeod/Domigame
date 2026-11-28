@@ -12,7 +12,7 @@ export class TokenManager {
 
         // Log generic message if not standard (already handled by specialized handlers usually)
         if (!['villagers', 'coffers', 'debt', 'favors', 'vp', 'coin', 'potion'].includes(type)) {
-            // Logger.log(state, `${player.name} gagne +${amount} jeton(s) ${type}.`, player.id); 
+            // Logger.log(state, `${player.name} gagne +${amount} jeton${(amount) > 1 ? 's' : ''} ${type}.`, player.id); 
             // Commented out to avoid double logging if Effect handler logs it
         }
     }

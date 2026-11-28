@@ -389,7 +389,7 @@ export class ActionResolver {
         // Add treasure/potion values
         if (cardDef.potionValue && !nullified) {
             player.potions += cardDef.potionValue;
-            this.log(state, `${player.name} gagne +${cardDef.potionValue} Potion(s).`, player.id);
+            this.log(state, `${player.name} gagne +${cardDef.potionValue} Potion${(cardDef.potionValue) > 1 ? 's' : ''}.`, player.id);
         }
 
         return state;
@@ -556,7 +556,7 @@ export class ActionResolver {
         // Seaside: Embargo Tokens
         if (pile.tokens && pile.tokens['embargo'] > 0) {
             const curseCount = pile.tokens['embargo'];
-            this.log(state, `${player.name} subit l'Embargo et reçoit ${curseCount} Malédiction(s) !`, player.id);
+            this.log(state, `${player.name} subit l'Embargo et reçoit ${curseCount} Malédiction${(curseCount) > 1 ? 's' : ''} !`, player.id);
 
             const cursePile = state.supply['curse'];
             if (cursePile && cursePile.count > 0) {
@@ -646,7 +646,7 @@ export class ActionResolver {
         if (favors > 0) {
             if (player.favors < favors) return { success: false, state, error: 'Not enough favors' };
             player.favors -= favors;
-            this.log(state, `${player.name} dépense ${favors} faveur(s) pour utiliser ${def.name}.`, player.id);
+            this.log(state, `${player.name} dépense ${favors} faveur${(favors) > 1 ? 's' : ''} pour utiliser ${def.name}.`, player.id);
         }
 
         // Apply Effects (onPlay usually stores the main ability for Allies?)
@@ -730,7 +730,7 @@ export class ActionResolver {
         if (player.coffers < amount) return { success: false, state, error: 'Not enough coffers' };
         player.coffers -= amount;
         player.coins += amount;
-        this.log(state, `${player.name} dépense ${amount} Coffre(s) pour +${amount} 💰.`, player.id);
+        this.log(state, `${player.name} dépense ${amount} Coffre${(amount) > 1 ? 's' : ''} pour +${amount} 💰.`, player.id);
         return { success: true, state };
     }
 
@@ -742,7 +742,7 @@ export class ActionResolver {
         if (player.villagers < amount) return { success: false, state, error: 'Not enough villagers' };
         player.villagers -= amount;
         player.actions += amount;
-        this.log(state, `${player.name} dépense ${amount} Villageois pour +${amount} Action(s).`, player.id);
+        this.log(state, `${player.name} dépense ${amount} Villageois pour +${amount} Action${(amount) > 1 ? 's' : ''}.`, player.id);
         return { success: true, state };
     }
 
@@ -753,7 +753,7 @@ export class ActionResolver {
         player.debt -= amount;
         if (player.tokens) player.tokens.debt = Math.max(0, (player.tokens.debt || 0) - amount);
         player.coins -= amount;
-        this.log(state, `${player.name} rembourse ${amount} 💰 de sa dette (reste: ${player.debt} dette(s))`, player.id);
+        this.log(state, `${player.name} rembourse ${amount} 💰 de sa dette (reste: ${player.debt} dette${(player.debt) > 1 ? 's' : ''})`, player.id);
         return { success: true, state };
     }
 

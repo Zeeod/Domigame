@@ -674,15 +674,15 @@ export const CardFrame: React.FC<CardFrameProps> = ({
                                         {/* Debt / Embargo tokens on a pile, and players' tokens (Adventures) */}
                                         {!isProphecy && ((tokens?.['debt'] ?? 0) > 0 || (tokens?.['embargo'] ?? 0) > 0 || (markers?.length ?? 0) > 0) && (
                                             <div className="pile-marker-badges">
-                                                {(tokens?.['debt'] ?? 0) > 0 && <span className="pile-marker debt" title={`${tokens!['debt']} Dette(s) sur cette pile`}>▽{tokens!['debt']}</span>}
-                                                {(tokens?.['embargo'] ?? 0) > 0 && <span className="pile-marker embargo" title={`${tokens!['embargo']} jeton(s) Embargo : une Malédiction par jeton à l'achat`}>☠{tokens!['embargo']}</span>}
+                                                {(tokens?.['debt'] ?? 0) > 0 && <span className="pile-marker debt" title={`${tokens!['debt']} Dette${(tokens!['debt']) > 1 ? 's' : ''} sur cette pile`}>▽{tokens!['debt']}</span>}
+                                                {(tokens?.['embargo'] ?? 0) > 0 && <span className="pile-marker embargo" title={`${tokens!['embargo']} jeton${(tokens!['embargo']) > 1 ? 's' : ''} Embargo : une Malédiction par jeton à l'achat`}>☠{tokens!['embargo']}</span>}
                                                 {(markers || []).map((m, i) => <span key={i} className="pile-marker" style={{ borderColor: m.color }} title={m.title || m.label}>{m.label}</span>)}
                                             </div>
                                         )}
 
                                         {/* VP Token Badge on Supply Piles (e.g. Farmer's Market) */}
                                         {!isProphecy && tokens && (tokens['vp'] ?? 0) > 0 && (
-                                            <div className="pile-vp-token-badge" title={`${tokens['vp']} jeton(s) PV sur cette pile`}>
+                                            <div className="pile-vp-token-badge" title={`${tokens['vp']} jeton${(tokens['vp']) > 1 ? 's' : ''} PV sur cette pile`}>
                                                 🏅{tokens['vp']}
                                             </div>
                                         )}

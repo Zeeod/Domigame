@@ -27,7 +27,7 @@ export const ironworks: CardDefinition = {
             trueEffects: [{ type: 'DRAW', amount: 1 }]
         }
     ],
-    description: 'Gagnez une carte coûtant jusqu’à 4 ??. Si c’est une carte Action, +1 Action. Si c’est un Trésor, +1 ??. Si c’est une Victoire, +1 Carte.',
+    description: 'Gagnez une carte coûtant jusqu’à 4 💰. Si c’est une carte Action, +1 Action. Si c’est un Trésor, +1 💰. Si c’est une Victoire, +1 Carte.',
     image: '/card-images/ironworks.jpg',
     expansion: 'intrigue'
 };

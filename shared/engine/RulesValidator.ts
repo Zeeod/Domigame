@@ -50,6 +50,9 @@ export class RulesValidator {
     private static validateWithRules(state: GameState, playerId: string, action: GameAction): ValidationResult {
         // Check if it's a pending choice situation
         if (state.pendingDecision) {
+            // Closing the window of revealed cards changes nothing in the game: always allowed
+            // (it may cover the very choice that is waiting)
+            if (action.type === 'ACKNOWLEDGE_REVEAL') return { valid: true };
             if (action.type !== 'CHOOSE') {
                 return { valid: false, error: 'Vous devez répondre au choix en attente' };
             }
@@ -545,10 +548,10 @@ export class RulesValidator {
                     const max = state.pendingDecision.constraints?.max ?? 1;
 
                     if (indices.length < min) {
-                        return { valid: false, error: `Vous devez choisir au moins ${min} option(s)` };
+                        return { valid: false, error: `Vous devez choisir au moins ${min} option${(min) > 1 ? 's' : ''}` };
                     }
                     if (indices.length > max) {
-                        return { valid: false, error: `Vous ne pouvez pas choisir plus de ${max} option(s)` };
+                        return { valid: false, error: `Vous ne pouvez pas choisir plus de ${max} option${(max) > 1 ? 's' : ''}` };
                     }
 
                     const options = (state.pendingDecision.options && state.pendingDecision.options.length > 0)

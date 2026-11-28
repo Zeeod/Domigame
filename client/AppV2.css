@@ -290,3 +290,15 @@ textarea {
         box-shadow: 0 0 20px rgba(241, 196, 15, 0.8), 0 2px 8px rgba(0, 0, 0, 0.15);
     }
 }
+/* Second button of the join screen: outlined, clearly clickable */
+.join-form button.secondary-btn {
+    margin-top: 0.6rem;
+    background: rgba(255, 255, 255, 0.04);
+    color: #f5deb3;
+    border: 1px solid rgba(255, 215, 0, 0.45);
+}
+
+.join-form button.secondary-btn:hover {
+    background: rgba(255, 215, 0, 0.12);
+    box-shadow: 0 4px 12px rgba(255, 215, 0, 0.2);
+}

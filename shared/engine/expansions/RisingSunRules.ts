@@ -143,7 +143,7 @@ export const RisingSunRulesModule: ExpansionModule = {
             handler: (state, player) => {
                 const n = player.playArea.filter(c => isType(c.id, 'ACTION')).length;
                 if (!n) return done(state);
-                push(state, player.id, { type: 'TRASH', min: 0, max: n, from: 'hand', message: `Commerce maritime : écartez jusqu'à ${n} carte(s)` });
+                push(state, player.id, { type: 'TRASH', min: 0, max: n, from: 'hand', message: `Commerce maritime : écartez jusqu'à ${n} carte${(n) > 1 ? 's' : ''}` });
                 push(state, player.id, { type: 'DRAW', amount: n });
                 return done(state);
             }

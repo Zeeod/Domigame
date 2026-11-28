@@ -528,3 +528,36 @@
     border-color: rgba(231, 76, 60, 0.6);
     color: #ff8a7a;
 }
+
+/* Right column: every block keeps its natural height (the player list was squeezed to nothing when
+   the saved games appeared); the column scrolls if it runs out of room */
+.lobby-main {
+    overflow-y: auto;
+}
+
+.lobby-main .players-list {
+    flex: 0 0 auto;
+    margin-bottom: 1rem;
+    overflow: visible;
+}
+
+.lobby-main .saved-games-list,
+.lobby-main .lobby-chat,
+.lobby-main .lobby-timer-row {
+    flex-shrink: 0;
+}
+
+.lobby-main .lobby-primary-actions {
+    margin-top: auto;
+}
+
+/* The start / ready button stays visible at the bottom of the column */
+.lobby-main .lobby-primary-actions {
+    position: sticky;
+    bottom: -1.5rem;
+    padding: 0.9rem 0 1.5rem;
+    margin-bottom: -1.5rem;
+    gap: 0.6rem;
+    background: linear-gradient(180deg, rgba(44, 62, 80, 0) 0%, rgb(44, 62, 80) 18%);
+    z-index: 5;
+}

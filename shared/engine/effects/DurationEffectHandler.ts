@@ -15,7 +15,7 @@ export class DurationEffectHandler {
             id: `set_aside_linked_${Date.now()}`,
             playerId: player.id,
             type: 'CHOOSE_CARDS',
-            message: effect.message || `Choisissez ${count} carte(s) à mettre de côté`,
+            message: effect.message || `Choisissez ${count} carte${(count) > 1 ? 's' : ''} à mettre de côté`,
             constraints: {
                 min,
                 max,

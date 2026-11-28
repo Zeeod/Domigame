@@ -342,6 +342,13 @@ export function setupSocketHandlers(io: Server): void {
             }
         });
 
+        // Development only: GameRoomV2.debugGiveCard refuses unless DOMINION_DEBUG=1
+        socket.on('debug_give_card', (data: { cardId: string }) => {
+            const room = currentRoomId ? roomManager.getRoom(currentRoomId) : undefined;
+            const result = room ? room.debugGiveCard(socket.id, String(data?.cardId || '')) : { success: false, error: 'Not in a room' };
+            if (!result.success) socket.emit(GameEvents.ACTION_ERROR, { error: result.error });
+        });
+
         socket.on('get_leaderboard', () => {
             try {
                 const leaderboard = database.getLeaderboard(10);

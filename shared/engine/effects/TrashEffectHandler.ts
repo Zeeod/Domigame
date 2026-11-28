@@ -267,7 +267,7 @@ export class TrashEffectHandler {
             id: `discard_${Date.now()}`,
             playerId: player.id,
             type: 'CHOOSE_CARDS' as any,
-            message: effect.message || `Défaussez ${maxAmount} carte(s).`,
+            message: effect.message || `Défaussez ${maxAmount} carte${(maxAmount) > 1 ? 's' : ''}.`,
             constraints: { 
                 min: minAmount, 
                 max: maxAmount, 

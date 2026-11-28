@@ -367,10 +367,10 @@ export const AlliesRulesModule: ExpansionModule = {
                 const n = t ? costOf(state, player, t.id) : 0;
                 if (!n) return done(state);
                 push(state, player.id, options(`Courtier : choisissez (${n} par 💰)`, [
-                    { label: `+${n} Carte(s)`, effects: [{ type: 'DRAW', amount: n }] },
-                    { label: `+${n} Action(s)`, effects: [{ type: 'ADD_ACTIONS', amount: n }] },
+                    { label: `+${n} Carte${(n) > 1 ? 's' : ''}`, effects: [{ type: 'DRAW', amount: n }] },
+                    { label: `+${n} Action${(n) > 1 ? 's' : ''}`, effects: [{ type: 'ADD_ACTIONS', amount: n }] },
                     { label: `+${n} 💰`, effects: [{ type: 'ADD_MONEY', amount: n }] },
-                    { label: `+${n} Faveur(s)`, effects: [{ type: 'ADD_FAVORS', amount: n }] }
+                    { label: `+${n} Faveur${(n) > 1 ? 's' : ''}`, effects: [{ type: 'ADD_FAVORS', amount: n }] }
                 ]));
                 return done(state);
             }

@@ -113,7 +113,7 @@ export class ZoneEffectHandler {
             EffectUtils.addCardToZone(player, card, destination, state);
         }
         if (toMove.length > 0) {
-            EffectUtils.log(state, `${player.name} prend ${toMove.length} carte(s) de son plateau ${matName(effect.mat)}.`, player.id);
+            EffectUtils.log(state, `${player.name} prend ${toMove.length} carte${(toMove.length) > 1 ? 's' : ''} de son plateau ${matName(effect.mat)}.`, player.id);
         }
         return { state, needsChoice: false };
     }
@@ -257,7 +257,7 @@ export class ZoneEffectHandler {
         });
 
         if (movedNames.length > 0) {
-            Logger.log(state, `${player.name} déplace ${movedNames.length} carte(s) vers ${destZone}.`, player.id);
+            Logger.log(state, `${player.name} déplace ${movedNames.length} carte${(movedNames.length) > 1 ? 's' : ''} vers ${destZone}.`, player.id);
         }
 
         return { state, needsChoice: false };

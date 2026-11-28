@@ -51,10 +51,20 @@ export const ChoiceModalV2: React.FC<ChoiceModalProps> = ({
     onChoose
 }) => {
     const type = choice.type;
+    // Choices of several options (Pawn: choose two): picked first, then confirmed
+    const [picked, setPicked] = React.useState<number[]>([]);
+    React.useEffect(() => setPicked([]), [choice?.id]);
+    const optMax: number = choice.constraints?.max ?? 1;
+    const optMin: number = choice.constraints?.min ?? optMax;
 
     // Helpers
     const handleOption = (index: number) => {
-        onChoose(choice.id, { type: 'OPTION', optionIndex: index });
+        if (optMax <= 1) {
+            onChoose(choice.id, { type: 'OPTION', optionIndex: index });
+            return;
+        }
+        setPicked(prev => prev.includes(index) ? prev.filter(i => i !== index)
+            : prev.length >= optMax ? prev : [...prev, index].sort((a, b) => a - b));
     };
 
     const handleSupplyChoice = (cardId: string) => {
@@ -238,7 +248,7 @@ export const ChoiceModalV2: React.FC<ChoiceModalProps> = ({
                                             isSelectable={true}
                                         />
                                     ) : (
-                                        <button className="option-button medieval">
+                                        <button className={`option-button medieval ${picked.includes(idx) ? 'picked' : ''}`}>
                                             {label}
                                         </button>
                                     )}
@@ -246,6 +256,17 @@ export const ChoiceModalV2: React.FC<ChoiceModalProps> = ({
                             );
                         })}
                     </div>
+                    {optMax > 1 && (
+                        <div className="option-confirm-row">
+                            <button
+                                className="option-button medieval option-confirm"
+                                disabled={picked.length < optMin}
+                                onClick={() => onChoose(choice.id, { type: 'OPTIONS', optionIndices: picked })}
+                            >
+                                Valider ({picked.length}/{optMax})
+                            </button>
+                        </div>
+                    )}
                 </div>
             </div>
         );

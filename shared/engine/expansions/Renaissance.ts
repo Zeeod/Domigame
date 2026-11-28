@@ -468,9 +468,9 @@ export const RenaissanceModule: ExpansionModule = {
             type: 'SINISTER_PLOT',
             handler: (state, player) => {
                 const n = (player as any).sinisterPlot || 0;
-                push(state, player.id, options(`Complot : ${n} jeton(s)`, [
+                push(state, player.id, options(`Complot : ${n} jeton${(n) > 1 ? 's' : ''}`, [
                     { label: 'Ajouter un jeton', effects: [{ type: 'SINISTER_PLOT_SET', value: n + 1 }] },
-                    ...(n ? [{ label: `Retirer les jetons : +${n} Carte(s)`, effects: [{ type: 'SINISTER_PLOT_SET', value: 0 }, { type: 'DRAW', amount: n }] }] : [])
+                    ...(n ? [{ label: `Retirer les jetons : +${n} Carte${(n) > 1 ? 's' : ''}`, effects: [{ type: 'SINISTER_PLOT_SET', value: 0 }, { type: 'DRAW', amount: n }] }] : [])
                 ]));
                 return done(state);
             }

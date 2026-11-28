@@ -109,7 +109,7 @@ export class ChoiceEffectHandler {
             id: `choose_zone_${Date.now()}`,
             playerId: player.id,
             type: PromptType.CHOOSE_CARDS,
-            message: effect.message || `Choisissez jusqu'à ${maxAmount} carte(s) depuis votre ${sourceZone}`,
+            message: effect.message || `Choisissez jusqu'à ${maxAmount} carte${(maxAmount) > 1 ? 's' : ''} depuis votre ${sourceZone}`,
             constraints: {
                 min: minAmount,
                 max: maxAmount,
@@ -143,7 +143,7 @@ export class ChoiceEffectHandler {
             id: `select_discard_${Date.now()}`,
             playerId: player.id,
             type: PromptType.CHOOSE_CARDS,
-            message: effect.message || `Choisissez ${amount} carte(s) de votre défausse`,
+            message: effect.message || `Choisissez ${amount} carte${(amount) > 1 ? 's' : ''} de votre défausse`,
             constraints: {
                 min: amount,
                 max: amount,

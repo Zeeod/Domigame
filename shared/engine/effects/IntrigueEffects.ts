@@ -84,12 +84,12 @@ export function registerIntrigueEffects(): void {
         if (!card) return;
         EffectUtils.revealCards(state, [card], 'ALL', 'Courtisan');
         const n = Math.min(4, CardRegistry.get(card.id)?.types.length || 1);
-        EffectUtils.log(state, `${p.name} dévoile ${nameOf(card.id)} (${n} type(s)).`, p.id);
+        EffectUtils.log(state, `${p.name} dévoile ${nameOf(card.id)} (${n} type${n > 1 ? 's' : ''}).`, p.id);
         state.pendingDecision = {
             id: `courtier_opts_${Date.now()}`,
             playerId: p.id,
             type: 'SELECT_OPTION',
-            message: `Courtisan : choisissez ${n} option(s) différente(s)`,
+            message: `Courtisan : choisissez ${n} option${(n) > 1 ? 's' : ''} différente(s)`,
             options: [
                 { label: '+1 Action', effects: [{ type: 'ADD_ACTIONS', amount: 1 }] },
                 { label: '+1 Achat', effects: [{ type: 'ADD_BUYS', amount: 1 }] },

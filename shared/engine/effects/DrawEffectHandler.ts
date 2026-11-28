@@ -152,7 +152,7 @@ export class DrawEffectHandler {
         player.hand.push(...treasures);
         discardCards(state, player, revealed);
 
-        EffectUtils.log(state, `${player.name} ajoute ${treasures.length} Trésor(s) à sa main.`, player.id);
+        EffectUtils.log(state, `${player.name} ajoute ${treasures.length} Trésor${(treasures.length) > 1 ? 's' : ''} à sa main.`, player.id);
         return { state, needsChoice: false };
     }
 
@@ -278,9 +278,9 @@ export class DrawEffectHandler {
 
             const matchNames = matches.map(c => CardRegistry.get(c.id)?.name || c.id).join(', ');
             if (matches.length > 0) {
-                EffectUtils.log(state, `${player.name} révèle ${revealed.length} carte(s) et trouve ${matches.length} correspondance(s) : ${matchNames}.`, player.id);
+                EffectUtils.log(state, `${player.name} révèle ${revealed.length} carte${(revealed.length) > 1 ? 's' : ''} et trouve ${matches.length} correspondance${(matches.length) > 1 ? 's' : ''} : ${matchNames}.`, player.id);
             } else {
-                EffectUtils.log(state, `${player.name} révèle ${revealed.length} carte(s) mais ne trouve aucune correspondance.`, player.id);
+                EffectUtils.log(state, `${player.name} révèle ${revealed.length} carte${(revealed.length) > 1 ? 's' : ''} mais ne trouve aucune correspondance.`, player.id);
             }
         }
 
@@ -343,7 +343,7 @@ export class DrawEffectHandler {
 
         if (!suppressLog && !revEffect.private) {
             const names = cards.map(c => CardRegistry.get(c.id)?.name || c.id).join(', ');
-            EffectUtils.log(state, `${player.name} révèle ${cards.length} carte(s) : ${names}.`, player.id);
+            EffectUtils.log(state, `${player.name} révèle ${cards.length} carte${(cards.length) > 1 ? 's' : ''} : ${names}.`, player.id);
         }
 
         return { state, needsChoice: false };

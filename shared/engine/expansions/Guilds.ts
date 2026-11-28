@@ -24,7 +24,7 @@ export const GuildsModule: ExpansionModule = {
                 const count = player.playArea.filter(c => c.id === 'merchant_guild').length;
                 if (count > 0) {
                     player.coffers += count;
-                    Logger.log(state, `${player.name} gagne +${count} Coffre(s) (Guilde des Marchands).`, player.id);
+                    Logger.log(state, `${player.name} gagne +${count} Coffre${(count) > 1 ? 's' : ''} (Guilde des Marchands).`, player.id);
                 }
             }
         }

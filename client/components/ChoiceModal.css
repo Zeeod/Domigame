@@ -493,3 +493,27 @@
     font-family: 'Cinzel', serif;
     font-size: 1rem;
 }
+/* Several options to choose (Pawn): the picked ones stay lit, then "Valider" */
+.option-button.medieval.picked {
+    background: linear-gradient(180deg, #f1c40f, #c99a06);
+    color: #1a1a1a;
+    border-color: #fff3b0;
+    box-shadow: 0 0 14px rgba(241, 196, 15, 0.55);
+}
+
+.option-confirm-row {
+    display: flex;
+    justify-content: center;
+    margin-top: 1.2rem;
+}
+
+.option-button.medieval.option-confirm {
+    background: linear-gradient(180deg, #2ecc71, #1e8449);
+    color: #fff;
+    min-width: 180px;
+}
+
+.option-button.medieval.option-confirm:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}

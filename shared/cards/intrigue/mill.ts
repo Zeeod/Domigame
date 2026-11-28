@@ -17,7 +17,7 @@ export const mill: CardDefinition = {
             onSuccess: [{ type: 'ADD_MONEY', amount: 2 }]
         }
     ],
-    description: '1 PV. +1 Carte ; +1 Action. Vous pouvez défausser 2 cartes pour +2 ??.',
+    description: '1 PV. +1 Carte ; +1 Action. Vous pouvez défausser 2 cartes pour +2 💰.',
     image: '/card-images/mill.jpg',
 
     expansion: 'intrigue'

@@ -11,12 +11,12 @@ export const steward: CardDefinition = {
             count: 1,
             options: [
                 { label: '+2 Cartes', effects: [{ type: 'DRAW', amount: 2 }] },
-                { label: '+2 ??', effects: [{ type: 'ADD_MONEY', amount: 2 }] },
+                { label: '+2 💰', effects: [{ type: 'ADD_MONEY', amount: 2 }] },
                 { label: 'Écarter 2 cartes', effects: [{ type: 'TRASH', min: 2, max: 2, from: 'hand' }] }
             ]
         }
     ],
-    description: 'Choisissez : +2 Cartes ; ou +2 ?? ; ou écartez 2 cartes de votre main.',
+    description: 'Choisissez : +2 Cartes ; ou +2 💰 ; ou écartez 2 cartes de votre main.',
     image: '/card-images/steward.jpg',
 
     expansion: 'intrigue'

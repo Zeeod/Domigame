@@ -154,6 +154,9 @@ export function useSocket(serverUrl: string = DEFAULT_SERVER_URL): UseSocketRetu
         });
 
         socketRef.current = socket;
+        // Development build only: window.__debugGive('village') puts a card in your hand
+        // (the server also refuses it unless started with DOMINION_DEBUG=1)
+        if ((import.meta as any).env?.DEV) (window as any).__debugGive = (cardId: string) => socket.emit('debug_give_card', { cardId });
 
         let connectedBefore = false;
         socket.on('connect', () => {

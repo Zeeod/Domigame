@@ -130,6 +130,12 @@ export class StateSerializerV2 {
             extraPiles: [
                 ...((state as any).approachingArmyPile ? [{ cardId: (state as any).approachingArmyPile as string, label: 'Armée en approche', sourceId: 'approaching_army' }] : []),
                 ...((state.landscapeState as any)?.young_witch_bane?.state?.baneId ? [{ cardId: (state.landscapeState as any).young_witch_bane.state.baneId as string, label: 'Fléau (Jeune sorcière)', sourceId: 'young_witch' }] : []),
+                // Ruins: a Supply pile, but not one of the 10 Kingdom piles (added by the Looters)
+                ...(state.supply['ruins'] ? [{
+                    cardId: 'ruins',
+                    label: 'Ruines',
+                    sourceId: Object.keys(state.supply).find(id => CardRegistry.get(id)?.types.includes('LOOTER' as any)),
+                }] : []),
             ].filter(p => !!state.supply[p.cardId]),
             landscapeState: JSON.parse(JSON.stringify(state.landscapeState || {})), // Deep copy to be safe
             players: state.players.map(p => this.serializePublicPlayer(p, forPlayerId)),

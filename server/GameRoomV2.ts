@@ -674,6 +674,23 @@ export class GameRoomV2 {
     private actionsSinceLastSave: number = 0;
     private lastSaveTime: number = 0;
 
+    /**
+     * Development only (server started with DOMINION_DEBUG=1): put a card in a player's hand to try a
+     * mechanic quickly. Never available on a normal server.
+     */
+    public debugGiveCard(socketId: string, cardId: string): { success: boolean; error?: string } {
+        if (process.env.DOMINION_DEBUG !== '1') return { success: false, error: 'Debug disabled' };
+        const playerId = this.getPlayerIdBySocket(socketId);
+        if (!playerId || !this.isStarted) return { success: false, error: 'No game' };
+        if (!CardRegistry.get(cardId)) return { success: false, error: 'Unknown card ' + cardId };
+        this.gameState = produce(this.gameState, draft => {
+            const player = draft.players.find(pl => pl.id === playerId);
+            if (player) player.hand.push({ id: cardId, instanceId: `debug_${cardId}_${Date.now()}_${Math.floor(Math.random() * 1e6)}` } as any);
+        });
+        this.onStateChanged();
+        return { success: true };
+    }
+
     private onStateChanged(): void {
         this.resetTurnTimer();
         this.broadcastRoomState();

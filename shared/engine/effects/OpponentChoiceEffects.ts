@@ -37,7 +37,7 @@ export function registerOpponentChoiceEffects(): void {
             id: `opp_choice_${Date.now()}`,
             playerId: chooser.id,
             type: 'CHOOSE_CARDS' as any,
-            message: `Choisissez ${count} carte(s) que ${player.name} doit défausser`,
+            message: `Choisissez ${count} carte${(count) > 1 ? 's' : ''} que ${player.name} doit défausser`,
             constraints: { min: count, max: count, sourceZone: 'revealed' as any },
             context: {
                 specialAction: 'OPPONENT_CHOOSES_DISCARD',

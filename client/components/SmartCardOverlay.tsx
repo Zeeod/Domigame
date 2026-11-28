@@ -144,15 +144,15 @@ export const SmartCardOverlay: React.FC<SmartOverlayProps> = ({
         buckets.forEach((b: CompositeBucketDefinition) => {
             const count = bucketStates[b.id]?.length || 0;
             totalAssigned += count;
-            if (b.min !== undefined && count < b.min) errors.push(`${b.label} : min ${b.min} carte(s)`);
-            if (b.max !== undefined && count > b.max) errors.push(`${b.label} : max ${b.max} carte(s)`);
+            if (b.min !== undefined && count < b.min) errors.push(`${b.label} : min ${b.min} carte${(b.min) > 1 ? 's' : ''}`);
+            if (b.max !== undefined && count > b.max) errors.push(`${b.label} : max ${b.max} carte${(b.max) > 1 ? 's' : ''}`);
         });
 
         if (globalConstraints?.minTotal !== undefined && totalAssigned < globalConstraints.minTotal) {
-            errors.push(`Total : min ${globalConstraints.minTotal} carte(s)`);
+            errors.push(`Total : min ${globalConstraints.minTotal} carte${(globalConstraints.minTotal) > 1 ? 's' : ''}`);
         }
         if (globalConstraints?.maxTotal !== undefined && totalAssigned > globalConstraints.maxTotal) {
-            errors.push(`Total : max ${globalConstraints.maxTotal} carte(s)`);
+            errors.push(`Total : max ${globalConstraints.maxTotal} carte${(globalConstraints.maxTotal) > 1 ? 's' : ''}`);
         }
 
         // Mandatory assignment check (if centerBucketId is NOT "keep", cards must be moved out of center usually)

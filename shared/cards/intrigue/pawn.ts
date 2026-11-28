@@ -15,11 +15,11 @@ export const pawn: CardDefinition = {
                 { label: '+1 Carte', effects: [{ type: 'DRAW', amount: 1 }] },
                 { label: '+1 Action', effects: [{ type: 'ADD_ACTIONS', amount: 1 }] },
                 { label: '+1 Achat', effects: [{ type: 'ADD_BUYS', amount: 1 }] },
-                { label: '+1 ??', effects: [{ type: 'ADD_MONEY', amount: 1 }] }
+                { label: '+1 💰', effects: [{ type: 'ADD_MONEY', amount: 1 }] }
             ]
         }
     ],
-    description: 'Choisissez deux : +1 Carte ; +1 Action ; +1 Achat ; +1 ??. (Les choix doivent être différents)',
+    description: 'Choisissez deux : +1 Carte ; +1 Action ; +1 Achat ; +1 💰. (Les choix doivent être différents)',
     image: '/card-images/pawn.jpg',
     expansion: 'intrigue'
 };

@@ -674,7 +674,7 @@ export function registerCoreEffects(): void {
     EffectHandlerRegistry.register('ADD_FAVORS', (state, player, effect) => {
         const amount = (effect as any).amount || 0;
         player.favors = (player.favors || 0) + amount;
-        Logger.log(state, `${player.name} reçoit +${amount} Faveur(s).`);
+        Logger.log(state, `${player.name} reçoit +${amount} Faveur${(amount) > 1 ? 's' : ''}.`);
         return { state, needsChoice: false };
     });
 
@@ -730,14 +730,14 @@ export function registerCoreEffects(): void {
         if (n <= 0) return { state, needsChoice: false };
         return TrashEffectHandler.handleDiscard(state, player, {
             type: 'DISCARD', min: n, max: n,
-            message: `Défaussez ${n} carte(s) (une par pile vide)`
+            message: `Défaussez ${n} carte${(n) > 1 ? 's' : ''} (une par pile vide)`
         });
     });
 
     EffectHandlerRegistry.register('SPEND_FAVORS', (state, player, effect) => {
         const amount = Math.min(EffectUtils.getAmount(state, player, (effect as any).amount ?? 1), player.favors || 0);
         player.favors = (player.favors || 0) - amount;
-        if (amount > 0) Logger.log(state, `${player.name} dépense ${amount} Faveur(s).`);
+        if (amount > 0) Logger.log(state, `${player.name} dépense ${amount} Faveur${(amount) > 1 ? 's' : ''}.`);
         return { state, needsChoice: false };
     });
 
@@ -851,7 +851,7 @@ export function registerCoreEffects(): void {
         const reduction = Math.min(player.coins, treasureCount);
         player.coins = Math.max(0, player.coins - reduction);
         if (reduction > 0) {
-            Logger.log(state, `${player.name} perd ${reduction} 💰 (Hospice, ${treasureCount} Trésor(s) en main).`, player.id);
+            Logger.log(state, `${player.name} perd ${reduction} 💰 (Hospice, ${treasureCount} Trésor${(treasureCount) > 1 ? 's' : ''} en main).`, player.id);
         }
         return { state, needsChoice: false };
     });
@@ -868,7 +868,7 @@ export function registerCoreEffects(): void {
         );
         const bonus = uniqueTreasureNames.size;
         player.coins += bonus;
-        Logger.log(state, `${player.name} gagne +${bonus} 💰 (Cueilleur, ${bonus} Trésor(s) unique(s) dans le Rebut).`, player.id);
+        Logger.log(state, `${player.name} gagne +${bonus} 💰 (Cueilleur, ${bonus} Trésor${(bonus) > 1 ? 's' : ''} unique(s) dans le Rebut).`, player.id);
         return { state, needsChoice: false };
     });
 
@@ -935,7 +935,7 @@ export function registerCoreEffects(): void {
     EffectHandlerRegistry.register('ADD_MONEY_PER_COPPER_ON_TAVERN', (state, player, _effect, _ctx) => {
         const copperCount = peekMat(player, 'tavern').filter(c => c.id === 'copper').length;
         player.coins += copperCount;
-        EffectUtils.log(state, `${player.name} obtient +${copperCount} 💰 (Miséreux, ${copperCount} Cuivre(s) sur Taverne).`, player.id);
+        EffectUtils.log(state, `${player.name} obtient +${copperCount} 💰 (Miséreux, ${copperCount} Cuivre${(copperCount) > 1 ? 's' : ''} sur Taverne).`, player.id);
         return { state, needsChoice: false };
     });
 
@@ -1034,7 +1034,7 @@ export function registerCoreEffects(): void {
         if (!player.tokens) player.tokens = {};
         player.tokens.vp = (player.tokens.vp || 0) + amount;
         player.vpTokens = player.tokens.vp;
-        Logger.log(state, `${player.name} gagne +${amount} jeton(s) PV.`, player.id);
+        Logger.log(state, `${player.name} gagne +${amount} jeton${(amount) > 1 ? 's' : ''} PV.`, player.id);
         return { state, needsChoice: false };
     });
 
@@ -1047,7 +1047,7 @@ export function registerCoreEffects(): void {
             if (!player.tokens) player.tokens = {};
             player.tokens.vp = (player.tokens.vp || 0) + count;
             player.vpTokens = player.tokens.vp;
-            Logger.log(state, `${player.name} prend ${count} jeton(s) PV sur la pile ${pileId}.`, player.id);
+            Logger.log(state, `${player.name} prend ${count} jeton${(count) > 1 ? 's' : ''} PV sur la pile ${pileId}.`, player.id);
         }
         return { state, needsChoice: false };
     });

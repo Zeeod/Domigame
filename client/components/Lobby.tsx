@@ -243,7 +243,7 @@ export const Lobby: React.FC<LobbyProps> = ({
                     {/* Parties Sauvegardées (Host Only) */}
                     {isHost && savedGames.length > 0 && (
                         <div className="saved-games-list" style={{
-                            marginTop: '20px',
+                            marginTop: '4px', marginBottom: '1rem',
                             background: 'rgba(0,0,0,0.2)',
                             padding: '16px',
                             borderRadius: '12px',
