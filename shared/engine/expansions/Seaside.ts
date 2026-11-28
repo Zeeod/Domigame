@@ -137,7 +137,7 @@ export const SeasideModule: ExpansionModule = {
                             player.playArea = player.playArea.filter(c => c.instanceId !== treasury.instanceId);
                             player.deck.unshift(treasury);
                         }
-                        Logger.log(state, `${player.name} replace ${treasuries.length} Trésorerie${(treasuries.length) > 1 ? 's' : ''} sur son deck.`);
+                        Logger.log(state, `${player.name} replace ${treasuries.length} Trésorerie${(treasuries.length) > 1 ? 's' : ''} sur sa pioche.`);
                     }
                 }
             }

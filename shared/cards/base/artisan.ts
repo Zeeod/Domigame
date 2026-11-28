@@ -18,7 +18,7 @@ export const artisan: CardDefinition = {
             destination: 'deck',
             min: 1,
             max: 1,
-            message: 'Choisissez une carte de votre main à mettre sur votre deck'
+            message: 'Choisissez une carte de votre main à mettre sur votre pioche'
         }
     ],
     description: 'Gagnez une carte coûtant jusqu\'à 5 Pièces et ajoutez-la à votre main. Placez une carte de votre main sur votre pioche.',

@@ -6,7 +6,7 @@ export const mystic: CardDefinition = {
     cost: 5,
     types: ['ACTION'],
     expansion: 'dark_ages',
-    description: '+1 Action, +2💰. Nommez une carte, puis révélez la carte du dessus de votre deck. Si c\'est la carte nommée, prenez-la en main.',
+    description: '+1 Action, +2💰. Nommez une carte, puis révélez la carte du dessus de votre pioche. Si c\'est la carte nommée, prenez-la en main.',
     effects: [
         { type: 'ADD_ACTIONS', amount: 1 },
         { type: 'ADD_MONEY', amount: 2 },

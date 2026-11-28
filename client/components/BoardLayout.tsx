@@ -690,7 +690,9 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
         if (isMyTurn) {
             if (pub.phase === 'ACTION') {
                 const hasActions = priv?.hand.some((c: any) => CardRegistry.get(c.id)?.types.includes('ACTION'));
-                return hasActions ? 'Jouez des cartes Action' : "Aucune action possible. Passez à l'achat.";
+                const actionsLeft = (possessedPlayer ?? myPlayer)?.actions ?? 0;
+                if (hasActions && actionsLeft <= 0) return "Plus d'Action disponible : passez à l'achat";
+                return hasActions ? 'Jouez des cartes Action' : "Aucune carte Action à jouer : passez à l'achat";
             }
             if (pub.phase === 'BUY') {
                 const buys = myPlayer?.buys ?? 0;
@@ -915,9 +917,9 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                                     <DraggableWindow
                                         title={smartProps.sourceName}
                                         initialX={window.innerWidth / 2 - 450}
-                                        initialY={100}
-                                        initialWidth={900}
-                                        initialHeight={600}
+                                        initialY={16}
+                                        initialWidth={1040}
+                                        initialHeight={860}
                                         onClose={() => { if (pendingDecision?.optional) handlePass(); }}
                                         showCloseButton={!!pendingDecision?.optional}
                                     >

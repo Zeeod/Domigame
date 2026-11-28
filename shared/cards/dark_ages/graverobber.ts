@@ -6,7 +6,7 @@ export const graverobber: CardDefinition = {
     cost: 5,
     types: ['ACTION'],
     expansion: 'dark_ages',
-    description: 'Choisissez: Gagnez une carte du Rebut coûtant 3💰-6💰 sur votre deck; ou écartez une carte Action de votre main et gagnez une carte coûtant jusqu\'à 3💰 de plus.',
+    description: 'Choisissez: Gagnez une carte du Rebut coûtant 3💰-6💰 sur votre pioche; ou écartez une carte Action de votre main et gagnez une carte coûtant jusqu\'à 3💰 de plus.',
     effects: [
         {
             type: 'CHOOSE_OPTION',

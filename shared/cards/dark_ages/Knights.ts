@@ -43,7 +43,7 @@ export const Knights: CardDefinition[] = [
         cost: 5,
         types: ['ACTION', 'ATTACK', 'KNIGHT'],
         expansion: 'dark_ages',
-        description: "Écartez jusqu'à 2 cartes de votre main. Chaque autre joueur dévoile les 2 cartes du dessus de son deck, en écarte une coûtant entre 3 et 6 pièces et défausse le reste. Si un Chevalier est écarté, écartez celui-ci.",
+        description: "Écartez jusqu'à 2 cartes de votre main. Chaque autre joueur dévoile les 2 cartes du dessus de sa pioche, en écarte une coûtant entre 3 et 6 pièces et défausse le reste. Si un Chevalier est écarté, écartez celui-ci.",
         effects: [
             { type: 'TRASH', min: 0, max: 2, from: 'hand', message: 'Écartez jusqu\'à 2 cartes' },
             KNIGHT_ATTACK_EFFECT
@@ -56,7 +56,7 @@ export const Knights: CardDefinition[] = [
         cost: 5,
         types: ['ACTION', 'ATTACK', 'VICTORY', 'KNIGHT'],
         expansion: 'dark_ages',
-        description: "2 VP. Chaque autre joueur dévoile les 2 cartes du dessus de son deck, en écarte une coûtant entre 3 et 6 pièces et défausse le reste. Si un Chevalier est écarté, écartez celui-ci.",
+        description: "2 VP. Chaque autre joueur dévoile les 2 cartes du dessus de sa pioche, en écarte une coûtant entre 3 et 6 pièces et défausse le reste. Si un Chevalier est écarté, écartez celui-ci.",
         victoryPoints: 2,
         effects: [
             KNIGHT_ATTACK_EFFECT
@@ -69,7 +69,7 @@ export const Knights: CardDefinition[] = [
         cost: 5,
         types: ['ACTION', 'ATTACK', 'KNIGHT'],
         expansion: 'dark_ages',
-        description: "+2 Actions. Chaque autre joueur dévoile les 2 cartes du dessus de son deck, en écarte une coûtant entre 3 et 6 pièces et défausse le reste. Si un Chevalier est écarté, écartez celui-ci.",
+        description: "+2 Actions. Chaque autre joueur dévoile les 2 cartes du dessus de sa pioche, en écarte une coûtant entre 3 et 6 pièces et défausse le reste. Si un Chevalier est écarté, écartez celui-ci.",
         effects: [
             { type: 'ADD_ACTIONS', amount: 2 },
             KNIGHT_ATTACK_EFFECT
@@ -82,7 +82,7 @@ export const Knights: CardDefinition[] = [
         cost: 5,
         types: ['ACTION', 'ATTACK', 'KNIGHT'],
         expansion: 'dark_ages',
-        description: "Vous pouvez recevoir une carte coûtant jusqu'à 3 pièces. Chaque autre joueur dévoile les 2 cartes du dessus de son deck, en écarte une coûtant entre 3 et 6 pièces et défausse le reste. Si un Chevalier est écarté, écartez celui-ci.",
+        description: "Vous pouvez recevoir une carte coûtant jusqu'à 3 pièces. Chaque autre joueur dévoile les 2 cartes du dessus de sa pioche, en écarte une coûtant entre 3 et 6 pièces et défausse le reste. Si un Chevalier est écarté, écartez celui-ci.",
         effects: [
             { type: 'GAIN_CARD', maxCost: 3, destination: 'discardPile' },
             KNIGHT_ATTACK_EFFECT
@@ -95,7 +95,7 @@ export const Knights: CardDefinition[] = [
         cost: 5,
         types: ['ACTION', 'ATTACK', 'KNIGHT'],
         expansion: 'dark_ages',
-        description: "+2 Pièces. Chaque autre joueur dévoile les 2 cartes du dessus de son deck, en écarte une coûtant entre 3 et 6 pièces et défausse le reste. Si un Chevalier est écarté, écartez celui-ci.",
+        description: "+2 Pièces. Chaque autre joueur dévoile les 2 cartes du dessus de sa pioche, en écarte une coûtant entre 3 et 6 pièces et défausse le reste. Si un Chevalier est écarté, écartez celui-ci.",
         effects: [
             { type: 'ADD_MONEY', amount: 2 },
             KNIGHT_ATTACK_EFFECT
@@ -108,7 +108,7 @@ export const Knights: CardDefinition[] = [
         cost: 5,
         types: ['ACTION', 'ATTACK', 'KNIGHT'],
         expansion: 'dark_ages',
-        description: "+1 Carte. +1 Action. Chaque autre joueur dévoile les 2 cartes du dessus de son deck, en écarte une coûtant entre 3 et 6 pièces et défausse le reste. Si un Chevalier est écarté, écartez celui-ci.",
+        description: "+1 Carte. +1 Action. Chaque autre joueur dévoile les 2 cartes du dessus de sa pioche, en écarte une coûtant entre 3 et 6 pièces et défausse le reste. Si un Chevalier est écarté, écartez celui-ci.",
         effects: [
             { type: 'DRAW', amount: 1 },
             { type: 'ADD_ACTIONS', amount: 1 },
@@ -122,7 +122,7 @@ export const Knights: CardDefinition[] = [
         cost: 5,
         types: ['ACTION', 'ATTACK', 'KNIGHT'],
         expansion: 'dark_ages',
-        description: "+2 Cartes. Chaque autre joueur dévoile les 2 cartes du dessus de son deck, en écarte une coûtant entre 3 et 6 pièces et défausse le reste. Si un Chevalier est écarté, écartez celui-ci.",
+        description: "+2 Cartes. Chaque autre joueur dévoile les 2 cartes du dessus de sa pioche, en écarte une coûtant entre 3 et 6 pièces et défausse le reste. Si un Chevalier est écarté, écartez celui-ci.",
         effects: [
             { type: 'DRAW', amount: 2 },
             KNIGHT_ATTACK_EFFECT
@@ -135,7 +135,7 @@ export const Knights: CardDefinition[] = [
         cost: 4,
         types: ['ACTION', 'ATTACK', 'KNIGHT'],
         expansion: 'dark_ages',
-        description: "+2 Achats. Chaque autre joueur dévoile les 2 cartes du dessus de son deck, en écarte une coûtant entre 3 et 6 pièces et défausse le reste. Si un Chevalier est écarté, écartez celui-ci.",
+        description: "+2 Achats. Chaque autre joueur dévoile les 2 cartes du dessus de sa pioche, en écarte une coûtant entre 3 et 6 pièces et défausse le reste. Si un Chevalier est écarté, écartez celui-ci.",
         effects: [
             { type: 'ADD_BUYS', amount: 2 },
             KNIGHT_ATTACK_EFFECT
@@ -148,7 +148,7 @@ export const Knights: CardDefinition[] = [
         cost: 5,
         types: ['ACTION', 'ATTACK', 'KNIGHT'],
         expansion: 'dark_ages',
-        description: "Chaque autre joueur défausse jusqu'à ce qu'il n'ait plus que 3 cartes en main. Chaque autre joueur dévoile les 2 cartes du dessus de son deck, en écarte une coûtant entre 3 et 6 pièces et défausse le reste. Si un Chevalier est écarté, écartez celui-ci.",
+        description: "Chaque autre joueur défausse jusqu'à ce qu'il n'ait plus que 3 cartes en main. Chaque autre joueur dévoile les 2 cartes du dessus de sa pioche, en écarte une coûtant entre 3 et 6 pièces et défausse le reste. Si un Chevalier est écarté, écartez celui-ci.",
         effects: [
             { type: 'DISCARD_TO_HAND_SIZE', targetHandSize: 3 },
             KNIGHT_ATTACK_EFFECT
@@ -161,7 +161,7 @@ export const Knights: CardDefinition[] = [
         cost: 5,
         types: ['ACTION', 'ATTACK', 'KNIGHT'],
         expansion: 'dark_ages',
-        description: "Chaque autre joueur dévoile les 2 cartes du dessus de son deck, en écarte une coûtant entre 3 et 6 pièces et défausse le reste. Si un Chevalier est écarté, écartez celui-ci. Lorsque cette carte est écartée, recevez un Or.",
+        description: "Chaque autre joueur dévoile les 2 cartes du dessus de sa pioche, en écarte une coûtant entre 3 et 6 pièces et défausse le reste. Si un Chevalier est écarté, écartez celui-ci. Lorsque cette carte est écartée, recevez un Or.",
         effects: [
             KNIGHT_ATTACK_EFFECT
         ],

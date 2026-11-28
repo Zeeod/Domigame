@@ -226,10 +226,15 @@ describe('Abondance & Guildes — 2e édition', () => {
         expect(pile).toBeTruthy();
         expect([3, 4]).toContain(CardRegistry.get(pile)!.cost);
         expect(s.supply[pile]).toBeUndefined();
+        // The set-aside pile is random; some piles move the gained card elsewhere (Villa, Nomads…):
+        // use a plain one for the rest of the test
+        delete (s.nonSupply as any)[pile];
+        s.ferrymanPile = 'village';
+        (s.nonSupply as any)['village'] = { cardId: 'village', count: 10, cards: [] };
         s = toBuy(s);
         player(s).coins = 3; player(s).buys = 2;
         s = buy(s, 'ferryman');
-        expect(ids(player(s).discardPile).sort()).toEqual(['ferryman', pile].sort());
+        expect(ids(player(s).discardPile).sort()).toEqual(['ferryman', 'village'].sort());
     });
 
     it('Détrousseur : +2 Coffres, les autres défaussent jusqu\'à 3 ; recevoir en phase Action fait piocher', () => {

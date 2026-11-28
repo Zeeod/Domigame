@@ -155,4 +155,25 @@ describe('Sentry Interaction', () => {
         expect(player.deck[0].id).toBe('curse');
         expect(player.limbo.length).toBe(0);
     });
+
+    it('reads the answer sent by the board ({ decisions: { trash, discard, topdeck, keep } })', () => {
+        const state = createMockState();
+        const player = state.players[0];
+        player.deck = [{ id: 'gold', instanceId: 'g1' }] as any[];
+        player.limbo = [
+            { id: 'copper', instanceId: 'c1' },
+            { id: 'estate', instanceId: 'e1' },
+            { id: 'silver', instanceId: 's1' },
+        ] as any[];
+        const context = { cards: player.limbo.map(c => ({ id: c.id, instanceId: c.instanceId })) };
+        const payload = { type: 'COMPOSITE_RESPONSE', decisions: { trash: ['c1'], discard: ['e1'], topdeck: [], keep: ['s1'] } };
+
+        (EffectEngine as any).handleSentryDecision(state, 'player1', payload, context);
+
+        expect(state.trash.map(c => c.id)).toEqual(['copper']);
+        expect(player.discardPile.map(c => c.id)).toEqual(['estate']);
+        // A card left in the middle goes back on top of the deck
+        expect(player.deck.map(c => c.id)).toEqual(['silver', 'gold']);
+        expect(player.limbo.length).toBe(0);
+    });
 });

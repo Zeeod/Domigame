@@ -123,7 +123,7 @@ export class ZoneEffectHandler {
             const card = player.deck.shift()!;
             discardCard(state, player, card);
             const def = CardRegistry.get(card.id);
-            Logger.log(state, `${player.name} défausse ${def?.name} du dessus de son deck.`, player.id);
+            Logger.log(state, `${player.name} défausse ${def?.name} du dessus de sa pioche.`, player.id);
         }
         return { state, needsChoice: false };
     }
@@ -134,7 +134,7 @@ export class ZoneEffectHandler {
         if (card) {
             player.deck.unshift(card);
             const def = CardRegistry.get(card.id);
-            Logger.log(state, `${player.name} remet ${def?.name} sur son deck.`, player.id);
+            Logger.log(state, `${player.name} remet ${def?.name} sur sa pioche.`, player.id);
         }
         return { state, needsChoice: false };
     }
@@ -151,7 +151,7 @@ export class ZoneEffectHandler {
         const count = player.discardPile.length;
         player.deck.push(...player.discardPile);
         player.discardPile = [];
-        Logger.log(state, `${player.name} remet sa défausse (${count} cartes) sur son deck.`, player.id);
+        Logger.log(state, `${player.name} remet sa défausse (${count} cartes) sur sa pioche.`, player.id);
         return { state, needsChoice: false };
     }
 

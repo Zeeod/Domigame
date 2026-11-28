@@ -6,7 +6,7 @@ export const count: CardDefinition = {
     cost: 5,
     types: ['ACTION'],
     expansion: 'dark_ages',
-    description: 'Choisissez: Défaussez 2 cartes; ou mettez une carte de votre main sur votre deck; ou gagnez un Cuivre. Puis choisissez: +3💰; ou écartez votre main; ou gagnez un Duché.',
+    description: 'Choisissez: Défaussez 2 cartes; ou mettez une carte de votre main sur votre pioche; ou gagnez un Cuivre. Puis choisissez: +3💰; ou écartez votre main; ou gagnez un Duché.',
     effects: [
         {
             type: 'CHOOSE_OPTION',

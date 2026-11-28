@@ -1175,3 +1175,25 @@ body {
     font-size: 11px;
     text-align: center;
 }
+
+/* Big hands: the cards overlap (fan) instead of spilling over the side columns.
+   Each slot can shrink down to 40px while the card inside keeps its size. */
+.zone-14-hand {
+    min-width: 0;
+    padding-left: 16px;
+    padding-right: 16px;
+}
+
+.zone-14-hand > * {
+    flex: 0 1 120px;
+    min-width: 40px;
+}
+
+.zone-14-hand > *:hover {
+    z-index: 30;
+}
+
+/* The last card is shown whole, so the fan never spills past the right edge */
+.zone-14-hand > *:last-child {
+    flex-shrink: 0;
+}

@@ -343,6 +343,7 @@ export class EffectEngine {
         const perCardEffects = context.effects || [];
 
         const discardedIds: string[] = [];
+        const toppedIds: string[] = [];
         for (const selectedCard of selectedCards) {
             const card = EffectUtils.removeCardFromPlayer(state, player, selectedCard.instanceId);
             if (!card) {
@@ -356,6 +357,7 @@ export class EffectEngine {
                 TrashEffectHandler.trashCard(state, player, card);
             } else if (action === 'MOVE' && destination) {
                 EffectUtils.addCardToZone(player, card, destination, state);
+                if (EffectEngine.isDeckZone(destination)) toppedIds.push(card.id);
             } else {
                 // Default fallback based on destination if action is missing
                 const dest = destination || context.sourceCardDestination;
@@ -375,6 +377,7 @@ export class EffectEngine {
         }
 
         EffectEngine.logDiscards(state, player, discardedIds);
+        EffectEngine.logTopdecks(state, player, toppedIds);
 
         // Apply 'next' or 'onSuccess' effects pipeline
         const next = context.next || context.onSuccess;
@@ -475,9 +478,17 @@ export class EffectEngine {
         const player = state.players.find(p => p.id === playerId);
         if (!player) return;
 
-        const trashIds: string[] = payload.trash || [];
-        const discardIds: string[] = payload.discard || [];
-        const reorderIds: string[] = payload.reorder || [];
+        // Two answer shapes: { trash, discard, reorder } or the board's { decisions: { trash, discard, topdeck, keep } }
+        const d = payload.decisions || payload;
+        const trashIds: string[] = d.trash || [];
+        const discardIds: string[] = d.discard || d.discardPile || [];
+        const reorderIds: string[] = [...(d.reorder || d.topdeck || d.deck || [])];
+
+        // Cards left untouched go back on the deck, under the ones put back in a chosen order
+        const chosen = new Set([...trashIds, ...discardIds, ...reorderIds]);
+        const leftovers: string[] = (context?.cards || []).map((c: any) => c.instanceId)
+            .filter((id: string) => !chosen.has(id) && player.limbo.some(c => c.instanceId === id));
+        reorderIds.push(...leftovers);
 
         for (const id of trashIds) {
             const card = EffectUtils.removeCardFromPlayer(state, player, id);
@@ -486,20 +497,26 @@ export class EffectEngine {
             }
         }
 
+        const discarded: string[] = [];
         for (const id of discardIds) {
             const card = EffectUtils.removeCardFromPlayer(state, player, id);
             if (card) {
                 discardCard(state, player, card);
+                discarded.push(card.id);
             }
         }
+        EffectEngine.logDiscards(state, player, discarded);
 
         // Must put back in reverse order since the user chose top-to-bottom
+        let putBack = 0;
         for (const id of reorderIds.reverse()) {
             const card = EffectUtils.removeCardFromPlayer(state, player, id);
             if (card) {
                 player.deck.unshift(card);
+                putBack++;
             }
         }
+        if (putBack > 0) EffectUtils.log(state, `${player.name} remet ${putBack} carte${putBack > 1 ? 's' : ''} sur sa pioche.`, player.id);
     }
 
     /**
@@ -747,6 +764,7 @@ export class EffectEngine {
         const isFromSupply = (context.sourceZone || decision.constraints?.sourceZone || '').toLowerCase() === 'supply';
 
         const discardedIds: string[] = [];
+        const toppedIds: string[] = [];
         for (const selectedCard of selectedCards) {
             if (isFromSupply) {
                 GainEffectHandler.handleGainCard(state, player, {
@@ -764,6 +782,7 @@ export class EffectEngine {
                         TrashEffectHandler.trashCard(state, player, card);
                     } else if (action === 'MOVE' && destination) {
                         EffectUtils.addCardToZone(player, card, destination, state);
+                        if (EffectEngine.isDeckZone(destination)) toppedIds.push(card.id);
                     }
                 }
             } else if (destination) {
@@ -771,7 +790,10 @@ export class EffectEngine {
                 const card = EffectUtils.removeCardFromPlayer(state, player, selectedCard.instanceId);
                 if (card) {
                     if (destination === 'trash') TrashEffectHandler.trashCard(state, player, card);
-                    else EffectUtils.addCardToZone(player, card, destination, state);
+                    else {
+                        EffectUtils.addCardToZone(player, card, destination, state);
+                        if (EffectEngine.isDeckZone(destination)) toppedIds.push(card.id);
+                    }
                 }
             }
 
@@ -781,6 +803,7 @@ export class EffectEngine {
         }
 
         EffectEngine.logDiscards(state, player, discardedIds);
+        EffectEngine.logTopdecks(state, player, toppedIds);
 
         // Apply 'next' or 'onSuccess' effects pipeline
         const next = context.next || context.onSuccess;
@@ -794,6 +817,17 @@ export class EffectEngine {
         } else if (!success && failure) {
             this.pushEffectsToStack(state, playerId, Array.isArray(failure) ? failure : [failure], false);
         }
+    }
+
+    private static isDeckZone(zone: string): boolean {
+        return ['deck', 'top_deck', 'topdeck', 'deck_top'].includes(String(zone).toLowerCase());
+    }
+
+    /** One journal line for cards a choice puts on top of the deck */
+    private static logTopdecks(state: GameState, player: { id: string; name: string }, cardIds: string[]): void {
+        if (!cardIds.length) return;
+        const names = cardIds.map(id => CardRegistry.get(id)?.name || id).join(', ');
+        EffectUtils.log(state, `${player.name} place ${names} sur sa pioche.`, player.id);
     }
 
     /** One journal line for cards discarded by a choice: "X défausse Domaine, Cuivre." */

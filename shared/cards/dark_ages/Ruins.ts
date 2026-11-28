@@ -55,7 +55,7 @@ export const Ruins: CardDefinition[] = [
         cost: 0,
         types: ['ACTION', 'RUINS'],
         expansion: 'dark_ages',
-        description: "Regardez les 2 cartes du dessus de votre deck. Défaussez-les ou replacez-les dans l'ordre de votre choix.",
+        description: "Regardez les 2 cartes du dessus de votre pioche. Défaussez-les ou replacez-les dans l'ordre de votre choix.",
         effects: [{ type: 'SURVIVORS' }] as any,
         isSubCard: true
     },

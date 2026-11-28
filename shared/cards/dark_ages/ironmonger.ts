@@ -6,7 +6,7 @@ export const ironmonger: CardDefinition = {
     cost: 4,
     types: ['ACTION'],
     expansion: 'dark_ages',
-    description: '+1 Carte, +1 Action. Révélez la carte du dessus de votre deck; vous pouvez la défausser. Si c\'est une Action, +1 Action. Trésor, +1💰. Victoire, +1 Carte.',
+    description: '+1 Carte, +1 Action. Révélez la carte du dessus de votre pioche; vous pouvez la défausser. Si c\'est une Action, +1 Action. Trésor, +1💰. Victoire, +1 Carte.',
     effects: [
         { type: 'DRAW', amount: 1 },
         { type: 'ADD_ACTIONS', amount: 1 },

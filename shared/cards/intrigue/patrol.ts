@@ -28,7 +28,7 @@ export const patrol: CardDefinition = {
             message: "Patrouille : Choisissez l'ordre des cartes restantes sur votre pioche"
         }
     ],
-    description: '+3 Cartes. Révélez les 4 cartes du dessus de votre deck. Mettez toutes les cartes Victoire et Malédiction révélées dans votre main. Remettez les autres sur votre deck dans l’ordre de votre choix.',
+    description: '+3 Cartes. Révélez les 4 cartes du dessus de votre pioche. Mettez toutes les cartes Victoire et Malédiction révélées dans votre main. Remettez les autres sur votre pioche dans l’ordre de votre choix.',
     image: '/card-images/patrol.jpg',
     expansion: 'intrigue'
 };

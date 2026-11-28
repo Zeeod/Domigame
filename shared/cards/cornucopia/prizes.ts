@@ -6,7 +6,7 @@ export const BagOfGold: CardDefinition = {
     cost: 0,
     types: ['ACTION', 'PRIZE'],
     expansion: 'cornucopia',
-    description: '+1 Action. Recevez un Or sur votre deck.',
+    description: '+1 Action. Recevez un Or sur votre pioche.',
     isNonSupply: true,
     effects: [
         { type: 'ADD_ACTIONS', amount: 1 },

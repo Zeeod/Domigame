@@ -8,7 +8,7 @@ import { CardDefinition } from '../../types/CardDefinition.js';
 export const patrician: CardDefinition = {
     id: 'patrician',
     name: 'Patricien',
-    description: "+1 Carte. +1 Action. Révélez la carte du dessus de votre deck. Si elle coûte 5 💰 ou plus, prenez-la en main.",
+    description: "+1 Carte. +1 Action. Révélez la carte du dessus de votre pioche. Si elle coûte 5 💰 ou plus, prenez-la en main.",
     cost: 2,
     types: ['ACTION'],
     effects: [{ type: 'DRAW', amount: 1 }, { type: 'ADD_ACTIONS', amount: 1 }, { type: 'PATRICIAN' }] as any,
