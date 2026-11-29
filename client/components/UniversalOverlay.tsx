@@ -160,6 +160,7 @@ export const UniversalOverlay: React.FC<UniversalOverlayProps> = ({
             <div className="overlay-content">
                 {mode === 'GRID' ? (
                     <div className="grid-layout">
+                        {groups.length === 0 && <div className="overlay-empty">Aucune carte ici pour le moment.</div>}
                         {groups.map((group, idx) => {
                             const selectedCount = group.instances.filter(inst => selectedIds.includes(inst.instanceId)).length;
                             const isPartiallySelected = selectedCount > 0;

@@ -757,7 +757,8 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                 <div className="center-header">
                     <div className="opponents-hands-header">
                         {pub.players.filter(p => p.id !== playerId).map(p => (
-                            <div key={p.id} data-player-id={p.id} className="opponent-game-state" style={{ backgroundColor: `${p.color} 20` }}>
+                            <div key={p.id} data-player-id={p.id} className={`opponent-game-state ${pub.players[pub.currentPlayerIndex]?.id === p.id ? 'is-current' : ''}`} style={{ ['--pc' as any]: p.color }}>
+                                <div className="opponent-name-tag">{p.name}</div>
                                 {/* Deck & Discard to the left */}
                                 <div className="opponent-piles">
                                     <div className="opponent-mini-pile deck" title={`${p.name}: ${p.deckCount} cartes en pioche`}>
@@ -1154,8 +1155,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                     </AnimatePresence>
 
                     {/* Supply Grid - ALWAYS VISIBLE */}
-                    {activeOverlay?.type !== 'TRASH' &&
-                        !(pendingDecision?.type === PromptType.REORDER || pendingDecision?.type === 'REORDER' || pendingDecision?.type === PromptType.DECK_INSERTION) && (
+                    {                        !(pendingDecision?.type === PromptType.REORDER || pendingDecision?.type === 'REORDER' || pendingDecision?.type === PromptType.DECK_INSERTION) && (
                             <FitToBox className="kingdom-fit">
                             <div className="kingdom-with-side-supply">
                                 <SupplyGrid
@@ -1181,6 +1181,11 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                 </div>
 
                 <div className="zone-12-play-area">
+                    {pub.players[pub.currentPlayerIndex] && pub.phase !== 'PREGAME' && (
+                        <div className="play-area-owner" style={{ color: pub.players[pub.currentPlayerIndex].color }}>
+                            {pub.players[pub.currentPlayerIndex].id === playerId ? 'Vos cartes jouées' : `Cartes jouées par ${pub.players[pub.currentPlayerIndex].name}`}
+                        </div>
+                    )}
                     {pub.phase === 'PREGAME' && !myPlayer?.isReady && (
                         <button className="ready-btn-medieval" onClick={onToggleReady}>PRÊT</button>
                     )}
@@ -1284,12 +1289,15 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                                 // Options handling
                                 onChooseOption={handleChooseOption}
                                 onSubmitOptions={handleSubmitOptions}
-                                options={isMyChoice && pendingDecision?.type === PromptType.SELECT_OPTION ? (pendingDecision.options || pendingDecision.context?.options) : undefined}
+                                // The options are offered in the choice window (ChoiceModal): not repeated in the bar
+                                options={undefined}
                                 selectedOptionIndices={selectedOptionIndices}
                                 maxOptions={isMyChoice && pendingDecision?.type === PromptType.SELECT_OPTION ? (pendingDecision.constraints?.max || 1) : 1}
 
                                 // Hide confirm button for Supply selection (immediate interaction)
-                                showConfirm={showConfirm && (pendingDecision?.type !== PromptType.CHOOSE_CARDS || !isHandLocked)}
+                                showConfirm={showConfirm && (pendingDecision?.type !== PromptType.CHOOSE_CARDS || !isHandLocked)
+                                    // A choice window (ChoiceModal) has its own buttons
+                                    && !(['YES_NO', 'SELECT_OPTION', 'NAME_CARD', 'SELECT_SUPPLY', 'CONFIRM'].includes(pendingDecision?.type as string) || pendingDecision?.context?.specialAction === 'CHOOSE_OPTION')}
                                 onEndPhase={onEndPhase}
                                 endPhaseWarning={endPhaseWarning}
                                 onPayDebt={onPayDebt}

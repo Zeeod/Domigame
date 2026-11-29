@@ -282,7 +282,7 @@ export const LobbyKingdomSelector: React.FC<LobbyKingdomSelectorProps> = ({
             <div className="kingdom-main-area">
 
                 {/* Combined Grid Section */}
-                <FitToBox className="lobby-fit"><div className="combined-cards-area">
+                <FitToBox className="lobby-fit" maxScale={1.35}><div className="combined-cards-area">
                     {/* Left: Kingdom Grid */}
                     <div className="kingdom-column">
                         <div className="section-header">

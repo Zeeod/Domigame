@@ -561,3 +561,21 @@
     background: linear-gradient(180deg, rgba(44, 62, 80, 0) 0%, rgb(44, 62, 80) 18%);
     z-index: 5;
 }
+
+/* "Quitter la salle": discreet, under the start button, always inside the panel */
+.lobby-primary-actions .leave-button {
+    padding: 0.4rem 1rem;
+    font-size: 0.85rem;
+    background: transparent;
+    border-color: rgba(231, 76, 60, 0.35);
+}
+
+.lobby-primary-actions .waiting-ready {
+    margin: 0;
+    text-align: center;
+}
+
+.lobby-primary-actions {
+    gap: 0.7rem;
+    padding: 1rem 0 0.6rem;
+}

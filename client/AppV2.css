@@ -302,3 +302,87 @@ textarea {
     background: rgba(255, 215, 0, 0.12);
     box-shadow: 0 4px 12px rgba(255, 215, 0, 0.2);
 }
+
+/* Home: a clear card in the middle — name, create a room, or join friends with a code */
+.join-screen h1 {
+    font-size: 4.2rem;
+    margin: 0;
+    letter-spacing: 0.04em;
+    text-shadow: 0 4px 18px rgba(0, 0, 0, 0.8), 0 0 30px rgba(255, 200, 60, 0.35);
+}
+
+.join-tagline {
+    margin: 0.2rem 0 1.6rem;
+    color: rgba(255, 236, 190, 0.85);
+    font-size: 1.05rem;
+    letter-spacing: 0.06em;
+    text-shadow: 0 2px 8px #000;
+}
+
+.join-form {
+    width: 340px;
+    gap: 0.75rem;
+    padding: 1.6rem 1.6rem 1.3rem;
+    border-radius: 16px;
+    background: rgba(14, 14, 20, 0.72);
+    border: 1px solid rgba(255, 215, 0, 0.25);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(6px);
+}
+
+.join-label {
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255, 236, 190, 0.75);
+    margin-bottom: -0.35rem;
+}
+
+.join-form .join-primary {
+    font-size: 1.05rem;
+    padding: 0.95rem;
+}
+
+.join-or {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0.4rem 0 0;
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.8rem;
+}
+
+.join-or::before,
+.join-or::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.join-row {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.join-row input[type="text"] {
+    flex: 1;
+    min-width: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    text-align: center;
+}
+
+.join-row button {
+    flex-shrink: 0;
+    padding: 0 1.1rem !important;
+}
+
+.join-form .secondary-btn {
+    margin-top: 0.4rem;
+}
+
+.join-row input[type="text"]::placeholder {
+    text-transform: none;
+    letter-spacing: normal;
+}

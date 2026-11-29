@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { PublicGameState } from '../../shared/types/SerializedState';
 import { KingdomHelper, KingdomCardGroup } from '../utils/KingdomHelper';
 import { CardFrame } from './CardFrame';
+import { FitToBox } from './FitToBox';
 import './KingdomOverviewModal.css';
 
 interface KingdomOverviewModalProps {
@@ -49,9 +50,11 @@ export const KingdomOverviewModal: React.FC<KingdomOverviewModalProps> = ({ isOp
                             </button>
                         </div>
 
-                        <div className="kingdom-modal-body custom-scrollbar">
+                        <div className="kingdom-modal-body">
+                            {/* Everything at once: the cards are scaled down to fit, no scrolling */}
+                            <FitToBox className="kingdom-overview-fit"><div className="kingdom-overview-content">
                             {cardGroups.map((group: KingdomCardGroup) => (
-                                <div key={group.title} className="kingdom-section">
+                                <div key={group.title} className={`kingdom-section ${group.cards.length > 6 ? 'wide' : ''}`}>
                                     <div className="section-header">
                                         <h3 className="section-title">{group.title}</h3>
                                         <div className="section-line" />
@@ -69,6 +72,7 @@ export const KingdomOverviewModal: React.FC<KingdomOverviewModalProps> = ({ isOp
                                     </div>
                                 </div>
                             ))}
+                            </div></FitToBox>
                         </div>
 
                         <div className="kingdom-modal-footer">

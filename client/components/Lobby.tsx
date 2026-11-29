@@ -324,24 +324,15 @@ export const Lobby: React.FC<LobbyProps> = ({
                                 Tous les joueurs doivent être prêts
                             </p>
                         )}
+                        {isHost && roomState.players.length < 2 && (
+                            <p className="waiting-ready">
+                                Ajoutez un bot ou attendez un ami pour lancer la partie
+                            </p>
+                        )}
+                        <button className="leave-button" onClick={onLeave}>Quitter la salle</button>
                     </div>
 
-                    {/* 4. Valid Selection Indicator */}
-                    {isHost && !isRandomMode && (
-                        <div style={{
-                            marginTop: '15px',
-                            textAlign: 'center',
-                            padding: '10px',
-                            background: isCustomValid ? 'rgba(46, 204, 113, 0.2)' : 'rgba(52, 152, 219, 0.2)',
-                            borderRadius: '4px',
-                            color: isCustomValid ? '#2ecc71' : '#3498db'
-                        }}>
-                            {isCustomValid
-                                ? "✅ Sélection complète (10/10)"
-                                : `🎲 Auto-complétion active (${validCardCount}/10)`}
-                        </div>
-                    )}
-
+                    {/* The Kingdom count (x/10) is shown above the cards */}
                     {!isHost && !isRandomMode && (
                         <div style={{
                             marginTop: '15px',
@@ -358,15 +349,6 @@ export const Lobby: React.FC<LobbyProps> = ({
                 </div>
             </div>
 
-            {/* 5. Quit Button - Bottom Right */}
-            <div className="lobby-secondary-actions">
-                <button
-                    className="leave-button"
-                    onClick={onLeave}
-                >
-                    Quitter
-                </button>
-            </div>
         </div>
     );
 };

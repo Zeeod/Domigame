@@ -410,3 +410,11 @@
     .go-summary { grid-template-columns: 1fr; }
     .go-podium { flex-wrap: wrap; }
 }
+
+.go-winner.long {
+    font-size: 1.5rem;
+}
+
+.go-rank {
+    font-size: 2rem;
+}

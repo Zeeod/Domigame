@@ -996,3 +996,63 @@
 .landscape-slot-container.empty:hover .plus-icon {
     transform: none;
 }
+
+/* Lobby: Kingdom on top, the 4 Special slots in one row below; the whole block grows to fill
+   the area and stays centred (no empty band under the cards) */
+.lobby-fit .combined-cards-area {
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+}
+
+.lobby-fit .landscape-column {
+    min-width: 0;
+    align-items: center;
+}
+
+.lobby-fit .landscape-list.redesign {
+    grid-template-columns: repeat(4, 186px);
+}
+
+.kingdom-main-area > .fit-to-box.lobby-fit {
+    align-items: center;
+}
+
+.lobby-fit .fit-to-box-content {
+    transform-origin: center center;
+}
+
+/* "+" of an empty slot: always in the middle of the slot */
+.card-slot .plus-icon {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Section titles (Royaume, Spécial) centred above their cards */
+.lobby-fit .section-header {
+    justify-content: center;
+    border-bottom: none;
+}
+
+.lobby-fit .kingdom-column,
+.lobby-fit .landscape-column {
+    align-items: center;
+}
+
+/* Expansion toggles: all visible (no inner scroll), compact enough for laptop screens */
+.expansions-bar {
+    flex-shrink: 0;
+}
+
+.expansions-scroll {
+    max-height: none;
+    overflow: visible;
+    gap: 0.3rem;
+    justify-content: center;
+}
+
+.expansions-scroll .exp-toggle {
+    padding: 3px 7px;
+    font-size: 0.72rem;
+}

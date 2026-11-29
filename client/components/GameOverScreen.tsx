@@ -239,9 +239,13 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({ gameState, onRet
 
     // Reveal order: last place first → ranked[n-1] revealed when revealed >= 1
     const isRevealed = (rankIndex: number) => revealed >= n - rankIndex;
+    // "A, B et C"
+    const listNames = (names: string[]) => names.length <= 1 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} et ${names[names.length - 1]}`;
     const winnerText = winners.length > 1
-        ? `Victoire partagée : ${winners.map(w => w.name).join(' et ')}`
+        ? (winners.length === n ? 'Égalité parfaite !' : `Victoire partagée : ${listNames(winners.map(w => w.name))}`)
         : iWon ? 'Victoire !' : `${winners[0]?.name ?? ranked[0]?.name} l'emporte`;
+    // Rank with ties: same score, same place (and same medal)
+    const rankOf = (score: number) => 1 + ranked.filter(x => x.score > score).length;
 
     return (
         <div className="game-over-screen" onClick={skip}>
@@ -262,7 +266,7 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({ gameState, onRet
                             {showWinner ? (
                                 <motion.h1
                                     key="winner"
-                                    className={`go-winner ${iWon ? 'me' : ''}`}
+                                    className={`go-winner ${iWon ? 'me' : ''} ${winnerText.length > 28 ? 'long' : ''}`}
                                     style={{ ['--winner' as any]: winners[0]?.color || '#ffd54a' }}
                                     initial={{ opacity: 0, scale: 0.6, letterSpacing: '0.3em' }}
                                     animate={{ opacity: 1, scale: 1, letterSpacing: '0.04em' }}
@@ -291,7 +295,7 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({ gameState, onRet
                                 animate={shown ? { opacity: 1, y: 0 } : { opacity: 0.25, y: 14 }}
                                 transition={{ type: 'spring', stiffness: 260, damping: 22 }}
                             >
-                                <div className="go-rank">{MEDALS[i] ?? `#${i + 1}`}</div>
+                                <div className="go-rank">{MEDALS[rankOf(r.score) - 1] ?? `#${rankOf(r.score)}`}</div>
                                 <div className="go-name">{r.name}</div>
                                 <div className="go-score">
                                     {shown ? <CountUp to={r.score} start={shown} /> : '?'}

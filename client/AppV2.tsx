@@ -75,36 +75,52 @@ export const AppV2: React.FC = () => {
                 {!roomState && (
                     <div className="join-screen">
                         <h1>Dominion</h1>
+                        {!showLibrary && <p className="join-tagline">Bâtissez votre royaume, entre amis</p>}
                         {!isConnected && <p className="connecting">Connexion...</p>}
                         {isConnected && !showLibrary && (
                             <div className="join-form">
+                                <label className="join-label" htmlFor="join-name">Votre nom</label>
                                 <input
+                                    id="join-name"
                                     type="text"
                                     placeholder="Votre nom"
                                     value={playerName}
                                     onChange={handleNameChange}
-                                />
-                                <input
-                                    type="text"
-                                    placeholder="ID de la salle (ou vide pour créer)"
-                                    value={roomId}
-                                    onChange={e => setRoomId(e.target.value)}
+                                    maxLength={20}
                                 />
                                 <button
-                                    onClick={() => {
-                                        const finalRoomId = roomId.trim() || Math.random().toString(36).substring(2, 6).toUpperCase();
-                                        joinRoom(finalRoomId, playerName || 'Joueur', '#ffd700');
-                                    }}
-                                    disabled={!playerName}
+                                    className="join-primary"
+                                    onClick={() => joinRoom(Math.random().toString(36).substring(2, 6).toUpperCase(), playerName || 'Joueur', '#ffd700')}
+                                    disabled={!playerName.trim()}
+                                    title={!playerName.trim() ? 'Entrez d\'abord votre nom' : undefined}
                                 >
-                                    Rejoindre / Créer
+                                    Créer une salle
                                 </button>
+
+                                <div className="join-or"><span>ou rejoindre des amis</span></div>
+                                <div className="join-row">
+                                    <input
+                                        type="text"
+                                        placeholder="Code de la salle"
+                                        value={roomId}
+                                        maxLength={8}
+                                        onChange={e => setRoomId(e.target.value.toUpperCase())}
+                                        onKeyDown={e => { if (e.key === 'Enter' && roomId.trim() && playerName.trim()) joinRoom(roomId.trim(), playerName, '#ffd700'); }}
+                                    />
+                                    <button
+                                        onClick={() => joinRoom(roomId.trim(), playerName || 'Joueur', '#ffd700')}
+                                        disabled={!playerName.trim() || !roomId.trim()}
+                                        title={!playerName.trim() ? 'Entrez d\'abord votre nom' : !roomId.trim() ? 'Entrez le code donné par vos amis' : undefined}
+                                    >
+                                        Rejoindre
+                                    </button>
+                                </div>
 
                                 <button
                                     className="secondary-btn"
                                     onClick={() => setShowLibrary(true)}
                                 >
-                                    Cartes du jeu
+                                    Voir les cartes du jeu
                                 </button>
                             </div>
                         )}
