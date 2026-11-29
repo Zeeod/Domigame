@@ -38,6 +38,8 @@ export interface RoomState {
     landscapeInstructions?: string[];
     turnTimeoutMs?: number;
     hideScores?: boolean;
+    /** Listed on the home page */
+    isPublic?: boolean;
     bannedCards?: string[];
     setupOverrides?: any;
     activeRewindRequest?: {
@@ -110,6 +112,7 @@ export interface UseSocketReturn {
         landscapeInstructions?: string[],
         turnTimeoutMs?: number,
         hideScores?: boolean,
+        isPublic?: boolean,
         bannedCards?: string[],
         setupOverrides?: any
     }) => void;
@@ -122,6 +125,16 @@ export interface UseSocketReturn {
     listSavedGames: () => void;
     resumeGame: (gameId: string) => void;
     configureSpectator: (options: { followId?: string, revealAll?: boolean }) => void;
+    /** Rooms listed on the home page (friends can join in one click) */
+    publicRooms: PublicRoom[];
+    refreshRooms: () => void;
+}
+
+export interface PublicRoom {
+    id: string;
+    players: { name: string; color: string; isBot: boolean; isHost: boolean; isConnected: boolean }[];
+    isStarted: boolean;
+    turn?: number;
 }
 
 // ============================================================================
@@ -146,6 +159,7 @@ export function useSocket(serverUrl: string = DEFAULT_SERVER_URL): UseSocketRetu
     const [gameState, setGameState] = useState<GameState | null>(null);
     const [savedGames, setSavedGames] = useState<SavedGameConfig[]>([]);
     const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
+    const [publicRooms, setPublicRooms] = useState<PublicRoom[]>([]);
     const [error, setError] = useState<string | null>(null);
 
     // Connect on mount
@@ -163,6 +177,8 @@ export function useSocket(serverUrl: string = DEFAULT_SERVER_URL): UseSocketRetu
             (window as any).__debugGive = (cardId: string) => socket.emit('debug_give_card', { cardId });
             (window as any).__debugPile = (cardId: string, count: number) => socket.emit('debug_set_pile', { cardId, count });
         }
+
+        socket.on('room_list', (rooms: PublicRoom[]) => setPublicRooms(Array.isArray(rooms) ? rooms : []));
 
         let connectedBefore = false;
         socket.on('connect', () => {
@@ -393,6 +409,7 @@ export function useSocket(serverUrl: string = DEFAULT_SERVER_URL): UseSocketRetu
         landscapeInstructions?: string[],
         turnTimeoutMs?: number,
         hideScores?: boolean,
+        isPublic?: boolean,
         bannedCards?: string[],
         setupOverrides?: any
     }) => {
@@ -434,6 +451,10 @@ export function useSocket(serverUrl: string = DEFAULT_SERVER_URL): UseSocketRetu
         socketRef.current?.emit('spectator_config', options);
     }, []);
 
+    const refreshRooms = useCallback(() => {
+        socketRef.current?.emit('list_rooms');
+    }, []);
+
     const clearError = useCallback(() => {
         setError(null);
     }, []);
@@ -468,6 +489,8 @@ export function useSocket(serverUrl: string = DEFAULT_SERVER_URL): UseSocketRetu
         returnToLobby,
         listSavedGames,
         resumeGame,
-        configureSpectator
+        configureSpectator,
+        publicRooms,
+        refreshRooms
     };
 }

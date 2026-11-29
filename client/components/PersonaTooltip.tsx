@@ -1,83 +1,88 @@
-import React, { useState, useRef } from 'react';
+/**
+ * PersonaTooltip - the card of the historical figure a bot is named after, shown when the mouse
+ * is over the bot's name: who they were, when, and a few "Did you know?" facts to read while
+ * the others play. Placed next to the name, always inside the screen.
+ */
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import ReactDOM from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { HistoricalPersona } from '../../shared/data/historicalPersonas';
+import { HistoricalPersona, HISTORICAL_PERSONAS } from '../../shared/data/historicalPersonas';
+import './PersonaTooltip.css';
 
-interface PersonaTooltipProps {
-    persona: HistoricalPersona;
-    children: React.ReactNode;
+/** The historical figure behind a bot's name (undefined for a human player) */
+export function personaFor(name: string | undefined): HistoricalPersona | undefined {
+    if (!name) return undefined;
+    return HISTORICAL_PERSONAS.find(h => name === h.name) || HISTORICAL_PERSONAS.find(h => name.includes(h.name));
 }
 
-export const PersonaTooltip: React.FC<PersonaTooltipProps> = ({ persona, children }) => {
-    const [isHovered, setIsHovered] = useState(false);
-    const triggerRef = useRef<HTMLDivElement>(null);
-    const [position, setPosition] = useState({ top: 0, left: 0 });
+interface PersonaTooltipProps {
+    persona: HistoricalPersona | undefined;
+    children: React.ReactNode;
+    /** Accent colour (the player's colour) */
+    color?: string;
+}
 
-    const handleMouseEnter = () => {
-        if (triggerRef.current) {
-            const rect = triggerRef.current.getBoundingClientRect();
-            setPosition({
-                top: rect.top,
-                left: rect.right + 15 // Gap from the element
-            });
-        }
-        setIsHovered(true);
-    };
+const WIDTH = 330;
+const GAP = 12;
+
+export const PersonaTooltip: React.FC<PersonaTooltipProps> = ({ persona, children, color }) => {
+    const [anchor, setAnchor] = useState<DOMRect | null>(null);
+    const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
+    const triggerRef = useRef<HTMLSpanElement>(null);
+    const cardRef = useRef<HTMLDivElement>(null);
+
+    // Next to the name (right, or left when there is no room), kept inside the screen
+    useLayoutEffect(() => {
+        if (!anchor || !cardRef.current) return;
+        const h = cardRef.current.offsetHeight;
+        const vw = window.innerWidth, vh = window.innerHeight;
+        let left = anchor.right + GAP;
+        if (left + WIDTH > vw - 8) left = Math.max(8, anchor.left - GAP - WIDTH);
+        let top = anchor.top + anchor.height / 2 - h / 2;
+        top = Math.min(Math.max(8, top), vh - h - 8);
+        setPos({ left, top });
+    }, [anchor]);
+
+    if (!persona) return <>{children}</>;
 
     return (
         <>
-            <div
+            <span
                 ref={triggerRef}
-                className="inline-flex items-center"
-                onMouseEnter={handleMouseEnter}
-                onMouseLeave={() => setIsHovered(false)}
+                className="persona-trigger"
+                onMouseEnter={() => { setPos(null); setAnchor(triggerRef.current?.getBoundingClientRect() ?? null); }}
+                onMouseLeave={() => { setAnchor(null); setPos(null); }}
             >
                 {children}
-            </div>
+                <span className="persona-hint" aria-hidden="true">ⓘ</span>
+            </span>
 
             {ReactDOM.createPortal(
                 <AnimatePresence>
-                    {isHovered && (
+                    {anchor && (
                         <motion.div
-                            initial={{ opacity: 0, x: -10, scale: 0.95 }}
-                            animate={{ opacity: 1, x: 0, scale: 1 }}
-                            exit={{ opacity: 0, x: -10, scale: 0.95 }}
-                            transition={{ duration: 0.2, ease: "easeOut" }}
-                            className="fixed z-[9999] w-[280px]"
-                            style={{
-                                top: position.top,
-                                left: position.left,
-                                pointerEvents: 'none'
-                            }}
+                            ref={cardRef}
+                            className="persona-card"
+                            style={{ left: pos?.left ?? -9999, top: pos?.top ?? 0, width: WIDTH, ['--accent' as any]: color || '#e0b84f' }}
+                            initial={{ opacity: 0, scale: 0.96 }}
+                            animate={{ opacity: pos ? 1 : 0, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0.96 }}
+                            transition={{ duration: 0.16, ease: 'easeOut' }}
                         >
-                            <div className="
-                                backdrop-blur-md bg-black/80 border border-white/20 
-                                rounded-xl p-4 shadow-2xl text-left
-                                relative overflow-hidden
-                            ">
-                                {/* Decorative accent line */}
-                                <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-amber-400 to-amber-600 opacity-80" />
-
-                                <div className="pl-3">
-                                    {/* Name: Bold, accented color */}
-                                    <h3 className="text-amber-400 font-bold text-lg leading-tight mb-1">
-                                        {persona.name}
-                                    </h3>
-
-                                    {/* Years: Below name, specific color */}
-                                    <div className="text-amber-200/60 text-xs font-sans mb-3 font-medium">
-                                        {persona.years}
-                                    </div>
-
-                                    {/* Description: Standard font, readable, not bold */}
-                                    <p className="text-gray-100 text-sm leading-relaxed text-left font-sans font-normal antialiased">
-                                        {persona.description}
-                                    </p>
-                                </div>
-
-                                {/* Subtle background shine/glow */}
-                                <div className="absolute -top-10 -right-10 w-20 h-20 bg-amber-500/10 rounded-full blur-2xl" />
+                            <div className="persona-head">
+                                <div className="persona-name">{persona.name}</div>
+                                <div className="persona-meta">{persona.era} · {persona.years}</div>
                             </div>
+                            <p className="persona-desc">{persona.description}</p>
+                            {persona.facts && persona.facts.length > 0 && (
+                                <div className="persona-facts">
+                                    <div className="persona-facts-title">Le saviez-vous ?</div>
+                                    <ul>
+                                        {persona.facts.map((f, i) => <li key={i}>{f}</li>)}
+                                    </ul>
+                                </div>
+                            )}
+                            <div className="persona-foot">Ce bot porte le nom de ce personnage historique.</div>
                         </motion.div>
                     )}
                 </AnimatePresence>,

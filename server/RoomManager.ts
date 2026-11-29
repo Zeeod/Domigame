@@ -73,6 +73,11 @@ export class RoomManager {
         }
     }
 
+    /** Rooms shown on the home page (visible, with at least one connected player) */
+    listPublicRooms() {
+        return Array.from(this.rooms.values()).map(r => r.publicSummary()).filter(Boolean);
+    }
+
     /**
      * Get all room IDs
      */

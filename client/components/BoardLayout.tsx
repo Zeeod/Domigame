@@ -7,9 +7,8 @@ import { AnimatedCard } from './AnimatedCard';
 import { CardFrame } from './CardFrame';
 import { CardRegistry } from '../../shared/cards';
 import { PromptType } from '../../shared/engine/prompts/Prompt';
-import { HISTORICAL_PERSONAS } from '../../shared/data/historicalPersonas';
 import { ActionBar } from './ActionBar';
-import { PersonaTooltip } from './PersonaTooltip';
+import { PersonaTooltip, personaFor } from './PersonaTooltip';
 import { SelectionTray } from './SelectionTray';
 import { UniversalOverlay } from './UniversalOverlay';
 import { DraggableWindow } from './DraggableWindow';
@@ -685,16 +684,12 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
             <div className="layout-col-left">
                 <div className="zone-1-opponents">
                     {pub.players.filter(p => p.id !== playerId).map(p => {
-                        const persona = HISTORICAL_PERSONAS.find((h: any) => p.name.includes(h.name)) || {
-                            name: p.name,
-                            description: "Un adversaire mystérieux...",
-                            era: "Inconnu",
-                            years: "???"
-                        };
+                        // Bots are named after historical figures: their card on hover (nothing for a human)
+                        const persona = (p as any).isBot !== false ? personaFor(p.name) : undefined;
                         return (
                             <div key={p.id} className="opponent-score-item">
-                                <PersonaTooltip persona={persona}>
-                                    <span style={{ color: p.color, cursor: 'help' }}>
+                                <PersonaTooltip persona={persona} color={p.color}>
+                                    <span style={{ color: p.color }}>
                                         {p.name}
                                     </span>
                                 </PersonaTooltip>
@@ -758,7 +753,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                     <div className="opponents-hands-header">
                         {pub.players.filter(p => p.id !== playerId).map(p => (
                             <div key={p.id} data-player-id={p.id} className={`opponent-game-state ${pub.players[pub.currentPlayerIndex]?.id === p.id ? 'is-current' : ''}`} style={{ ['--pc' as any]: p.color }}>
-                                <div className="opponent-name-tag">{p.name}</div>
+                                <div className="opponent-name-tag"><PersonaTooltip persona={personaFor(p.name)} color={p.color}>{p.name}</PersonaTooltip></div>
                                 {/* Deck & Discard to the left */}
                                 <div className="opponent-piles">
                                     <div className="opponent-mini-pile deck" title={`${p.name}: ${p.deckCount} cartes en pioche`}>

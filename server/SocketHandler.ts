@@ -142,6 +142,7 @@ export function setupSocketHandlers(io: Server): void {
             landscapeInstructions?: string[],
             turnTimeoutMs?: number,
             hideScores?: boolean,
+            isPublic?: boolean,
             bannedCards?: string[],
             setupOverrides?: any
         }) => {
@@ -350,6 +351,11 @@ export function setupSocketHandlers(io: Server): void {
             const room = currentRoomId ? roomManager.getRoom(currentRoomId) : undefined;
             const result = room ? room.debugSetPile(socket.id, String(data?.cardId || ''), Number(data?.count)) : { success: false, error: 'Not in a room' };
             if (!result.success) socket.emit(GameEvents.ACTION_ERROR, { error: result.error });
+        });
+
+        // Home page: the rooms friends can join
+        socket.on('list_rooms', () => {
+            socket.emit('room_list', roomManager.listPublicRooms());
         });
 
         socket.on('get_leaderboard', () => {

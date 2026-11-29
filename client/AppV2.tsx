@@ -2,7 +2,7 @@
  * AppV2 - Main application component (new multiplayer version)
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { CardRegistry } from '../shared/cards/index';
 import { useSocket } from './hooks/useSocket';
 import { Lobby } from './components/Lobby';
@@ -45,7 +45,9 @@ export const AppV2: React.FC = () => {
         savedGames,
         listSavedGames,
         resumeGame,
-        configureSpectator
+        configureSpectator,
+        publicRooms,
+        refreshRooms
     } = useSocket();
 
     const [playerName, setPlayerName] = useState(() => {
@@ -53,6 +55,14 @@ export const AppV2: React.FC = () => {
     });
     const [roomId, setRoomId] = useState('');
     const [showLibrary, setShowLibrary] = useState(false);
+
+    // Home page: the open rooms, refreshed every few seconds
+    useEffect(() => {
+        if (roomState || !isConnected) return;
+        refreshRooms();
+        const t = setInterval(refreshRooms, 4000);
+        return () => clearInterval(t);
+    }, [roomState, isConnected, refreshRooms]);
 
 
     // Save name on change
@@ -78,6 +88,7 @@ export const AppV2: React.FC = () => {
                         {!showLibrary && <p className="join-tagline">Bâtissez votre royaume, entre amis</p>}
                         {!isConnected && <p className="connecting">Connexion...</p>}
                         {isConnected && !showLibrary && (
+                            <div className="home-columns">
                             <div className="join-form">
                                 <label className="join-label" htmlFor="join-name">Votre nom</label>
                                 <input
@@ -122,6 +133,47 @@ export const AppV2: React.FC = () => {
                                 >
                                     Voir les cartes du jeu
                                 </button>
+                            </div>
+
+                            {/* Rooms already open: join friends in one click */}
+                            <div className="open-rooms">
+                                <div className="open-rooms-title">Salles ouvertes</div>
+                                {publicRooms.length === 0 ? (
+                                    <div className="open-rooms-empty">Aucune salle pour le moment.<br />Créez-en une : vos amis la verront ici.</div>
+                                ) : (
+                                    <div className="open-rooms-list">
+                                        {publicRooms.map(room => {
+                                            const humans = room.players.filter(p => !p.isBot);
+                                            const bots = room.players.filter(p => p.isBot).length;
+                                            return (
+                                                <div key={room.id} className="open-room">
+                                                    <div className="open-room-info">
+                                                        <div className="open-room-players">
+                                                            {humans.map((pl, i) => (
+                                                                <span key={i} style={{ color: pl.color }} className={pl.isConnected ? '' : 'away'}>
+                                                                    {pl.isHost ? '👑 ' : ''}{pl.name}
+                                                                </span>
+                                                            ))}
+                                                            {bots > 0 && <span className="open-room-bots">+ {bots} bot{bots > 1 ? 's' : ''}</span>}
+                                                        </div>
+                                                        <div className="open-room-status">
+                                                            {room.isStarted ? `Partie en cours${room.turn ? ` · tour ${room.turn}` : ''}` : 'Dans le salon, en attente'} · <span className="open-room-code">{room.id}</span>
+                                                        </div>
+                                                    </div>
+                                                    <button
+                                                        className="open-room-join"
+                                                        disabled={!playerName.trim()}
+                                                        title={!playerName.trim() ? 'Entrez d\'abord votre nom' : room.isStarted ? 'Regarder la partie en cours' : 'Rejoindre cette salle'}
+                                                        onClick={() => joinRoom(room.id, playerName, '#ffd700')}
+                                                    >
+                                                        {room.isStarted ? 'Regarder' : 'Rejoindre'}
+                                                    </button>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                )}
+                            </div>
                             </div>
                         )}
                         {isConnected && showLibrary && (

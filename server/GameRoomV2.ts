@@ -91,6 +91,8 @@ export interface RoomConfig {
     turnTimeoutMs?: number; // 0 for disabled
     /** Scores hidden until the end of the game (suspense) */
     hideScores?: boolean;
+    /** Listed on the home page so friends can join in one click (default: yes) */
+    isPublic?: boolean;
     /** Cards and landscapes never drawn at random (host's choice) */
     bannedCards?: string[];
     /** Setup fixed by a recommended Kingdom; used only if the game starts with exactly these cards */
@@ -1357,6 +1359,20 @@ export class GameRoomV2 {
         return this.players.filter(p => !p.isBot && !p.isSpectator && p.isConnected && !this.isAutoPiloted(p));
     }
 
+    /** What the home page shows about this room (undefined when it is hidden or empty) */
+    publicSummary(): { id: string; players: { name: string; color: string; isBot: boolean; isHost: boolean; isConnected: boolean }[]; isStarted: boolean; turn?: number } | undefined {
+        if (this.config.isPublic === false) return undefined;
+        const players = this.players.filter(p => !p.isSpectator);
+        if (!players.some(p => !p.isBot && p.isConnected)) return undefined;
+        if (this.gameState?.isGameOver) return undefined;
+        return {
+            id: this.id,
+            players: players.map(p => ({ name: p.name, color: p.color, isBot: !!p.isBot, isHost: !!p.isHost, isConnected: !!p.isConnected })),
+            isStarted: this.isStarted,
+            turn: this.isStarted ? this.gameState?.turnNumber : undefined,
+        };
+    }
+
     handleRewindRequest(socketId: string, targetLogId: string): { success: boolean; error?: string } {
         const playerId = this.getPlayerIdBySocket(socketId);
         if (!playerId || !this.isStarted || !this.gameState) return { success: false, error: "Retour en arrière impossible." };
@@ -1657,7 +1673,8 @@ export class GameRoomV2 {
         turnTimeoutMs?: number,
         bannedCards?: string[],
         setupOverrides?: SetupOverrides | null,
-        hideScores?: boolean
+        hideScores?: boolean,
+        isPublic?: boolean
     }): void {
         const player = this.getPlayerBySocket(socketId);
         if (!player || !player.isHost) return;
@@ -1677,6 +1694,7 @@ export class GameRoomV2 {
             this.config.setupOverrides = o && Array.isArray(o.forCards) ? o : null;
         }
         if (typeof options.hideScores === "boolean") this.config.hideScores = options.hideScores;
+        if (typeof options.isPublic === "boolean") this.config.isPublic = options.isPublic;
         if (typeof options.turnTimeoutMs === "number" && Number.isFinite(options.turnTimeoutMs)) {
             // 0 = no timer; otherwise between 30 s and 10 min
             const ms = Math.round(options.turnTimeoutMs);
@@ -1716,6 +1734,7 @@ export class GameRoomV2 {
                 landscapeInstructions: this.config.landscapeInstructions,
                 turnTimeoutMs: this.config.turnTimeoutMs || 0,
                 hideScores: !!this.config.hideScores,
+                isPublic: this.config.isPublic !== false,
                 bannedCards: this.config.bannedCards || [],
                 setupOverrides: this.config.setupOverrides || null,
                 activeRewindRequest: this.activeRewindRequest ? {

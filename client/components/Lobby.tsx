@@ -3,6 +3,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
+import { PersonaTooltip, personaFor } from './PersonaTooltip';
 import { RoomState, ChatMessage } from '../hooks/useSocket';
 import './Lobby.css';
 
@@ -26,6 +27,7 @@ interface LobbyProps {
         landscapeInstructions?: string[],
         turnTimeoutMs?: number,
         hideScores?: boolean,
+        isPublic?: boolean,
         bannedCards?: string[],
         setupOverrides?: any
     }) => void;
@@ -196,7 +198,7 @@ export const Lobby: React.FC<LobbyProps> = ({
                                 </div>
 
                                 <span className="player-name">
-                                    {player.name}
+                                    {player.isBot ? <PersonaTooltip persona={personaFor(player.name)} color={player.color}>{player.name}</PersonaTooltip> : player.name}
                                     {player.isHost && <span className="host-badge">👑</span>}
                                     {player.isBot && <span className="bot-badge">🤖</span>}
                                 </span>
@@ -251,6 +253,23 @@ export const Lobby: React.FC<LobbyProps> = ({
                                     className={`lobby-timer-option ${!!roomState.hideScores === hide ? 'active' : ''}`}
                                     disabled={!isHost}
                                     onClick={() => isHost && onSetupChange?.({ hideScores: hide })}
+                                >
+                                    {label}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Listed on the home page or not (visible by default) */}
+                    <div className="lobby-timer-row">
+                        <span className="lobby-timer-label" title="Visible : la salle apparaît sur l'accueil et vos amis la rejoignent en un clic. Invisible : il faut le code.">👁 Salle sur l'accueil</span>
+                        <div className="lobby-timer-options">
+                            {([[true, 'Visible'], [false, 'Invisible']] as const).map(([pub, label]) => (
+                                <button
+                                    key={label}
+                                    className={`lobby-timer-option ${(roomState.isPublic !== false) === pub ? 'active' : ''}`}
+                                    disabled={!isHost}
+                                    onClick={() => isHost && onSetupChange?.({ isPublic: pub })}
                                 >
                                     {label}
                                 </button>
