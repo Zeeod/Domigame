@@ -2154,3 +2154,13 @@
     height: 18px;
     border-width: 2px;
 }
+
+/* Dark coloured banners (Doom, Shelter, Ruins, Shadow, Omen, Zombie, Castle): white text */
+.card-frame .card-banner.dark-banner,
+.card-frame.type-action .card-banner.dark-banner,
+.card-frame .card-banner.dark-banner .card-name,
+.card-frame .card-banner.dark-banner .card-type,
+.card-frame .card-banner.dark-banner .expansion-icon {
+    color: #fff !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85) !important;
+}

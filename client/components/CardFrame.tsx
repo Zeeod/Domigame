@@ -463,6 +463,8 @@ export const CardFrame: React.FC<CardFrameProps> = ({
     // Light banners (Fate, Reserve, Spirit…): dark text
     const coloured = nonActionTypesOf(rawTypes as string[]);
     const isLightBanner = !isNight && coloured.length > 0 && coloured.slice(0, 2).every(t => EXTRA_TYPE_COLORS[t]?.darkText);
+    // Dark colour of its own (Doom, Shelter, Ruins, Shadow…): white text, even on an Action
+    const isDarkBanner = !isNight && !isLightBanner && coloured.slice(0, 2).some(t => EXTRA_TYPE_COLORS[t] && !EXTRA_TYPE_COLORS[t].darkText);
     // Types that colour the banner (Looter, Knight… have no colour: they don't count)
     const nonActionTypes = nonActionTypesOf(rawTypes as string[]);
 
@@ -719,7 +721,7 @@ export const CardFrame: React.FC<CardFrameProps> = ({
             {/* Top Banner OR Corner Badge for Backs */}
             {(!isCardBack && !isEmptyPile) ? (
                 // Standard Card Banner
-                <div className={`card-banner top-banner ${isNight ? 'night-banner' : ''} ${isLightBanner ? 'light-banner' : ''}`} style={{ ...bannerStyle, ...(isLandscape ? { width: 'auto', alignSelf: 'center', borderRadius: '0 0 4px 4px', marginTop: 0 } : {}) }}>
+                <div className={`card-banner top-banner ${isNight ? 'night-banner' : ''} ${isLightBanner ? 'light-banner' : ''} ${isDarkBanner ? 'dark-banner' : ''}`} style={{ ...bannerStyle, ...(isLandscape ? { width: 'auto', alignSelf: 'center', borderRadius: '0 0 4px 4px', marginTop: 0 } : {}) }}>
                     {showCount && count !== undefined && (
                         <div className={`card-count-badge ${isEmpty ? 'empty' : ''}`}>
                             {count}
@@ -828,7 +830,7 @@ export const CardFrame: React.FC<CardFrameProps> = ({
 
             {/* Bottom Banner - Hide for backs and Landscape cards */}
             {!isCardBack && !isEmptyPile && !isLandscape && (
-                <div className={`card-banner bottom-banner ${variant === 'full' && data.set ? 'has-expansion-icon' : ''} ${isNight ? 'night-banner' : ''} ${isLightBanner ? 'light-banner' : ''}`} style={bannerStyle}>
+                <div className={`card-banner bottom-banner ${variant === 'full' && data.set ? 'has-expansion-icon' : ''} ${isNight ? 'night-banner' : ''} ${isLightBanner ? 'light-banner' : ''} ${isDarkBanner ? 'dark-banner' : ''}`} style={bannerStyle}>
                     <span ref={typeRef} className="card-type card-type-fit">
                         {typeBadge}
                     </span>
