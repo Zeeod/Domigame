@@ -1,0 +1,148 @@
+/* Putting cards back on the deck in order */
+.reorder-cards {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 8px 6px;
+    user-select: none;
+}
+
+.reorder-axis {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 640px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.reorder-axis-top {
+    color: #7ee2a8;
+    white-space: nowrap;
+}
+
+.reorder-axis-deep {
+    color: rgba(255, 255, 255, 0.45);
+    white-space: nowrap;
+}
+
+.reorder-axis-line {
+    flex: 1;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, #7ee2a8, rgba(255, 255, 255, 0.12));
+}
+
+.reorder-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 14px 10px 4px;
+    min-height: 232px;
+}
+
+/* The card itself is what moves: no box, no background */
+.reorder-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    cursor: grab;
+    touch-action: none;
+}
+
+.reorder-card:active,
+.reorder-card.is-dragging {
+    cursor: grabbing;
+}
+
+.reorder-card-face {
+    border-radius: 10px;
+    transition: filter 0.15s ease, transform 0.15s ease;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45));
+}
+
+.reorder-card:hover .reorder-card-face {
+    transform: translateY(-4px);
+    filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.55));
+}
+
+.reorder-card.is-dragging .reorder-card-face {
+    filter: drop-shadow(0 22px 28px rgba(0, 0, 0, 0.7)) brightness(1.05);
+}
+
+.reorder-card-foot {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: default;
+}
+
+.reorder-rank {
+    min-width: 72px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.reorder-rank.first {
+    border-color: rgba(126, 226, 168, 0.6);
+    color: #7ee2a8;
+}
+
+.reorder-arrow {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.06);
+    color: #ddd;
+    font-size: 10px;
+    cursor: pointer;
+}
+
+.reorder-arrow:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.16);
+}
+
+.reorder-arrow:disabled {
+    opacity: 0.25;
+    cursor: default;
+}
+
+.reorder-help {
+    font-size: 0.78rem;
+    color: rgba(255, 255, 255, 0.5);
+    text-align: center;
+}
+
+.reorder-confirm {
+    margin-top: 2px;
+}
+
+/* Held card: follows the mouse without delay (no transition), the others slide (layout animation) */
+.reorder-card-face {
+    cursor: grab;
+    touch-action: none;
+}
+
+.reorder-card.is-dragging .reorder-card-face {
+    cursor: grabbing;
+    transition: filter 0.15s ease;
+}
+
+.reorder-card.is-dragging:hover .reorder-card-face {
+    transform: none;
+}

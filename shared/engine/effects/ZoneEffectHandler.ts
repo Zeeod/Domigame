@@ -11,6 +11,17 @@ import { matName, matName as canonicalMat, getMat, addToMat } from '../Mats.js';
 import { discardCards, discardCard } from '../Discard.js';
 import { markPlayed } from '../Play.js';
 
+/** Where a card goes, in French, for the log ("dans sa main", "sur sa pioche"…) */
+function zoneLabelFr(zone: unknown): string {
+    const z = String(zone || '').toLowerCase();
+    const map: Record<string, string> = {
+        hand: 'dans sa main', deck: 'sur sa pioche', discard: 'dans sa défausse', discardpile: 'dans sa défausse',
+        trash: 'au rebut', playarea: 'en jeu', play: 'en jeu', aside: 'de côté', setaside: 'de côté', exile: 'en exil',
+        tavern: 'sur son plateau Taverne', island: 'sur son plateau Île', nativevillage: 'sur son plateau Village indigène',
+    };
+    return map[z.replace(/[^a-z]/g, '')] || 'ailleurs';
+}
+
 export class ZoneEffectHandler {
 
     // Core Zone Operations
@@ -257,7 +268,7 @@ export class ZoneEffectHandler {
         });
 
         if (movedNames.length > 0) {
-            Logger.log(state, `${player.name} déplace ${movedNames.length} carte${(movedNames.length) > 1 ? 's' : ''} vers ${destZone}.`, player.id);
+            Logger.log(state, `${player.name} met ${movedNames.length} carte${(movedNames.length) > 1 ? 's' : ''} ${zoneLabelFr(destZone)}.`, player.id);
         }
 
         return { state, needsChoice: false };
@@ -351,7 +362,7 @@ export class ZoneEffectHandler {
         if (card) {
             EffectUtils.addCardToZone(player, card, destination, state);
             const def = CardRegistry.get(card.id);
-            Logger.log(state, `${player.name} déplace ${def?.name || card.id} vers ${destination}.`, player.id);
+            Logger.log(state, `${player.name} met ${def?.name || card.id} ${zoneLabelFr(destination)}.`, player.id);
         }
 
         return { state, needsChoice: false };

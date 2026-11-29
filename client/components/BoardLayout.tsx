@@ -10,6 +10,7 @@ import { PromptType } from '../../shared/engine/prompts/Prompt';
 import { ActionBar } from './ActionBar';
 import { PersonaTooltip, personaFor } from './PersonaTooltip';
 import { setGameCatalog } from '../utils/gameCatalog';
+import { WayPicker } from './WayPicker';
 import { SelectionTray } from './SelectionTray';
 import { UniversalOverlay } from './UniversalOverlay';
 import { DraggableWindow } from './DraggableWindow';
@@ -147,7 +148,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
     type ActiveOverlay = { type: 'TRASH' } | { type: 'DURATION'; playerId: string } | { type: 'SET_ASIDE' };
     const [activeOverlay, setActiveOverlay] = useState<ActiveOverlay | null>(null);
     // Menagerie: an Action card clicked while Ways are in the game — play it normally or as a Way?
-    const [wayPrompt, setWayPrompt] = useState<{ instanceId: string; cardId: string } | null>(null);
+    const [wayPrompt, setWayPrompt] = useState<{ instanceId: string; cardId: string; anchor?: DOMRect | null } | null>(null);
 
     // --- SELECTION REFACTOR (PHASE 4) ---
     // We now use server-side persistence via PlayerState.currentSelection
@@ -1448,7 +1449,8 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                                                 const ways = (pub.landscapes || []).filter(id => CardRegistry.get(id)?.types.includes('WAY' as any));
                                                 if (ways.length && pub.phase === 'ACTION' && CardRegistry.get(group.id)?.types.includes('ACTION')) {
                                                     pendingPlayIdsRef.current.delete(targetInstance.instanceId);
-                                                    setWayPrompt({ instanceId: targetInstance.instanceId, cardId: group.id });
+                                                    const el = document.querySelector(`.zone-14-hand [data-card-id="${group.id}"]`) as HTMLElement | null;
+                                                    setWayPrompt({ instanceId: targetInstance.instanceId, cardId: group.id, anchor: el?.getBoundingClientRect() ?? null });
                                                 } else {
                                                     onPlayCard(targetInstance.instanceId);
                                                 }
@@ -1562,24 +1564,15 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                 }
             </div >
 
-            {/* Menagerie — play an Action card normally, or as one of the Ways in the game */}
+            {/* Menagerie — play an Action card normally, or as one of the Ways: a bubble above the card */}
             {wayPrompt && (
-                <div className="way-prompt-backdrop" onClick={() => setWayPrompt(null)}>
-                    <div className="way-prompt" onClick={e => e.stopPropagation()}>
-                        <div className="way-prompt-title">Jouer {CardRegistry.get(wayPrompt.cardId)?.name ?? wayPrompt.cardId}…</div>
-                        <button className="confirm-btn-medieval" onClick={() => { onPlayCard(wayPrompt.instanceId); setWayPrompt(null); }}>
-                            Normalement
-                        </button>
-                        {(pub.landscapes || []).filter(id => CardRegistry.get(id)?.types.includes('WAY' as any)).map(wayId => (
-                            <button key={wayId} className="confirm-btn-medieval way-option"
-                                onClick={() => { onPlayCard(wayPrompt.instanceId, wayId); setWayPrompt(null); }}>
-                                En tant que {CardRegistry.get(wayId)?.name ?? wayId}
-                                <span className="way-option-text">{CardRegistry.get(wayId)?.description}</span>
-                            </button>
-                        ))}
-                        <button className="way-prompt-cancel" onClick={() => setWayPrompt(null)}>Annuler</button>
-                    </div>
-                </div>
+                <WayPicker
+                    cardId={wayPrompt.cardId}
+                    ways={(pub.landscapes || []).filter(id => CardRegistry.get(id)?.types.includes('WAY' as any))}
+                    anchor={(wayPrompt as any).anchor ?? null}
+                    onPlay={(wayId) => { onPlayCard(wayPrompt.instanceId, wayId); setWayPrompt(null); }}
+                    onCancel={() => setWayPrompt(null)}
+                />
             )}
 
             {/* Right Column */}

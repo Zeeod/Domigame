@@ -1,0 +1,125 @@
+/* Menagerie Ways: a bubble above the clicked card */
+.way-picker-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 3000;
+    background: rgba(0, 0, 0, 0.18);
+}
+
+.way-picker {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 11px 11px 10px;
+    border-radius: 14px;
+    background: linear-gradient(170deg, rgba(36, 32, 26, 0.98), rgba(18, 17, 15, 0.98));
+    border: 1px solid rgba(224, 184, 79, 0.4);
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65);
+    color: #eee;
+}
+
+/* Little arrow pointing at the card */
+.way-picker::after {
+    content: '';
+    position: absolute;
+    bottom: -7px;
+    left: var(--arrow-x);
+    width: 12px;
+    height: 12px;
+    transform: translateX(-50%) rotate(45deg);
+    background: rgb(20, 19, 16);
+    border-right: 1px solid rgba(224, 184, 79, 0.4);
+    border-bottom: 1px solid rgba(224, 184, 79, 0.4);
+}
+
+.way-picker-title {
+    font-size: 0.8rem;
+    color: rgba(255, 236, 190, 0.75);
+    text-align: center;
+}
+
+.way-picker-title strong {
+    color: #f3d27a;
+}
+
+.way-picker-normal {
+    padding: 9px 10px;
+    border: none;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #f1c84f, #c99524);
+    color: #1d160a;
+    font-weight: 800;
+    font-size: 0.92rem;
+    cursor: pointer;
+}
+
+.way-picker-normal:hover {
+    filter: brightness(1.08);
+}
+
+.way-picker-sep {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.7rem;
+    color: rgba(255, 255, 255, 0.45);
+}
+
+.way-picker-sep::before,
+.way-picker-sep::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.way-picker-way {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 6px 8px 6px 6px;
+    border-radius: 9px;
+    border: 1px solid rgba(231, 196, 64, 0.35);
+    background: rgba(231, 196, 64, 0.08);
+    color: #eee;
+    text-align: left;
+    cursor: pointer;
+}
+
+.way-picker-way:hover {
+    background: rgba(231, 196, 64, 0.18);
+    border-color: rgba(231, 196, 64, 0.7);
+}
+
+.way-picker-thumb {
+    flex-shrink: 0;
+    width: 46px;
+    height: 32px;
+    border-radius: 6px;
+    background-size: cover;
+    background-position: center;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.way-picker-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.way-picker-name {
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: #f3d27a;
+}
+
+.way-picker-desc {
+    font-size: 0.74rem;
+    line-height: 1.3;
+    color: rgba(255, 255, 255, 0.75);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}

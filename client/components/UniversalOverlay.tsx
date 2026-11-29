@@ -4,6 +4,7 @@ import { CardInstance } from '../../shared/engine/CardInstance';
 import { CardRegistry } from '../../shared/cards';
 import { AnimatedCard } from './AnimatedCard';
 import { CardFrame } from './CardFrame';
+import { ReorderCards } from './ReorderCards';
 import { CardType } from '../../shared/types/CardDefinition';
 import './UniversalOverlay.css';
 
@@ -223,6 +224,11 @@ export const UniversalOverlay: React.FC<UniversalOverlayProps> = ({
                             ))}
                         </div>
                     </div>
+                ) : mode === 'REORDER' ? (
+                    <ReorderCards
+                        cards={[...cards].reverse().map((c: any) => ({ id: c.id, instanceId: c.instanceId }))}
+                        onConfirm={(topFirst) => onConfirmOrder?.(topFirst)}
+                    />
                 ) : (
                     <div className="reorder-layout">
                         <div className="direction-indicators">
@@ -257,7 +263,7 @@ export const UniversalOverlay: React.FC<UniversalOverlayProps> = ({
                 )}
             </div>
 
-            {(mode === 'REORDER' || mode === 'INSERT' || mode === 'REVEAL') && (
+            {(mode === 'INSERT' || mode === 'REVEAL') && (
                 <div className="overlay-footer">
                     {mode === 'REVEAL' && onAcknowledge ? (
                         <button className="confirm-btn-medieval" onClick={onAcknowledge}>
@@ -267,16 +273,11 @@ export const UniversalOverlay: React.FC<UniversalOverlayProps> = ({
                         <button
                             className="confirm-btn-medieval"
                             onClick={() => {
-                                if (mode === 'REORDER') {
-                                    const finalOrder = [...orderedItems].reverse().map(c => c.instanceId);
-                                    onConfirmOrder?.(finalOrder);
-                                } else {
-                                    const targetIdx = orderedItems.findIndex(i => i.isTarget);
-                                    onConfirmInsert?.(targetIdx);
-                                }
+                                const targetIdx = orderedItems.findIndex(i => i.isTarget);
+                                onConfirmInsert?.(targetIdx);
                             }}
                         >
-                            Valider {mode === 'INSERT' ? 'la Position' : "l'Ordre"}
+                            Valider la position
                         </button>
                     )}
                 </div>
