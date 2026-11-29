@@ -139,7 +139,8 @@ export class StateSerializerV2 {
                 }] : []),
             ].filter(p => !!state.supply[p.cardId]),
             landscapeState: JSON.parse(JSON.stringify(state.landscapeState || {})), // Deep copy to be safe
-            players: state.players.map(p => this.serializePublicPlayer(p, forPlayerId)),
+            players: state.players.map(p => this.serializePublicPlayer(p, forPlayerId, !!state.hideScores && !state.isGameOver)),
+            hideScores: !!state.hideScores && !state.isGameOver,
 
             pendingDecision: state.pendingDecision ? (() => {
                 const decision = state.pendingDecision;
@@ -434,7 +435,7 @@ export class StateSerializerV2 {
     /**
      * Serialize a single player's public data
      */
-    private static serializePublicPlayer(player: PlayerState, viewerId?: string): PublicPlayerState {
+    private static serializePublicPlayer(player: PlayerState, viewerId?: string, hiddenScores = false): PublicPlayerState {
         const topDiscard = player.discardPile.length > 0
             ? this.serializeCard(player.discardPile[player.discardPile.length - 1])
             : undefined;
@@ -469,7 +470,8 @@ export class StateSerializerV2 {
             boughtThisTurn: (player.cardsBoughtThisTurn || 0) + ((player as any).eventsThisTurn?.length || 0),
             vpTokens: player.vpTokens || 0,
             costReduction: player.costReduction || 0,
-            score: player.score,
+            // Hidden until the end when the host chose so (not sent at all: nothing to find in the browser)
+            score: (hiddenScores ? null : player.score) as any,
             turnNumber: player.turnNumber,
             currentSelection: player.currentSelection || [],
             // Guilds

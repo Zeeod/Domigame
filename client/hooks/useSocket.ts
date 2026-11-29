@@ -37,6 +37,7 @@ export interface RoomState {
     enabledExpansions?: string[];
     landscapeInstructions?: string[];
     turnTimeoutMs?: number;
+    hideScores?: boolean;
     bannedCards?: string[];
     setupOverrides?: any;
     activeRewindRequest?: {
@@ -108,6 +109,7 @@ export interface UseSocketReturn {
         enabledExpansions?: string[],
         landscapeInstructions?: string[],
         turnTimeoutMs?: number,
+        hideScores?: boolean,
         bannedCards?: string[],
         setupOverrides?: any
     }) => void;
@@ -390,6 +392,7 @@ export function useSocket(serverUrl: string = DEFAULT_SERVER_URL): UseSocketRetu
         enabledExpansions?: string[],
         landscapeInstructions?: string[],
         turnTimeoutMs?: number,
+        hideScores?: boolean,
         bannedCards?: string[],
         setupOverrides?: any
     }) => {

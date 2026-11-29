@@ -89,6 +89,8 @@ export interface RoomConfig {
     enabledExpansions?: string[];
     landscapeInstructions?: string[];
     turnTimeoutMs?: number; // 0 for disabled
+    /** Scores hidden until the end of the game (suspense) */
+    hideScores?: boolean;
     /** Cards and landscapes never drawn at random (host's choice) */
     bannedCards?: string[];
     /** Setup fixed by a recommended Kingdom; used only if the game starts with exactly these cards */
@@ -956,6 +958,7 @@ export class GameRoomV2 {
 
         this.isStarted = true;
         this.gameState = this.createInitialGameState();
+        if (this.config.hideScores) this.gameState = produce(this.gameState, d => { d.hideScores = true; });
 
         // Calculate initial scores (Estates) using produce to avoid mutating frozen state
         const initialScores = VictoryChecker.getCurrentScores(this.gameState);
@@ -1653,7 +1656,8 @@ export class GameRoomV2 {
         landscapeInstructions?: string[],
         turnTimeoutMs?: number,
         bannedCards?: string[],
-        setupOverrides?: SetupOverrides | null
+        setupOverrides?: SetupOverrides | null,
+        hideScores?: boolean
     }): void {
         const player = this.getPlayerBySocket(socketId);
         if (!player || !player.isHost) return;
@@ -1672,6 +1676,7 @@ export class GameRoomV2 {
             const o = options.setupOverrides;
             this.config.setupOverrides = o && Array.isArray(o.forCards) ? o : null;
         }
+        if (typeof options.hideScores === "boolean") this.config.hideScores = options.hideScores;
         if (typeof options.turnTimeoutMs === "number" && Number.isFinite(options.turnTimeoutMs)) {
             // 0 = no timer; otherwise between 30 s and 10 min
             const ms = Math.round(options.turnTimeoutMs);
@@ -1710,6 +1715,7 @@ export class GameRoomV2 {
                 enabledExpansions: this.config.enabledExpansions,
                 landscapeInstructions: this.config.landscapeInstructions,
                 turnTimeoutMs: this.config.turnTimeoutMs || 0,
+                hideScores: !!this.config.hideScores,
                 bannedCards: this.config.bannedCards || [],
                 setupOverrides: this.config.setupOverrides || null,
                 activeRewindRequest: this.activeRewindRequest ? {

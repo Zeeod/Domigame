@@ -149,6 +149,8 @@ export interface PublicGameState {
         deck?: { cardId: string; count: number }[];
         stats?: { bought: number; favorite?: { cardId: string; count: number }; actions: number; attacks: number; bestTurnVp: number };
     }[];
+    /** Scores hidden until the end of the game (room option): players[].score is null */
+    hideScores?: boolean;
     /** Everyone's score after each turn (sent at the end of the game) */
     scoreHistory?: Record<string, number>[];
 

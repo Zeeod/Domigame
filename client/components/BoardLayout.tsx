@@ -698,7 +698,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                                         {p.name}
                                     </span>
                                 </PersonaTooltip>
-                                <span className="opponent-vp-score">{p.score} VP</span>
+                                {(pub as any).hideScores ? <span className="opponent-vp-score hidden-score" title="Scores cachés jusqu'à la fin de la partie">? PV</span> : <span className="opponent-vp-score">{p.score} PV</span>}
                             </div>
                         );
                     })}
@@ -720,7 +720,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                     <div className="opponent-score-item my-profile-item">
                         <div className="profile-main-info" onClick={() => setIsDeckStatsVisible(!isDeckStatsVisible)} style={{ cursor: 'pointer' }}>
                             <span style={{ color: myPlayer?.color }}>{myPlayer?.name}</span>
-                            <span className="opponent-vp-score">{myPlayer?.score} VP</span>
+                            {(pub as any).hideScores ? <span className="opponent-vp-score hidden-score" title="Scores cachés jusqu'à la fin de la partie">? PV</span> : <span className="opponent-vp-score">{myPlayer?.score} PV</span>}
                             <span className="stats-toggle-icon">{isDeckStatsVisible ? '📊' : '📈'}</span>
                         </div>
                     </div>

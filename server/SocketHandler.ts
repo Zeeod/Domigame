@@ -141,6 +141,7 @@ export function setupSocketHandlers(io: Server): void {
             enabledExpansions?: string[],
             landscapeInstructions?: string[],
             turnTimeoutMs?: number,
+            hideScores?: boolean,
             bannedCards?: string[],
             setupOverrides?: any
         }) => {

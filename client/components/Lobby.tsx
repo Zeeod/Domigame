@@ -25,6 +25,7 @@ interface LobbyProps {
         enabledExpansions?: string[],
         landscapeInstructions?: string[],
         turnTimeoutMs?: number,
+        hideScores?: boolean,
         bannedCards?: string[],
         setupOverrides?: any
     }) => void;
@@ -235,6 +236,23 @@ export const Lobby: React.FC<LobbyProps> = ({
                                     onClick={() => isHost && onSetupChange?.({ turnTimeoutMs: opt.ms })}
                                 >
                                     {opt.label}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Scores visible during the game, or hidden until the end (suspense) */}
+                    <div className="lobby-timer-row">
+                        <span className="lobby-timer-label" title="Cachés : personne ne voit les points avant la fin de la partie">🏆 Scores pendant la partie</span>
+                        <div className="lobby-timer-options">
+                            {([[false, 'Visibles'], [true, 'Cachés']] as const).map(([hide, label]) => (
+                                <button
+                                    key={label}
+                                    className={`lobby-timer-option ${!!roomState.hideScores === hide ? 'active' : ''}`}
+                                    disabled={!isHost}
+                                    onClick={() => isHost && onSetupChange?.({ hideScores: hide })}
+                                >
+                                    {label}
                                 </button>
                             ))}
                         </div>

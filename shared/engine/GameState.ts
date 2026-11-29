@@ -254,6 +254,8 @@ export interface GameState {
         /** A few figures on how the player played (from the log) */
         stats?: GameStats;
     }[];
+    /** Scores hidden from the players until the end of the game (room option) */
+    hideScores?: boolean;
     /** Everyone's score after each turn (for the chart at the end of the game) */
     scoreHistory?: Record<string, number>[];
     rng: {
