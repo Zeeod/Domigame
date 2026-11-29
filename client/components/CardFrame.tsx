@@ -26,6 +26,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useCardInspect } from '../context/CardInspectContext';
 import { useSound } from '../hooks/useSound';
+import { cardImageUrl, versionedImage } from '../utils/cardImage';
 import { CardRegistry } from '../../shared/cards/index';
 import { getCardExpansion } from '../../shared/cards/expansions';
 import './CardFrame.css';
@@ -371,7 +372,7 @@ export const CardFrame: React.FC<CardFrameProps> = ({
     const isProphecy = data.type === 'prophecy';
 
     // Dynamic Banner Color Logic for Multi-Type Cards
-    const supportedStyles = ['treasure', 'victory', 'action', 'attack', 'reaction', 'curse', 'duration', 'event', 'project', 'landmark', 'way', 'trait', 'prophecy'];
+    const supportedStyles = ['treasure', 'victory', 'action', 'attack', 'reaction', 'curse', 'duration', 'night', 'event', 'project', 'landmark', 'way', 'trait', 'prophecy'];
     const getStyleType = (t: string) => supportedStyles.includes(t) ? t : 'action';
 
     const BANNER_COLORS: Record<string, string> = {
@@ -382,6 +383,7 @@ export const CardFrame: React.FC<CardFrameProps> = ({
         reaction: '#1565c0',
         curse: '#6a1b9a',
         duration: '#e67e22',
+        night: '#15151b',
         event: '#95a5a6',    // Grey/Silver for events
         project: '#e74c3c',  // Reddish (or pink) for projects
         landmark: '#2ecc71', // Greenish for landmarks
@@ -391,6 +393,8 @@ export const CardFrame: React.FC<CardFrameProps> = ({
     };
 
     const rawTypes = data.types || [data.type]; // lowercase
+    // Night cards: black banners, white text (easy to tell from plain Actions)
+    const isNight = rawTypes.includes('night' as any);
     const nonActionTypes = rawTypes.filter(t => t !== 'action');
 
     // Determine Banner Style
@@ -434,7 +438,7 @@ export const CardFrame: React.FC<CardFrameProps> = ({
         }
     }, [imageError, extension]);
 
-    const imagePath = (data as any).image || `card-images/${cardId}.${extension}`;
+    const imagePath = (data as any).image && extension === 'jpg' ? versionedImage((data as any).image) : cardImageUrl(cardId, extension as any);
 
     // Fix: Clear hover state if this component unmounts while being hovered
     useEffect(() => {
@@ -533,6 +537,26 @@ export const CardFrame: React.FC<CardFrameProps> = ({
         (document as any).fonts?.ready?.then(fit);
     }, [typeBadge, variant, typeBaseSize, showCost]);
 
+    // Card text: shrinks until it fits in its box (never under the picture, never cut)
+    const descRef = useRef<HTMLDivElement>(null);
+    useLayoutEffect(() => {
+        const box = descRef.current;
+        const inner = box?.firstElementChild as HTMLElement | null;
+        if (!box || !inner) return;
+        const fit = () => {
+            box.style.fontSize = fitText ? getFitFontSize(children?.toString() || data.text || '') : '';
+            let size = parseFloat(getComputedStyle(box).fontSize) || 9.5;
+            const room = box.clientHeight - 2;
+            if (room <= 0) return;
+            while (inner.offsetHeight > room && size > 5.5) {
+                size -= 0.25;
+                box.style.fontSize = `${size}px`;
+            }
+        };
+        fit();
+        (document as any).fonts?.ready?.then(fit);
+    }, [cardId, variant, fitText, data.text, children]);
+
     const selectionClass = selected ? (selectionVariant === 'red' ? 'selected-red' : 'selected') : '';
 
     // Check if it's a card back (Deck or generic back)
@@ -546,6 +570,61 @@ export const CardFrame: React.FC<CardFrameProps> = ({
         whileTap: { scale: 0.95 },
         transition: { type: 'spring', stiffness: 400, damping: 25 }
     } : {};
+
+    // Landscapes (Events, Landmarks, Projects, Ways, Traits, Prophecies): a horizontal card of their own.
+    // Dark band on top (cost, name), the picture, then what the card does.
+    if (isLandscape && !isCardBack) {
+        const costValue = costOverride !== undefined ? costOverride : data.cost;
+        const debt = (data as any).debtCost || 0;
+        const size = variant === 'full' ? 'lg' : 'md';
+        return (
+            <motion.div
+                className={`card-frame ls-card ${variant} ls-${data.type} ${selectionClass} ${isSelectable ? 'selectable' : ''} ${disabled ? 'disabled' : ''} ${dimmed ? 'card-dimmed' : ''} ${isProphecy && tokens?.['sun'] === 0 ? 'prophecy-fulfilled' : ''}`}
+                data-card-id={cardId}
+                title={tooltip}
+                onClick={handleClick}
+                onMouseEnter={handleMouseEnter}
+                onMouseMove={handleMouseMove}
+                onMouseLeave={handleMouseLeave}
+                onContextMenu={handleContextMenu}
+                onHoverStart={handleHoverStart}
+                {...motionProps}
+            >
+                <div className="ls-art">
+                    {!imageError ? (
+                        <img draggable={false} src={imagePath} alt={data.name} onError={() => setImageError(true)} />
+                    ) : (
+                        <div className="ls-art-placeholder">📜</div>
+                    )}
+                    {isProphecy && tokens && (tokens['sun'] ?? 0) > 0 && (
+                        <div className="ls-sun"><SunSymbol value={tokens['sun']} size="lg" /></div>
+                    )}
+                    {!isProphecy && tokens && (tokens['vp'] ?? 0) > 0 && (
+                        <div className="ls-vp" title={`${tokens['vp']} jeton${tokens['vp'] > 1 ? 's' : ''} PV sur cette carte`}>🏅{tokens['vp']}</div>
+                    )}
+                </div>
+                <div className="ls-header">
+                    {showCost && !['landmark', 'trait', 'way', 'prophecy'].includes(data.type) && (
+                        <div className="ls-cost">
+                            {(costValue > 0 || debt === 0) && <Coin value={costValue} size={size} />}
+                            {data.potionCost > 0 && <PotionSymbol size={size} />}
+                            {debt > 0 && <DebtSymbol value={debt} size={size} />}
+                        </div>
+                    )}
+                    <span className="ls-name">{data.name}</span>
+                    <span className="ls-type">{typeBadge}</span>
+                </div>
+                {variant !== 'micro' && data.text && (
+                    <div className={`ls-text ${data.text.length > 190 ? 'very-long' : data.text.length > 120 ? 'long' : ''}`}>{renderDescription(data.text)}</div>
+                )}
+                {(isPurchasable || isSelectable) && (
+                    <div className={`purchasable-badge ls-buy ${isSelectable ? 'selectable-pulse' : ''}`} title={isSelectable ? 'Choisir' : 'Acheter'}>+</div>
+                )}
+                {selected && <div className="selection-indicator">✓</div>}
+                {selectionIndex !== undefined && <div className="card-selection-index">{selectionIndex}</div>}
+            </motion.div>
+        );
+    }
 
     return (
         <motion.div
@@ -563,7 +642,7 @@ export const CardFrame: React.FC<CardFrameProps> = ({
             {/* Top Banner OR Corner Badge for Backs */}
             {(!isCardBack && !isEmptyPile) ? (
                 // Standard Card Banner
-                <div className="card-banner top-banner" style={{ ...bannerStyle, ...(isLandscape ? { width: 'auto', alignSelf: 'center', borderRadius: '0 0 4px 4px', marginTop: 0 } : {}) }}>
+                <div className={`card-banner top-banner ${isNight ? 'night-banner' : ''}`} style={{ ...bannerStyle, ...(isLandscape ? { width: 'auto', alignSelf: 'center', borderRadius: '0 0 4px 4px', marginTop: 0 } : {}) }}>
                     {showCount && count !== undefined && (
                         <div className={`card-count-badge ${isEmpty ? 'empty' : ''}`}>
                             {count}
@@ -662,16 +741,17 @@ export const CardFrame: React.FC<CardFrameProps> = ({
             {/* Description Text (full cards only) - Hide for backs */}
             {showDescription && !isCardBack && !isEmptyPile && (
                 <div
+                    ref={descRef}
                     className={`card-description ${fitText ? 'fit-text' : ''}`}
                     style={fitText ? { fontSize: getFitFontSize(children?.toString() || data.text || '') } : undefined}
                 >
-                    {children ?? renderDescription(data.text || '')}
+                    <div className="card-description-inner">{children ?? renderDescription(data.text || '')}</div>
                 </div>
             )}
 
             {/* Bottom Banner - Hide for backs and Landscape cards */}
             {!isCardBack && !isEmptyPile && !isLandscape && (
-                <div className={`card-banner bottom-banner ${variant === 'full' && data.set ? 'has-expansion-icon' : ''}`} style={bannerStyle}>
+                <div className={`card-banner bottom-banner ${variant === 'full' && data.set ? 'has-expansion-icon' : ''} ${isNight ? 'night-banner' : ''}`} style={bannerStyle}>
                     <span ref={typeRef} className="card-type card-type-fit">
                         {typeBadge}
                     </span>
@@ -726,10 +806,10 @@ export const CardFrame: React.FC<CardFrameProps> = ({
 // Right-click shows the whole card.
 // ============================================================================
 
-const STRIP_STYLES = ['treasure', 'victory', 'action', 'attack', 'reaction', 'curse', 'duration', 'event', 'project', 'landmark', 'way', 'trait', 'prophecy'];
+const STRIP_STYLES = ['treasure', 'victory', 'action', 'attack', 'reaction', 'curse', 'duration', 'night', 'event', 'project', 'landmark', 'way', 'trait', 'prophecy'];
 const STRIP_COLORS: Record<string, string> = {
     treasure: '#daa520', victory: '#2e7d32', action: '#e0e0e0', attack: '#c62828', reaction: '#1565c0',
-    curse: '#6a1b9a', duration: '#e67e22', event: '#95a5a6', project: '#e74c3c', landmark: '#2ecc71',
+    curse: '#6a1b9a', duration: '#e67e22', night: '#15151b', event: '#95a5a6', project: '#e74c3c', landmark: '#2ecc71',
     way: '#f1c40f', trait: '#3498db', prophecy: '#f39c12',
 };
 

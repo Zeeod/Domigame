@@ -77,9 +77,9 @@ export const ShuffleRulesModule: ExpansionModule = {
                     case 'astrologers':
                         return ask(state, player, 'astrologers', `Ordre des astrologues : une carte par Faveur dépensée va sur le dessus (${favors} Faveur${(favors) > 1 ? 's' : ''})`, free(player), favors);
                     case 'fated_top':
-                        return ask(state, player, 'top', `Destiné : quelles cartes ${nameOf(fp!)} placer sur le dessus ?`, free(player).filter(c => c.id === fp), 99);
+                        return ask(state, player, 'top', `Vous mélangez votre pioche. ${nameOf(fp!)} est Destiné : choisissez les exemplaires à placer sur le dessus (vous les piocherez en premier), ou validez sans rien choisir.`, free(player).filter(c => c.id === fp), 99);
                     case 'fated_bottom':
-                        return ask(state, player, 'bottom', `Destiné : quelles cartes ${nameOf(fp!)} placer sous la pioche ?`, free(player).filter(c => c.id === fp), 99);
+                        return ask(state, player, 'bottom', `Vous mélangez votre pioche. ${nameOf(fp!)} est Destiné : choisissez les exemplaires à placer sous la pioche (vous les piocherez en dernier), ou validez sans rien choisir.`, free(player).filter(c => c.id === fp), 99);
                 }
                 return done(state);
             }

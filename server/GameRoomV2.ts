@@ -1529,7 +1529,7 @@ export class GameRoomV2 {
                 return; // otherwise wait for the player
             }
 
-            const delay = Math.random() * 400 + 400;
+            const delay = Math.random() * 400 + 800;
             setTimeout(() => {
                 // Re-check: the decision may be answered, or the player back
                 if (this.gameState?.pendingDecision?.id !== decisionId) return;
@@ -1551,7 +1551,7 @@ export class GameRoomV2 {
         if (!bot && !this.isAutoPiloted(roomPlayer)) return;
 
         const turn = this.gameState.turnNumber;
-        const delay = Math.random() * 400 + 400; // 0.4 - 0.8 seconds
+        const delay = Math.random() * 400 + 1000; // 1 - 1.4 seconds: the others can follow what the bot does
         setTimeout(() => {
             // Re-check game state in case it changed while waiting
             const currentPlayerAfterDelay = this.gameState.players[this.gameState.currentPlayerIndex];

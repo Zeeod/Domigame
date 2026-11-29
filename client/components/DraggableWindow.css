@@ -97,3 +97,45 @@
 .window-resize-handle:hover::after {
     border-color: rgba(255, 255, 255, 0.8);
 }
+/* Window sized by its content (until resized by hand): never taller than the board,
+   only the inner list of cards scrolls when there are really many of them */
+.draggable-window.fit-content {
+    width: max-content;
+    min-width: 380px;
+    height: auto;
+}
+
+.draggable-window.fit-content .window-content {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 14px 16px 12px;
+}
+
+.draggable-window.fit-content .window-content > * {
+    min-height: 0;
+}
+
+.draggable-window .window-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding-right: 10px;
+}
+
+/* What the player is asked, in full, at the top of a choice window */
+.window-instruction {
+    flex-shrink: 0;
+    max-width: 640px;
+    margin: 0 auto 10px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    background: rgba(255, 213, 74, 0.08);
+    border: 1px solid rgba(255, 213, 74, 0.25);
+    color: #f3e6c4;
+    font-size: 0.95rem;
+    line-height: 1.35;
+    text-align: center;
+}

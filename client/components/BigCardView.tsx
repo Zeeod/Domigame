@@ -95,6 +95,9 @@ export const BigCardView: React.FC = () => {
     if (!zoomedCardId) return null;
 
     const cardDef = CardRegistry.get(zoomedCardId);
+    // Landscapes are wide cards (330 px): a smaller zoom keeps them on the screen
+    const isWide = !!cardDef?.types?.some((t: string) => ['EVENT', 'LANDMARK', 'PROJECT', 'WAY', 'TRAIT', 'PROPHECY'].includes(t));
+    const zoom = isWide ? 1.9 : 3.0;
 
     const modal = (
         <div
@@ -119,7 +122,7 @@ export const BigCardView: React.FC = () => {
                 {`
                 @keyframes cardPopIn {
                     from { transform: scale(1.0); opacity: 0; }
-                    to { transform: scale(3.0); opacity: 1; }
+                    to { transform: scale(var(--zoom, 3)); opacity: 1; }
                 }
                 @keyframes relatedPopIn {
                     from { transform: scale(0.4); opacity: 0; }
@@ -278,7 +281,8 @@ export const BigCardView: React.FC = () => {
                     {/* Main Zoomed Card */}
                     <div
                         style={{
-                            transform: 'scale(3.0)',
+                            transform: `scale(${zoom})`,
+                            ['--zoom' as any]: zoom,
                             filter: 'drop-shadow(0 50px 100px rgba(0,0,0,1))',
                             animation: 'cardPopIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.15)',
                         }}

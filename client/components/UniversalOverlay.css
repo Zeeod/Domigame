@@ -235,3 +235,32 @@
     box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
     transition: width 0.05s linear;
 }
+/* In a content-sized window: cards centred and wrapped, one scroll area at most */
+.draggable-window.fit-content .universal-overlay {
+    height: auto;
+    min-height: 0;
+    flex: 0 1 auto;
+    background: transparent;
+}
+
+.draggable-window.fit-content .overlay-content {
+    flex: 0 1 auto;
+    min-height: 0;
+    padding: 4px;
+}
+
+.draggable-window.fit-content .grid-layout {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-content: flex-start;
+    gap: 14px;
+    padding: 8px 6px 10px;
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+}
+
+.draggable-window.fit-content .grid-layout .group-item {
+    flex: 0 0 auto;
+}

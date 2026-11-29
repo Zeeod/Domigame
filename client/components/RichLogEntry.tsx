@@ -2,6 +2,7 @@ import React from 'react';
 import { LogEntry, LogPayload } from '../../shared/types/Log';
 import { CardRegistry } from '../../shared/cards';
 import { useCardInspect } from '../context/CardInspectContext';
+import { cardImageUrl } from '../utils/cardImage';
 
 import { motion } from 'framer-motion';
 
@@ -43,8 +44,8 @@ export const RichLogEntry: React.FC<RichLogEntryProps> = ({ entry, players, isRe
             const card = CardRegistry.get(cardId);
             if (!card) return <span>{cardId}</span>;
 
-            const pngPath = `/card-images/${cardId}.png`;
-            const jpgPath = `/card-images/${cardId}.jpg`;
+            const pngPath = cardImageUrl(cardId, 'png');
+            const jpgPath = cardImageUrl(cardId, 'jpg');
 
             return (
                 <span
@@ -58,7 +59,7 @@ export const RichLogEntry: React.FC<RichLogEntryProps> = ({ entry, players, isRe
                             alt=""
                             onError={(e) => {
                                 const target = e.currentTarget;
-                                if (target.src.endsWith('.jpg')) {
+                                if (target.src.includes('.jpg')) {
                                     target.src = pngPath;
                                 } else {
                                     target.style.display = 'none';

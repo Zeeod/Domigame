@@ -27,6 +27,9 @@ export const DraggableWindow: React.FC<DraggableWindowProps> = ({
 }) => {
     const [position, setPosition] = useState({ x: initialX, y: initialY });
     const [size, setSize] = useState({ width: initialWidth, height: initialHeight });
+    /** Until the player resizes it by hand, the window takes the size of its content */
+    const [manualSize, setManualSize] = useState(false);
+    const [limits, setLimits] = useState({ W: window.innerWidth, H: window.innerHeight });
 
     // Fit and center the window in the space it lives in (the scaled board), whatever the screen size
     const windowRef = useRef<HTMLDivElement>(null);
@@ -35,10 +38,27 @@ export const DraggableWindow: React.FC<DraggableWindowProps> = ({
         const board = windowRef.current?.closest('.board-layout') as HTMLElement | null;
         const W = board?.clientWidth || window.innerWidth, H = board?.clientHeight || window.innerHeight;
         const width = Math.min(initialWidth, W - 16), height = Math.min(initialHeight, H - 16);
+        setLimits({ W, H });
         setSize({ width, height });
         setPosition({ x: Math.max(8, (W - width) / 2), y: Math.min(Math.max(8, initialY), Math.max(8, H - height - 8)) });
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
+
+    // Content-sized window: centred on the board once its real size is known, and again when it grows
+    const dragged = useRef(false);
+    useLayoutEffect(() => {
+        const el = windowRef.current;
+        if (!el || manualSize) return;
+        const place = () => {
+            if (dragged.current) return;
+            const w = el.offsetWidth, h = el.offsetHeight;
+            setPosition({ x: Math.max(8, (limits.W - w) / 2), y: Math.max(8, (limits.H - h) / 2) });
+        };
+        place();
+        const ro = new ResizeObserver(place);
+        ro.observe(el);
+        return () => ro.disconnect();
+    }, [limits, manualSize]);
 
     // Dragging state
     const isDragging = useRef(false);
@@ -55,6 +75,7 @@ export const DraggableWindow: React.FC<DraggableWindowProps> = ({
         if (e.button !== 0) return;
 
         isDragging.current = true;
+        dragged.current = true;
         dragStart.current = { x: e.clientX, y: e.clientY };
         windowStart.current = { ...position };
 
@@ -68,7 +89,11 @@ export const DraggableWindow: React.FC<DraggableWindowProps> = ({
 
         isResizing.current = true;
         resizeStart.current = { x: e.clientX, y: e.clientY };
-        sizeStart.current = { w: size.width, h: size.height };
+        const el = windowRef.current;
+        sizeStart.current = { w: el?.offsetWidth || size.width, h: el?.offsetHeight || size.height };
+        setSize({ width: sizeStart.current.w, height: sizeStart.current.h });
+        setManualSize(true);
+        dragged.current = true;
 
         document.addEventListener('mousemove', handleMouseMove);
         document.addEventListener('mouseup', handleMouseUp);
@@ -116,12 +141,17 @@ export const DraggableWindow: React.FC<DraggableWindowProps> = ({
     return (
         <div
             ref={windowRef}
-            className="draggable-window"
-            style={{
+            className={`draggable-window ${manualSize ? '' : 'fit-content'}`}
+            style={manualSize ? {
                 left: position.x,
                 top: position.y,
                 width: size.width,
                 height: size.height
+            } : {
+                left: position.x,
+                top: position.y,
+                maxWidth: Math.min(initialWidth, limits.W - 16),
+                maxHeight: limits.H - 16,
             }}
         >
             <div className="window-header" onMouseDown={handleMouseDownHeader}>

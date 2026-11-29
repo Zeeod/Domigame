@@ -954,3 +954,45 @@
     width: max-content;
 }
 
+
+/* Picking a landscape: horizontal cards, wider columns */
+.picker-results.landscapes {
+    grid-template-columns: repeat(auto-fill, 186px);
+    justify-content: center;
+    gap: 0.7rem;
+}
+
+.picker-results.landscapes .random-choice {
+    width: 186px;
+    height: 124px;
+    aspect-ratio: auto;
+}
+
+/* Special (landscape) slots: same size as the horizontal cards, the card fills its slot,
+   the "+" of an empty slot stays centred and does not move on hover */
+.landscape-list.redesign {
+    grid-template-columns: repeat(2, 186px);
+    grid-auto-rows: 124px;
+}
+
+.landscape-slot-container,
+.landscape-slot {
+    width: 186px;
+    height: 124px;
+}
+
+.landscape-slot-container > .card-slot,
+.landscape-slot > .card-slot {
+    width: 100%;
+    height: 100%;
+}
+
+.landscape-slot .card-frame.ls-card {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.landscape-slot-container.empty .plus-icon,
+.landscape-slot-container.empty:hover .plus-icon {
+    transform: none;
+}

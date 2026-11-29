@@ -120,7 +120,9 @@ export const UniversalOverlay: React.FC<UniversalOverlayProps> = ({
     // GRID Processing
     const groups: { id: string; instances: CardInstance[]; isFiltered: boolean }[] = [];
     if (mode === 'GRID') {
-        cards.forEach(card => {
+        // When the decision lists the cards that can be chosen, only those are shown
+        const shown = candidates && candidates.length ? cards.filter(c => candidates.includes(c.instanceId)) : cards;
+        shown.forEach(card => {
             const def = CardRegistry.get(card.id);
             const isFiltered = !!(candidates && !candidates.includes(card.instanceId)) || !!(filter ? (
                 (filter.maxCost !== undefined && (def?.cost || 0) > filter.maxCost) ||

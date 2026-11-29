@@ -1007,13 +1007,14 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                             if (isZoneSearch && pendingDecision) {
                                 return (
                                     <DraggableWindow
-                                        title={pendingDecision.message}
+                                        title="Votre choix"
                                         initialX={window.innerWidth / 2 - 450}
                                         initialY={100}
-                                        initialWidth={900}
+                                        initialWidth={980}
                                         initialHeight={600}
                                         onClose={() => handleCancelSelection()}
                                     >
+                                        <div className="window-instruction">{pendingDecision.message}</div>
                                         <UniversalOverlay
                                             mode={isReorderMode ? 'REORDER' : 'GRID'}
                                             title={pendingDecision.message}

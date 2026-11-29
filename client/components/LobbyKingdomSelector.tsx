@@ -613,7 +613,7 @@ export const LobbyKingdomSelector: React.FC<LobbyKingdomSelectorProps> = ({
                                 </select>
                             </div>
 
-                            <div className="picker-results">
+                            <div className={`picker-results ${pickerType ? 'landscapes' : ''}`}>
                                 {/* Landscape Random Options (only if picking landscape) */}
                                 {pickerType && (
                                     <div className="picker-random-types-grid">
