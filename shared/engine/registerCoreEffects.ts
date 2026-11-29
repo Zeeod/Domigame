@@ -604,11 +604,9 @@ export function registerCoreEffects(): void {
         if (!owned) return { state, needsChoice: false };
         const cardId = [player.hand, player.playArea, player.discardPile, player.deck, player.aside, player.limbo]
             .flatMap((z: any[]) => z || []).find((c: any) => c.instanceId === id)!.id;
-        const pile = state.supply[cardId] || state.nonSupply?.[cardId];
-        if (!pile) return { state, needsChoice: false };
+        if (!GainEffectHandler.pileIdOf(state, cardId)) return { state, needsChoice: false };
         const card = EffectUtils.removeCardFromPlayer(state, player, id)!;
-        pile.count++;
-        if (Array.isArray(pile.cards) && pile.isMixed) pile.cards.push(card);
+        GainEffectHandler.returnToPile(state, card);
         state.lastReturnedToPile = true;
         Logger.log(state, `${player.name} remet ${CardRegistry.get(cardId)?.name || cardId} sur sa pile.`);
         return { state, needsChoice: false };

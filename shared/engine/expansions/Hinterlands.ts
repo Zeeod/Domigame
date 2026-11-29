@@ -232,9 +232,9 @@ export const HinterlandsModule: ExpansionModule = {
                 const id = ctx?.gainedInstanceId || state.lastGainedCard?.instanceId;
                 const card = id ? findOwned(player, id) : undefined;
                 if (!card) return done(state);
+                if (!GainEffectHandler.pileIdOf(state, card.id)) return done(state); // nowhere to put it back: keep it
                 EffectUtils.removeCardFromPlayer(state, player, card.instanceId);
-                const pile = state.supply[card.id];
-                if (pile) { pile.count++; if (Array.isArray(pile.cards) && pile.cards.length) pile.cards.push(card); }
+                GainEffectHandler.returnToPile(state, card);
                 EffectUtils.log(state, `${player.name} échange ${nameOf(card.id)} contre un Argent.`, player.id);
                 push(state, player.id, { type: 'GAIN_CARD', cardId: 'silver' });
                 return done(state);

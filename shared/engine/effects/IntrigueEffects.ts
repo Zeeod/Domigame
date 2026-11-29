@@ -46,16 +46,24 @@ export function registerIntrigueEffects(): void {
         const p = state.players.find(x => x.id === playerId)!;
         const id = chosenInstanceIds(payload)[0] ?? p.hand[0]?.instanceId;
         const idx = p.hand.findIndex(c => c.instanceId === id);
-        if (idx !== -1) (state as any).masqueradePicks[playerId] = p.hand.splice(idx, 1)[0];
+        // The chosen card waits in the player's limbo (never lost, counted, saved) until everybody has picked
+        if (idx !== -1) {
+            const card = p.hand.splice(idx, 1)[0];
+            p.limbo.push(card);
+            (state as any).masqueradePicks[playerId] = card.instanceId;
+        }
 
         if (index + 1 < order.length) { askPick(state, order, index + 1); return; }
 
         // Everybody has picked: pass to the next player (in the same list) at once
         const picks = (state as any).masqueradePicks;
         order.forEach((fromId: string, i: number) => {
-            const card = picks[fromId];
+            const from = state.players.find(x => x.id === fromId)!;
+            const k = from.limbo.findIndex(c => c.instanceId === picks[fromId]);
+            if (k === -1) return;
+            const card = from.limbo.splice(k, 1)[0];
             const to = state.players.find(x => x.id === order[(i + 1) % order.length])!;
-            if (card) to.hand.push(card);
+            to.hand.push(card);
         });
         delete (state as any).masqueradePicks;
         EffectUtils.log(state, 'Mascarade : chacun passe une carte à son voisin de gauche.');

@@ -11,6 +11,7 @@ import { ActionBar } from './ActionBar';
 import { PersonaTooltip, personaFor } from './PersonaTooltip';
 import { setGameCatalog } from '../utils/gameCatalog';
 import { WayPicker } from './WayPicker';
+import { TurnSummary } from './TurnSummary';
 import { SelectionTray } from './SelectionTray';
 import { UniversalOverlay } from './UniversalOverlay';
 import { DraggableWindow } from './DraggableWindow';
@@ -1221,6 +1222,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                 </div>
 
                 <div className="zone-12-play-area">
+                    <TurnSummary logs={pub.logs as any} players={pub.players as any} myPlayerId={playerId} />
                     {pub.players[pub.currentPlayerIndex] && pub.phase !== 'PREGAME' && (
                         <div className="play-area-owner" style={{ color: pub.players[pub.currentPlayerIndex].color }}>
                             {pub.players[pub.currentPlayerIndex].id === playerId ? 'Vos cartes jouées' : `Cartes jouées par ${pub.players[pub.currentPlayerIndex].name}`}

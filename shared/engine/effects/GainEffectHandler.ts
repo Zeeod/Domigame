@@ -23,6 +23,36 @@ export class GainEffectHandler {
         return createCardInstance(pileId);
     }
 
+    /** The pile (Supply or not) a card goes back to: its own, or the split / mixed pile it belongs to */
+    public static pileIdOf(state: GameState, cardId: string): string | undefined {
+        if (state.supply[cardId]) return cardId;
+        if (state.nonSupply?.[cardId]) return cardId;
+        const piles: [string, any][] = [...Object.entries(state.supply), ...Object.entries(state.nonSupply || {})];
+        const holding = piles.find(([, p]) => Array.isArray(p.cards) && p.cards.some((c: any) => c.id === cardId));
+        if (holding) return holding[0];
+        const byDef = piles.find(([k]) => {
+            const def: any = CardRegistry.get(k);
+            return Array.isArray(def?.mixedPile?.cards) && def.mixedPile.cards.includes(cardId);
+        });
+        if (byDef) return byDef[0];
+        // Ruins: the "ruins" pile holds every Ruins card
+        if ((CardRegistry.get(cardId)?.types || []).includes('RUINS' as any) && state.nonSupply?.['ruins']) return 'ruins';
+        return undefined;
+    }
+
+    /** Puts a card (already taken out of the player's zones) back on top of its pile. False when it has no pile. */
+    public static returnToPile(state: GameState, card: CardInstance): boolean {
+        const pileId = this.pileIdOf(state, card.id);
+        const pile: any = pileId ? (state.supply[pileId] || state.nonSupply?.[pileId]) : undefined;
+        if (!pile) return false;
+        pile.count++;
+        if (Array.isArray(pile.cards)) {
+            pile.cards.push(card);
+            pile.cardId = card.id;
+        }
+        return true;
+    }
+
     /** Supply piles a player may choose with this filter (non-empty, matching). */
     public static supplyChoices(state: GameState, playerId: string, filter: any): string[] {
         return Object.keys(state.supply).filter(id =>

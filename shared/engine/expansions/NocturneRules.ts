@@ -432,10 +432,12 @@ export const NocturneRulesModule: ExpansionModule = {
         {
             type: 'EXCHANGE_FOR',
             handler: (state, player, effect: any) => {
+                const owned = [player.hand, player.deck, player.discardPile, player.playArea, player.limbo, player.aside]
+                    .flatMap(z => z || []).find(c => c.instanceId === effect.instanceId);
+                if (!owned || !GainEffectHandler.pileIdOf(state, owned.id)) return done(state); // nowhere to put it back: keep it
                 const card = EffectUtils.removeCardFromPlayer(state, player, effect.instanceId);
                 if (!card) return done(state);
-                const back = state.supply[card.id] || state.nonSupply?.[card.id];
-                if (back) back.count++;
+                GainEffectHandler.returnToPile(state, card);
                 const n = GainEffectHandler.takeFromPile(state, effect.to);
                 if (n) player.discardPile.push(n);
                 EffectUtils.log(state, `${player.name} échange ${nameOf(card.id)} contre ${nameOf(effect.to)}.`, player.id);
@@ -769,9 +771,9 @@ export const NocturneRulesModule: ExpansionModule = {
                 const idx = player.playArea.findIndex(c => c.instanceId === effect.instanceId);
                 const pile = state.supply[effect.to] || state.nonSupply?.[effect.to];
                 if (idx === -1 || !pile || pile.count <= 0) return done(state);
+                if (!GainEffectHandler.pileIdOf(state, player.playArea[idx].id)) return done(state); // nowhere to put it back: keep it
                 const old = player.playArea.splice(idx, 1)[0];
-                const back = state.supply[old.id] || state.nonSupply?.[old.id];
-                if (back) back.count++;
+                GainEffectHandler.returnToPile(state, old);
                 const n = GainEffectHandler.takeFromPile(state, effect.to);
                 if (n) player.discardPile.push(n);
                 EffectUtils.log(state, `${player.name} échange ${nameOf(old.id)} contre ${nameOf(effect.to)}.`, player.id);

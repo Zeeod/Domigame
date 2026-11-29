@@ -221,11 +221,11 @@ export const AdventuresModule: ExpansionModule = {
             handler: (state, player, effect: any) => {
                 const idx = player.discardPile.findIndex(c => c.instanceId === effect.instanceId);
                 if (idx === -1) return done(state);
+                if (!GainEffectHandler.pileIdOf(state, player.discardPile[idx].id)) return done(state); // nowhere to put it back
                 const newCard = GainEffectHandler.takeFromPile(state, effect.to);
                 if (!newCard) return done(state);
                 const old = player.discardPile.splice(idx, 1)[0];
-                const back = state.supply[old.id] || state.nonSupply?.[old.id];
-                if (back) back.count++;
+                GainEffectHandler.returnToPile(state, old);
                 player.discardPile.push(newCard);
                 EffectUtils.log(state, `${player.name} échange ${nameOf(old.id)} contre ${nameOf(newCard.id)}.`, player.id);
                 return done(state);
