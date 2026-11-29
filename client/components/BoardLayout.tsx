@@ -9,6 +9,7 @@ import { CardRegistry } from '../../shared/cards';
 import { PromptType } from '../../shared/engine/prompts/Prompt';
 import { ActionBar } from './ActionBar';
 import { PersonaTooltip, personaFor } from './PersonaTooltip';
+import { setGameCatalog } from '../utils/gameCatalog';
 import { SelectionTray } from './SelectionTray';
 import { UniversalOverlay } from './UniversalOverlay';
 import { DraggableWindow } from './DraggableWindow';
@@ -396,9 +397,18 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
     const autoForcedChoices = usePreference('autoForcedChoices');
     const animations = usePreference('animations');
     const [showOptions, setShowOptions] = useState(false);
+    /** Grouped reveal (attack) closed by this player */
+    const [dismissedReveal, setDismissedReveal] = useState<string | null>(null);
 
     // Cards and landscapes of this game (the inventory shows the Journey token only when something uses it)
     const gameCardIds = [...Object.keys(pub.supply || {}), ...(pub.landscapes || [])];
+    // For the zoomed card (right-click): where a card that is not a plain pile comes from
+    setGameCatalog({
+        supply: Object.keys(pub.supply || {}),
+        landscapes: pub.landscapes || [],
+        nonSupply: Object.keys((pub as any).nonSupply || {}),
+        traits: Object.fromEntries(Object.entries(pub.supply || {}).filter(([, v]: any) => v?.traits?.length).map(([k, v]: any) => [k, v.traits])),
+    });
     const isMyChoice = pendingDecision && (pendingDecision.playerId === playerId || (controlling && pendingDecision.playerId === pub.possession?.possessedId));
     const isSelectionMode = isMyChoice && (pendingDecision?.type === PromptType.CHOOSE_CARDS || pendingDecision?.type === PromptType.ZONE_SEARCH);
     const isZoneSearch = isMyChoice && (
@@ -663,7 +673,8 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
 
     const isInteractionLocked = isZoneSearch;
     // Hand Lock: Strictly locked if finding cards in Supply (e.g. Workshop)
-    const isHandLocked = pendingDecision?.constraints?.sourceZone === 'supply';
+    // The hand cannot be clicked while choosing in the Supply or among other cards (deck, discard, revealed…)
+    const isHandLocked = String(pendingDecision?.constraints?.sourceZone || '').toLowerCase() === 'supply' || !!isZoneSearch;
 
     const roomPlayer = roomState?.players.find(p => p.id === playerId);
     const isSpectator = roomPlayer?.isSpectator || false;
@@ -853,7 +864,8 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                     <AnimatePresence>
                         {(() => {
                             // 0. SMART OVERLAY (High Priority Universal UI)
-                            const smartProps = pendingDecision ? mapDecisionToOverlayProps(pendingDecision as any, pub as any) : null;
+                            // Only the player who has to decide sees the decision windows
+                            const smartProps = pendingDecision && isMyChoice ? mapDecisionToOverlayProps(pendingDecision as any, pub as any) : null;
                             if (smartProps) {
                                 return (
                                     <DraggableWindow
@@ -1049,7 +1061,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                             // Legacy Sentry blocks removed - now handled by SmartCardOverlay via mapDecisionToOverlayProps
 
 
-                            if (pendingDecision && (pendingDecision.type === PromptType.REORDER || pendingDecision.type === 'REORDER')) {
+                            if (pendingDecision && isMyChoice && (pendingDecision.type === PromptType.REORDER || pendingDecision.type === 'REORDER')) {
                                 // The cards to put in order are listed in the decision itself
                                 const decisionCards: any[] = (pendingDecision as any).cards || pendingDecision.context?.cards || [];
                                 const reorderCards = decisionCards.length > 0 ? decisionCards : inspectorCards.length > 0 ? inspectorCards : (pub.players.find(p => p.id === playerId)?.aside || []);
@@ -1073,7 +1085,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                                 );
                             }
 
-                            if (pendingDecision && pendingDecision.type === PromptType.DECK_INSERTION) {
+                            if (pendingDecision && isMyChoice && pendingDecision.type === PromptType.DECK_INSERTION) {
                                 return (
                                     <DraggableWindow
                                         title={pendingDecision.message}
@@ -1095,7 +1107,38 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                                 );
                             }
 
-                            if (pub.revealedCards) {
+                            // An attack's grouped reveal (one group per player): each viewer closes it for themselves
+                            const revealGroups: any[] | undefined = (pub.revealedCards as any)?.groups;
+                            const revealKey: string | undefined = (pub.revealedCards as any)?.groupKey;
+                            if (pub.revealedCards && revealGroups && revealKey !== dismissedReveal) {
+                                return (
+                                    <DraggableWindow
+                                        title={pub.revealedCards.cause || 'Cartes dévoilées'}
+                                        initialWidth={980}
+                                        initialHeight={600}
+                                        onClose={() => setDismissedReveal(revealKey || null)}
+                                    >
+                                        <div className="reveal-groups">
+                                            {revealGroups.map((g: any) => {
+                                                const pl = pub.players.find(p => p.id === g.playerId);
+                                                return (
+                                                    <div key={g.playerId} className="reveal-group">
+                                                        <div className="reveal-group-name" style={{ color: pl?.color }}>{g.playerId === playerId ? 'Vos cartes' : g.name}</div>
+                                                        <div className="reveal-group-cards">
+                                                            {g.cards.map((c: any) => <CardFrame key={c.instanceId} cardId={c.id} variant="full" showCost={true} />)}
+                                                        </div>
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                        <div className="reveal-groups-footer">
+                                            <button className="confirm-btn-medieval" onClick={() => setDismissedReveal(revealKey || null)}>OK</button>
+                                        </div>
+                                    </DraggableWindow>
+                                );
+                            }
+
+                            if (pub.revealedCards && !revealGroups) {
                                 return (
                                     <DraggableWindow
                                         title={pub.revealedCards.cause || "Révélation"}
@@ -1150,7 +1193,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                     </AnimatePresence>
 
                     {/* Supply Grid - ALWAYS VISIBLE */}
-                    {                        !(pendingDecision?.type === PromptType.REORDER || pendingDecision?.type === 'REORDER' || pendingDecision?.type === PromptType.DECK_INSERTION) && (
+                    {/* The Kingdom stays visible under the floating windows */ (
                             <FitToBox className="kingdom-fit">
                             <div className="kingdom-with-side-supply">
                                 <SupplyGrid
@@ -1166,6 +1209,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                                     selectedDetails={selectedCards.filter(c => c.source === 'SUPPLY').map(c => c.cardId)}
                                     landscapes={pub.landscapes}
                                     landscapeState={pub.landscapeState}
+                                    projectOwners={Object.fromEntries((pub.landscapes || []).map(id => [id, pub.players.filter(pl => (pl.projects || []).includes(id)).map(pl => ({ name: pl.name, color: pl.color }))]))}
                                     setAsideForGame={pub.setAsideForGame}
                                     extraPiles={pub.extraPiles}
                                     pileMarkers={pileMarkers}
@@ -1614,7 +1658,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
             </div >
 
             {/* Fallback for standard interaction prompts that are not handled directly by BoardLayout's Drag/Drop overlays */}
-            {gameState.public.pendingDecision && (
+            {gameState.public.pendingDecision && isMyChoice && (
                 ['YES_NO', 'SELECT_OPTION', 'NAME_CARD', 'SELECT_SUPPLY', 'CONFIRM'].includes(gameState.public.pendingDecision.type as string) ||
                 gameState.public.pendingDecision.context?.specialAction === 'CHOOSE_OPTION'
             ) && (

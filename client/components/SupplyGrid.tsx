@@ -38,6 +38,8 @@ interface SupplyGridProps {
     isSelectable?: (cardId: string) => boolean;
     costReduction?: number;
     landscapes?: string[];
+    /** Project id -> players who bought it (coloured tokens) */
+    projectOwners?: Record<string, { name: string; color: string }[]>;
     landscapeState?: Record<string, any>;
     /** Cards set aside for the whole game (Riverboat), shown with the landscapes */
     setAsideForGame?: { cardId: string; label: string; sourceId?: string }[];
@@ -68,6 +70,7 @@ export const SupplyGrid: React.FC<SupplyGridProps> = ({
     isSelectable: externalIsSelectable,
     costReduction = 0,
     landscapes = [],
+    projectOwners = {},
     landscapeState = {},
     setAsideForGame = [],
     extraPiles = [],
@@ -334,6 +337,7 @@ export const SupplyGrid: React.FC<SupplyGridProps> = ({
                                         variant="mini"
                                         showCost={true}
                                         tokens={landscapeState[landscapeId]?.tokens}
+                                        owners={projectOwners[landscapeId]}
                                         isPurchasable={canBuy && coins >= coinCost}
                                         isSelectable={externalIsSelectable ? externalIsSelectable(landscapeId) : false}
                                         onClick={() => {

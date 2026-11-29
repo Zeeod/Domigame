@@ -781,8 +781,8 @@ export class ActionResolver {
         _choiceId: string,
         payload: ChoosePayload
     ): ActionResult {
-        // Clear reveals when a choice is made
-        state.revealedCards = null;
+        // Clear reveals when a choice is made (not an attack's grouped reveal: the next players are added to it)
+        if (!state.revealedCards?.groups) state.revealedCards = null;
 
         const player = state.players.find(p => p.id === playerId);
         this.logEvent(state, {

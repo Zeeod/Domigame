@@ -303,6 +303,8 @@ export class CleanupEffectHandler {
         }
 
         recordScores(state);
+        // An attack's grouped reveal lasts until the end of the turn
+        if (state.revealedCards?.groups) state.revealedCards = null;
         state.turnNumber++;
 
         // Triggers will be cleared individually as they execute

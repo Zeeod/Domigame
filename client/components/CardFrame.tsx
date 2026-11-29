@@ -40,6 +40,8 @@ export type CardType = 'treasure' | 'victory' | 'action' | 'attack' | 'reaction'
 
 export interface CardFrameProps {
     cardId: string;
+    /** Players who own this landscape (a Project bought): one token of their colour each */
+    owners?: { name: string; color: string }[];
     instanceId?: string; // For tooltips
     variant?: CardVariant;
     count?: number;           // For supply piles
@@ -272,6 +274,33 @@ function getCardData(cardId: string) {
     };
 }
 
+/**
+ * Banner colours of the types that have no colour of their own in the base game (they used to look
+ * like plain Actions). darkText: light colour, dark writing.
+ */
+export const EXTRA_TYPE_COLORS: Record<string, { color: string; light: string; darkText?: boolean }> = {
+    spirit: { color: '#7fb6d9', light: '#c9e6f7', darkText: true },
+    fate: { color: '#e9c84f', light: '#fbf0b8', darkText: true },
+    doom: { color: '#4b2470', light: '#7a4aa3' },
+    reserve: { color: '#c39b5e', light: '#ecd9b0', darkText: true },
+    shelter: { color: '#a8492a', light: '#d27352' },
+    ruins: { color: '#5e4330', light: '#8b6a4f' },
+    traveller: { color: '#8fb08a', light: '#d3e6cf', darkText: true },
+    heirloom: { color: '#cfb27a', light: '#f1e3bf', darkText: true },
+    prize: { color: '#e0a23d', light: '#f7d79a', darkText: true },
+    reward: { color: '#e0a23d', light: '#f7d79a', darkText: true },
+    zombie: { color: '#5f7052', light: '#8fa17f' },
+    liaison: { color: '#e4a96a', light: '#f8dcbb', darkText: true },
+    shadow: { color: '#34305e', light: '#5c578f' },
+    omen: { color: '#2f8f8f', light: '#5cbcbc' },
+    castle: { color: '#77695a', light: '#a59684' },
+};
+
+/** The types that colour a banner (Action gives none) */
+function nonActionTypesOf(types: string[]): string[] {
+    return types.filter(t => t !== 'action' && (EXTRA_TYPE_COLORS[t] || ['treasure', 'victory', 'attack', 'reaction', 'curse', 'duration', 'night'].includes(t)));
+}
+
 function getExpansionIcon(set: string): string {
     const icons: Record<string, string> = {
         base: '🏰',
@@ -395,7 +424,8 @@ export const CardFrame: React.FC<CardFrameProps> = ({
     costOverride,
     tooltip,
     children,
-    selectionIndex
+    selectionIndex,
+    owners
 }) => {
     const { hoveredCardId, setHovered, clearHovered, setZoomed } = useCardInspect();
     const { playSound } = useSound();
@@ -406,7 +436,7 @@ export const CardFrame: React.FC<CardFrameProps> = ({
     const isProphecy = data.type === 'prophecy';
 
     // Dynamic Banner Color Logic for Multi-Type Cards
-    const supportedStyles = ['treasure', 'victory', 'action', 'attack', 'reaction', 'curse', 'duration', 'night', 'event', 'project', 'landmark', 'way', 'trait', 'prophecy'];
+    const supportedStyles = ['treasure', 'victory', 'action', 'attack', 'reaction', 'curse', 'duration', 'night', 'event', 'project', 'landmark', 'way', 'trait', 'prophecy', ...Object.keys(EXTRA_TYPE_COLORS)];
     const getStyleType = (t: string) => supportedStyles.includes(t) ? t : 'action';
 
     const BANNER_COLORS: Record<string, string> = {
@@ -424,12 +454,17 @@ export const CardFrame: React.FC<CardFrameProps> = ({
         way: '#f1c40f',      // Yellow for ways
         trait: '#3498db',    // Blue for traits
         prophecy: '#f39c12', // Orange/Gold for prophecies
+        ...Object.fromEntries(Object.entries(EXTRA_TYPE_COLORS).map(([k, v]) => [k, v.color])),
     };
 
     const rawTypes = data.types || [data.type]; // lowercase
     // Night cards: black banners, white text (easy to tell from plain Actions)
     const isNight = rawTypes.includes('night' as any);
-    const nonActionTypes = rawTypes.filter(t => t !== 'action');
+    // Light banners (Fate, Reserve, Spirit…): dark text
+    const coloured = nonActionTypesOf(rawTypes as string[]);
+    const isLightBanner = !isNight && coloured.length > 0 && coloured.slice(0, 2).every(t => EXTRA_TYPE_COLORS[t]?.darkText);
+    // Types that colour the banner (Looter, Knight… have no colour: they don't count)
+    const nonActionTypes = nonActionTypesOf(rawTypes as string[]);
 
     // Determine Banner Style
     let bannerStyle = {};
@@ -444,7 +479,10 @@ export const CardFrame: React.FC<CardFrameProps> = ({
     } else {
         // Single type (standard gradient)
         const type = nonActionTypes.length > 0 ? nonActionTypes[0] : 'action';
-        bannerStyle = { background: `var(--card-banner-${getStyleType(type)})` };
+        const extra = EXTRA_TYPE_COLORS[type as string];
+        bannerStyle = extra
+            ? { background: `linear-gradient(180deg, ${extra.light} 0%, ${extra.color} 100%)` }
+            : { background: `var(--card-banner-${getStyleType(type)})` };
     }
 
     // List of cards that should be "Full Art" (no text box)
@@ -633,6 +671,11 @@ export const CardFrame: React.FC<CardFrameProps> = ({
                     {isProphecy && tokens && (tokens['sun'] ?? 0) > 0 && (
                         <div className="ls-sun"><SunSymbol value={tokens['sun']} size="lg" /></div>
                     )}
+                    {owners && owners.length > 0 && (
+                        <div className="ls-owners" title={`Acheté par : ${owners.map(o => o.name).join(', ')}`}>
+                            {owners.map((o, i) => <span key={i} className="ls-owner" style={{ background: o.color }} title={o.name} />)}
+                        </div>
+                    )}
                     {!isProphecy && tokens && (tokens['vp'] ?? 0) > 0 && (
                         <div className="ls-vp" title={`${tokens['vp']} jeton${tokens['vp'] > 1 ? 's' : ''} PV sur cette carte`}>🏅{tokens['vp']}</div>
                     )}
@@ -676,7 +719,7 @@ export const CardFrame: React.FC<CardFrameProps> = ({
             {/* Top Banner OR Corner Badge for Backs */}
             {(!isCardBack && !isEmptyPile) ? (
                 // Standard Card Banner
-                <div className={`card-banner top-banner ${isNight ? 'night-banner' : ''}`} style={{ ...bannerStyle, ...(isLandscape ? { width: 'auto', alignSelf: 'center', borderRadius: '0 0 4px 4px', marginTop: 0 } : {}) }}>
+                <div className={`card-banner top-banner ${isNight ? 'night-banner' : ''} ${isLightBanner ? 'light-banner' : ''}`} style={{ ...bannerStyle, ...(isLandscape ? { width: 'auto', alignSelf: 'center', borderRadius: '0 0 4px 4px', marginTop: 0 } : {}) }}>
                     {showCount && count !== undefined && (
                         <div className={`card-count-badge ${isEmpty ? 'empty' : ''}`}>
                             {count}
@@ -785,7 +828,7 @@ export const CardFrame: React.FC<CardFrameProps> = ({
 
             {/* Bottom Banner - Hide for backs and Landscape cards */}
             {!isCardBack && !isEmptyPile && !isLandscape && (
-                <div className={`card-banner bottom-banner ${variant === 'full' && data.set ? 'has-expansion-icon' : ''} ${isNight ? 'night-banner' : ''}`} style={bannerStyle}>
+                <div className={`card-banner bottom-banner ${variant === 'full' && data.set ? 'has-expansion-icon' : ''} ${isNight ? 'night-banner' : ''} ${isLightBanner ? 'light-banner' : ''}`} style={bannerStyle}>
                     <span ref={typeRef} className="card-type card-type-fit">
                         {typeBadge}
                     </span>
@@ -840,11 +883,12 @@ export const CardFrame: React.FC<CardFrameProps> = ({
 // Right-click shows the whole card.
 // ============================================================================
 
-const STRIP_STYLES = ['treasure', 'victory', 'action', 'attack', 'reaction', 'curse', 'duration', 'night', 'event', 'project', 'landmark', 'way', 'trait', 'prophecy'];
+const STRIP_STYLES = ['treasure', 'victory', 'action', 'attack', 'reaction', 'curse', 'duration', 'night', 'event', 'project', 'landmark', 'way', 'trait', 'prophecy', ...Object.keys(EXTRA_TYPE_COLORS)];
 const STRIP_COLORS: Record<string, string> = {
     treasure: '#daa520', victory: '#2e7d32', action: '#e0e0e0', attack: '#c62828', reaction: '#1565c0',
     curse: '#6a1b9a', duration: '#e67e22', night: '#15151b', event: '#95a5a6', project: '#e74c3c', landmark: '#2ecc71',
     way: '#f1c40f', trait: '#3498db', prophecy: '#f39c12',
+    ...Object.fromEntries(Object.entries(EXTRA_TYPE_COLORS).map(([k, v]) => [k, v.color])),
 };
 
 /** Banner colours of a card: its types that have a colour of their own (empty for a plain Action) */

@@ -223,6 +223,11 @@ export interface GameState {
         cause?: string;
         autoHide?: boolean;
         highlightedIds?: string[];
+        /** One group per player who revealed (attacks): the attacker sees all, each player their own */
+        groups?: { playerId: string; name: string; cards: CardInstance[] }[];
+        attackerId?: string;
+        /** Same attack: the next player's cards are added instead of replacing the window */
+        groupKey?: string;
     } | null;
     /** Tracking last card(s) revealed for effects like Courtier */
     lastRevealedCards?: CardInstance[] | null;

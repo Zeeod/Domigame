@@ -313,6 +313,13 @@ export class StateSerializerV2 {
                 raw.forEach((l, i) => {
                     let message = l.message;
 
+                    // Revealed cards: named only for the attacker and the player who revealed them
+                    let privateText: string | undefined;
+                    if (l.privateData?.type === 'REVEAL' && Array.isArray(l.privateData.forPlayerIds) && forPlayerId && l.privateData.forPlayerIds.includes(forPlayerId)) {
+                        message = l.privateData.message || message;
+                        privateText = l.privateData.message;
+                    }
+
                     // Personalize draw logs
                     if (l.privateData?.type === 'DRAW' && l.privateData.forPlayerId === forPlayerId && Array.isArray(l.privateData.cardIds)) {
                         message = this.formatPrivateDrawMessage(l.message, l.privateData.cardIds);
@@ -340,7 +347,7 @@ export class StateSerializerV2 {
                         message,
                         playerId: l.playerId,
                         indent: l.indent,
-                        payload,
+                        payload: privateText ? { ...(payload as any), text: privateText } : payload,
                         sequenceNumber: l.sequenceNumber,
                         isRewindable: !!l.playerId && l.playerId !== 'system' && l.type !== 'TURN_START' && l.type !== 'PHASE_CHANGE'
                     });
@@ -354,6 +361,20 @@ export class StateSerializerV2 {
                 const isVisible = state.revealedCards.visibleTo === 'ALL' || (forPlayerId && state.revealedCards.visibleTo.includes(forPlayerId));
 
                 if (!isVisible) return undefined;
+
+                // Grouped reveal (attack): the attacker sees every group, a player only their own
+                if (state.revealedCards.groups) {
+                    const groups = state.revealedCards.groups.filter(g => forPlayerId === state.revealedCards!.attackerId || g.playerId === forPlayerId);
+                    if (!groups.length) return undefined;
+                    return {
+                        cards: groups.flatMap(g => g.cards).map(c => this.serializeCard(c)),
+                        visibleTo: state.revealedCards.visibleTo,
+                        cause: state.revealedCards.cause,
+                        autoHide: false,
+                        groups: groups.map(g => ({ playerId: g.playerId, name: g.name, cards: g.cards.map(c => this.serializeCard(c)) })),
+                        groupKey: `${state.revealedCards.groupKey}:${groups.length}`,
+                    } as any;
+                }
 
                 return {
                     cards: state.revealedCards.cards.map(c => this.serializeCard(c)),

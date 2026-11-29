@@ -38,8 +38,11 @@ export interface LogEntry {
     indent?: number;   // Serialization only? No, engine too for "Gagné via X"
     privateData?: {
         type: string;
-        forPlayerId: string;
+        forPlayerId?: string;
         cardIds?: string[];
+        /** REVEAL: the players who read the full text (the others read the public message) */
+        forPlayerIds?: string[];
+        message?: string;
     };
     sequenceNumber?: number;
 }

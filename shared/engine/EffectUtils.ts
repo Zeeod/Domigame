@@ -258,6 +258,38 @@ export class EffectUtils {
         state.lastRevealedCards = [...cards];
     }
 
+    /**
+     * An attack makes each other player reveal cards: one group per player, added to the same window.
+     * Seen by the attacker (all groups) and by each player (their own group only), in the window and
+     * in the log; the other players only read that cards were revealed.
+     */
+    public static revealToAttacker(state: GameState, victim: PlayerState, attacker: PlayerState | undefined, cards: CardInstance[], cause: string) {
+        const attackerId = attacker?.id ?? victim.id;
+        const key = `${state.turnNumber}:${attackerId}:${cause}`;
+        const prev = state.revealedCards;
+        const groups = prev && prev.groupKey === key ? [...(prev.groups || [])] : [];
+        groups.push({ playerId: victim.id, name: victim.name, cards: [...cards] });
+        state.revealedCards = {
+            cards: groups.flatMap(g => g.cards),
+            visibleTo: [...new Set([attackerId, ...groups.map(g => g.playerId)])],
+            cause,
+            autoHide: false,
+            groups,
+            attackerId,
+            groupKey: key,
+        };
+        state.lastRevealedCards = [...cards];
+        const names = cards.map(c => CardRegistry.get(c.id)?.name ?? c.id).join(', ');
+        const n = cards.length;
+        Logger.logEvent(state, {
+            actionType: 'TEXT',
+            activePlayerId: victim.id,
+            message: `${victim.name} dévoile ${n} carte${n > 1 ? 's' : ''}.`,
+            payload: { text: `${victim.name} dévoile ${n} carte${n > 1 ? 's' : ''}.` },
+            privateData: { type: 'REVEAL', forPlayerIds: [attackerId, victim.id], message: `${victim.name} dévoile : ${names}.` },
+        });
+    }
+
     public static compare(val1: number, comparator: string, val2: number): boolean {
         switch (comparator) {
             case '<': return val1 < val2;

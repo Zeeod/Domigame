@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import ReactDOM from 'react-dom';
 import { useCardInspect } from '../context/CardInspectContext';
 import { CardFrame } from './CardFrame';
+import { sourcesOf } from '../utils/gameCatalog';
 import { CardRegistry } from '../../shared/cards';
 import { EXPANSION_LABELS, getCardExpansion } from '../../shared/cards/expansions';
 
@@ -98,6 +99,7 @@ export const BigCardView: React.FC = () => {
     // Landscapes are wide cards (330 px): a smaller zoom keeps them on the screen
     const isWide = !!cardDef?.types?.some((t: string) => ['EVENT', 'LANDMARK', 'PROJECT', 'WAY', 'TRAIT', 'PROPHECY'].includes(t));
     const zoom = isWide ? 1.9 : 3.0;
+    const sources = sourcesOf(zoomedCardId);
 
     const modal = (
         <div
@@ -180,6 +182,21 @@ export const BigCardView: React.FC = () => {
                     letter-spacing: 0;
                     color: rgba(255,255,255,0.6);
                     margin-top: 2px;
+                }
+                /* "Vient de": small, at the top right (the related cards use the middle right) */
+                .origin-card-panel.source-panel {
+                    left: auto;
+                    right: 4%;
+                    top: 7%;
+                    transform: none;
+                    gap: 34px;
+                }
+                .source-panel .origin-card-item {
+                    transform: scale(0.85);
+                    transform-origin: top center;
+                }
+                .source-panel .origin-card-item:hover {
+                    transform: scale(0.95);
                 }
                 .origin-card-item {
                     transform: scale(1.3);
@@ -316,6 +333,21 @@ export const BigCardView: React.FC = () => {
                         <div className="origin-card-item">
                             <RelatedCardWrapper cardId={zoomedOrigin.cardId} />
                         </div>
+                    </div>
+                )}
+
+                {/* No explicit origin: the cards of this game that explain why this card is here */}
+                {!zoomedOrigin && sources.length > 0 && (
+                    <div className="origin-card-panel source-panel">
+                        <div className="origin-card-title">
+                            Vient de
+                            <small>{sources[0].label}</small>
+                        </div>
+                        {sources.map(src => (
+                            <div key={src.cardId} className="origin-card-item">
+                                <RelatedCardWrapper cardId={src.cardId} />
+                            </div>
+                        ))}
                     </div>
                 )}
 

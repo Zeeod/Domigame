@@ -478,6 +478,20 @@ export class RulesValidator {
                         }
                     }
 
+                    // The decision lists the cards it offers: nothing else may be chosen (a card from the hand
+                    // must not answer a choice among revealed cards)
+                    {
+                        const ctx: any = state.pendingDecision.context || {};
+                        const offered: string[] | undefined = Array.isArray(ctx.candidates) && ctx.candidates.length
+                            ? ctx.candidates
+                            : (Array.isArray(ctx.cards) && ctx.cards.length && ctx.cards.every((c: any) => c && typeof c.instanceId === 'string')
+                                ? ctx.cards.map((c: any) => c.instanceId) : undefined);
+                        const fromHand = String(state.pendingDecision.constraints?.sourceZone || 'hand').toLowerCase() === 'hand';
+                        if (offered && !fromHand && cardIds.some(id => !offered.includes(id))) {
+                            return { valid: false, error: 'Cette carte ne fait pas partie du choix' };
+                        }
+                    }
+
                     if (cardIds.length < effectiveMin) {
                         return { valid: false, error: `Vous devez sélectionner au moins ${effectiveMin} cartes` };
                     }

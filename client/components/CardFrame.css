@@ -2103,3 +2103,54 @@
 .potion-symbol.potion-svg.inline {
     transform: none;
 }
+
+/* Project bought: a token of each owner's colour, on the picture (visible to everyone) */
+.card-frame.ls-card .ls-owners {
+    position: absolute;
+    right: 6px;
+    top: 26px;
+    display: flex;
+    gap: 4px;
+    z-index: 3;
+    padding: 3px 4px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.55);
+}
+
+.card-frame.ls-card .ls-owner {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.7), inset 0 -2px 3px rgba(0, 0, 0, 0.35);
+}
+
+.card-frame.ls-card.full .ls-owner {
+    width: 20px;
+    height: 20px;
+}
+
+/* Light banners (Fate, Reserve, Spirit, Traveller…): dark writing */
+.card-frame .card-banner.light-banner,
+.card-frame.type-action .card-banner.light-banner {
+    color: #2a2116 !important;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+}
+
+.card-frame .card-banner.light-banner .card-type,
+.card-frame .card-banner.light-banner .card-name {
+    color: #2a2116 !important;
+}
+
+/* Dark coloured banners (Doom, Shelter, Ruins, Shadow…) on a card whose main type is Action:
+   white writing (the Action rule would make it dark) */
+.card-frame.type-action .card-banner:not(.light-banner):not(.night-banner)[style*="linear-gradient(180deg, #"] {
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+.card-frame.ls-card .ls-owner {
+    width: 18px;
+    height: 18px;
+    border-width: 2px;
+}

@@ -214,7 +214,8 @@ export const MenagerieRulesModule: ExpansionModule = {
                 const two: CardInstance[] = [];
                 for (let i = 0; i < 2; i++) { const c = takeTop(state, victim); if (c) two.push(c); }
                 if (!two.length) return done(state);
-                EffectUtils.revealCards(state, two, 'ALL', `${victim.name} dévoile`);
+                const attacker = state.players[state.currentPlayerIndex];
+                EffectUtils.revealToAttacker(state, victim, attacker, two, 'Cardinal : cartes dévoilées');
                 const ok = two.filter(c => { const k = costOf(state, victim, c.id); return k >= 3 && k <= 6; });
                 if (!ok.length) { discardCards(state, victim, two); return done(state); }
                 if (ok.length === 1 || ok[0].id === ok[1].id) {
