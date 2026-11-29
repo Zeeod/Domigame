@@ -39,6 +39,11 @@ app.use('/card-images', express.static(userImagesPath));
 const distPath = path.join(__dirname, '../dist');
 app.use(express.static(distPath));
 
+// A missing card image must not be remembered by a cache (Cloudflare…): the image may be added later
+app.use('/card-images', (_req, res) => {
+    res.set('Cache-Control', 'no-store').status(404).end();
+});
+
 // Health check
 app.get('/health', (_req, res) => res.send('OK'));
 
