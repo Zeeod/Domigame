@@ -43,7 +43,7 @@ export const RecommendedSetsModal: React.FC<RecommendedProps> = ({ readOnly, onC
             if (rulebook && s.rulebook !== rulebook) return false;
             if (!q) return true;
             const ids = [...s.cards, ...(s.landscapes || [])];
-            return norm(s.name).includes(q) || ids.some(id => norm(nameOf(id)).includes(q));
+            return norm(s.name).includes(q) || norm(s.nameEn ?? '').includes(q) || ids.some(id => norm(nameOf(id)).includes(q));
         });
     }, [search, rulebook]);
 
