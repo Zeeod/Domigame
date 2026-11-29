@@ -1336,7 +1336,9 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                                 // Hide confirm button for Supply selection (immediate interaction)
                                 showConfirm={showConfirm && (pendingDecision?.type !== PromptType.CHOOSE_CARDS || !isHandLocked)
                                     // A choice window (ChoiceModal) has its own buttons
-                                    && !(['YES_NO', 'SELECT_OPTION', 'NAME_CARD', 'SELECT_SUPPLY', 'CONFIRM'].includes(pendingDecision?.type as string) || pendingDecision?.context?.specialAction === 'CHOOSE_OPTION')}
+                                    && !(['YES_NO', 'SELECT_OPTION', 'NAME_CARD', 'SELECT_SUPPLY', 'CONFIRM'].includes(pendingDecision?.type as string) || pendingDecision?.context?.specialAction === 'CHOOSE_OPTION')
+                                    // Windows with their own buttons: choosing among other cards, putting cards in order
+                                    && !isZoneSearch && !['REORDER', 'DECK_INSERTION'].includes(String(pendingDecision?.type))}
                                 onEndPhase={onEndPhase}
                                 endPhaseWarning={endPhaseWarning}
                                 onPayDebt={onPayDebt}
