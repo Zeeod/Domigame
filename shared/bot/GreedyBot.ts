@@ -14,6 +14,8 @@ import { BotInterface, registerBot } from './BotInterface.js';
 import { RulesValidator } from '../engine/RulesValidator.js';
 import { CardRegistry } from '../cards/index.js';
 import { PromptType } from '../engine/prompts/Prompt.js';
+import { chooseBuy as strategyBuy, keepValue, worstFirst } from './Strategy.js';
+import { autoPayload } from './AutoDecision.js';
 
 export class GreedyBot implements BotInterface {
     readonly name = 'GreedyBot';
@@ -83,10 +85,18 @@ export class GreedyBot implements BotInterface {
                 }
             }
 
+            // Debt blocks every buy: repay it first
+            if ((player.debt ?? 0) > 0 && (player.coins ?? 0) > 0) {
+                const pay: GameAction = { type: 'PAY_DEBT', amount: Math.min(player.coins, player.debt) } as any;
+                if (RulesValidator.validate(state, playerId, pay).valid) return pay;
+            }
+
             // BUY phase: Buy best affordable card
             if (player.buys > 0) {
-                const cardToBuy = this.chooseBuy(state, player);
-                if (cardToBuy) {
+                // The preferred card may not be buyable (Grand Market with Coppers in play…): try the next ones
+                const candidates = [this.chooseBuy(state, player), this.legacyChooseBuy(state, player), 'gold', 'silver']
+                    .filter((id, i, all): id is string => !!id && all.indexOf(id) === i);
+                for (const cardToBuy of candidates) {
                     const action: GameAction = { type: 'BUY_CARD', cardId: cardToBuy };
                     if (RulesValidator.validate(state, playerId, action).valid) {
                         return action;
@@ -102,6 +112,20 @@ export class GreedyBot implements BotInterface {
     }
 
     resolveChoice(state: GameState, playerId: string): GameAction {
+        // The bot's own answer when it is valid, else the generic automatic answer (any decision type)
+        const own = this.ownChoice(state, playerId);
+        if (RulesValidator.validate(state, playerId, own).valid && own.type === 'CHOOSE') return own;
+        for (const strategy of ['first', 'last'] as const) {
+            const payload = autoPayload(state, strategy);
+            const d = state.pendingDecision;
+            if (!payload || !d) continue;
+            const action: GameAction = { type: 'CHOOSE', choiceId: d.id, payload } as any;
+            if (RulesValidator.validate(state, playerId, action).valid) return action;
+        }
+        return own;
+    }
+
+    private ownChoice(state: GameState, playerId: string): GameAction {
         const choice = state.pendingDecision;
         if (!choice) return { type: 'END_PHASE' };
 
@@ -351,6 +375,10 @@ export class GreedyBot implements BotInterface {
     // ========================================================================
 
     private evaluateCard(cardId: string): number {
+        return keepValue(cardId);
+    }
+
+    private legacyEvaluateCard(cardId: string): number {
         switch (cardId) {
             case 'province': return 8;
             case 'gold': return 6;
@@ -365,7 +393,7 @@ export class GreedyBot implements BotInterface {
 
     // Sorts cards from WORST to BEST
     private sortParams(cards: any[]): any[] {
-        return [...cards].sort((a, b) => this.evaluateCard(a.id) - this.evaluateCard(b.id));
+        return worstFirst(cards);
     }
 
     private genericFallback(state: GameState, player: any, choice: any): GameAction {
@@ -374,8 +402,14 @@ export class GreedyBot implements BotInterface {
         // Handle CHOOSE_CARDS
         if (choice.type === PromptType.CHOOSE_CARDS) {
             // Supply Logic
-            if (choice.constraints?.sourceZone === 'supply') {
-                const maxCost = choice.constraints.filter?.maxCost ?? 99;
+            if (String(choice.constraints?.sourceZone || '').toLowerCase() === 'supply') {
+                const maxCost = choice.constraints.filter?.maxCost ?? choice.constraints?.maxCost ?? (choice.context as any)?.maxCost ?? 99;
+                const filter = choice.constraints.filter || {};
+                const onlyCost = Object.keys(filter).every(k => k === 'maxCost');
+                if (onlyCost && maxCost < 99) {
+                    const pick = strategyBuy(state, player, maxCost);
+                    if (pick) return { type: 'CHOOSE', choiceId: choice.id, payload: { type: 'SUPPLY', cardId: pick } };
+                }
                 for (const cardId of this.buyPriority) {
                     const pile = state.supply[cardId];
                     if (!pile || pile.count <= 0) continue;
@@ -388,10 +422,27 @@ export class GreedyBot implements BotInterface {
 
             // Hand/Discard Logic
             const min = choice.constraints?.min ?? 0;
-            const sorted = this.sortParams(player.hand);
-            // Default: Select first N (worst)
-            const selected = sorted.slice(0, min).map(c => c.instanceId);
-            return { type: 'CHOOSE', choiceId: choice.id, payload: { type: 'CARDS', cardInstanceIds: selected } };
+            const max = choice.constraints?.max ?? min;
+            const listed: any[] = (choice.context as any)?.cards || [];
+            const pool: any[] = listed.length ? listed : player.hand;
+            const sorted = worstFirst(pool, state);
+            const ctx: any = choice.context || {};
+            const verb = String(ctx.action || ctx.specialAction || '').toUpperCase();
+            const msg = String(choice.message || '').toLowerCase();
+            const trashing = verb === 'TRASH' || msg.includes('écart');
+            const discarding = verb.startsWith('DISCARD') || msg.includes('défauss');
+            let selected = sorted.slice(0, min);
+            // A "may" trash / discard: also take the cards the deck is better without
+            if ((trashing || discarding) && max > min) {
+                const treasure = player ? [...player.hand, ...player.deck, ...player.discardPile, ...player.playArea]
+                    .reduce((n: number, c: any) => n + ((CardRegistry.get(c.id) as any)?.treasureValue || 0), 0) : 0;
+                const junk = sorted.filter(c => {
+                    if (c.id === 'copper') return trashing ? treasure >= 9 : false;
+                    return keepValue(c.id, state) < 0;
+                });
+                selected = [...new Set([...selected, ...junk])].slice(0, max);
+            }
+            return { type: 'CHOOSE', choiceId: choice.id, payload: { type: 'CARDS', cardInstanceIds: selected.map(c => c.instanceId) } };
         }
 
         // Handle YES/NO
@@ -451,6 +502,10 @@ export class GreedyBot implements BotInterface {
     }
 
     private chooseBuy(state: GameState, player: any): string | null {
+        return strategyBuy(state, player, player.coins ?? 0);
+    }
+
+    private legacyChooseBuy(state: GameState, player: any): string | null {
         // Calculate Deck Stats (Big Money logic)
         const stats = this.calculateDeckStats(player);
         const deckAvg = stats.totalValue / stats.totalCards;
