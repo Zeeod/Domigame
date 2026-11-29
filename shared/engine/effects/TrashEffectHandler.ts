@@ -134,7 +134,14 @@ export class TrashEffectHandler {
                     id: `trash_${Date.now()}`,
                     playerId: player.id,
                     type: 'CHOOSE_CARDS' as any,
-                    message: effect.message || 'Écartez une carte de votre main.',
+                    message: effect.message || (() => {
+                        const max = effect.max !== undefined ? effect.max : 1;
+                        const where = zoneName === 'hand' ? ' de votre main' : '';
+                        if (max <= 1) return wantedMin === 0 ? `Vous pouvez écarter une carte${where}.` : `Écartez une carte${where}.`;
+                        if (wantedMin === 0) return `Écartez jusqu'à ${max} cartes${where}.`;
+                        if (wantedMin === max) return `Écartez ${max} cartes${where}.`;
+                        return `Écartez de ${wantedMin} à ${max} cartes${where}.`;
+                    })(),
                     constraints: {
                         min: Math.min(wantedMin, candidates.length),
                         max: effect.max !== undefined ? effect.max : 1,

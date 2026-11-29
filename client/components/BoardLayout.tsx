@@ -15,10 +15,10 @@ import { UniversalOverlay } from './UniversalOverlay';
 import { DraggableWindow } from './DraggableWindow';
 import { useSound } from '../hooks/useSound';
 import { ParticleOverlay } from './ParticleOverlay';
+import { AnimationDirector } from '../animations/AnimationDirector';
 import { PlayerDurationZone } from './PlayerDurationZone';
 import { SetAsideZone } from './SetAsideZone';
 import { SideSupplyBar } from './SideSupplyBar';
-import { vfxManager } from '../managers/VFXManager';
 import { usePromptInteraction } from '../hooks/usePromptInteraction';
 import { SmartCardOverlay, mapDecisionToOverlayProps } from './SmartCardOverlay';
 import { KingdomOverviewModal } from './KingdomOverviewModal';
@@ -238,15 +238,12 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
     const prevDeckCountRef = useRef(0);
     const prevPhaseRef = useRef<string>('');
     const prevCoinsRef = useRef(0);
-    const prevActionsRef = useRef(0);
-    const prevBuysRef = useRef(0);
     const deckRef = useRef<HTMLDivElement | null>(null); // Local ref for Deck to get Rect
     const discardRef = useRef<HTMLDivElement | null>(null); // Local ref for Discard
     const hasMountedRef = useRef(false); // Skip animation on initial mount
     const processingDecisionIdRef = useRef<string | null>(null); // Prevent double-submissions for same decision
 
     // Audio Triggers & Game Events
-    const lastLogIdRef = useRef<string | null>(null);
 
     useEffect(() => {
         if (!gameState) return;
@@ -258,65 +255,11 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
         }
         prevPhaseRef.current = gameState.public.phase;
 
-        // 2. Resource Gain Sounds & Particles
+        // 2. Coins sound (the floating "+2 💰" and the other effects: AnimationDirector)
         const myPlayer = gameState.public.players.find(p => p.id === playerId);
         const currentCoins = myPlayer?.coins ?? 0;
-        const currentActions = myPlayer?.actions ?? 0;
-        const currentBuys = myPlayer?.buys ?? 0;
-
-        if (myPlayer) {
-            // Coins
-            if (currentCoins > prevCoinsRef.current) {
-                const diff = currentCoins - prevCoinsRef.current;
-                playSound('coins', 0.15);
-                vfxManager.triggerParticle(window.innerWidth / 2 + 100, window.innerHeight - 200, 'gold', diff);
-            }
-
-            // Actions
-            if (currentActions > prevActionsRef.current) {
-                const diff = currentActions - prevActionsRef.current;
-                // vfxManager type for 'action' not defined? Using generic or VP for now?
-                // Let's stick to simple text if type not exact match, or map to 'vp' (green)/custom color
-                vfxManager.triggerParticle(200, window.innerHeight - 200, 'card', diff, '#fff'); // White for actions
-            }
-
-            // Buys
-            if (currentBuys > prevBuysRef.current) {
-                const diff = currentBuys - prevBuysRef.current;
-                if (gameState.public.phase !== 'START') {
-                    vfxManager.triggerParticle(300, window.innerHeight - 200, 'card', diff, '#ff9f43'); // Orange for buys
-                }
-            }
-        }
-
+        if (myPlayer && currentCoins > prevCoinsRef.current) playSound('coins', 0.15);
         prevCoinsRef.current = currentCoins;
-        prevActionsRef.current = currentActions;
-        prevBuysRef.current = currentBuys;
-
-        // 3. Log-based Sound Triggers
-        if (gameState.public.logs.length > 0) {
-            const lastLog = gameState.public.logs[gameState.public.logs.length - 1];
-            if (lastLog.id !== lastLogIdRef.current) {
-                lastLogIdRef.current = lastLog.id;
-
-                // Simple keyword matching for "Game Juice"
-                const msg = lastLog.message.toLowerCase();
-
-                if (msg.includes('écarte') || msg.includes('trash')) {
-                    playSound('trash', 0.4);
-                }
-
-                if (msg.includes('attack') || msg.includes('attaque')) {
-                    playSound('warning', 0.4);
-                    vfxManager.triggerParticle(window.innerWidth / 2, window.innerHeight / 2, 'attack');
-                }
-
-                if (msg.includes('gagn') && msg.includes('malédiction')) {
-                    playSound('warning', 0.3);
-                    vfxManager.triggerParticle(window.innerWidth / 2, window.innerHeight / 2, 'curse');
-                }
-            }
-        }
 
     }, [gameState.public.phase, gameState.public.currentPlayerIndex, gameState.public.players, gameState.public.logs, playerId, playSound]);
 
@@ -347,7 +290,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                 const targetRect = deckRef.current.getBoundingClientRect();
                 playShuffleAnimation(startRect, targetRect);
                 playSound('shuffle');
-                shuffleDelay = 2000; // Wait for shuffle to finish before drawing
+                shuffleDelay = 550; // Wait for shuffle to finish before drawing
             }
         }
 
@@ -388,7 +331,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                     const isDraw = currentHand.length > prevHand.length;
                     playGainAnimation(c.id, c.instanceId, deckRect, 'hand');
                     if (isDraw) playSound('card_play', 0.3); // Reuse card_play for draw
-                }, shuffleDelay + (i * 100));
+                }, shuffleDelay + (i * 60));
             });
         }
 
@@ -456,6 +399,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
     const pendingDecision = pub.pendingDecision;
     const confirmEndPhase = usePreference('confirmEndPhase');
     const autoForcedChoices = usePreference('autoForcedChoices');
+    const animations = usePreference('animations');
     const [showOptions, setShowOptions] = useState(false);
 
     // Cards and landscapes of this game (the inventory shows the Journey token only when something uses it)
@@ -792,10 +736,10 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
 
                     <div className="profile-piles">
                         {/* Deck (Zone 9) */}
-                        <div className="profile-pile-item" title="Ma Pioche" ref={(el) => { deckRef.current = el; registerTarget('deck', el); }}>
+                        <div className="profile-pile-item" title="Ma Pioche" data-anchor="my-deck" ref={(el) => { deckRef.current = el; registerTarget('deck', el); }}>
                             <CardFrame cardId="Pioche" variant="full" count={myPlayer?.deckCount} showCount={true} />
                         </div>
-                        <div className="profile-pile-item" title="Ma Défausse" ref={(el) => { discardRef.current = el; registerTarget('discard', el); }}>
+                        <div className="profile-pile-item" title="Ma Défausse" data-anchor="my-discard" ref={(el) => { discardRef.current = el; registerTarget('discard', el); }}>
                             {myPlayer?.topDiscard ? (
                                 <CardFrame cardId={myPlayer.topDiscard.id} variant="full" showCost={false} count={myPlayer?.discardCount} showCount={true} />
                             ) : (
@@ -813,7 +757,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                 <div className="center-header">
                     <div className="opponents-hands-header">
                         {pub.players.filter(p => p.id !== playerId).map(p => (
-                            <div key={p.id} className="opponent-game-state" style={{ backgroundColor: `${p.color} 20` }}>
+                            <div key={p.id} data-player-id={p.id} className="opponent-game-state" style={{ backgroundColor: `${p.color} 20` }}>
                                 {/* Deck & Discard to the left */}
                                 <div className="opponent-piles">
                                     <div className="opponent-mini-pile deck" title={`${p.name}: ${p.deckCount} cartes en pioche`}>
@@ -1655,6 +1599,14 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                             <input type="checkbox" checked={!isMuted} onChange={toggleMute} />
                             <span>Sons</span>
                         </label>
+                        <div className="options-row options-anim">
+                            <span>Animations<small>Cartes qui volent, bannière de tour, effets d'attaque…</small></span>
+                            <div className="options-segmented">
+                                {([['full', 'Complètes'], ['reduced', 'Réduites'], ['off', 'Aucune']] as const).map(([v, label]) => (
+                                    <button key={v} className={animations === v ? 'active' : ''} onClick={() => setPreference('animations', v)}>{label}</button>
+                                ))}
+                            </div>
+                        </div>
                         <div className="options-hint">Ces options sont gardées dans ce navigateur.</div>
                     </div>
                 )}
@@ -1676,6 +1628,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                 )}
 
             < ParticleOverlay />
+            <AnimationDirector gameState={gameState} playerId={playerId} />
 
             <KingdomOverviewModal
                 isOpen={showKingdomModal}

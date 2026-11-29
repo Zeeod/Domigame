@@ -9,7 +9,6 @@
 
 import React from 'react';
 import { CardFrame, CardStrip } from './CardFrame';
-import { useGameAnimations } from '../context/GameAnimationsContext';
 import { CardRegistry } from '../../shared/cards/index';
 import './SupplyGrid.css';
 
@@ -74,7 +73,6 @@ export const SupplyGrid: React.FC<SupplyGridProps> = ({
     extraPiles = [],
     pileMarkers = {}
 }) => {
-    const { playGainAnimation: onAnimationTrigger } = useGameAnimations();
     // Organize supply by type
 
     const treasures: string[] = [];
@@ -218,9 +216,6 @@ export const SupplyGrid: React.FC<SupplyGridProps> = ({
                 selected={isSelected}
                 dimmed={(isSupplySelectionMode && !canSelect) || pile.count === 0}
                 onClick={(e) => {
-                    if (canSelect || (buyable && !isSupplySelectionMode)) {
-                        onAnimationTrigger(pile.topCardId || cardId, undefined, (e.currentTarget as HTMLElement).getBoundingClientRect(), 'discard');
-                    }
                     if (canSelect && onToggleSupply) onToggleSupply(cardId);
                     else if (canSelect && onChoose) onChoose(pendingDecision.id, { type: 'SUPPLY', cardId });
                     else if (buyable && !isSupplySelectionMode) onBuy(cardId);
@@ -274,11 +269,7 @@ export const SupplyGrid: React.FC<SupplyGridProps> = ({
                 disabled={pile.count === 0}
                 tooltip={canSelect ? "Cliquez pour choisir une copie" : undefined}
                 onClick={(e: React.MouseEvent | undefined) => {
-                    // Trigger Animation for Gain/Buy
-                    if (e && (canSelect || (buyable && !isSupplySelectionMode))) {
-                        const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-                        onAnimationTrigger(pile.topCardId || cardId, undefined, rect, 'discard');
-                    }
+                    // The flight to the discard pile is played by AnimationDirector (for every player)
 
                     if (canSelect && onToggleSupply) {
                         onToggleSupply(cardId);

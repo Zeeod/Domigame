@@ -10,11 +10,14 @@ export interface Preferences {
     confirmEndPhase: boolean;
     /** Let the server answer decisions that have only one possible answer */
     autoForcedChoices: boolean;
+    /** Board animations: full, reduced (no flying cards), off */
+    animations: 'full' | 'reduced' | 'off';
 }
 
 const DEFAULTS: Preferences = {
     confirmEndPhase: true,
     autoForcedChoices: true,
+    animations: typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full',
 };
 
 const KEY = 'dominion_preferences';

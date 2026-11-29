@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useRef, useCallback } from 
 import { motion, AnimatePresence } from 'framer-motion';
 import { CardFrame } from '../components/CardFrame';
 import { soundManager } from '../managers/SoundManager';
+import { getPreferences } from '../utils/preferences';
 
 interface FlyingCard {
     id: string; // Unique animation ID
@@ -41,6 +42,7 @@ export const GameAnimationsProvider: React.FC<{ children: React.ReactNode }> = (
     }, []);
 
     const playGainAnimation = useCallback((cardId: string, instanceId: string | undefined, startRect: DOMRect, target: 'discard' | 'deck' | 'hand' | 'trash' = 'discard') => {
+        if (getPreferences().animations !== 'full') return;
         const id = `fly-${Date.now()}-${Math.random()}`;
         setFlyingCards(prev => [...prev, { id, cardId, instanceId, startRect, target }]);
         soundManager.play('card_gain', 0.4);
@@ -55,7 +57,7 @@ export const GameAnimationsProvider: React.FC<{ children: React.ReactNode }> = (
         }
 
         // Auto-remove after animation
-        const duration = 1200; // Match animation duration
+        const duration = 520; // Match animation duration
         setTimeout(() => {
             setFlyingCards(prev => prev.filter(c => c.id !== id));
             // Unhide
@@ -71,6 +73,7 @@ export const GameAnimationsProvider: React.FC<{ children: React.ReactNode }> = (
 
     const playShuffleAnimation = useCallback((startRect: DOMRect) => {
         // Trigger a burst of cards flying from Discard to Deck
+        if (getPreferences().animations === 'off') return;
         soundManager.play('shuffle', 0.4);
         const count = 5;
         for (let i = 0; i < count; i++) {
@@ -88,8 +91,8 @@ export const GameAnimationsProvider: React.FC<{ children: React.ReactNode }> = (
                 // Remove after animation
                 setTimeout(() => {
                     setFlyingCards(prev => prev.filter(c => c.id !== id));
-                }, 1000);
-            }, i * 150);
+                }, 520);
+            }, i * 70);
         }
     }, []);
 
@@ -125,7 +128,7 @@ const FlyingCardsLayer: React.FC<{ cards: FlyingCard[]; targets: Record<string, 
                     // A simple way is to use keyframes that overshoot Y constraints
                     // Let's just arc "up" by 150px relative to the highest point
                     const minY = Math.min(startY, endY);
-                    const arcHeight = 150;
+                    const arcHeight = 60;
                     const midY = minY - arcHeight;
 
                     // Rotation logic: if coming from Deck/Trash (shuffled), flip it.
@@ -157,7 +160,7 @@ const FlyingCardsLayer: React.FC<{ cards: FlyingCard[]; targets: Record<string, 
                                 rotateY: 0
                             }}
                             transition={{
-                                duration: 1.0,
+                                duration: 0.45,
                                 ease: "easeInOut",
                                 times: [0, 1] // Corresponding to the keyframes. For 3-point top, framer handles it.
                                 // Actually for 3 points top: [0, 0.5, 1] is default

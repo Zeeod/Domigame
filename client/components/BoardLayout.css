@@ -1197,3 +1197,34 @@ body {
 .zone-14-hand > *:last-child {
     flex-shrink: 0;
 }
+
+/* Options: animation level */
+.options-row.options-anim {
+    flex-direction: column;
+    gap: 6px;
+    cursor: default;
+}
+.options-segmented {
+    display: flex;
+    width: 100%;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 6px;
+    overflow: hidden;
+}
+.options-segmented button {
+    flex: 1;
+    padding: 5px 0;
+    background: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 12px;
+    cursor: pointer;
+}
+.options-segmented button + button {
+    border-left: 1px solid rgba(255, 255, 255, 0.15);
+}
+.options-segmented button.active {
+    background: #3498db;
+    color: #fff;
+    font-weight: 600;
+}

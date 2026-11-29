@@ -145,7 +145,7 @@ export const ActionBar: React.FC<ActionBarProps> = ({
 
             {/* LEFT: Resources */}
             <div className="ab-section resources">
-                <div className={`res-group ${actionsChanged ? 'res-pulse' : ''}`} title="Actions restantes">
+                <div data-res="actions" className={`res-group ${actionsChanged ? 'res-pulse' : ''}`} title="Actions restantes">
                     <motion.span
                         key={`a-${actions}`}
                         className="res-value"
@@ -155,7 +155,7 @@ export const ActionBar: React.FC<ActionBarProps> = ({
                     >{actions}</motion.span>
                     <span className="res-label">{actions > 1 ? 'actions' : 'action'}</span>
                 </div>
-                <div className={`res-group ${buysChanged ? 'res-pulse' : ''}`} title="Achats restants">
+                <div data-res="buys" className={`res-group ${buysChanged ? 'res-pulse' : ''}`} title="Achats restants">
                     <motion.span
                         key={`b-${buys}`}
                         className="res-value"
@@ -165,7 +165,7 @@ export const ActionBar: React.FC<ActionBarProps> = ({
                     >{buys}</motion.span>
                     <span className="res-label">{buys > 1 ? 'achats' : 'achat'}</span>
                 </div>
-                <div className={`res-group coins ${coinsChanged ? 'res-pulse-gold' : ''}`} title="Pièces disponibles">
+                <div data-res="coins" className={`res-group coins ${coinsChanged ? 'res-pulse-gold' : ''}`} title="Pièces disponibles">
                     <motion.span
                         key={`c-${coins}`}
                         className="res-value"
