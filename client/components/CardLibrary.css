@@ -167,3 +167,16 @@
 .library-card-wrapper .card-frame.full {
     box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
 }
+/* Each card takes its real width (vertical cards and wide landscapes alike): no overlap, nothing cut */
+.library-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: 26px 30px;
+    padding: 6px 4px 12px;
+}
+
+.library-card-wrapper {
+    flex: 0 0 auto;
+}
