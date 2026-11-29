@@ -715,6 +715,10 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                         onChoose={onSendDecision}
                         landscapeState={pub.landscapeState}
                     />
+                    {/* Piles that cannot be bought (Ruins, Spoils, Wisps…): here, so that the Kingdom keeps the whole width */}
+                    {pub.nonSupply && Object.keys(pub.nonSupply).length > 0 && (
+                        <SideSupplyBar nonSupply={pub.nonSupply} supplyIds={Object.keys(pub.supply || {})} />
+                    )}
                 </div>
                 <div className="zone-8-profile-area">
                     <div className="opponent-score-item my-profile-item">
@@ -1154,9 +1158,6 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                         !(pendingDecision?.type === PromptType.REORDER || pendingDecision?.type === 'REORDER' || pendingDecision?.type === PromptType.DECK_INSERTION) && (
                             <FitToBox className="kingdom-fit">
                             <div className="kingdom-with-side-supply">
-                                {pub.nonSupply && Object.keys(pub.nonSupply).length > 0 && (
-                                    <SideSupplyBar nonSupply={pub.nonSupply} supplyIds={Object.keys(pub.supply || {})} />
-                                )}
                                 <SupplyGrid
                                     supply={pub.supply}
                                     variant="kingdom"

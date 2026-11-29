@@ -2046,3 +2046,60 @@
     right: 2px;
     justify-content: flex-end;
 }
+
+/* Coin and potion drawn in SVG: the circle/flask is the SVG, the old CSS drawing is turned off */
+.coin-symbol.coin-svg {
+    background: none;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    line-height: 0;
+    color: inherit;
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+}
+
+.coin-symbol.coin-svg.inline {
+    width: 1.3em;
+    height: 1.3em;
+    font-size: inherit;
+    transform: none;
+    vertical-align: -0.32em;
+    margin: 0 0.12em;
+}
+
+.coin-symbol.coin-svg svg {
+    display: block;
+    overflow: visible;
+}
+
+.potion-symbol.potion-svg {
+    display: inline-block;
+    line-height: 0;
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+}
+
+.potion-symbol.potion-svg::before,
+.potion-symbol.potion-svg::after {
+    display: none;
+}
+
+.potion-symbol.potion-svg.sm { width: 12px; height: 14px; }
+.potion-symbol.potion-svg.md { width: 16px; height: 19px; }
+.potion-symbol.potion-svg.lg { width: 20px; height: 24px; }
+
+.potion-symbol.potion-svg.inline {
+    width: 1.1em;
+    height: 1.32em;
+    vertical-align: -0.34em;
+    margin: 0 0.1em;
+}
+
+.potion-symbol.potion-svg svg {
+    display: block;
+}
+.potion-symbol.potion-svg.sm,
+.potion-symbol.potion-svg.md,
+.potion-symbol.potion-svg.lg,
+.potion-symbol.potion-svg.inline {
+    transform: none;
+}

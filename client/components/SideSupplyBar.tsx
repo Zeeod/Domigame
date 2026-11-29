@@ -30,7 +30,9 @@ const PILE_NAMES: Record<string, string> = {
     ruins: 'Ruines',
     spoils: 'Butins',
     madman: 'Fous',
-    mercenary: 'Mercenaires'
+    mercenary: 'Mercenaires',
+    loot_pile: 'Butins de pillage',
+    loot: 'Butins de pillage',
 };
 
 export const SideSupplyBar: React.FC<SideSupplyBarProps> = ({ nonSupply, supplyIds = [] }) => {
@@ -81,6 +83,14 @@ function getPileIcon(pileId: string): string {
         case 'spoils': return '💰';
         case 'madman': return '🤪';
         case 'mercenary': return '⚔️';
+        case 'loot_pile': case 'loot': return '🏴‍☠️';
+        case 'horse': return '🐴';
+        case 'will_o_wisp': return '✨';
+        case 'imp': return '😈';
+        case 'ghost': return '👻';
+        case 'bat': return '🦇';
+        case 'wish': return '🧞';
+        case 'zombie_apprentice': case 'zombie_mason': case 'zombie_spy': return '🧟';
         default: return '📦';
     }
 }

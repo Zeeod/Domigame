@@ -67,11 +67,30 @@ export interface CardFrameProps {
 // UI Components
 // ============================================================================
 
-const Coin: React.FC<{ value: string | number; size?: 'sm' | 'md' | 'lg' | 'inline' }> = ({ value, size = 'md' }) => (
-    <span className={`coin-symbol ${size}`}>
-        {value}
-    </span>
-);
+/** Gold coin drawn in SVG: the number is centred exactly, whatever the font */
+const Coin: React.FC<{ value: string | number; size?: 'sm' | 'md' | 'lg' | 'inline' }> = ({ value, size = 'md' }) => {
+    const text = String(value ?? '');
+    const fs = text.length >= 3 ? 8.5 : text.length === 2 ? 10.5 : 13;
+    return (
+        <span className={`coin-symbol coin-svg ${size}`} aria-label={text ? `${text} pièce${text === '1' ? '' : 's'}` : 'pièce'}>
+            <svg viewBox="0 0 20 20" width="100%" height="100%" aria-hidden="true">
+                <defs>
+                    <radialGradient id="coinFace" cx="35%" cy="30%" r="75%">
+                        <stop offset="0%" stopColor="#fff1a8" />
+                        <stop offset="45%" stopColor="#f5c542" />
+                        <stop offset="100%" stopColor="#c8901a" />
+                    </radialGradient>
+                </defs>
+                <circle cx="10" cy="10" r="9.3" fill="url(#coinFace)" stroke="#9c6b0e" strokeWidth="0.9" />
+                <circle cx="10" cy="10" r="7.6" fill="none" stroke="rgba(156,107,14,0.45)" strokeWidth="0.6" />
+                {text && (
+                    <text x="10" y="10.4" textAnchor="middle" dominantBaseline="central" fontSize={fs}
+                        fontWeight="800" fill="#2a1c05" fontFamily="'Segoe UI', Arial, sans-serif">{text}</text>
+                )}
+            </svg>
+        </span>
+    );
+};
 
 const DebtSymbol: React.FC<{ value: number | string; size?: 'sm' | 'md' | 'lg' | 'inline' }> = ({ value, size = 'md' }) => (
     <span className={`debt-symbol ${size}`}>
@@ -79,8 +98,23 @@ const DebtSymbol: React.FC<{ value: number | string; size?: 'sm' | 'md' | 'lg' |
     </span>
 );
 
+/** Potion: a small blue flask drawn in SVG (cork, neck, round body, liquid) */
 const PotionSymbol: React.FC<{ size?: 'sm' | 'md' | 'lg' | 'inline' }> = ({ size = 'md' }) => (
-    <span className={`potion-symbol ${size}`} title="Potion" />
+    <span className={`potion-symbol potion-svg ${size}`} title="Potion" aria-label="Potion">
+        <svg viewBox="0 0 20 24" width="100%" height="100%" aria-hidden="true">
+            <defs>
+                <radialGradient id="potionLiquid" cx="40%" cy="35%" r="70%">
+                    <stop offset="0%" stopColor="#8fd3ff" />
+                    <stop offset="55%" stopColor="#2f8fe0" />
+                    <stop offset="100%" stopColor="#164f99" />
+                </radialGradient>
+            </defs>
+            <rect x="7.3" y="0.8" width="5.4" height="3.2" rx="1" fill="#a0703c" stroke="#5e3d17" strokeWidth="0.6" />
+            <path d="M7.6 4 h4.8 v4.2 a7.4 7.4 0 1 1 -4.8 0 z" fill="rgba(235,245,255,0.55)" stroke="#1d4f8f" strokeWidth="0.9" />
+            <path d="M3.3 14.6 a6.7 6.7 0 0 0 13.4 0 z" fill="url(#potionLiquid)" />
+            <ellipse cx="7.2" cy="12.4" rx="1.2" ry="2" fill="rgba(255,255,255,0.7)" />
+        </svg>
+    </span>
 );
 
 const SunSymbol: React.FC<{ value?: string | number; size?: 'sm' | 'md' | 'lg' | 'inline' }> = ({ value, size = 'md' }) => (
