@@ -5,6 +5,7 @@ import { CardRegistry } from '../../shared/cards';
 import { AnimatedCard } from './AnimatedCard';
 import { CardFrame } from './CardFrame';
 import { ReorderCards } from './ReorderCards';
+import { InsertCard } from './InsertCard';
 import { CardType } from '../../shared/types/CardDefinition';
 import './UniversalOverlay.css';
 
@@ -229,6 +230,12 @@ export const UniversalOverlay: React.FC<UniversalOverlayProps> = ({
                         cards={[...cards].reverse().map((c: any) => ({ id: c.id, instanceId: c.instanceId }))}
                         onConfirm={(topFirst) => onConfirmOrder?.(topFirst)}
                     />
+                ) : mode === 'INSERT' ? (
+                    <InsertCard
+                        cardId={(cardToInsert as any)?.id ?? (typeof cardToInsert === 'string' ? cardToInsert : undefined)}
+                        deckCount={deckCount}
+                        onConfirm={(index) => onConfirmInsert?.(index)}
+                    />
                 ) : (
                     <div className="reorder-layout">
                         <div className="direction-indicators">
@@ -263,7 +270,7 @@ export const UniversalOverlay: React.FC<UniversalOverlayProps> = ({
                 )}
             </div>
 
-            {(mode === 'INSERT' || mode === 'REVEAL') && (
+            {mode === 'REVEAL' && (
                 <div className="overlay-footer">
                     {mode === 'REVEAL' && onAcknowledge ? (
                         <button className="confirm-btn-medieval" onClick={onAcknowledge}>

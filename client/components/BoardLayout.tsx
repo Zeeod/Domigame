@@ -1100,7 +1100,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                                         <UniversalOverlay
                                             mode="INSERT"
                                             title={pendingDecision.message}
-                                            cardToInsert={pendingDecision.context.cardToMove}
+                                            cardToInsert={(pendingDecision.context as any).cardToMove ?? (pendingDecision.context as any).card}
                                             deckCount={pendingDecision.context.deckCount}
                                             onConfirmInsert={(index) => onSendDecision(pendingDecision.id, { type: 'CARDS', index: index })}
                                         />

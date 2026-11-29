@@ -226,6 +226,29 @@ export const ChoiceModalV2: React.FC<ChoiceModalProps> = ({
     }
 
     // --- SELECT_OPTION / CHOOSE_OPTION ---
+    // An icon for each option, from what it gives (cards, actions, coins…)
+    function optionIcon(label: string): string {
+        const t = (label || '').toLowerCase();
+        if (/^(non|ne rien|aucun|passer|refuser)/.test(t)) return '✖';
+        if (/^oui|^accepter/.test(t)) return '✔';
+        if (t.includes('carte') && /\+\s*\d/.test(t) && !t.includes('action') && !t.includes('achat')) return '🃏';
+        if (t.includes('action') && /\+/.test(t) && !t.includes('carte')) return '⚡';
+        if (t.includes('achat') && /\+/.test(t)) return '🛒';
+        if (t.includes('💰') || t.includes('pièce')) return '🪙';
+        if (t.includes('écart')) return '🗑️';
+        if (t.includes('défauss')) return '♻️';
+        if (t.includes('villageois')) return '👥';
+        if (t.includes('coffre')) return '💰';
+        if (t.includes('faveur')) return '🤝';
+        if (t.includes('dette')) return '⬡';
+        if (t.includes('malédiction')) return '💀';
+        if (t.includes('pioche')) return '📚';
+        if (t.includes('main')) return '✋';
+        if (t.includes('reçoi') || t.includes('recev') || t.includes('gagn')) return '📥';
+        if (t.includes('pv') || t.includes('victoire')) return '🏆';
+        return '✦';
+    }
+
     const isOption = type === 'SELECT_OPTION' || choice.context?.specialAction === 'CHOOSE_OPTION';
     if (isOption) {
         return (
@@ -248,8 +271,10 @@ export const ChoiceModalV2: React.FC<ChoiceModalProps> = ({
                                             isSelectable={true}
                                         />
                                     ) : (
-                                        <button className={`option-button medieval ${picked.includes(idx) ? 'picked' : ''}`}>
-                                            {label}
+                                        <button className={`option-tile ${picked.includes(idx) ? 'picked' : ''}`}>
+                                            <span className="option-tile-icon" aria-hidden="true">{optionIcon(label)}</span>
+                                            <span className="option-tile-label">{label}</span>
+                                            {picked.includes(idx) && <span className="option-tile-check">{optMax > 1 ? picked.indexOf(idx) + 1 : '✓'}</span>}
                                         </button>
                                     )}
                                 </div>

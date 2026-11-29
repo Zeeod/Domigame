@@ -1339,3 +1339,8 @@ body {
     justify-content: center;
     padding-top: 10px;
 }
+
+/* Crowded hand: the hovered card always comes in front of its neighbours */
+.zone-14-hand > *:hover {
+    z-index: 200 !important;
+}

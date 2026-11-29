@@ -1,0 +1,99 @@
+/* Put a card anywhere in the deck */
+.insert-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 8px 6px;
+}
+
+.insert-axis {
+    max-width: 680px;
+}
+
+.insert-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 200px;
+    padding: 10px 6px;
+    max-width: 900px;
+}
+
+.insert-back {
+    flex-shrink: 0;
+    width: 70px;
+    height: 104px;
+    border-radius: 7px;
+    background: url('../card_back.jpg') center / cover;
+    box-shadow: -3px 0 6px rgba(0, 0, 0, 0.5);
+}
+
+/* A place between two cards: thin until chosen, then the card slides in there */
+.insert-slot {
+    position: relative;
+    flex-shrink: 0;
+    width: 22px;
+    height: 150px;
+    margin: 0 2px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    cursor: pointer;
+    z-index: 2;
+    transition: width 0.2s ease, background 0.2s ease;
+}
+
+.insert-slot::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 14px;
+    bottom: 14px;
+    width: 3px;
+    transform: translateX(-50%);
+    border-radius: 2px;
+    background: rgba(126, 226, 168, 0.25);
+    transition: background 0.15s ease;
+}
+
+.insert-slot:hover::before {
+    background: rgba(126, 226, 168, 0.8);
+}
+
+.insert-slot.active {
+    width: 132px;
+    margin: 0 10px;
+}
+
+.insert-slot.active::before {
+    display: none;
+}
+
+.insert-card-preview {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 120px;
+    height: 180px;
+    margin: -98px 0 0 -60px;
+    filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 10px rgba(126, 226, 168, 0.45));
+    pointer-events: none;
+}
+
+.insert-gap-dots {
+    margin: 0 6px;
+    color: rgba(255, 255, 255, 0.5);
+    font-weight: 800;
+}
+
+.insert-slider {
+    width: min(520px, 90%);
+    accent-color: #7ee2a8;
+}
+
+.insert-label {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #7ee2a8;
+}

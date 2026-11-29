@@ -42,7 +42,8 @@ export const AnimatedCard: React.FC<AnimatedCardProps> = ({
             transition: { type: "spring", stiffness: 400, damping: 20 }
         },
         exit: { opacity: 0, scale: 0.5, transition: { duration: 0.2 } },
-        hover: { scale: 1.1, zIndex: 10, transition: { duration: 0.2 } },
+        // Hovered: in front of its neighbours (overlapping hand) and lifted, so it can be read whole
+        hover: { scale: 1.12, y: -18, zIndex: 200, transition: { duration: 0.16 } },
         tap: { scale: 0.95 }
     };
 
