@@ -162,6 +162,7 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
             if (p) {
                 const mine = p.id === playerId;
                 setBanner({ id: nextId(), text: mine ? 'À vous de jouer !' : `Tour de ${p.name}`, color: p.color, mine });
+                soundManager.play(mine ? 'turn_start' : 'turn_other', 0.4);
                 pulse(mine ? anchors.myHand() : anchors.opponent(p.id), 'anim-turn-glow', 1200);
             }
         }
@@ -202,12 +203,13 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
             if (full && from && to) addFlight({ cardId: t.cardId, from, to, delay: d, glow: big ? '#ffd54a' : curse ? '#a855f7' : undefined });
             if (big) {
                 addBurst(t.to, '#ffd54a', d + 420);
-                setTimeout(() => soundManager.play('success', 0.35), d + 400);
+                setTimeout(() => soundManager.play('province', 0.45), d + 380);
             } else if (curse) {
                 addBurst(t.to, '#a855f7', d + 420);
+                setTimeout(() => soundManager.play('curse', 0.4), d + 300);
                 pulse(t.who === playerId ? anchors.myHand() : anchors.opponent(t.who || ''), 'anim-shake', 600);
             } else {
-                setTimeout(() => soundManager.play('card_gain', 0.25), d);
+                setTimeout(() => soundManager.play('card_gain', 0.3), d);
             }
         }
 
@@ -222,12 +224,12 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
                 const from = cardBox(anchors.oppHand(pid), 0.7);
                 const to = cardBox(anchors.playArea(), 1);
                 cards.slice(0, 3).forEach((c: any) => { if (from && to) addFlight({ cardId: c.id, from, to, delay: step() }); });
-                if (cards.length) soundManager.play('card_play', 0.2);
             }
+            if (cards.length) soundManager.play('card_play', 0.35);
             // Attacks: red flash, the others shake
             if (cards.some((c: any) => CardRegistry.get(c.id)?.types?.includes('ATTACK'))) {
                 setVignette(nextId());
-                soundManager.play('attack', 0.3);
+                soundManager.play('attack', 0.45);
                 for (const other of Object.keys(now.players)) {
                     if (other === pid) continue;
                     pulse(other === playerId ? anchors.myHand() : anchors.opponent(other), 'anim-shake', 600);
@@ -245,7 +247,7 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
                 if (full && from && to) addFlight({ cardId, from, to, delay: step(), fade: true, glow: '#ef4444' });
             });
             setTimeout(() => pulse(anchors.trash(), 'anim-trash-hit', 600), 350);
-            soundManager.play('trash', 0.3);
+            soundManager.play('trash', 0.45);
         }
 
         // --- My counters: "+2 💰" floating up ---

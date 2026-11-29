@@ -1,4 +1,4 @@
-import { GameState, PlayerState, EffectResult, getCurrentPlayer } from '../GameState.js';
+import { GameState, GameStats, PlayerState, EffectResult, getCurrentPlayer } from '../GameState.js';
 import { CardRegistry } from '../../cards/index.js';
 import { DurationManager } from '../DurationManager.js';
 import { VictoryChecker } from '../VictoryChecker.js';
@@ -13,6 +13,42 @@ import { TriggerEffectHandler } from './TriggerEffectHandler.js';
 import { endPossessionTurn } from '../Possession.js';
 import { EventBus } from '../EventBus.js';
 import { getMat, peekMat } from '../Mats.js';
+import { GameLogStore } from '../GameLogStore.js';
+
+/** Everyone's score once a turn is over (the chart at the end of the game) */
+function recordScores(state: GameState, scores?: Record<string, number>): void {
+    if (!state.scoreHistory) state.scoreHistory = [];
+    const now = scores ?? Object.fromEntries(VictoryChecker.getCurrentScores(state).map(s => [s.playerId, s.score]));
+    const last = state.scoreHistory[state.scoreHistory.length - 1];
+    if (scores && last && Object.keys(now).every(k => last[k] === now[k])) return; // the end, right after the last turn
+    state.scoreHistory.push(now);
+}
+
+/** A few figures on how a player played, from the game log */
+function gameStats(state: GameState, playerId: string): GameStats {
+    const logs = GameLogStore.getLogs(state.id).filter(l => l.playerId === playerId);
+    const buys: Record<string, number> = {};
+    let bought = 0, actions = 0, attacks = 0;
+    for (const l of logs) {
+        const cardId = (l.payload as any)?.cardId;
+        if (!cardId) continue;
+        const types = CardRegistry.get(cardId)?.types || [];
+        if (l.type === 'BUY_CARD') {
+            bought++;
+            const basic = ['copper', 'silver', 'gold', 'platinum', 'estate', 'duchy', 'province', 'colony', 'curse', 'potion'].includes(cardId);
+            if (!basic && types.length) buys[cardId] = (buys[cardId] || 0) + 1;
+        }
+        if (l.type === 'PLAY_CARD' && types.includes('ACTION' as any)) {
+            actions++;
+            if (types.includes('ATTACK' as any)) attacks++;
+        }
+    }
+    const fav = Object.entries(buys).sort((a, b) => b[1] - a[1])[0];
+    let bestTurnVp = 0;
+    const h = state.scoreHistory || [];
+    for (let i = 1; i < h.length; i++) bestTurnVp = Math.max(bestTurnVp, (h[i][playerId] ?? 0) - (h[i - 1][playerId] ?? 0));
+    return { bought, favorite: fav ? { cardId: fav[0], count: fav[1] } : undefined, actions, attacks, bestTurnVp };
+}
 
 export class CleanupEffectHandler {
     /**
@@ -266,6 +302,7 @@ export class CleanupEffectHandler {
                 && t.expiresOnTurnOf !== startingPlayerId);
         }
 
+        recordScores(state);
         state.turnNumber++;
 
         // Triggers will be cleared individually as they execute
@@ -349,6 +386,7 @@ export class CleanupEffectHandler {
             if (p) p.score = s.score;
         }
         state.winnerId = winnerIds[0] ?? null;
+        recordScores(state, Object.fromEntries(scores.map(s => [s.playerId, s.score])));
         state.gameResults = scores.map(s => {
             const player = state.players.find(p => p.id === s.playerId)!;
             return {
@@ -360,6 +398,7 @@ export class CleanupEffectHandler {
                 turns: s.turns,
                 breakdown: VictoryChecker.scoreBreakdown(state, player),
                 deck: VictoryChecker.deckList(player),
+                stats: gameStats(state, player.id),
             };
         });
 

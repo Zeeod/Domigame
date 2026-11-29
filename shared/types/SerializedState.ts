@@ -147,7 +147,10 @@ export interface PublicGameState {
         breakdown?: { source: string; count?: number; vp: number }[];
         /** Every card owned at the end */
         deck?: { cardId: string; count: number }[];
+        stats?: { bought: number; favorite?: { cardId: string; count: number }; actions: number; attacks: number; bestTurnVp: number };
     }[];
+    /** Everyone's score after each turn (sent at the end of the game) */
+    scoreHistory?: Record<string, number>[];
 
     revealedCards?: {
         cards: SerializedCard[];

@@ -293,7 +293,7 @@ export const ActionBar: React.FC<ActionBarProps> = ({
                                 </motion.button>
                             )}
                             {isMyTurn && !isWaiting && phase === 'BUY' && onPlayTreasures && (
-                                <motion.button className="indicator-btn btn-treasure" onClick={() => { playSound('coins', 0.4); onPlayTreasures(); }} variants={btnVariants} whileHover="hover" whileTap="tap">💰 TOUT JOUER</motion.button>
+                                <motion.button className="indicator-btn btn-treasure" onClick={() => { onPlayTreasures(); }} variants={btnVariants} whileHover="hover" whileTap="tap">💰 TOUT JOUER</motion.button>
                             )}
                             {isMyTurn && !isWaiting && (
                                 <span className="phase-end-wrap">

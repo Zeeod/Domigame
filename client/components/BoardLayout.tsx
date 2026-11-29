@@ -93,7 +93,7 @@ function canPlayInPhase(cardId: string, phase: string): boolean {
 export const BoardLayout: React.FC<BoardLayoutProps> = (props) => {
     // Check if Game Over
     if (props.gameState.public.phase === 'GAME_OVER') {
-        return <GameOverScreen gameState={props.gameState} onReturnToMenu={props.onLeaveGame} onRematch={props.onReturnToLobby} />;
+        return <GameOverScreen gameState={props.gameState} onReturnToMenu={props.onLeaveGame} onRematch={props.onReturnToLobby} myPlayerId={props.playerId} />;
     }
 
     return (
@@ -248,17 +248,13 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
     useEffect(() => {
         if (!gameState) return;
 
-        // 1. Turn Start Sound
-        const isMyTurn = playerId === gameState.public.players[gameState.public.currentPlayerIndex]?.id;
-        if (isMyTurn && prevPhaseRef.current !== gameState.public.phase && gameState.public.phase === 'ACTION') {
-            playSound('turn_start', 0.2);
-        }
+        // Turn start, cards, attacks…: sounds played by AnimationDirector
         prevPhaseRef.current = gameState.public.phase;
 
-        // 2. Coins sound (the floating "+2 💰" and the other effects: AnimationDirector)
+        // Coins sound (the floating "+2 💰" and the other effects: AnimationDirector)
         const myPlayer = gameState.public.players.find(p => p.id === playerId);
         const currentCoins = myPlayer?.coins ?? 0;
-        if (myPlayer && currentCoins > prevCoinsRef.current) playSound('coins', 0.15);
+        if (myPlayer && currentCoins > prevCoinsRef.current) playSound('coins', 0.4);
         prevCoinsRef.current = currentCoins;
 
     }, [gameState.public.phase, gameState.public.currentPlayerIndex, gameState.public.players, gameState.public.logs, playerId, playSound]);
@@ -330,7 +326,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                 setTimeout(() => {
                     const isDraw = currentHand.length > prevHand.length;
                     playGainAnimation(c.id, c.instanceId, deckRect, 'hand');
-                    if (isDraw) playSound('card_play', 0.3); // Reuse card_play for draw
+                    if (isDraw) playSound('card_draw', 0.3);
                 }, shuffleDelay + (i * 60));
             });
         }

@@ -1,350 +1,421 @@
-import React, { useEffect, useRef, useCallback } from 'react';
-import { motion } from 'framer-motion';
+import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
+import { motion, AnimatePresence, animate } from 'framer-motion';
 import './GameOverScreen.css';
 import { GameState } from '../hooks/useSocket';
-import { ParticleOverlay, ParticleOverlayRef } from './ParticleOverlay';
 import { CardRegistry } from '../../shared/cards/index';
 import { CardStrip } from './CardFrame';
-import { useSound } from '../hooks/useSound';
+import { soundManager } from '../managers/SoundManager';
 
 interface GameOverScreenProps {
     gameState: GameState;
     onReturnToMenu: () => void;
     /** Back to the lobby of the same room, same players and Kingdom */
     onRematch?: () => void;
+    /** The player looking at the screen (to say "Victoire !" to the winner) */
+    myPlayerId?: string | null;
 }
 
 // ============================================================================
-// Confetti Canvas
+// Confetti
 // ============================================================================
-const CONFETTI_COLORS = ['#ffd700', '#ff6b6b', '#48dbfb', '#ff9ff3', '#54a0ff', '#5f27cd', '#00d2d3', '#1dd1a1', '#ff9f43'];
+const CONFETTI_COLORS = ['#ffd54a', '#ff6b6b', '#48dbfb', '#ff9ff3', '#54a0ff', '#1dd1a1', '#ff9f43', '#ffffff'];
 
-interface ConfettiPiece {
-    x: number;
-    y: number;
-    w: number;
-    h: number;
-    vx: number;
-    vy: number;
-    rot: number;
-    rotSpeed: number;
-    color: string;
-    opacity: number;
-}
-
-const ConfettiCanvas: React.FC = () => {
+const ConfettiCanvas: React.FC<{ colors?: string[] }> = ({ colors }) => {
     const canvasRef = useRef<HTMLCanvasElement>(null);
-    const piecesRef = useRef<ConfettiPiece[]>([]);
-    const animRef = useRef<number>(0);
-
-    const initPieces = useCallback(() => {
-        const pieces: ConfettiPiece[] = [];
-        const count = 120;
-        for (let i = 0; i < count; i++) {
-            pieces.push({
-                x: Math.random() * window.innerWidth,
-                y: -20 - Math.random() * window.innerHeight * 0.5,
-                w: 4 + Math.random() * 8,
-                h: 6 + Math.random() * 12,
-                vx: (Math.random() - 0.5) * 3,
-                vy: 1.5 + Math.random() * 3,
-                rot: Math.random() * Math.PI * 2,
-                rotSpeed: (Math.random() - 0.5) * 0.15,
-                color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
-                opacity: 0.8 + Math.random() * 0.2
-            });
-        }
-        piecesRef.current = pieces;
-    }, []);
 
     useEffect(() => {
         const canvas = canvasRef.current;
-        if (!canvas) return;
-
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
-
-        const resize = () => {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        };
+        const ctx = canvas?.getContext('2d');
+        if (!canvas || !ctx) return;
+        const palette = colors?.length ? [...colors, '#ffd54a', '#ffffff'] : CONFETTI_COLORS;
+        const resize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
         resize();
         window.addEventListener('resize', resize);
-
-        initPieces();
-
+        // Two bursts from the bottom corners, then a light rain
+        const pieces = Array.from({ length: 160 }, (_, i) => {
+            const left = i % 2 === 0;
+            const burst = i < 110;
+            return {
+                x: burst ? (left ? 0 : window.innerWidth) : Math.random() * window.innerWidth,
+                y: burst ? window.innerHeight * 0.85 : -20 - Math.random() * 400,
+                vx: burst ? (left ? 1 : -1) * (4 + Math.random() * 9) : (Math.random() - 0.5) * 2,
+                vy: burst ? -(9 + Math.random() * 10) : 1 + Math.random() * 2,
+                w: 5 + Math.random() * 7, h: 8 + Math.random() * 10,
+                rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3,
+                color: palette[Math.floor(Math.random() * palette.length)],
+                life: 1,
+            };
+        });
+        let frame = 0;
+        let raf = 0;
         const draw = () => {
+            frame++;
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-            for (const p of piecesRef.current) {
-                p.x += p.vx;
-                p.y += p.vy;
-                p.rot += p.rotSpeed;
-                p.vy += 0.02; // Gravity
-                p.vx *= 0.999; // Air resistance
-
-                // Wrap around bottom
-                if (p.y > canvas.height + 20) {
-                    p.y = -20;
-                    p.x = Math.random() * canvas.width;
-                    p.vy = 1.5 + Math.random() * 3;
-                    p.opacity = Math.max(0.3, p.opacity - 0.1);
-                }
-
+            let alive = 0;
+            for (const p of pieces) {
+                p.vy += 0.22; p.vx *= 0.99; p.vy = Math.min(p.vy, 4.5);
+                p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+                if (frame > 200) p.life -= 0.006;
+                if (p.life <= 0 || p.y > canvas.height + 30) continue;
+                alive++;
                 ctx.save();
                 ctx.translate(p.x, p.y);
                 ctx.rotate(p.rot);
-                ctx.globalAlpha = p.opacity;
+                ctx.globalAlpha = Math.max(0, p.life);
                 ctx.fillStyle = p.color;
-                ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.rot * 2)));
                 ctx.restore();
             }
-
-            animRef.current = requestAnimationFrame(draw);
+            if (alive > 0) raf = requestAnimationFrame(draw);
         };
+        raf = requestAnimationFrame(draw);
+        return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', resize); };
+    }, [colors]);
 
-        animRef.current = requestAnimationFrame(draw);
+    return <canvas ref={canvasRef} className="confetti-canvas" />;
+};
 
-        return () => {
-            cancelAnimationFrame(animRef.current);
-            window.removeEventListener('resize', resize);
-        };
-    }, [initPieces]);
+// ============================================================================
+// Score counting up
+// ============================================================================
+const CountUp: React.FC<{ to: number; start: boolean; duration?: number }> = ({ to, start, duration = 0.9 }) => {
+    const [value, setValue] = useState(0);
+    useEffect(() => {
+        if (!start) return;
+        const controls = animate(0, to, { duration, ease: 'easeOut', onUpdate: v => setValue(Math.round(v)) });
+        return () => controls.stop();
+    }, [start, to, duration]);
+    return <>{start ? value : 0}</>;
+};
+
+// ============================================================================
+// Score chart (everyone's score after each turn)
+// ============================================================================
+const ScoreChart: React.FC<{ history: Record<string, number>[]; players: { id: string; name: string; color: string }[] }> = ({ history, players }) => {
+    const [hover, setHover] = useState<number | null>(null);
+    const W = 520, H = 220, PAD = { l: 34, r: 12, t: 12, b: 26 };
+    const n = history.length;
+    const values = history.flatMap(h => players.map(p => h[p.id] ?? 0));
+    const max = Math.max(5, ...values), min = Math.min(0, ...values);
+    const x = (i: number) => PAD.l + (n <= 1 ? 0 : (i / (n - 1)) * (W - PAD.l - PAD.r));
+    const y = (v: number) => PAD.t + (1 - (v - min) / (max - min || 1)) * (H - PAD.t - PAD.b);
+    const perRound = Math.max(1, players.length);
+    const rounds = Math.ceil((n - 1) / perRound);
+    const step = rounds > 12 ? Math.ceil(rounds / 6) : rounds > 6 ? 2 : 1;
+    const gridValues = Array.from({ length: 5 }, (_, i) => Math.round(min + ((max - min) * i) / 4));
 
     return (
-        <canvas
-            ref={canvasRef}
-            className="confetti-canvas"
-        />
+        <div className="score-chart">
+            <svg viewBox={`0 0 ${W} ${H}`} onMouseLeave={() => setHover(null)}>
+                {gridValues.map(v => (
+                    <g key={v}>
+                        <line x1={PAD.l} x2={W - PAD.r} y1={y(v)} y2={y(v)} className="chart-grid" />
+                        <text x={PAD.l - 6} y={y(v) + 4} className="chart-axis" textAnchor="end">{v}</text>
+                    </g>
+                ))}
+                {Array.from({ length: rounds + 1 }, (_, r) => r).filter(r => r % step === 0 && r > 0).map(r => (
+                    <text key={r} x={x(Math.min(n - 1, r * perRound))} y={H - 8} className="chart-axis" textAnchor="middle">T{r}</text>
+                ))}
+                {players.map((p, pi) => {
+                    const d = history.map((h, i) => `${i === 0 ? 'M' : 'L'}${x(i).toFixed(1)},${y(h[p.id] ?? 0).toFixed(1)}`).join(' ');
+                    return (
+                        <motion.path
+                            key={p.id}
+                            d={d}
+                            fill="none"
+                            stroke={p.color}
+                            strokeWidth={2.5}
+                            strokeLinejoin="round"
+                            strokeLinecap="round"
+                            initial={{ pathLength: 0 }}
+                            animate={{ pathLength: 1 }}
+                            transition={{ duration: 1.4, delay: 0.2 + pi * 0.15, ease: 'easeInOut' }}
+                        />
+                    );
+                })}
+                {hover !== null && (
+                    <g>
+                        <line x1={x(hover)} x2={x(hover)} y1={PAD.t} y2={H - PAD.b} className="chart-cursor" />
+                        {players.map(p => <circle key={p.id} cx={x(hover)} cy={y(history[hover][p.id] ?? 0)} r={4} fill={p.color} stroke="#111" strokeWidth={1.5} />)}
+                    </g>
+                )}
+                {/* Invisible columns to follow the mouse */}
+                {history.map((_, i) => (
+                    <rect key={i} x={x(i) - (W / Math.max(1, n)) / 2} y={0} width={W / Math.max(1, n)} height={H} fill="transparent" onMouseEnter={() => setHover(i)} />
+                ))}
+            </svg>
+            <div className="chart-legend">
+                {hover !== null ? (
+                    <>
+                        <span className="chart-legend-title">{hover === 0 ? 'Départ' : `Tour ${Math.ceil(hover / perRound)}`}</span>
+                        {[...players].sort((a, b) => (history[hover][b.id] ?? 0) - (history[hover][a.id] ?? 0)).map(p => (
+                            <span key={p.id} style={{ color: p.color }}>{p.name} {history[hover][p.id] ?? 0}</span>
+                        ))}
+                    </>
+                ) : (
+                    players.map(p => <span key={p.id} style={{ color: p.color }}>● {p.name}</span>)
+                )}
+            </div>
+        </div>
     );
-};
-
-// ============================================================================
-// Stagger Variants
-// ============================================================================
-const containerVariants = {
-    hidden: {},
-    visible: {
-        transition: {
-            staggerChildren: 0.15,
-            delayChildren: 0.4
-        }
-    }
-};
-
-const rowVariants = {
-    hidden: { opacity: 0, x: -40, scale: 0.95 },
-    visible: {
-        opacity: 1, x: 0, scale: 1,
-        transition: { type: 'spring' as const, stiffness: 200, damping: 20 }
-    }
-};
-
-const modalVariants = {
-    hidden: { opacity: 0, scale: 0.85, y: 50 },
-    visible: {
-        opacity: 1, scale: 1, y: 0,
-        transition: { type: 'spring' as const, stiffness: 200, damping: 25, duration: 0.8 }
-    }
-};
-
-const headerVariants = {
-    hidden: { opacity: 0, y: -30 },
-    visible: {
-        opacity: 1, y: 0,
-        transition: { delay: 0.2, duration: 0.6, ease: 'easeOut' as const }
-    }
 };
 
 // ============================================================================
 // Component
 // ============================================================================
-export const GameOverScreen: React.FC<GameOverScreenProps> = ({ gameState, onReturnToMenu, onRematch }) => {
-    const { players, gameResults, winnerId } = gameState.public;
-    const particleRef = useRef<ParticleOverlayRef>(null);
-    const { playSound } = useSound();
+const MEDALS = ['🥇', '🥈', '🥉'];
+const REVEAL_STEP = 0.75; // seconds between two players in the reveal
 
-    // Victory sound + celebration burst on mount
-    useEffect(() => {
-        playSound('success', 0.5);
+type Tab = 'summary' | 'points' | 'decks';
 
-        const timer = setTimeout(() => {
-            if (particleRef.current) {
-                const centerX = window.innerWidth / 2;
-                const centerY = window.innerHeight / 2;
-                for (let i = 0; i < 15; i++) {
-                    setTimeout(() => {
-                        particleRef.current?.addParticle('🏆', centerX + (Math.random() - 0.5) * 100, centerY - (Math.random() * 100), '#ffd700', 'vp');
-                        particleRef.current?.addParticle('🎊', centerX + (Math.random() - 0.5) * 500, centerY - 100, '#a777e3', 'default');
-                        particleRef.current?.addParticle('✨', centerX + (Math.random() - 0.5) * 500, centerY - 100, '#ffffff', 'default');
-                    }, i * 120);
-                }
-            }
-        }, 500);
-        return () => clearTimeout(timer);
-    }, []);
+export const GameOverScreen: React.FC<GameOverScreenProps> = ({ gameState, onReturnToMenu, onRematch, myPlayerId }) => {
+    const { players, gameResults, winnerId, supply } = gameState.public as any;
+    const scoreHistory: Record<string, number>[] | undefined = (gameState.public as any).scoreHistory;
+    const [tab, setTab] = useState<Tab>('summary');
+    const [revealed, setRevealed] = useState(0);
+    const [showWinner, setShowWinner] = useState(false);
 
     type Result = NonNullable<typeof gameResults>[number];
-    const hasType = (cardId: string, t: string) => !!CardRegistry.get(cardId)?.types.includes(t as any);
-    const countOf = (r: Result, test: (id: string) => boolean) => (r.deck || []).reduce((n, d) => n + (test(d.cardId) ? d.count : 0), 0);
+    const results: Result[] = gameResults?.length ? gameResults : players.map((p: any) => ({
+        playerId: p.id, name: p.name, color: p.color, score: p.score, isWinner: p.id === winnerId,
+    }));
+    const ranked = useMemo(() => [...results].sort((a, b) => b.score - a.score), [results]);
+    const winners = ranked.filter(r => r.isWinner);
+    const iWon = winners.some(w => w.playerId === myPlayerId);
+    const n = ranked.length;
 
-    // Badges from the final decks (sent by the server at the end of the game)
-    const getBadges = (r: Result, all: Result[]) => {
-        if (!r.deck?.length) return [];
-        const badges: { label: string, icon: string, class: string }[] = [];
-        const treasures = (x: Result) => countOf(x, id => hasType(id, 'TREASURE'));
-        const size = (x: Result) => countOf(x, () => true);
-        if (treasures(r) > 5 && all.every(o => treasures(r) >= treasures(o))) badges.push({ label: 'Le Magnat', icon: '💰', class: 'gold' });
-        if (size(r) > 30 && all.every(o => size(r) >= size(o))) badges.push({ label: 'Collectionneur', icon: '📚', class: 'blue' });
-        if (countOf(r, id => hasType(id, 'ACTION')) > 12) badges.push({ label: 'Stratège', icon: '⚡', class: 'green' });
-        return badges;
+    // Why the game ended
+    const reason = useMemo(() => {
+        const sup = supply || {};
+        if (sup.province && sup.province.count === 0) return 'Les Provinces sont épuisées';
+        if (sup.colony && sup.colony.count === 0) return 'Les Colonies sont épuisées';
+        const empty = Object.values<any>(sup).filter(p => p.count === 0).length;
+        if (empty >= 3) return `${empty} piles de la Réserve sont vides`;
+        return 'La partie est terminée';
+    }, [supply]);
+
+    // Reveal from the last place to the first, then the winner
+    useEffect(() => {
+        const timers: number[] = [];
+        for (let i = 0; i < n; i++) {
+            timers.push(window.setTimeout(() => {
+                setRevealed(i + 1);
+                soundManager.play(i === n - 1 ? 'success' : 'reveal', 0.45);
+            }, (0.6 + i * REVEAL_STEP) * 1000));
+        }
+        timers.push(window.setTimeout(() => {
+            setShowWinner(true);
+            soundManager.play(iWon || !myPlayerId ? 'victory' : 'defeat', 0.55);
+        }, (0.6 + n * REVEAL_STEP + 0.2) * 1000));
+        return () => timers.forEach(clearTimeout);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    // Clicking the screen during the reveal shows everything at once
+    const skip = useCallback(() => {
+        if (showWinner) return;
+        setRevealed(n);
+        setShowWinner(true);
+    }, [n, showWinner]);
+
+    const hasType = (cardId: string, t: string) => !!CardRegistry.get(cardId)?.types.includes(t as any);
+    const countOf = (r: Result, test: (id: string) => boolean) => (r.deck || []).reduce((s: number, d: any) => s + (test(d.cardId) ? d.count : 0), 0);
+    const sourceName = (source: string) => source === 'vpTokens' ? 'Jetons PV' : source === 'other' ? 'Autres' : (CardRegistry.get(source)?.name ?? source);
+    const cardName = (id: string) => CardRegistry.get(id)?.name ?? id;
+
+    // A title for each player, from the figures of the game
+    const titleOf = (r: Result): string | null => {
+        const s = r.stats;
+        if (!s) return null;
+        const all = ranked.map(x => x.stats).filter(Boolean) as NonNullable<Result['stats']>[];
+        const best = (k: 'bought' | 'actions' | 'attacks' | 'bestTurnVp') => s[k] > 0 && all.every(o => s[k] >= o[k]);
+        if (best('attacks') && s.attacks >= 3) return '⚔️ Le Belliqueux';
+        if (best('bestTurnVp') && s.bestTurnVp >= 9) return '💥 Le Coup d\'éclat';
+        if (best('actions') && s.actions >= 10) return '⚡ Le Stratège';
+        if (best('bought') && s.bought >= 15) return '🛒 Le Grand Acheteur';
+        if (countOf(r, id => hasType(id, 'TREASURE')) > 14) return '💰 Le Magnat';
+        return null;
     };
 
-    const sourceName = (source: string) => source === 'vpTokens' ? 'Jetons PV' : source === 'other' ? 'Autres' : (CardRegistry.get(source)?.name ?? source);
-
-    const results = gameResults || players.map(p => ({
-        playerId: p.id,
-        name: p.name,
-        color: p.color,
-        score: p.score,
-        isWinner: p.id === winnerId
-    }));
-
-    const sortedResults = [...results].sort((a, b) => b.score - a.score);
-    const winner = sortedResults.find(r => r.isWinner) || sortedResults[0];
+    // Reveal order: last place first → ranked[n-1] revealed when revealed >= 1
+    const isRevealed = (rankIndex: number) => revealed >= n - rankIndex;
+    const winnerText = winners.length > 1
+        ? `Victoire partagée : ${winners.map(w => w.name).join(' et ')}`
+        : iWon ? 'Victoire !' : `${winners[0]?.name ?? ranked[0]?.name} l'emporte`;
 
     return (
-        <div className="game-over-screen">
-            <ConfettiCanvas />
-            <ParticleOverlay ref={particleRef} />
+        <div className="game-over-screen" onClick={skip}>
+            {showWinner && <ConfettiCanvas colors={winners.map(w => w.color)} />}
 
             <motion.div
                 className="game-over-modal"
-                variants={modalVariants}
-                initial="hidden"
-                animate="visible"
+                initial={{ opacity: 0, scale: 0.94, y: 30 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                transition={{ type: 'spring', stiffness: 220, damping: 26 }}
             >
-                <motion.div
-                    className="game-over-header"
-                    variants={headerVariants}
-                    initial="hidden"
-                    animate="visible"
-                >
-                    <h1>Fin de la Partie</h1>
-                    <div className="winner-announcement" style={{ color: winner?.color }}>
-                        🏆 {winner?.name} triomphe ! 🏆
+                <div className="game-over-header">
+                    <motion.div className="go-kicker" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
+                        Fin de la partie · {reason}
+                    </motion.div>
+                    <div className="go-winner-slot">
+                        <AnimatePresence>
+                            {showWinner ? (
+                                <motion.h1
+                                    key="winner"
+                                    className={`go-winner ${iWon ? 'me' : ''}`}
+                                    style={{ ['--winner' as any]: winners[0]?.color || '#ffd54a' }}
+                                    initial={{ opacity: 0, scale: 0.6, letterSpacing: '0.3em' }}
+                                    animate={{ opacity: 1, scale: 1, letterSpacing: '0.04em' }}
+                                    transition={{ type: 'spring', stiffness: 260, damping: 18 }}
+                                >
+                                    🏆 {winnerText}
+                                </motion.h1>
+                            ) : (
+                                <motion.h1 key="wait" className="go-winner pending" exit={{ opacity: 0 }}>Décompte des points…</motion.h1>
+                            )}
+                        </AnimatePresence>
                     </div>
-                </motion.div>
+                </div>
 
-                <motion.div
-                    className="score-board"
-                    variants={containerVariants}
-                    initial="hidden"
-                    animate="visible"
-                >
-                    {sortedResults.map((result, index) => {
-                        const badges = getBadges(result as Result, sortedResults as Result[]);
-                        const r = result as Result;
-                        const deckSize = countOf(r, () => true);
+                {/* Podium: one card per player, revealed from the last to the first */}
+                <div className={`go-podium count-${n}`}>
+                    {ranked.map((r, i) => {
+                        const shown = isRevealed(i);
+                        const title = titleOf(r);
                         return (
                             <motion.div
-                                key={result.playerId}
-                                className={`score-row ${result.isWinner ? 'winner-row' : ''}`}
-                                variants={rowVariants}
+                                key={r.playerId}
+                                className={`go-place ${r.isWinner ? 'winner' : ''} ${r.playerId === myPlayerId ? 'me' : ''}`}
+                                style={{ ['--pc' as any]: r.color }}
+                                initial={{ opacity: 0.25, y: 14 }}
+                                animate={shown ? { opacity: 1, y: 0 } : { opacity: 0.25, y: 14 }}
+                                transition={{ type: 'spring', stiffness: 260, damping: 22 }}
                             >
-                                <div className="score-rank">#{index + 1}</div>
-                                <div className="score-player">
-                                    <div className="player-name-wrapper">
-                                        <span className="player-indicator" style={{ backgroundColor: result.color, color: result.color }} />
-                                        {result.name}
-                                    </div>
-                                    {badges.length > 0 && (
-                                        <div className="mvp-badges">
-                                            {badges.map(b => (
-                                                <motion.span
-                                                    key={b.label}
-                                                    className={`mvp-badge ${b.class}`}
-                                                    title={b.label}
-                                                    initial={{ opacity: 0, scale: 0 }}
-                                                    animate={{ opacity: 1, scale: 1 }}
-                                                    transition={{ delay: 0.8 + index * 0.2, type: 'spring' as const, stiffness: 300 }}
-                                                >
-                                                    {b.icon} {b.label}
-                                                </motion.span>
-                                            ))}
-                                        </div>
-                                    )}
+                                <div className="go-rank">{MEDALS[i] ?? `#${i + 1}`}</div>
+                                <div className="go-name">{r.name}</div>
+                                <div className="go-score">
+                                    {shown ? <CountUp to={r.score} start={shown} /> : '?'}
+                                    <span>PV</span>
                                 </div>
-                                <motion.div
-                                    className="score-value"
-                                    initial={{ opacity: 0, scale: 0.5 }}
-                                    animate={{ opacity: 1, scale: 1 }}
-                                    transition={{ delay: 0.6 + index * 0.15, type: 'spring' as const, stiffness: 250 }}
-                                >
-                                    {result.score}
-                                    <span className="score-unit">VP</span>
-                                </motion.div>
+                                <div className="go-meta">
+                                    {r.turns ? `${r.turns} tour${r.turns > 1 ? 's' : ''}` : ''}
+                                </div>
+                                <AnimatePresence>
+                                    {shown && showWinner && title && (
+                                        <motion.div className="go-title" initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }}>
+                                            {title}
+                                        </motion.div>
+                                    )}
+                                </AnimatePresence>
+                            </motion.div>
+                        );
+                    })}
+                </div>
 
-                                {/* Where the points come from */}
-                                {r.breakdown && r.breakdown.length > 0 && (
-                                    <div className="score-details">
-                                        <div className="score-details-label">Points</div>
+                <motion.div
+                    className="go-details"
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={showWinner ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+                    transition={{ duration: 0.4, delay: 0.3 }}
+                    onClick={e => e.stopPropagation()}
+                >
+                    <div className="go-tabs">
+                        {([['summary', 'Résumé'], ['points', 'Détail des points'], ['decks', 'Decks']] as const).map(([k, label]) => (
+                            <button key={k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>{label}</button>
+                        ))}
+                    </div>
+
+                    <div className="go-tab-body">
+                        {tab === 'summary' && (
+                            <div className="go-summary">
+                                {scoreHistory && scoreHistory.length > 1 ? (
+                                    <div className="go-panel">
+                                        <div className="go-panel-title">Évolution du score</div>
+                                        {showWinner && <ScoreChart history={scoreHistory} players={ranked.map(r => ({ id: r.playerId, name: r.name, color: r.color }))} />}
+                                    </div>
+                                ) : null}
+                                <div className="go-panel">
+                                    <div className="go-panel-title">En chiffres</div>
+                                    <table className="go-stats">
+                                        <thead>
+                                            <tr><th /><th>Achats</th><th>Actions jouées</th><th>Attaques</th><th>Meilleur tour</th><th>Carte fétiche</th></tr>
+                                        </thead>
+                                        <tbody>
+                                            {ranked.map(r => (
+                                                <tr key={r.playerId}>
+                                                    <td style={{ color: r.color }} className="go-stats-name">{r.name}</td>
+                                                    <td>{r.stats?.bought ?? '–'}</td>
+                                                    <td>{r.stats?.actions ?? '–'}</td>
+                                                    <td>{r.stats?.attacks ?? '–'}</td>
+                                                    <td>{r.stats ? (r.stats.bestTurnVp > 0 ? `+${r.stats.bestTurnVp} PV` : '–') : '–'}</td>
+                                                    <td>{r.stats?.favorite ? <span className="go-fav">{cardName(r.stats.favorite.cardId)} <small>×{r.stats.favorite.count}</small></span> : '–'}</td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        )}
+
+                        {tab === 'points' && (
+                            <div className="go-columns">
+                                {ranked.map(r => (
+                                    <div key={r.playerId} className="go-panel">
+                                        <div className="go-panel-title" style={{ color: r.color }}>{r.name} · {r.score} PV</div>
                                         <div className="vp-lines">
-                                            {r.breakdown.map(l => (
+                                            {(r.breakdown || []).map((l: any) => (
                                                 <span key={l.source} className={`vp-line ${l.vp < 0 ? 'negative' : l.vp === 0 ? 'zero' : ''}`}>
                                                     <span className="vp-line-name">{sourceName(l.source)}</span>
                                                     {l.count !== undefined && <span className="vp-line-count">×{l.count}</span>}
                                                     <span className="vp-line-value">{l.vp > 0 ? '+' : ''}{l.vp}</span>
                                                 </span>
                                             ))}
+                                            {!r.breakdown?.length && <span className="go-empty">Pas de détail</span>}
                                         </div>
                                     </div>
-                                )}
+                                ))}
+                            </div>
+                        )}
 
-                                {/* Final deck (right-click a card to see it) */}
-                                {r.deck && r.deck.length > 0 && (
-                                    <div className="score-details">
-                                        <div className="score-details-label">
-                                            Deck <span className="score-details-sub">{deckSize} carte{deckSize > 1 ? 's' : ''}{r.turns ? ` · ${r.turns} tour${r.turns > 1 ? 's' : ''}` : ''}</span>
+                        {tab === 'decks' && (
+                            <div className="go-columns">
+                                {ranked.map(r => {
+                                    const size = countOf(r, () => true);
+                                    return (
+                                        <div key={r.playerId} className="go-panel">
+                                            <div className="go-panel-title" style={{ color: r.color }}>
+                                                {r.name} <span className="go-sub">{size} carte{size > 1 ? 's' : ''}</span>
+                                            </div>
+                                            <div className="deck-list">
+                                                {(r.deck || []).map((d: any) => <CardStrip key={d.cardId} cardId={d.cardId} count={d.count} showCost={false} />)}
+                                            </div>
                                         </div>
-                                        <div className="deck-list">
-                                            {r.deck.map(d => (
-                                                <CardStrip key={d.cardId} cardId={d.cardId} count={d.count} showCost={false} />
-                                            ))}
-                                        </div>
-                                    </div>
-                                )}
-                            </motion.div>
-                        );
-                    })}
+                                    );
+                                })}
+                            </div>
+                        )}
+                    </div>
                 </motion.div>
 
                 <motion.div
                     className="game-over-actions"
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 1.2, duration: 0.5 }}
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={showWinner ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+                    transition={{ delay: 0.5, duration: 0.35 }}
+                    onClick={e => e.stopPropagation()}
                 >
                     {onRematch && (
-                        <motion.button
-                            className="btn-premium"
-                            onClick={onRematch}
-                            whileHover={{ scale: 1.06, y: -3 }}
-                            whileTap={{ scale: 0.96 }}
-                            title="Retour au salon avec les mêmes joueurs et le même royaume"
-                        >
+                        <motion.button className="btn-premium" onClick={onRematch} whileHover={{ scale: 1.05, y: -2 }} whileTap={{ scale: 0.97 }}
+                            title="Retour au salon avec les mêmes joueurs et le même royaume">
                             Revanche
                         </motion.button>
                     )}
-                    <motion.button
-                        className={onRematch ? 'btn-premium btn-secondary-premium' : 'btn-premium'}
-                        onClick={onReturnToMenu}
-                        whileHover={{ scale: 1.06, y: -3 }}
-                        whileTap={{ scale: 0.96 }}
-                    >
+                    <motion.button className={onRematch ? 'btn-premium btn-secondary-premium' : 'btn-premium'} onClick={onReturnToMenu}
+                        whileHover={{ scale: 1.05, y: -2 }} whileTap={{ scale: 0.97 }}>
                         Quitter la salle
                     </motion.button>
                 </motion.div>
+                {!showWinner && <div className="go-skip-hint">Cliquez pour tout afficher</div>}
             </motion.div>
         </div>
     );

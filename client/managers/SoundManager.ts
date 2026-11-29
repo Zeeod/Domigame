@@ -1,43 +1,82 @@
 import { safeStorage } from '../utils/safeStorage';
 
 /**
- * SoundManager - Singleton for Game Audio
- * Uses Web Audio API for synthesized sound effects.
+ * SoundManager - game sound effects, made on the fly with the Web Audio API (no files to load).
+ *
+ * The sounds imitate real things rather than beeps: paper for the cards (filtered noise),
+ * metal for the coins (inharmonic partials), a small bell for the start of a turn, a fanfare
+ * for a Province and for the end of the game. A short echo bus gives them a bit of room.
  */
 
 export type SoundEffect =
     | 'click'
     | 'card_play'
+    | 'card_draw'
     | 'card_gain'
     | 'shuffle'
     | 'coins'
     | 'turn_start'
+    | 'turn_other'
     | 'error'
     | 'success'
     | 'hover'
     | 'trash'
     | 'attack'
+    | 'curse'
+    | 'province'
+    | 'reveal'
+    | 'victory'
+    | 'defeat'
     | 'warning';
 
 class SoundManager {
     private ctx: AudioContext | null = null;
     private masterGain: GainNode | null = null;
-    private isMuted: boolean = true;
+    private room: GainNode | null = null;
+    private noise: AudioBuffer | null = null;
+    private isMuted = false;
+    /** Last time each sound started: the same sound many times in a row is played once */
+    private lastPlayed: Partial<Record<SoundEffect, number>> = {};
 
     constructor() {
-        if (typeof window !== 'undefined') {
-            const AudioContext = window.AudioContext || (window as any).webkitAudioContext;
-            if (AudioContext) {
-                this.ctx = new AudioContext();
-                this.masterGain = this.ctx.createGain();
-                this.masterGain.connect(this.ctx.destination);
-                this.masterGain.gain.value = 0.3; // Master volume
+        if (typeof window === 'undefined') return;
+        const AC = window.AudioContext || (window as any).webkitAudioContext;
+        if (AC) {
+            this.ctx = new AC();
+            this.masterGain = this.ctx.createGain();
+            this.masterGain.gain.value = 0.55;
+            // Gentle compression so that several sounds together never get harsh
+            const comp = this.ctx.createDynamicsCompressor();
+            comp.threshold.value = -18;
+            comp.ratio.value = 4;
+            this.masterGain.connect(comp);
+            comp.connect(this.ctx.destination);
+            // Small room: two short echoes, low-passed
+            this.room = this.ctx.createGain();
+            this.room.gain.value = 0.18;
+            const lp = this.ctx.createBiquadFilter();
+            lp.type = 'lowpass';
+            lp.frequency.value = 2500;
+            this.room.connect(lp);
+            for (const [t, g] of [[0.045, 0.6], [0.11, 0.35]]) {
+                const d = this.ctx.createDelay(0.5);
+                d.delayTime.value = t;
+                const dg = this.ctx.createGain();
+                dg.gain.value = g;
+                lp.connect(d); d.connect(dg); dg.connect(this.masterGain);
             }
-
-            // Load mute preference
-            const saved = safeStorage.get('dominion_muted');
-            this.isMuted = saved === null ? true : saved === 'true';
+            // One second of white noise, reused by every "paper" sound
+            const len = this.ctx.sampleRate;
+            this.noise = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+            const data = this.noise.getChannelData(0);
+            for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
         }
+        const saved = safeStorage.get('dominion_muted');
+        this.isMuted = saved === 'true';
+        // Browsers start audio only after a click or a key: wake it up on the first one
+        const wake = () => this.resume();
+        window.addEventListener('pointerdown', wake, { passive: true });
+        window.addEventListener('keydown', wake);
     }
 
     public setMute(muted: boolean) {
@@ -51,117 +90,197 @@ class SoundManager {
     }
 
     public resume() {
-        if (this.ctx && this.ctx.state === 'suspended') {
-            this.ctx.resume().catch(e => console.error("Audio Context Resume failed", e));
-        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => undefined);
     }
 
-    public play(effect: SoundEffect, volume: number = 0.5) {
-        if (this.isMuted || !this.ctx || !this.masterGain) return;
-        this.resume();
+    public play(effect: SoundEffect, volume = 0.5) {
+        if (this.isMuted || !this.ctx || !this.masterGain || this.ctx.state !== 'running') return;
+        const now = performance.now();
+        const minGap = effect === 'coins' || effect === 'card_draw' ? 45 : 70;
+        if (now - (this.lastPlayed[effect] ?? 0) < minGap) return;
+        this.lastPlayed[effect] = now;
+        const t = this.ctx.currentTime + 0.005;
+        const v = Math.max(0, Math.min(1, volume)) * 1.6;
 
-        // Safety check for user interaction requirements
-        if (this.ctx.state === 'suspended') return;
-
-        // Sound routing
         switch (effect) {
-            case 'click':
-                this.synthesizeTone(800, 'sine', 0.1, volume * 0.5, 100);
-                break;
             case 'hover':
-                this.synthesizeTone(400, 'triangle', 0.05, volume * 0.1, 0, 'linear');
-                break;
+                return; // silent on purpose: a sound on every hover tires quickly
+            case 'click':
+                this.tone(1500, t, 0.035, v * 0.25, 'sine', 900);
+                this.paper(t, 0.02, v * 0.2, 4000, 3);
+                return;
             case 'card_play':
-                this.synthesizeSlide(200, 50, 'sawtooth', 0.15, volume * 0.3);
-                break;
-            case 'coins':
-                this.synthesizeTone(1200, 'sine', 0.5, volume * 0.4, 1200, 'exponential'); // Sustain
-                this.playTone(1800, 'sine', 0.1, volume * 0.2); // Harmonic
-                break;
+                // A card snapped onto the table
+                this.paper(t, 0.09, v * 0.55, 2200, 1.2, 1200);
+                this.tone(160, t, 0.08, v * 0.35, 'sine', 90);
+                return;
+            case 'card_draw':
+                this.paper(t, 0.07, v * 0.35, 3200, 1.5, 2000);
+                return;
             case 'card_gain':
-                this.playTone(400, 'sine', 0.1, volume * 0.3);
-                this.playTone(600, 'sine', 0.1, volume * 0.3, this.ctx.currentTime + 0.1);
-                break;
-            case 'trash':
-                this.synthesizeSlide(150, 50, 'sawtooth', 0.2, volume * 0.5, 'linear');
-                break;
+                // A swish, then the card lands
+                this.paper(t, 0.18, v * 0.4, 1200, 1.2, 3400);
+                this.paper(t + 0.17, 0.06, v * 0.4, 1800, 1.5);
+                this.tone(130, t + 0.17, 0.07, v * 0.3, 'sine', 80);
+                return;
             case 'shuffle':
-                for (let i = 0; i < 5; i++) {
-                    this.playTone(100 + Math.random() * 50, 'square', 0.05, volume * 0.2, this.ctx.currentTime + i * 0.06);
+                // A riffle: many small paper ticks
+                for (let i = 0; i < 16; i++) {
+                    const ti = t + i * 0.028 + Math.random() * 0.01;
+                    this.paper(ti, 0.03, v * (0.25 + Math.random() * 0.15), 2500 + Math.random() * 2500, 2);
                 }
-                break;
+                this.paper(t + 0.48, 0.08, v * 0.4, 1500, 1.2);
+                return;
+            case 'coins':
+                // Two or three coins clinking
+                for (let i = 0; i < 3; i++) this.coin(t + i * 0.06 + Math.random() * 0.02, v * (0.5 - i * 0.1));
+                return;
             case 'turn_start':
-                this.playTone(440, 'sine', 0.5, volume * 0.2);
-                this.playTone(554, 'sine', 0.5, volume * 0.2);
-                this.playTone(659, 'sine', 0.5, volume * 0.2);
-                break;
+                // Small bell, two notes
+                this.bell(659.25, t, 1.4, v * 0.4);
+                this.bell(987.77, t + 0.12, 1.6, v * 0.35);
+                return;
+            case 'turn_other':
+                this.bell(523.25, t, 0.9, v * 0.18);
+                return;
+            case 'reveal':
+                this.bell(880, t, 0.6, v * 0.2);
+                return;
+            case 'success':
+                this.bell(783.99, t, 0.8, v * 0.3);
+                this.bell(1174.66, t + 0.1, 1.0, v * 0.3);
+                return;
+            case 'province':
+                // Short fanfare: C E G C
+                [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+                    this.brass(f, t + i * 0.09, i === 3 ? 0.7 : 0.16, v * 0.32);
+                });
+                this.bell(2093, t + 0.27, 1.2, v * 0.15);
+                return;
+            case 'victory':
+                // Longer fanfare, ending on a chord
+                [[392, 0], [523.25, 0.14], [659.25, 0.28], [783.99, 0.42]].forEach(([f, d]) => this.brass(f, t + d, 0.18, v * 0.3));
+                [523.25, 659.25, 783.99, 1046.5].forEach(f => this.brass(f, t + 0.6, 1.4, v * 0.2));
+                this.bell(2093, t + 0.6, 2, v * 0.15);
+                return;
+            case 'defeat':
+                [[392, 0], [349.23, 0.22], [329.63, 0.44]].forEach(([f, d]) => this.brass(f, t + d, 0.35, v * 0.22, 900));
+                this.brass(261.63, t + 0.7, 1.2, v * 0.2, 700);
+                return;
+            case 'trash':
+                // Crumpled and thrown away
+                for (let i = 0; i < 5; i++) this.paper(t + i * 0.035, 0.05, v * 0.35, 700 + Math.random() * 900, 1);
+                this.tone(90, t + 0.15, 0.15, v * 0.45, 'sine', 50);
+                return;
+            case 'attack':
+                // A sword swish and a hit
+                this.paper(t, 0.22, v * 0.5, 3500, 2, 900);
+                this.tone(110, t + 0.18, 0.25, v * 0.6, 'triangle', 55);
+                this.paper(t + 0.18, 0.12, v * 0.4, 600, 0.8);
+                return;
+            case 'curse':
+                // Two notes sliding down, slightly out of tune
+                this.tone(440, t, 0.7, v * 0.22, 'triangle', 300, 1200);
+                this.tone(466, t, 0.7, v * 0.18, 'triangle', 310, 1200);
+                this.paper(t, 0.5, v * 0.15, 400, 0.7);
+                return;
             case 'error':
             case 'warning':
-                this.synthesizeSlide(150, 100, 'sawtooth', 0.2, volume * 0.5, 'linear');
-                break;
-            case 'success':
-                this.playTone(800, 'sine', 0.2, volume * 0.3);
-                this.playTone(1200, 'sine', 0.4, volume * 0.3, this.ctx.currentTime + 0.1);
-                break;
-            case 'attack':
-                // Dissonant chord
-                this.playTone(440, 'sawtooth', 0.4, volume * 0.3);
-                this.playTone(466, 'sawtooth', 0.4, volume * 0.3); // A# (minor second clash)
-                break;
+                this.tone(220, t, 0.09, v * 0.3, 'triangle');
+                this.tone(196, t + 0.11, 0.12, v * 0.3, 'triangle');
+                return;
         }
     }
 
     public playCardSound(_cardId: string) {
-        // Placeholder: Map card IDs to specific sounds if needed
-        // For now, default to card_play
         this.play('card_play');
     }
 
-    // --- Synthesis Helpers ---
+    // --- Building blocks ---
 
-    private playTone(freq: number, type: OscillatorType, duration: number, vol: number, startTime?: number) {
-        if (!this.ctx || !this.masterGain) return;
-        const t = startTime || this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.connect(gain);
-        gain.connect(this.masterGain);
-
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, t);
-
-        gain.gain.setValueAtTime(vol, t);
-        gain.gain.exponentialRampToValueAtTime(0.01, t + duration);
-
-        osc.start(t);
-        osc.stop(t + duration);
+    private out(node: AudioNode, wet = true) {
+        node.connect(this.masterGain!);
+        if (wet && this.room) node.connect(this.room);
     }
 
-    private synthesizeTone(startFreq: number, type: OscillatorType, duration: number, vol: number, endFreq?: number, rampType: 'linear' | 'exponential' = 'exponential') {
-        if (!this.ctx || !this.masterGain) return;
-        const t = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.connect(gain);
-        gain.connect(this.masterGain);
+    /** Filtered noise burst: paper, cards, swishes. `sweepTo` moves the filter during the sound */
+    private paper(t: number, dur: number, vol: number, freq: number, q = 1, sweepTo?: number) {
+        const ctx = this.ctx!;
+        const src = ctx.createBufferSource();
+        src.buffer = this.noise;
+        const f = ctx.createBiquadFilter();
+        f.type = 'bandpass';
+        f.frequency.setValueAtTime(freq, t);
+        if (sweepTo) f.frequency.exponentialRampToValueAtTime(sweepTo, t + dur);
+        f.Q.value = q;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.012, dur / 3));
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        src.connect(f); f.connect(g); this.out(g);
+        src.start(t, Math.random() * 0.5, dur + 0.05);
+    }
 
-        osc.type = type;
-        osc.frequency.setValueAtTime(startFreq, t);
-        if (endFreq) {
-            if (rampType === 'linear') osc.frequency.linearRampToValueAtTime(endFreq, t + duration);
-            else osc.frequency.exponentialRampToValueAtTime(endFreq, t + duration);
+    /** Plain tone with a quick attack, optionally gliding to `to` Hz, optionally low-passed */
+    private tone(freq: number, t: number, dur: number, vol: number, type: OscillatorType = 'sine', to?: number, lowpass?: number) {
+        const ctx = this.ctx!;
+        const o = ctx.createOscillator();
+        o.type = type;
+        o.frequency.setValueAtTime(freq, t);
+        if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        let last: AudioNode = o;
+        if (lowpass) {
+            const f = ctx.createBiquadFilter();
+            f.type = 'lowpass';
+            f.frequency.value = lowpass;
+            o.connect(f); last = f;
         }
-
-        gain.gain.setValueAtTime(vol, t);
-        if (rampType === 'linear') gain.gain.linearRampToValueAtTime(0.01, t + duration);
-        else gain.gain.exponentialRampToValueAtTime(0.01, t + duration);
-
-        osc.start(t);
-        osc.stop(t + duration);
+        last.connect(g); this.out(g);
+        o.start(t); o.stop(t + dur + 0.05);
     }
 
-    private synthesizeSlide(startFreq: number, endFreq: number, type: OscillatorType, duration: number, vol: number, rampType: 'linear' | 'exponential' = 'exponential') {
-        this.synthesizeTone(startFreq, type, duration, vol, endFreq, rampType);
+    /** Metal: partials that are not multiples of each other, fading at different speeds */
+    private coin(t: number, vol: number) {
+        const base = 2300 + Math.random() * 900;
+        [[1, 1, 0.35], [2.32, 0.6, 0.22], [3.85, 0.4, 0.15], [5.4, 0.25, 0.1]].forEach(([r, a, d]) => {
+            this.tone(base * r, t, d, vol * a * 0.4, 'sine');
+        });
+        this.paper(t, 0.015, vol * 0.4, 6000, 2);
+    }
+
+    /** Bell: a fundamental and a few bright partials with a long tail */
+    private bell(freq: number, t: number, dur: number, vol: number) {
+        [[1, 1], [2, 0.45], [2.76, 0.3], [5.4, 0.12]].forEach(([r, a], i) => {
+            this.tone(freq * r, t, dur / (1 + i * 0.6), vol * a, 'sine');
+        });
+    }
+
+    /** Soft brass: two slightly detuned saws through a low-pass that opens at the attack */
+    private brass(freq: number, t: number, dur: number, vol: number, bright = 2600) {
+        const ctx = this.ctx!;
+        const f = ctx.createBiquadFilter();
+        f.type = 'lowpass';
+        f.frequency.setValueAtTime(bright * 0.3, t);
+        f.frequency.exponentialRampToValueAtTime(bright, t + 0.05);
+        f.frequency.exponentialRampToValueAtTime(bright * 0.5, t + dur);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(vol, t + 0.03);
+        g.gain.setValueAtTime(vol, t + Math.max(0.03, dur - 0.08));
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.15);
+        f.connect(g); this.out(g);
+        for (const det of [-6, 6]) {
+            const o = ctx.createOscillator();
+            o.type = 'sawtooth';
+            o.frequency.value = freq;
+            o.detune.value = det;
+            o.connect(f);
+            o.start(t); o.stop(t + dur + 0.2);
+        }
     }
 }
 

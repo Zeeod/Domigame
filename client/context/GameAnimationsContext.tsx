@@ -1,7 +1,6 @@
 import React, { createContext, useContext, useState, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CardFrame } from '../components/CardFrame';
-import { soundManager } from '../managers/SoundManager';
 import { getPreferences } from '../utils/preferences';
 
 interface FlyingCard {
@@ -45,7 +44,6 @@ export const GameAnimationsProvider: React.FC<{ children: React.ReactNode }> = (
         if (getPreferences().animations !== 'full') return;
         const id = `fly-${Date.now()}-${Math.random()}`;
         setFlyingCards(prev => [...prev, { id, cardId, instanceId, startRect, target }]);
-        soundManager.play('card_gain', 0.4);
 
         // Hide the card in destination if it has an instanceId (e.g. going to hand)
         if (instanceId && target === 'hand') {
@@ -74,7 +72,6 @@ export const GameAnimationsProvider: React.FC<{ children: React.ReactNode }> = (
     const playShuffleAnimation = useCallback((startRect: DOMRect) => {
         // Trigger a burst of cards flying from Discard to Deck
         if (getPreferences().animations === 'off') return;
-        soundManager.play('shuffle', 0.4);
         const count = 5;
         for (let i = 0; i < count; i++) {
             setTimeout(() => {

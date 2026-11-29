@@ -23,6 +23,7 @@ import { EconomyEngine } from './EconomyEngine.js';
 import { TurnMachine } from './TurnMachine.js';
 import { resetTurnResources, PlayerState } from './PlayerState.js';
 import { Logger } from './Logger.js';
+import { VictoryChecker } from './VictoryChecker.js';
 import { EffectUtils } from './EffectUtils.js';
 import { LandscapeRegistry } from '../cards/landscapes/index.js';
 import { PhaseEngine } from './PhaseEngine.js';
@@ -887,6 +888,8 @@ export class ActionResolver {
         PhaseEngine.initTurnPipeline(state);
         state.phase = 'ACTION';
         state.turnNumber = 1;
+        // Starting point of the score chart shown at the end of the game
+        state.scoreHistory = [Object.fromEntries(VictoryChecker.getCurrentScores(state).map(s => [s.playerId, s.score]))];
 
         // Setup phase: Each player shuffles starting cards and draws 5
         for (const player of state.players) {

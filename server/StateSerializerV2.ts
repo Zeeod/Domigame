@@ -73,6 +73,7 @@ export class StateSerializerV2 {
             isGameOver: state.isGameOver,
             winnerId: state.winnerId,
             gameResults: state.gameResults,
+            scoreHistory: state.isGameOver ? state.scoreHistory : undefined,
 
             supply: Object.fromEntries(
                 Object.entries(state.supply).map(([id, pile]) => [

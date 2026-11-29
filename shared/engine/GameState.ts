@@ -149,6 +149,19 @@ export interface PendingDecision {
 // Game State
 // ============================================================================
 
+export interface GameStats {
+    /** Cards bought */
+    bought: number;
+    /** The Kingdom card bought most */
+    favorite?: { cardId: string; count: number };
+    /** Action cards played */
+    actions: number;
+    /** Attacks played */
+    attacks: number;
+    /** Most VP won in a single turn */
+    bestTurnVp: number;
+}
+
 export interface GameState {
     id: string;
     /** Per-game changes to card definitions (KingdomRules), e.g. Charlatan makes Curse a Treasure */
@@ -238,7 +251,11 @@ export interface GameState {
         breakdown?: { source: string; count?: number; vp: number }[];
         /** Every card owned at the end */
         deck?: { cardId: string; count: number }[];
+        /** A few figures on how the player played (from the log) */
+        stats?: GameStats;
     }[];
+    /** Everyone's score after each turn (for the chart at the end of the game) */
+    scoreHistory?: Record<string, number>[];
     rng: {
         seed: string;
         state?: number;
