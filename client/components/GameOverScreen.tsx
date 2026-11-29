@@ -10,6 +10,8 @@ import { useSound } from '../hooks/useSound';
 interface GameOverScreenProps {
     gameState: GameState;
     onReturnToMenu: () => void;
+    /** Back to the lobby of the same room, same players and Kingdom */
+    onRematch?: () => void;
 }
 
 // ============================================================================
@@ -157,7 +159,7 @@ const headerVariants = {
 // ============================================================================
 // Component
 // ============================================================================
-export const GameOverScreen: React.FC<GameOverScreenProps> = ({ gameState, onReturnToMenu }) => {
+export const GameOverScreen: React.FC<GameOverScreenProps> = ({ gameState, onReturnToMenu, onRematch }) => {
     const { players, gameResults, winnerId } = gameState.public;
     const particleRef = useRef<ParticleOverlayRef>(null);
     const { playSound } = useSound();
@@ -303,7 +305,7 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({ gameState, onRet
                                 {r.deck && r.deck.length > 0 && (
                                     <div className="score-details">
                                         <div className="score-details-label">
-                                            Deck <span className="score-details-sub">{deckSize} cartes{r.turns ? ` · ${r.turns} tours` : ''}</span>
+                                            Deck <span className="score-details-sub">{deckSize} carte{deckSize > 1 ? 's' : ''}{r.turns ? ` · ${r.turns} tour${r.turns > 1 ? 's' : ''}` : ''}</span>
                                         </div>
                                         <div className="deck-list">
                                             {r.deck.map(d => (
@@ -323,13 +325,24 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({ gameState, onRet
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 1.2, duration: 0.5 }}
                 >
+                    {onRematch && (
+                        <motion.button
+                            className="btn-premium"
+                            onClick={onRematch}
+                            whileHover={{ scale: 1.06, y: -3 }}
+                            whileTap={{ scale: 0.96 }}
+                            title="Retour au salon avec les mêmes joueurs et le même royaume"
+                        >
+                            Revanche
+                        </motion.button>
+                    )}
                     <motion.button
-                        className="btn-premium"
+                        className={onRematch ? 'btn-premium btn-secondary-premium' : 'btn-premium'}
                         onClick={onReturnToMenu}
                         whileHover={{ scale: 1.06, y: -3 }}
                         whileTap={{ scale: 0.96 }}
                     >
-                        Continuer
+                        Quitter la salle
                     </motion.button>
                 </motion.div>
             </motion.div>

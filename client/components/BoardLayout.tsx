@@ -44,6 +44,8 @@ interface BoardLayoutProps {
     onChoose: (choiceId: string, payload: any) => void;
     onToggleReady: () => void;
     onLeaveGame: () => void;
+    /** After the end of a game: back to the room's lobby for a rematch */
+    onReturnToLobby?: () => void;
     onForceEndGame: () => void;
     onAcknowledgeReveal: () => void;
     onPlayAllTreasures?: () => void;
@@ -91,7 +93,7 @@ function canPlayInPhase(cardId: string, phase: string): boolean {
 export const BoardLayout: React.FC<BoardLayoutProps> = (props) => {
     // Check if Game Over
     if (props.gameState.public.phase === 'GAME_OVER') {
-        return <GameOverScreen gameState={props.gameState} onReturnToMenu={props.onLeaveGame} />;
+        return <GameOverScreen gameState={props.gameState} onReturnToMenu={props.onLeaveGame} onRematch={props.onReturnToLobby} />;
     }
 
     return (

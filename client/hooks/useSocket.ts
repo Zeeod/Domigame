@@ -116,6 +116,7 @@ export interface UseSocketReturn {
     sendChat: (text: string) => void;
     voteRewind: (approved: boolean) => void;
     forceEndGame: () => void;
+    returnToLobby: () => void;
     listSavedGames: () => void;
     resumeGame: (gameId: string) => void;
     configureSpectator: (options: { followId?: string, revealAll?: boolean }) => void;
@@ -156,7 +157,10 @@ export function useSocket(serverUrl: string = DEFAULT_SERVER_URL): UseSocketRetu
         socketRef.current = socket;
         // Development build only: window.__debugGive('village') puts a card in your hand
         // (the server also refuses it unless started with DOMINION_DEBUG=1)
-        if ((import.meta as any).env?.DEV) (window as any).__debugGive = (cardId: string) => socket.emit('debug_give_card', { cardId });
+        if ((import.meta as any).env?.DEV) {
+            (window as any).__debugGive = (cardId: string) => socket.emit('debug_give_card', { cardId });
+            (window as any).__debugPile = (cardId: string, count: number) => socket.emit('debug_set_pile', { cardId, count });
+        }
 
         let connectedBefore = false;
         socket.on('connect', () => {
@@ -220,6 +224,8 @@ export function useSocket(serverUrl: string = DEFAULT_SERVER_URL): UseSocketRetu
                 return;
             }
             setRoomState(state);
+            // Back in the lobby (rematch): forget the finished game, so it never flashes when the next one starts
+            if (!state.isStarted) setGameState(null);
         });
 
         socket.on('game_state', (state: SerializedState) => {
@@ -407,6 +413,11 @@ export function useSocket(serverUrl: string = DEFAULT_SERVER_URL): UseSocketRetu
         socketRef.current?.emit('host_force_end_game');
     }, []);
 
+    // After the end of a game: everyone goes back to this room's lobby (rematch)
+    const returnToLobby = useCallback(() => {
+        socketRef.current?.emit('return_to_lobby');
+    }, []);
+
     const listSavedGames = useCallback(() => {
         const token = safeStorage.get('dominion_player_token');
         socketRef.current?.emit('list_saved_games', { playerToken: token });
@@ -451,6 +462,7 @@ export function useSocket(serverUrl: string = DEFAULT_SERVER_URL): UseSocketRetu
         chatMessages,
         sendChat,
         forceEndGame,
+        returnToLobby,
         listSavedGames,
         resumeGame,
         configureSpectator

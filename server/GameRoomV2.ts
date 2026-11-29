@@ -130,6 +130,7 @@ export const GameEvents = {
     HOST_FORCE_END_GAME: 'host_force_end_game',
     LIST_SAVED_GAMES: 'list_saved_games',
     RESUME_GAME: 'resume_game',
+    RETURN_TO_LOBBY: 'return_to_lobby',
     SAVED_GAMES_LIST: 'saved_games_list',
     SPECTATOR_CONFIG: 'spectator_config',
     // Chat (both directions)
@@ -691,6 +692,21 @@ export class GameRoomV2 {
         return { success: true };
     }
 
+    /** Development only (DOMINION_DEBUG=1): change how many cards a Supply pile has (to reach the end of a game). */
+    public debugSetPile(socketId: string, cardId: string, count: number): { success: boolean; error?: string } {
+        if (process.env.DOMINION_DEBUG !== '1') return { success: false, error: 'Debug disabled' };
+        if (!this.getPlayerIdBySocket(socketId) || !this.isStarted) return { success: false, error: 'No game' };
+        if (!this.gameState.supply[cardId]) return { success: false, error: 'No pile ' + cardId };
+        this.gameState = produce(this.gameState, draft => {
+            const pile = draft.supply[cardId] as any;
+            const n = Math.max(0, Math.floor(count));
+            pile.count = n;
+            if (Array.isArray(pile.cards)) pile.cards = pile.cards.slice(0, n);
+        });
+        this.onStateChanged();
+        return { success: true };
+    }
+
     private onStateChanged(): void {
         this.resetTurnTimer();
         this.broadcastRoomState();
@@ -700,7 +716,8 @@ export class GameRoomV2 {
     }
 
     private autoSaveIfNeeded(): void {
-        if (!this.gameState || !this.isStarted) return;
+        // A finished game is marked completed: saving it again would list it back as "in progress"
+        if (!this.gameState || !this.isStarted || this.gameState.phase === 'GAME_OVER') return;
         this.actionsSinceLastSave++;
         const now = Date.now();
         const timeSinceLastSave = now - this.lastSaveTime;
@@ -1781,6 +1798,21 @@ export class GameRoomV2 {
         if (this.players.length === 0) return true;
         if (!this.lastAllDisconnectedAt) return false;
         return (Date.now() - this.lastAllDisconnectedAt) > timeoutMs;
+    }
+
+    /**
+     * After the end of a game: back to this room's lobby (same players, same Kingdom) for a rematch.
+     * Anyone at the table may ask; nothing happens while a game is still being played.
+     */
+    public returnToLobby(socketId: string): { success: boolean; error?: string } {
+        if (!this.getPlayerIdBySocket(socketId)) return { success: false, error: 'Not in this room' };
+        if (!this.isStarted) return { success: true }; // already back
+        if (this.gameState?.phase !== 'GAME_OVER') return { success: false, error: 'La partie n\'est pas terminée' };
+        if (this.turnTimer) { clearTimeout(this.turnTimer); this.turnTimer = null; }
+        this.isStarted = false;
+        for (const p of this.players) p.isReady = !!p.isBot;
+        this.broadcastRoomState();
+        return { success: true };
     }
 
     forceEndGame(): void {

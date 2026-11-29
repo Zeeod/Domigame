@@ -338,3 +338,14 @@
 .game-over-actions {
     flex-shrink: 0;
 }
+
+/* Rematch (primary) and leave (secondary) side by side */
+.game-over-actions {
+    gap: 16px;
+}
+
+.btn-premium.btn-secondary-premium {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    box-shadow: none;
+}

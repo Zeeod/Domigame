@@ -40,6 +40,7 @@ export const AppV2: React.FC = () => {
         voteRewind,
         isReconnecting,
         forceEndGame,
+        returnToLobby,
         changeSetup,
         savedGames,
         listSavedGames,
@@ -166,6 +167,7 @@ export const AppV2: React.FC = () => {
                                 onToggleReady={() => sendAction({ type: 'TOGGLE_READY' })}
                                 onLeaveGame={handleLeaveGame}
                                 onForceEndGame={forceEndGame}
+                                onReturnToLobby={returnToLobby}
                                 onAcknowledgeReveal={() => sendAction({ type: 'ACKNOWLEDGE_REVEAL' })}
                                 onPlayAllTreasures={() => sendAction({ type: 'PLAY_ALL_TREASURES' })}
                                 onPayDebt={(amount) => sendAction({ type: 'PAY_DEBT', amount })}

@@ -342,10 +342,23 @@ export function setupSocketHandlers(io: Server): void {
             }
         });
 
+        // After the end of a game: back to the lobby of the same room (rematch)
+        socket.on(GameEvents.RETURN_TO_LOBBY, () => {
+            const room = currentRoomId ? roomManager.getRoom(currentRoomId) : undefined;
+            const result = room ? room.returnToLobby(socket.id) : { success: false, error: 'Not in a room' };
+            if (!result.success) socket.emit(GameEvents.ACTION_ERROR, { error: result.error });
+        });
+
         // Development only: GameRoomV2.debugGiveCard refuses unless DOMINION_DEBUG=1
         socket.on('debug_give_card', (data: { cardId: string }) => {
             const room = currentRoomId ? roomManager.getRoom(currentRoomId) : undefined;
             const result = room ? room.debugGiveCard(socket.id, String(data?.cardId || '')) : { success: false, error: 'Not in a room' };
+            if (!result.success) socket.emit(GameEvents.ACTION_ERROR, { error: result.error });
+        });
+
+        socket.on('debug_set_pile', (data: { cardId: string; count: number }) => {
+            const room = currentRoomId ? roomManager.getRoom(currentRoomId) : undefined;
+            const result = room ? room.debugSetPile(socket.id, String(data?.cardId || ''), Number(data?.count)) : { success: false, error: 'Not in a room' };
             if (!result.success) socket.emit(GameEvents.ACTION_ERROR, { error: result.error });
         });
 
