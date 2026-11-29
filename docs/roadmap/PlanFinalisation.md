@@ -1,5 +1,28 @@
 # Plan de finalisation — Dominion JS
 
+## État au 29/11/2026
+
+| Indicateur | Valeur |
+| --- | --- |
+| Erreurs TypeScript | **0** |
+| Tests | **1 084**, tous OK |
+| Cartes | **820**, toutes codées, noms français officiels |
+| Illustrations | **820 / 820** (générées en local avec `tools/art/`, déposées dans `data/card-images`) |
+| Parties de bots (stress) | **120 / 120** terminées, ~54 tours, aucun refus |
+| Déploiement | Docker sur NAS Synology (`docs/deployment/DOCKER.md`) |
+
+Fait depuis octobre : phases 1 à 4 terminées, sauvegarde et reprise des parties, revanche après la fin
+d'une partie, retour en arrière par le journal, chat, options du joueur, royaumes recommandés (noms
+français) et cartes bannies, bots plus forts (`shared/bot/Strategy.ts`), passe complète sur
+l'interface (barre d'action, choix dans la main, fenêtres, journal, Réserve triée par coût).
+
+Reste, si besoin : comptes et classement (volontairement de côté), affichage mobile (de côté),
+bots encore plus fins (combos, moteurs à villages).
+
+---
+
+*Historique du plan (état du 20/10/2026) :*
+
 *État mesuré le 20/10/2026 (tests lancés, registre de cartes inspecté). Remplace la phase 4 de [ProEngineRoadmap.md](ProEngineRoadmap.md).*
 
 ## Où en est le projet
