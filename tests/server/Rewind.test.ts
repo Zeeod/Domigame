@@ -92,6 +92,19 @@ describe('Retour en arrière depuis le journal', () => {
         expect(room.gameState.supply.silver.count).toBe(JSON.parse(before).supply.silver.count);
     });
 
+    it('rien ne change tant que l\'autre joueur n\'a pas accepté ; la demande tombe si son auteur part', () => {
+        const room = setup();
+        const { buyLogId } = buySilver(room);
+        const after = snapshot(room);
+        const asker = sockOf(room);
+        expect(room.handleRewindRequest(asker, buyLogId).success).toBe(true);
+        expect(snapshot(room)).toBe(after);
+        expect(room.activeRewindRequest).toBeTruthy();
+        room.removePlayer(asker, 'disconnect');
+        expect(room.activeRewindRequest).toBeNull();
+        expect(snapshot(room)).toBe(after);
+    });
+
     it('refuse une ligne inconnue ou une deuxième demande en même temps', () => {
         const room = setup();
         const { buyLogId } = buySilver(room);

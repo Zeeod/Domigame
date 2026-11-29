@@ -335,7 +335,6 @@ export class CleanupEffectHandler {
                 EffectManager.resolveTriggers(state, nextPlayer, triggers, "Début du tour : choisissez l'ordre des effets");
             }
 
-            this.log(state, '---- Phase Action ----');
 
             // Note: Auto-advance checking is handled by PhaseEngine or callers of the stack resolution
         }

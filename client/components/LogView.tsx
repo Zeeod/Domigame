@@ -6,6 +6,7 @@ import React, { useEffect, useRef, useMemo, useState } from 'react';
 import { LogEntry } from '../../shared/types/Log';
 import { PublicPlayerState } from '../../shared/types/SerializedState';
 import { RichLogEntry } from './RichLogEntry';
+import { CardRegistry } from '../../shared/cards';
 import type { ChatMessage } from '../hooks/useSocket';
 import './LogView.css';
 
@@ -73,10 +74,32 @@ export const LogView: React.FC<LogViewProps> = ({ logs, history, players, canRew
         });
 
         // Sort by timestamp if available, else sequence
-        return entries.sort((a, b) => {
+        entries.sort((a, b) => {
             if (a.timestamp && b.timestamp) return a.timestamp - b.timestamp;
             return (a.sequenceOrder || 0) - (b.sequenceOrder || 0);
         });
+
+        // The same Treasure played several times in a row by the same player: one line "joue 3 × Cuivre"
+        // (going back on that line goes back before the first of them)
+        const grouped: typeof entries = [];
+        for (const e of entries) {
+            const prev = grouped[grouped.length - 1];
+            const p: any = e.payload;
+            if (prev && e.type === 'PLAY_CARD' && prev.type === 'PLAY_CARD' && p?.cardId && !p.wayId
+                && prev.playerId === e.playerId && (prev.payload as any)?.cardId === p.cardId && !(prev.payload as any)?.wayId
+                && (prev.indent || 0) === (e.indent || 0)
+                && CardRegistry.get(p.cardId)?.types?.includes('TREASURE')) {
+                const pp: any = prev.payload;
+                const coinsOf = (x: any) => typeof x?.coins === 'number' ? x.coins : (CardRegistry.get(p.cardId)?.treasureValue || 0) * (x?.count || 1);
+                grouped[grouped.length - 1] = {
+                    ...prev,
+                    payload: { ...pp, count: (pp.count || 1) + (p.count || 1), coins: coinsOf(pp) + coinsOf(p) } as any,
+                };
+                continue;
+            }
+            grouped.push(e);
+        }
+        return grouped;
     }, [logs, history, chatMessages]);
 
     const submit = (e: React.FormEvent) => {

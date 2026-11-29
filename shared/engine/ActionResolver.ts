@@ -236,7 +236,7 @@ export class ActionResolver {
             activePlayerId: player.id,
             sourceCard: cardDef.id,
             message: msg,
-            payload: { cardId: cardDef.id, wayId }
+            payload: { cardId: cardDef.id, wayId, coins: !wayId && cardDef.types.includes('TREASURE') && (cardDef.treasureValue || 0) > 0 ? cardDef.treasureValue : undefined } as any
         });
 
 
@@ -288,7 +288,7 @@ export class ActionResolver {
             const msg = (treasureValue > 0 && cardDef.types.includes('TREASURE'))
                 ? `${player.name} joue ${cardDef.name} (+${treasureValue} 💰)`
                 : `${player.name} joue ${cardDef.name}`;
-            this.logEvent(state, { actionType: 'PLAY_CARD', activePlayerId: player.id, sourceCard: cardDef.id, message: msg, payload: { cardId: cardDef.id } });
+            this.logEvent(state, { actionType: 'PLAY_CARD', activePlayerId: player.id, sourceCard: cardDef.id, message: msg, payload: { cardId: cardDef.id, coins: (treasureValue > 0 && cardDef.types.includes('TREASURE')) ? treasureValue : undefined } as any });
         }
 
 
@@ -878,8 +878,7 @@ export class ActionResolver {
     }
 
     public static startGame(state: GameState): void {
-        this.log(state, '---- Début de la partie ----');
-        this.log(state, 'Tous les joueurs sont prêts ! La partie commence.');
+        Logger.system(state, '---- Début de la partie ----');
  
         // Plunder: Assign traits to kingdom piles
         SupplyGenerator.assignTraits(state);

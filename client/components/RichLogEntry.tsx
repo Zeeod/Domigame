@@ -150,6 +150,7 @@ export const RichLogEntry: React.FC<RichLogEntryProps> = ({ entry, players, isRe
                 paddingLeft: isHeader ? 0 : undefined
             }}
             onClick={isRewindable ? onSelect : undefined}
+            title={isRewindable && !isSelected ? 'Cliquer pour proposer de revenir avant ce coup' : undefined}
         >
             <span className="entry-content">
                 {icon && <span className="log-icon" aria-hidden="true">{icon}</span>}

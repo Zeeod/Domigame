@@ -34,7 +34,7 @@ export const NocturneModule: ExpansionModule = {
             canEnter: hasNightCards,
             autoSkip: (state) => !hasNightCards(state),
             onEnter: (state) => {
-                Logger.log(state, '---- Phase Nuit ----');
+                // The phase change itself is logged by PhaseEngine
             }
         }
     ],

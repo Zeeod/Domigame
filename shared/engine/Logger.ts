@@ -19,6 +19,11 @@ export class Logger {
         });
     }
 
+    /** A line about the game itself (start, going back…): shown without a player's name, never a point to go back to */
+    static system(state: GameState, message: string) {
+        this.logEvent(state, { actionType: 'TEXT', activePlayerId: 'system', message, payload: { text: message } });
+    }
+
     /**
      * New Structured Logging (Source of Truth)
      */

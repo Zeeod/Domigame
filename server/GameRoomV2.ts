@@ -441,6 +441,15 @@ export class GameRoomV2 {
                 // The game goes on without them: after a grace period (time to refresh the page) their
                 // decisions are answered and their turns passed automatically; at once if they left.
                 player.disconnectedAt = Date.now();
+                // A pending "go back" request: dropped if its author left, otherwise no longer waits for them
+                if (this.activeRewindRequest) {
+                    if (this.activeRewindRequest.requesterId === player.id) {
+                        this.activeRewindRequest = null;
+                        this.broadcastRoomState();
+                    } else {
+                        this.checkRewindConsensus();
+                    }
+                }
                 if (this.gameState) {
                     if (reason === 'disconnect') {
                         this.logger.info('GAME', `${player.name} disconnected. Autopilot in ${this.graceMs() / 1000}s if not back.`);
@@ -1410,7 +1419,7 @@ export class GameRoomV2 {
         const who = this.players.find(p => p.id === requesterId)?.name;
         const what = target?.message || (target?.payload as any)?.text || '';
         this.gameState = produce(cp.state, draft => {
-            Logger.log(draft as any, `⏪ Retour en arrière${who ? ` demandé par ${who}` : ''}, avant : ${what}`, null);
+            Logger.system(draft as any, `⏪ Retour en arrière${who ? ` demandé par ${who}` : ''}, avant : ${what}`);
         });
         this.logger.info('GAME', `Rewind executed to before ${targetLogId}`);
         this.onStateChanged();
@@ -1451,35 +1460,6 @@ export class GameRoomV2 {
         this.chat.push(msg);
         if (this.chat.length > GameRoomV2.CHAT_KEEP) this.chat.shift();
         this.io?.to(this.id).emit(GameEvents.CHAT_MESSAGE, msg);
-        return { success: true };
-    }
-
-    handleUndo(socketId: string): { success: boolean; error?: string } {
-        const playerId = this.getPlayerIdBySocket(socketId);
-        if (!playerId || !this.previousState || !this.isStarted) {
-            return { success: false, error: 'Cannot undo' };
-        }
-
-        // Basic security: only current player can undo? 
-        // Or any player if it was their action?
-        // Standard professional flow: current player can undo their own misclick.
-        const currentActiveId = this.gameState.pendingDecision?.playerId || this.gameState.players[this.gameState.currentPlayerIndex].id;
-
-        if (currentActiveId !== playerId) {
-            // Check if they were the PREVIOUS active player (maybe they ended turn and want to undo)
-            const prevActiveId = this.previousState.pendingDecision?.playerId || this.previousState.players[this.previousState.currentPlayerIndex].id;
-            if (prevActiveId !== playerId) {
-                return { success: false, error: "Only the active player can undo their action." };
-            }
-        }
-
-        this.logger.info('GAME', `Undo executed by ${playerId}`);
-        this.gameState = this.previousState;
-        this.previousState = null; // Single-use undo for now
-
-        this.onStateChanged();
-        this.broadcastRoomState();
-
         return { success: true };
     }
 

@@ -251,17 +251,6 @@ export function setupSocketHandlers(io: Server): void {
             }
         });
 
-        socket.on(GameEvents.UNDO_ACTION, () => {
-            if (!currentRoomId) return;
-            const room = roomManager.getRoom(currentRoomId);
-            if (room) {
-                const result = room.handleUndo(socket.id);
-                if (!result.success) {
-                    socket.emit(GameEvents.ACTION_ERROR, { error: result.error });
-                }
-            }
-        });
-
         socket.on(GameEvents.GET_LOGS, (data: { fromSequence: number }) => {
             if (!currentRoomId) return;
             const room = roomManager.getRoom(currentRoomId);
