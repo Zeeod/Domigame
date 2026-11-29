@@ -16,7 +16,5 @@ export function registerAllLandscapes(): void {
     AdventuresLandscapes.register();
     MenagerieLandscapes.register();
 
-    // TODO: Add other expansions as they are implemented
-    // RenaissanceLandscapes.register();
-    // EmpiresLandscapes.register();
+    // The landscapes of the other expansions (Projects, Landmarks, Events…) are cards of the card registry
 }

@@ -28,8 +28,6 @@ export class MenagerieLandscapes {
         LandscapeRegistry.register(Ways.WayOfTheSquirrel);
         LandscapeRegistry.register(Ways.WayOfTheTurtle);
         LandscapeRegistry.register(Ways.WayOfTheWorm);
-
-        // TODO: Add Menagerie Events (e.g. Alliance, Banish, Bargain, Commerce, Delay, Desperation, Enclave, Enhance, Gamble, Invest, March, Populate, Pursue, Reaping, Ride, Seize the Day, Toil, Transport)
-        
+        // Menagerie Events are cards of the card registry (shared/cards/menagerie/events.ts)
     }
 }

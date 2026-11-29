@@ -178,45 +178,8 @@ function getFitFontSize(text: string): string {
 // Card Data Helpers (Display only - NOT game logic)
 // ============================================================================
 
+/** Pseudo-cards drawn by the board (empty deck / discard). Real cards all come from the card registry. */
 const CARD_DATA: Record<string, { name: string; type: CardType; cost: number; text?: string; image?: string }> = {
-    // Treasures
-    copper: { name: 'Cuivre', type: 'treasure', cost: 0, text: '+1 Pièce' },
-    silver: { name: 'Argent', type: 'treasure', cost: 3, text: '+2 Pièces' },
-    gold: { name: 'Or', type: 'treasure', cost: 6, text: '+3 Pièces' },
-    // Victories
-    estate: { name: 'Domaine', type: 'victory', cost: 2, text: '1 PV' },
-    duchy: { name: 'Duché', type: 'victory', cost: 5, text: '3 PV' },
-    province: { name: 'Province', type: 'victory', cost: 8, text: '6 PV' },
-    curse: { name: 'Malédiction', type: 'curse', cost: 0, text: '-1 PV' },
-    // Actions (Official 2nd Edition Base Set)
-    chapel: { name: 'Chapelle', type: 'action', cost: 2, text: 'Écartez jusqu’à 4 cartes de votre main.' },
-    moat: { name: 'Douves', type: 'reaction', cost: 2, text: "+2 Cartes. Lorsqu'un autre joueur joue une carte Attaque, vous pouvez dévoiler cette carte de votre main. Dans ce cas, l'Attaque n'a pas d'effet sur vous.", image: '/card-images/moat.jpg' },
-    harbinger: { name: 'Présage', type: 'action', cost: 3, text: '+1 Carte ; +1 Action. Regardez dans votre défausse. Vous pouvez placer une carte de votre défausse sur votre pioche.', image: '/card-images/harbinger.jpg' },
-    merchant: { name: 'Marchand', type: 'action', cost: 3, text: '+1 Carte ; +1 Action. La première fois que vous jouez un Argent ce tour-ci, vous gagnez +1 Pièce.' },
-    vassal: { name: 'Vassal', type: 'action', cost: 3, text: '+2 Pièces. Défaussez la carte du sommet de votre pioche. Si c\'est une carte Action, vous pouvez la jouer.', image: '/card-images/vassal.jpg' },
-    workshop: { name: 'Atelier', type: 'action', cost: 3, text: 'Gagnez une carte coûtant jusqu\'à 4 Pièces.', image: '/card-images/workshop.jpg' },
-    woodcutter: { name: 'Bûcheron', type: 'action', cost: 3, text: '+1 Achat, +2 💰', image: '/card-images/woodcutter.jpg' },
-    poacher: { name: 'Braconnier', type: 'action', cost: 4, text: '+1 Carte ; +1 Action ; +1 Pièce. Défaussez une carte de votre main par pile de réserve vide.' },
-    bureaucrat: { name: 'Bureaucrate', type: 'attack', cost: 4, text: 'Gagnez une carte Argent et placez-la sur votre pioche. Chaque autre joueur dévoile une carte Victoire de sa main et la place sur sa pioche (ou dévoile une main sans carte Victoire).' },
-    cellar: { name: 'Cave', type: 'action', cost: 2, text: '+1 Action. Défaussez autant de cartes que vous voulez. +1 Carte par carte défaussée.' },
-    smithy: { name: 'Forgeron', type: 'action', cost: 4, text: '+3 Cartes.', image: '/card-images/smithy.jpg' },
-    village: { name: 'Village', type: 'action', cost: 3, text: '+1 Carte ; +2 Actions.' },
-    remodel: { name: 'Rénovation', type: 'action', cost: 4, text: 'Écartez une carte de votre main. Gagnez une carte coûtant jusqu\'à 2 Pièces de plus que la carte écartée.' },
-    bandit: { name: 'Brigand', type: 'attack', cost: 5, text: 'Gagnez un Or. Chaque autre joueur dévoile les deux cartes du sommet de sa pioche, écarte une carte Trésor dévoilée autre qu\'un Cuivre et défausse le reste.' },
-    gardens: { name: 'Jardins', type: 'victory', cost: 4, text: 'Vaut 1 Point de Victoire pour chaque tranche de 10 cartes dans votre deck (arrondi à l\'inférieur).', image: '/card-images/gardens.jpg' },
-    militia: { name: 'Milice', type: 'attack', cost: 4, text: '+2 Pièces. Chaque autre joueur défausse des cartes de sa main jusqu\'à n\'en avoir plus que 3.', image: '/card-images/militia.jpg' },
-    moneylender: { name: 'Prêteur sur gages', type: 'action', cost: 4, text: 'Vous pouvez écarter un Cuivre de votre main. Si vous le faites, +3 Pièces.', image: '/card-images/moneylender.jpg' },
-    throne_room: { name: 'Salle du Trône', type: 'action', cost: 4, text: 'Choisissez une carte Action de votre main et jouez-la deux fois.', image: '/card-images/throne_room.jpg' },
-    sentry: { name: 'Sentinelle', type: 'action', cost: 5, text: '+1 Carte ; +1 Action. Regardez les 2 cartes du sommet de votre pioche. Écartez et/ou défaussez celles que vous voulez. Replacez les autres sur votre pioche dans l\'ordre de votre choix.' },
-    library: { name: 'Bibliothèque', type: 'action', cost: 5, text: 'Piochez jusqu\'à ce que vous ayez 7 cartes en main, en mettant de côté chaque carte Action piochée que vous voulez. Défaussez les cartes mises de côté après avoir fini de piocher.' },
-    council_room: { name: 'Conseil', type: 'action', cost: 5, text: '+4 Cartes ; +1 Achat. Chaque autre joueur pioche une carte.', image: '/card-images/council_room.jpg' },
-    festival: { name: 'Festival', type: 'action', cost: 5, text: '+2 Actions ; +1 Achat ; +2 Pièces.' },
-    laboratory: { name: 'Laboratoire', type: 'action', cost: 5, text: '+2 Cartes ; +1 Action.' },
-    market: { name: 'Marché', type: 'action', cost: 5, text: '+1 Carte ; +1 Action ; +1 Achat ; +1 Pièce.', image: '/card-images/market.jpg' },
-    mine: { name: 'Mine', type: 'action', cost: 5, text: 'Écartez une carte Trésor de votre main. Gagnez une carte Trésor coûtant jusqu\'à 3 Pièces de plus que la carte écartée. Ajoutez-la à votre main.', image: '/card-images/mine.jpg' },
-    witch: { name: 'Sorcière', type: 'attack', cost: 5, text: '+2 Cartes. Chaque autre joueur gagne une carte Malédiction.' },
-    artisan: { name: 'Artisan', type: 'action', cost: 6, text: 'Gagnez une carte coûtant jusqu\'à 5 Pièces et ajoutez-la à votre main. Placez une carte de votre main sur votre pioche.' },
-
     // Special UI cards
     Pioche: { name: '', type: 'reaction' as CardType, cost: 0, text: 'Votre pioche.' },
     Défausse: { name: 'Défausse', type: 'treasure' as CardType, cost: 0, text: 'Votre défausse.' },

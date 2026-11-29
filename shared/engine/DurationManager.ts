@@ -127,7 +127,7 @@ export class DurationManager {
             if (d.turnsRemaining === 'PERMANENT') {
                 shouldKeep = true;
             } else if (d.turnsRemaining === 'CONDITIONAL') {
-                // TODO: Expansion-specific conditional logic
+                // Not used by any card today: cards that leave play on a condition use DurationManager.idle hooks
                 shouldKeep = true;
             } else if (typeof d.turnsRemaining === 'number') {
                 // Rule: If it was registered THIS turn, keep it (it hasn't fired its next turn effect yet)

@@ -5,6 +5,20 @@ export default defineConfig({
     plugins: [react()],
     root: '.', // Ensure root is set correctly
     publicDir: 'client/public', // Serve card images from client/public
+    build: {
+        // The libraries chunk (React, animations, sockets) is ~570 kB minified, ~180 kB gzipped
+        chunkSizeWarningLimit: 700,
+        rollupOptions: {
+            output: {
+                // Libraries / game engine and cards / interface: the browser keeps the parts an update doesn't touch
+                manualChunks(id) {
+                    if (id.includes('node_modules')) return 'vendor';
+                    if (id.includes('/shared/') || id.includes('\\shared\\')) return 'engine';
+                    return undefined;
+                },
+            },
+        },
+    },
     server: {
         port: 3000,
         hmr: true,
