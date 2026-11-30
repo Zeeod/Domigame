@@ -16,7 +16,8 @@ import { peekMat } from '../shared/engine/Mats.js';
 import { CardRegistry } from '../shared/cards/index.js';
 import { GameLogStore } from '../shared/engine/GameLogStore.js';
 import { DeckEvaluator } from '../shared/bot/DeckEvaluator.js';
-import { possessionOf } from '../shared/engine/Possession.js';
+import { actingPlayerFor, possessionOf } from '../shared/engine/Possession.js';
+import { RulesValidator } from '../shared/engine/RulesValidator.js';
 import { EconomyEngine } from '../shared/engine/EconomyEngine.js';
 import { EffectUtils } from '../shared/engine/EffectUtils.js';
 import { SerializedCard, PublicPlayerState, PublicGameState, PrivatePlayerState, SerializedState } from '../shared/types/index.js';
@@ -66,6 +67,21 @@ export class StateSerializerV2 {
     /**
      * Serialize the public portion of game state (visible to all)
      */
+    private static buyableIds(state: GameState): string[] {
+        const player = state.players[state.currentPlayerIndex];
+        if (!player || state.phase !== 'BUY' || state.pendingDecision || state.isGameOver) return [];
+        const actor = actingPlayerFor(state, player.id);
+        const can = (action: any) => { try { return RulesValidator.validate(state, actor, action).valid; } catch { return false; } };
+        return [
+            ...Object.keys(state.supply).filter(cardId => can({ type: 'BUY_CARD', cardId })),
+            ...(state.landscapes || []).filter(id => {
+                const types: string[] = CardRegistry.get(id)?.types || [];
+                return types.includes('PROJECT') ? can({ type: 'BUY_PROJECT', projectId: id })
+                    : types.includes('EVENT') && can({ type: 'BUY_LANDSCAPE', landscapeId: id });
+            })
+        ];
+    }
+
     static serializePublic(state: GameState, forPlayerId?: string): PublicGameState {
         return {
             phase: state.phase,
@@ -114,6 +130,9 @@ export class StateSerializerV2 {
                     }
                 ])
             ),
+
+            // Piles, Events and Projects the player whose turn it is may buy right now (Landmarks, Ways, Traits… never)
+            buyable: this.buyableIds(state),
 
             trash: state.trash.map(c => this.serializeCard(c)),
             cardOverrides: state.cardOverrides,

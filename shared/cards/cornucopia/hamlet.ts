@@ -14,14 +14,14 @@ export const hamlet: CardDefinition = {
             type: 'DISCARD',
             min: 0,
             max: 1,
-            message: 'Défaussez une carte pour +1 Action',
+            message: 'Hameau : défausser une carte pour +1 Action ?',
             onSuccess: [{ type: 'ADD_ACTIONS', amount: 1 }]
         } as any,
         {
             type: 'DISCARD',
             min: 0,
             max: 1,
-            message: 'Défaussez une carte pour +1 Achat',
+            message: 'Hameau : défausser une carte pour +1 Achat ?',
             onSuccess: [{ type: 'ADD_BUYS', amount: 1 }]
         } as any
     ]

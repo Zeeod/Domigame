@@ -29,6 +29,8 @@ interface SupplyPile {
 interface SupplyGridProps {
     supply: Record<string, SupplyPile>;
     canBuy: boolean;
+    /** Piles, Events and Projects that can be bought now (said by the server) */
+    buyable?: string[];
     coins: number;
     onBuy: (cardId: string) => void;
     variant?: 'all' | 'treasures-victories' | 'kingdom';
@@ -62,6 +64,7 @@ function getBaseCardCost(cardId: string): number {
 export const SupplyGrid: React.FC<SupplyGridProps> = ({
     supply,
     canBuy,
+    buyable: buyableIds,
     coins,
     onBuy,
     variant = 'all',
@@ -150,6 +153,7 @@ export const SupplyGrid: React.FC<SupplyGridProps> = ({
         if (!canBuy) return false;
         const pile = supply[cardId];
         if (!pile || pile.count <= 0) return false;
+        if (buyableIds) return buyableIds.includes(cardId);
         const cardToPrice = (pile.isMixed && pile.topCardId) ? pile.topCardId : cardId;
         return coins >= getEffectiveCost(cardToPrice);
     };
@@ -343,8 +347,10 @@ export const SupplyGrid: React.FC<SupplyGridProps> = ({
                                 const def = CardRegistry.get(landscapeId);
                                 if (!def) return null;
 
+                                // Only Events and Projects are bought (never a Landmark, a Way, a Trait, an Ally…)
                                 const costObj = typeof def.cost === 'object' ? def.cost : { coin: def.cost ?? 0 };
-                                const coinCost = (costObj as any).coin ?? 0;
+                                const buyable = canBuy && (def.types.includes('EVENT') || def.types.includes('PROJECT'))
+                                    && (buyableIds ? buyableIds.includes(landscapeId) : coins >= ((costObj as any).coin ?? 0));
 
                                 return (
                                     <CardFrame
@@ -354,12 +360,11 @@ export const SupplyGrid: React.FC<SupplyGridProps> = ({
                                         showCost={true}
                                         tokens={landscapeState[landscapeId]?.tokens}
                                         owners={projectOwners[landscapeId]}
-                                        isPurchasable={canBuy && coins >= coinCost}
+                                        isPurchasable={buyable}
                                         isSelectable={externalIsSelectable ? externalIsSelectable(landscapeId) : false}
                                         onClick={() => {
-                                            const buyable = canBuy && coins >= coinCost && (def.types.includes('EVENT') || def.types.includes('PROJECT'));
                                             if (isPhone()) act(landscapeId, 'Acheter', buyable ? () => onBuy(landscapeId) : undefined);
-                                            else if (canBuy && coins >= coinCost) onBuy(landscapeId);
+                                            else if (buyable) onBuy(landscapeId);
                                         }}
                                     />
                                 );

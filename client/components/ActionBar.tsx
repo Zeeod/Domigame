@@ -26,6 +26,12 @@ export interface ActionBarProps {
     hasPendingDecision: boolean;
     isValid: boolean;
     canPass: boolean;
+    /** What the button that refuses the choice says */
+    passText?: string;
+    /** "Vous pouvez…": said in front of the instruction */
+    optional?: boolean;
+    /** Nothing chosen yet (an optional choice is refused with its own button, not by confirming nothing) */
+    emptySelection?: boolean;
     confirmText?: string;
     showConfirm?: boolean;
 
@@ -73,6 +79,9 @@ export const ActionBar: React.FC<ActionBarProps> = ({
     hasPendingDecision,
     isValid,
     canPass,
+    passText = 'Passer',
+    optional = false,
+    emptySelection = false,
     confirmText = 'Valider',
     showConfirm = true,
     onEndPhase,
@@ -209,7 +218,7 @@ export const ActionBar: React.FC<ActionBarProps> = ({
             {/* CENTER: Instructions & Core Buttons */}
             <div className="ab-section center-module">
                 <div className="instruction-zone">
-                    <span className="instruction-text">{instruction || "Attente..."}</span>
+                    <span className="instruction-text">{hasPendingDecision && optional && <span className="optional-tag">Facultatif</span>}{instruction || "Attente..."}</span>
                 </div>
 
                 <div className="buttons-zone">
@@ -249,9 +258,9 @@ export const ActionBar: React.FC<ActionBarProps> = ({
                     ) : hasPendingDecision ? (
                         <div className="decision-row">
                             {canPass && onPass && (
-                                <motion.button className="indicator-btn btn-secondary" onClick={() => { playSound('click', 0.3); onPass(); }} variants={btnVariants} whileHover="hover" whileTap="tap">Passer</motion.button>
+                                <motion.button className="indicator-btn btn-secondary" onClick={() => { playSound('click', 0.3); onPass(); }} variants={btnVariants} whileHover="hover" whileTap="tap">{passText}</motion.button>
                             )}
-                            {onConfirm && showConfirm && (
+                            {onConfirm && showConfirm && !(canPass && emptySelection) && (
                                 <motion.button
                                     className={`indicator-btn btn-primary ${isValid ? 'valid' : ''}`}
                                     onClick={() => { playSound('click', 0.4); onConfirm(); }}

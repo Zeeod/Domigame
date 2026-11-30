@@ -169,3 +169,13 @@
     transform: scale(0.6667);
     transform-origin: top left;
 }
+
+/* Refuses an optional choice: always visible */
+.tray-btn.btn-decline {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    color: #fff;
+}
+.tray-btn.btn-decline:hover {
+    background: rgba(255, 255, 255, 0.22);
+}

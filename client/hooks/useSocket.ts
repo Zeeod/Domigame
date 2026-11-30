@@ -179,6 +179,7 @@ export function useSocket(serverUrl: string = DEFAULT_SERVER_URL): UseSocketRetu
         // (the server also refuses it unless started with DOMINION_DEBUG=1)
         if ((import.meta as any).env?.DEV) {
             (window as any).__debugGive = (cardId: string) => socket.emit('debug_give_card', { cardId });
+            (window as any).__debugLoad = (json: string) => socket.emit('debug_load_state', { json });
             (window as any).__debugPile = (cardId: string, count: number) => socket.emit('debug_set_pile', { cardId, count });
         }
 

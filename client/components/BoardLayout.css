@@ -1381,3 +1381,84 @@ body {
 .zone-5-trash {
     flex-shrink: 0;
 }
+
+/* Victory tokens next to the score */
+.score-group {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+}
+.vp-tokens {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    color: #9fd3ff;
+    font-weight: 700;
+    white-space: nowrap;
+}
+/* Opponent's Duration cards: a chip as high as the mini piles next to it */
+.center-header .opponent-duration-badge {
+    flex-shrink: 0;
+    width: 32px;
+    height: 56px;
+    min-height: 0;
+    padding: 0;
+    gap: 3px;
+    border: 1.5px solid #f39c12;
+    border-radius: 6px;
+    background: rgba(243, 156, 18, 0.18);
+}
+.center-header .opponent-duration-badge .badge-icon {
+    font-size: 17px;
+    line-height: 1;
+}
+.center-header .opponent-duration-badge .badge-count {
+    width: auto;
+    height: auto;
+    background: none;
+    box-shadow: none;
+    border-radius: 0;
+    color: #ffd9a0;
+    font-size: 14px;
+    line-height: 1;
+}
+
+/* Cards in play: on one row (they overlap when there are many). A hovered card is seen whole,
+   in front of the Kingdom and of the action bar. */
+.zone-12-play-area {
+    flex-wrap: nowrap;
+    overflow: visible;
+    min-width: 0;
+}
+.zone-12-play-area:hover {
+    z-index: 110;
+}
+.zone-12-play-area > div:not(.turn-summary):not(.play-area-owner) {
+    flex: 0 1 120px;
+    min-width: 0;
+}
+.zone-12-play-area > div:not(.turn-summary):not(.play-area-owner):last-child {
+    flex-shrink: 0;
+}
+
+/* "You may…" */
+.optional-tag {
+    display: inline-block;
+    margin-right: 8px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(134, 239, 172, 0.6);
+    background: rgba(34, 197, 94, 0.18);
+    color: #bbf7d0;
+    font-size: 0.8em;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    vertical-align: 1px;
+}
+
+/* Opponent's discard: exactly the size of its slot (it covered the Duration chip) */
+.center-header .opponent-discard-preview .card-frame.mini {
+    width: 76px !important;
+    height: 112px !important;
+    zoom: 0.5;
+}

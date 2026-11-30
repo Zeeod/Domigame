@@ -354,6 +354,12 @@ export function setupSocketHandlers(io: Server): void {
             if (!result.success) socket.emit(GameEvents.ACTION_ERROR, { error: result.error });
         });
 
+        socket.on('debug_load_state', (data: { json: string }) => {
+            const room = currentRoomId ? roomManager.getRoom(currentRoomId) : undefined;
+            const result = room ? room.debugLoadState(socket.id, String(data?.json || '')) : { success: false, error: 'Not in a room' };
+            if (!result.success) socket.emit(GameEvents.ACTION_ERROR, { error: result.error });
+        });
+
         socket.on('debug_set_pile', (data: { cardId: string; count: number }) => {
             const room = currentRoomId ? roomManager.getRoom(currentRoomId) : undefined;
             const result = room ? room.debugSetPile(socket.id, String(data?.cardId || ''), Number(data?.count)) : { success: false, error: 'Not in a room' };

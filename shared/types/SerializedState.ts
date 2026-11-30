@@ -98,6 +98,8 @@ export interface PublicGameState {
     supply: Record<string, { cardId: string; count: number; isMixed?: boolean; topCardId?: string; tokens?: Record<string, number>; cost?: number; traits?: string[] }>;
     nonSupply: Record<string, { cardId: string; count: number; isMixed?: boolean; topCardId?: string; tokens?: Record<string, number> }>;
     landscapes: string[];
+    /** Piles, Events and Projects the current player may buy now (empty outside their Buy phase) */
+    buyable?: string[];
     /** Shelters (Dark Ages) are in this game */
     usesShelters?: boolean;
     /** Content of the Black Market deck, sorted (its order is secret) */

@@ -1,5 +1,5 @@
 ﻿import { openBugReport } from '../utils/bugReport';
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { GameState, ChatMessage } from '../hooks/useSocket';
 import { SupplyGrid } from './SupplyGrid';
 import { LogView } from './LogView';
@@ -12,7 +12,7 @@ import { ActionBar } from './ActionBar';
 import { PersonaTooltip, personaFor } from './PersonaTooltip';
 import { setGameCatalog } from '../utils/gameCatalog';
 import { WayPicker } from './WayPicker';
-import { isCardWindow, isReorderWindow, cardsOfWindow } from '../utils/decisionView';
+import { isCardWindow, isReorderWindow, cardsOfWindow, isDeclinable, declineLabel } from '../utils/decisionView';
 import { TurnSummary } from './TurnSummary';
 import { SelectionTray } from './SelectionTray';
 import { UniversalOverlay } from './UniversalOverlay';
@@ -31,8 +31,9 @@ import { SmartCardOverlay, mapDecisionToOverlayProps } from './SmartCardOverlay'
 import { KingdomOverviewModal } from './KingdomOverviewModal';
 import { TavernMat } from './TavernMat';
 import { ShadowDeckZone } from './ShadowDeckZone';
+import { VpTokens } from './VpTokens';
 import { PlayerInventory } from './PlayerInventory';
-import { usePreference, setPreference } from '../utils/preferences';
+import { getPreferences, usePreference, setPreference } from '../utils/preferences';
 import { FitToBox } from './FitToBox';
 import { SpectatorBar } from './SpectatorBar';
 import { DeckStatsPanel } from './DeckStatsPanel';
@@ -133,7 +134,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
     chatMessages,
     onSendChat
 }) => {
-    const { registerTarget, playGainAnimation, playShuffleAnimation, hiddenIds } = useGameAnimations();
+    const { registerTarget, playGainAnimation, playShuffleAnimation, hiddenIds, freshIds } = useGameAnimations();
     const { playSound, isMuted, toggleMute } = useSound();
     const [showQuitConfirm, setShowQuitConfirm] = useState(false);
 
@@ -266,8 +267,17 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
 
     }, [gameState.public.phase, gameState.public.currentPlayerIndex, gameState.public.players, gameState.public.logs, playerId, playSound]);
 
-    // DRAW ANIMATION LOGIC
-    useEffect(() => {
+    // "+1 carte", above the deck
+    const [drawNote, setDrawNote] = useState<{ n: number; key: number } | null>(null);
+    const announceDraw = (n: number, delay: number) => {
+        if (getPreferences().animations === 'off') return;
+        const key = Date.now();
+        setTimeout(() => setDrawNote({ n, key }), delay);
+        setTimeout(() => setDrawNote(d => (d?.key === key ? null : d)), delay + 1500);
+    };
+
+    // DRAW ANIMATION LOGIC (before the screen is drawn: the cards that will fly are never seen in the hand first)
+    useLayoutEffect(() => {
         if (!gameState.private?.hand) return;
         const currentHand = gameState.private.hand;
         const prevHand = prevHandRef.current;
@@ -297,45 +307,22 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
             }
         }
 
-        // Smart Diff: Distinguish between truly NEW cards (drawn) and EXISTING cards with changed IDs.
-        // If IDs change on the server (e.g. after playing a card), naive diff thinks all remaining cards are new.
-
-        // 1. Identify potential new cards (by instanceId)
+        // New cards and cards that left, by their own id
         const prevIds = new Set(prevHand.map(c => c.instanceId));
-        let newCards = currentHand.filter(c => !prevIds.has(c.instanceId));
-
-        // 2. Identify potential missing cards (by instanceId)
+        const newCards = currentHand.filter(c => !prevIds.has(c.instanceId));
         const currentIds = new Set(currentHand.map(c => c.instanceId));
         const missingCards = prevHand.filter(c => !currentIds.has(c.instanceId));
 
-        // 3. Filter out "renamed" cards: match newCards with missingCards by cardId (type)
-        if (newCards.length > 0 && missingCards.length > 0) {
-            const missingPool = [...missingCards];
-            newCards = newCards.filter(newCard => {
-                // Try to find a matching card in missingPool (same type)
-                const matchIndex = missingPool.findIndex(m => m.id === newCard.id);
-                if (matchIndex !== -1) {
-                    // Found a match! It's likely the same card with a new ID (or substituted).
-                    // Remove from pool and DO NOT animate.
-                    missingPool.splice(matchIndex, 1);
-                    return false;
-                }
-                // No match found -> It's a genuinely new card (drawn/gained).
-                return true;
-            });
-        }
-
         if (newCards.length > 0 && deckRef.current) {
             const deckRect = deckRef.current.getBoundingClientRect();
-            // Animate only truly new cards
+            // A card just played leaves the hand first; then the drawn cards come one by one
+            const first = shuffleDelay + (missingCards.length > 0 && newCards.length < 5 ? 220 : 0);
+            const gap = newCards.length >= 5 ? 70 : 160;
             newCards.forEach((c, i) => {
-                // Stagger animations slightly + add shuffle delay
-                setTimeout(() => {
-                    const isDraw = currentHand.length > prevHand.length;
-                    playGainAnimation(c.id, c.instanceId, deckRect, 'hand');
-                    if (isDraw) playSound('card_draw', 0.3);
-                }, shuffleDelay + (i * 60));
+                playGainAnimation(c.id, c.instanceId, deckRect, 'hand', first + i * gap);
+                setTimeout(() => playSound('card_draw', 0.3), first + i * gap);
             });
+            if (newCards.length < 5) announceDraw(newCards.length, first);
         }
 
         prevHandRef.current = currentHand;
@@ -408,6 +395,9 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
     const isSelectionMode = isMyChoice && (pendingDecision?.type === PromptType.CHOOSE_CARDS || pendingDecision?.type === PromptType.ZONE_SEARCH);
     const isZoneSearch = isMyChoice && isCardWindow(pendingDecision);
     const isReorderMode = isMyChoice && isReorderWindow(pendingDecision);
+
+    /** "Vous pouvez…": the button that refuses is always shown */
+    const canDecline = !!isMyChoice && isDeclinable(pendingDecision);
 
     // Clear selection when decision ID changes
     useEffect(() => {
@@ -585,7 +575,10 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
 
     const handlePass = () => {
         if (!pendingDecision) return;
-        onSendDecision(pendingDecision.id, { type: 'PASS' });
+        // A card choice that may be empty is refused by choosing no card
+        const fromSupply = String(pendingDecision.constraints?.sourceZone ?? '').toLowerCase() === 'supply';
+        const empty = isSelectionMode && !pendingDecision.optional && !fromSupply;
+        onSendDecision(pendingDecision.id, empty ? { type: 'CARDS', cardInstanceIds: [] } : { type: 'PASS' });
     };
 
 
@@ -677,7 +670,10 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                                     </span>
                                 </PersonaTooltip>
                                 {isAway(p.id) && <span className="away-badge">déconnecté(e)</span>}
-                                {(pub as any).hideScores ? <span className="opponent-vp-score hidden-score" title="Scores cachés jusqu'à la fin de la partie">? PV</span> : <span className="opponent-vp-score">{p.score} PV</span>}
+                                <span className="score-group">
+                                    <VpTokens player={p} />
+                                    {(pub as any).hideScores ? <span className="opponent-vp-score hidden-score" title="Scores cachés jusqu'à la fin de la partie">? PV</span> : <span className="opponent-vp-score">{p.score} PV</span>}
+                                </span>
                             </div>
                         );
                     })}
@@ -688,6 +684,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                         variant="treasures-victories"
                         onBuy={onBuyCard}
                         canBuy={isMyTurn && pub.phase === 'BUY' && buysLeft > 0}
+                        buyable={pub.buyable}
                         coins={(possessedPlayer ?? myPlayer)?.coins ?? 0}
                         costReduction={(possessedPlayer ?? myPlayer)?.costReduction ?? 0}
                         pendingDecision={isMyChoice ? pendingDecision : undefined}
@@ -699,6 +696,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                     <div className="opponent-score-item my-profile-item">
                         <div className="profile-main-info" onClick={() => setIsDeckStatsVisible(!isDeckStatsVisible)} style={{ cursor: 'pointer' }}>
                             <span style={{ color: myPlayer?.color }}>{myPlayer?.name}</span>
+                            <VpTokens player={myPlayer} />
                             {(pub as any).hideScores ? <span className="opponent-vp-score hidden-score" title="Scores cachés jusqu'à la fin de la partie">? PV</span> : <span className="opponent-vp-score">{myPlayer?.score} PV</span>}
                             <span className="stats-toggle-icon">{isDeckStatsVisible ? '📊' : '📈'}</span>
                         </div>
@@ -713,6 +711,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                         {/* Deck (Zone 9) */}
                         <div className="profile-pile-item" title="Ma Pioche" data-anchor="my-deck" ref={(el) => { deckRef.current = el; registerTarget('deck', el); }}>
                             <CardFrame cardId="Pioche" variant="full" count={myPlayer?.deckCount} showCount={true} />
+                            {drawNote && <div key={drawNote.key} className="draw-note">+{drawNote.n} carte{drawNote.n > 1 ? 's' : ''}</div>}
                         </div>
                         <div className="profile-pile-item" title="Ma Défausse" data-anchor="my-discard" ref={(el) => { discardRef.current = el; registerTarget('discard', el); }}>
                             {myPlayer?.topDiscard ? (
@@ -793,10 +792,9 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                                             <div
                                                 className="opponent-duration-badge"
                                                 onClick={() => setActiveOverlay({ type: 'DURATION', playerId: p.id })}
-                                                title={`${oppDurations.length} effets durables actifs`}
-                                                style={{ borderColor: p.color, color: p.color }}
+                                                title={`${oppDurations.length} carte${oppDurations.length > 1 ? 's' : ''} Durée en jeu : ${oppDurations.map((c: any) => CardRegistry.get(c.id)?.name ?? c.id).join(', ')}`}
                                             >
-                                                <span className="vert-text">DURÉE</span>
+                                                <span className="badge-icon">⏳</span>
                                                 <span className="badge-count">{oppDurations.length}</span>
                                             </div>
                                         );
@@ -1016,7 +1014,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                                         initialHeight={600}
                                         onClose={() => handleCancelSelection()}
                                     >
-                                        <div className="window-instruction">{pendingDecision.message}</div>
+                                        <div className="window-instruction">{canDecline && <span className="optional-tag">Facultatif</span>}{pendingDecision.message}</div>
                                         <UniversalOverlay
                                             mode={isReorderMode ? 'REORDER' : 'GRID'}
                                             title={pendingDecision.message}
@@ -1042,6 +1040,8 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                                                 onCancel={handleCancelSelection}
                                                 isValid={isValid}
                                                 confirmText="Valider"
+                                                onDecline={canDecline ? handlePass : undefined}
+                                                declineText={declineLabel(pendingDecision)}
                                             />
                                         )}
                                     </DraggableWindow>
@@ -1177,6 +1177,8 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                                     onCancel={handleCancelSelection}
                                     isValid={isValid}
                                     confirmText="Valider"
+                                    onDecline={canDecline ? handlePass : undefined}
+                                    declineText={declineLabel(pendingDecision)}
                                 />
                             </DraggableWindow>
                         )}
@@ -1195,6 +1197,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                                     variant="kingdom"
                                     onBuy={onBuyCard}
                                     canBuy={isMyTurn && pub.phase === 'BUY' && buysLeft > 0}
+                        buyable={pub.buyable}
                                     coins={(possessedPlayer ?? myPlayer)?.coins ?? 0}
                                     costReduction={(possessedPlayer ?? myPlayer)?.costReduction ?? 0}
                                     pendingDecision={isMyChoice ? pendingDecision : undefined}
@@ -1304,7 +1307,11 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                                 instruction={instructionText}
                                 hasPendingDecision={!!isMyChoice}
                                 isValid={isValid}
-                                canPass={pendingDecision?.optional ?? false}
+                                // A card window has its own button
+                                canPass={canDecline && !isZoneSearch}
+                                passText={declineLabel(pendingDecision)}
+                                optional={canDecline}
+                                emptySelection={!!isSelectionMode && selectedCards.length === 0}
                                 confirmText={(() => {
                                     if (!pendingDecision) return 'Terminer';
                                     if (!isSelectionMode) return 'Valider';
@@ -1389,8 +1396,8 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                                 return a.id.localeCompare(b.id);
                             });
 
-                            // Filter out groups with no visible instances (all hidden = animating)
-                            return handGroups.filter(g => g.visibleInstances.length > 0).map((group, i) => {
+                            // A card still flying keeps its place (invisible), so that it lands exactly there
+                            return handGroups.map((group, i) => {
                                 const filter = pendingDecision?.constraints?.filter;
                                 const instances = group.instances; // Use ALL instances for logic
                                 const visibleInstances = group.visibleInstances; // Use visible for display
@@ -1466,6 +1473,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                                         cardId={group.id}
                                         index={i}
                                         variant="full"
+                                        className={`${visibleInstances.length === 0 ? 'is-arriving' : ''} ${instances.some(inst => freshIds.has(inst.instanceId)) ? 'just-drawn' : ''}`}
                                         showCount={visibleInstances.length > 1}
                                         count={visibleInstances.length}
                                         // Visual State

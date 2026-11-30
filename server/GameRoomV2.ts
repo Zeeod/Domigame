@@ -728,6 +728,18 @@ export class GameRoomV2 {
         return { success: true };
     }
 
+    /** Development only (DOMINION_DEBUG=1): shows the state of a bug report (joueur1 = me, joueur2… = the others). */
+    public debugLoadState(socketId: string, json: string): { success: boolean; error?: string } {
+        if (process.env.DOMINION_DEBUG !== '1') return { success: false, error: 'Debug disabled' };
+        const me = this.getPlayerIdBySocket(socketId);
+        if (!me || !this.isStarted) return { success: false, error: 'No game' };
+        const ids = [me, ...this.gameState.players.map(p => p.id).filter(id => id !== me)];
+        const text = json.replace(/joueur(\d+)/g, (all, n) => ids[Number(n) - 1] ?? all);
+        this.gameState = { ...this.gameState, ...JSON.parse(text) };
+        this.onStateChanged();
+        return { success: true };
+    }
+
     /** Development only (DOMINION_DEBUG=1): change how many cards a Supply pile has (to reach the end of a game). */
     public debugSetPile(socketId: string, cardId: string, count: number): { success: boolean; error?: string } {
         if (process.env.DOMINION_DEBUG !== '1') return { success: false, error: 'Debug disabled' };

@@ -316,6 +316,8 @@ export class RulesValidator {
 
         const def = LandscapeRegistry.get(landscapeId);
         if (!def) return { valid: false, error: "Paysage inconnu" };
+        if (!(def.types as string[]).some(t => t === 'EVENT' || t === 'PROJECT')) return { valid: false, error: "Cette carte ne s'achète pas" };
+        if (currentPlayer.debt > 0) return { valid: false, error: "Vous devez d'abord rembourser votre Dette" };
         if ((def as any).oncePerTurn && currentPlayer.eventsThisTurn?.includes(landscapeId)) {
             return { valid: false, error: 'Une seule fois par tour' };
         }

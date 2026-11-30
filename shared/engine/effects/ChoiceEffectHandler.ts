@@ -138,14 +138,16 @@ export class ChoiceEffectHandler {
     }
 
     public static handleSelectFromDiscard(state: GameState, player: PlayerState, effect: any, ctx: any = {}): EffectResult {
+        // "You may put a card from it onto your deck" (Harbinger); nothing asked with an empty discard pile
         const amount = effect.amount || 1;
+        if (!player.discardPile.length) return { state, needsChoice: false };
         state.pendingDecision = {
             id: `select_discard_${Date.now()}`,
             playerId: player.id,
             type: PromptType.CHOOSE_CARDS,
-            message: effect.message || `Choisissez ${amount} carte${(amount) > 1 ? 's' : ''} de votre défausse`,
+            message: effect.message || `Choisissez ${amount} carte${(amount) > 1 ? 's' : ''} de votre défausse à placer sur votre pioche`,
             constraints: {
-                min: amount,
+                min: 0,
                 max: amount,
                 sourceZone: 'DISCARD' as any,
                 filter: effect.filter

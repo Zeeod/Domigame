@@ -16,6 +16,9 @@ interface SelectionTrayProps {
     onCancel?: () => void;
     isValid?: boolean;
     confirmText?: string;
+    /** Optional choice: refuses it */
+    onDecline?: () => void;
+    declineText?: string;
 }
 
 export const SelectionTray: React.FC<SelectionTrayProps> = ({
@@ -26,9 +29,11 @@ export const SelectionTray: React.FC<SelectionTrayProps> = ({
     onConfirm,
     onCancel,
     isValid = true,
-    confirmText = 'Valider'
+    confirmText = 'Valider',
+    onDecline,
+    declineText = 'Passer'
 }) => {
-    if (selectedCards.length === 0 && (!max || max === 0)) return null;
+    if (selectedCards.length === 0 && (!max || max === 0) && !onDecline) return null;
 
     return (
         <>
@@ -44,11 +49,12 @@ export const SelectionTray: React.FC<SelectionTrayProps> = ({
                             Réinitialiser
                         </button>
                     )}
+                    {onDecline && <button className="tray-btn btn-decline" onClick={onDecline}>{declineText}</button>}
                     {onConfirm && (
                         <button
-                            className={`tray-btn btn-confirm ${isValid ? 'valid' : ''}`}
+                            className={`tray-btn btn-confirm ${isValid && !(onDecline && selectedCards.length === 0) ? 'valid' : ''}`}
                             onClick={onConfirm}
-                            disabled={!isValid}
+                            disabled={!isValid || (!!onDecline && selectedCards.length === 0)}
                         >
                             {confirmText}
                         </button>

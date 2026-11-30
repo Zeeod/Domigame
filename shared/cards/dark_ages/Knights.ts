@@ -84,7 +84,7 @@ export const Knights: CardDefinition[] = [
         expansion: 'dark_ages',
         description: "Vous pouvez recevoir une carte coûtant jusqu'à 3 pièces. Chaque autre joueur dévoile les 2 cartes du dessus de sa pioche, en écarte une coûtant entre 3 et 6 pièces et défausse le reste. Si un Chevalier est écarté, écartez celui-ci.",
         effects: [
-            { type: 'GAIN_CARD', maxCost: 3, destination: 'discardPile' },
+            { type: 'GAIN_CARD', maxCost: 3, destination: 'discardPile', optional: true, message: 'Dame Natalie : vous pouvez recevoir une carte coûtant jusqu\'à 3 💰' } as any,
             KNIGHT_ATTACK_EFFECT
         ],
         isSubCard: true

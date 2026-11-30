@@ -1611,3 +1611,8 @@ html.phone .go-podium:has(.go-place:nth-child(4)) .go-name { flex: 1; min-width:
 html.phone .go-podium:has(.go-place:nth-child(4)) .go-score { font-size: 1.15rem; }
 html.phone .go-podium:has(.go-place:nth-child(4)) .go-meta { display: none; }
 html.phone .go-podium:has(.go-place:nth-child(4)) .go-title { margin: 0; font-size: 0.6rem; padding: 1px 7px; white-space: nowrap; }
+
+/* Already shown among the player's tokens; the name needs the room */
+html.phone .my-profile-item .vp-tokens {
+    display: none;
+}
