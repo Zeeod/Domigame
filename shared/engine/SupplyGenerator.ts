@@ -229,6 +229,9 @@ export class SupplyGenerator {
                 extraPiles.add('mercenary');
             }
 
+            // Travellers (Page, Peasant): the 4 piles they are exchanged for, one after the other
+            for (let next = card.upgradesTo; next && !extraPiles.has(next); next = CardRegistry.get(next)?.upgradesTo) extraPiles.add(next);
+
             // Loot: Any card that has GAIN_LOOT in its effects
             const hasLoot = card.effects?.some((e: any) => e.type === 'GAIN_LOOT' || (e.options?.some((o: any) => o.effects?.some((ee: any) => ee.type === 'GAIN_LOOT'))));
             if (hasLoot) {
@@ -372,6 +375,7 @@ export class SupplyGenerator {
         // Ruins: 10 per player after the first (like Curses)
         if (pileId === 'ruins') count = Math.max(10, (numPlayers - 1) * 10);
         else if (pileId === 'spoils') count = 15;
+        else if (def?.types.includes('TRAVELLER' as any) || pileId === 'champion' || pileId === 'teacher') count = 5;
         state.nonSupply = state.nonSupply || {};
         const target = pileId === 'ruins' ? state.supply : state.nonSupply;
 

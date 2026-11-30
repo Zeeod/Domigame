@@ -152,6 +152,8 @@ export interface ChatMessage {
     color: string;
     text: string;
     timestamp: number;
+    /** Written by the game: someone lost the connection, came back, left */
+    system?: 'away' | 'back' | 'info';
 }
 
 // ============================================================================
@@ -429,6 +431,11 @@ export class GameRoomV2 {
                 }
 
                 player.isConnected = false;
+                if (reason === 'disconnect') this.announceAway(player);
+                else if (!player.isHost) {
+                    this.postSystem('away', player.isSpectator ? `${player.name} ne regarde plus la partie`
+                        : `${player.name} a quitté la partie : le jeu joue à sa place`, player);
+                }
                 if (reason === 'surrender' || reason === 'leave') {
                     player.hasSurrendered = true;
                 }
@@ -458,7 +465,13 @@ export class GameRoomV2 {
                 if (this.gameState) {
                     if (reason === 'disconnect') {
                         this.logger.info('GAME', `${player.name} disconnected. Autopilot in ${this.graceMs() / 1000}s if not back.`);
-                        setTimeout(() => this.scheduleBotTurnIfNeeded(), this.graceMs() + 50);
+                        const since = player.disconnectedAt;
+                        setTimeout(() => {
+                            if (player.disconnectedAt === since && !player.isSpectator && this.isStarted && this.isAutoPiloted(player)) {
+                                this.postSystem('info', `Le jeu joue à la place de ${player.name} en attendant son retour`, player);
+                            }
+                            this.scheduleBotTurnIfNeeded();
+                        }, this.graceMs() + 50);
                     } else {
                         this.scheduleBotTurnIfNeeded();
                     }
@@ -472,6 +485,7 @@ export class GameRoomV2 {
                 // Explicit leave: Remove immediately
                 this.players = this.players.filter(p => p.id !== playerId);
                 this.socketToPlayer.delete(socketId);
+                if (player) this.postSystem('away', `${player.name} a quitté la salle`, player);
 
                 // Reassign host if needed
                 if (this.players.length > 0 && !this.players.some(p => p.isHost)) {
@@ -480,7 +494,10 @@ export class GameRoomV2 {
                 this.logger.info('ROOM', `Player left (pre-game): ${playerId}`);
             } else {
                 // Disconnect (Refresh?): Mark disconnected, wait briefly before removing
-                if (player) player.isConnected = false;
+                if (player) {
+                    player.isConnected = false;
+                    this.announceAway(player);
+                }
 
                 this.logger.info('ROOM', `Player disconnected (pre-game, waiting): ${playerId}`);
 
@@ -577,6 +594,7 @@ export class GameRoomV2 {
 
         player.socketId = socket.id;
         player.isConnected = true;
+        if (this.announcedAway.delete(player.id)) this.postSystem('back', `${player.name} est de retour`, player);
         player.disconnectedAt = undefined; // back in control (unless they surrendered)
         this.socketToPlayer.set(socket.id, playerId);
         socket.join(this.id);
@@ -1178,6 +1196,10 @@ export class GameRoomV2 {
             state.blackMarketDeck = SupplyGenerator.buildBlackMarketDeck(Object.keys(state.supply), 25)
                 .map(id => createCardInstance(id));
             state.blackMarketRevealed = [];
+            // A Traveller in that deck needs its piles too
+            for (const pileId of SupplyGenerator.getRequiredExtraPiles(state.blackMarketDeck.map(c => c.id))) {
+                if (pileId !== 'ruins') SupplyGenerator.addExtraPile(state, pileId);
+            }
         }
 
         // PREGAME: Waiting for "I am Ready"
@@ -1519,6 +1541,32 @@ export class GameRoomV2 {
     }
 
     private chat: ChatMessage[] = [];
+
+    /** A line written by the game in the chat of the room */
+    private postSystem(kind: NonNullable<ChatMessage['system']>, text: string, player?: RoomPlayer): void {
+        const now = Date.now();
+        const msg: ChatMessage = {
+            id: `sys_${now}_${Math.random().toString(36).slice(2, 7)}`,
+            playerId: player?.id ?? '', name: player?.name ?? '', color: player?.color ?? '#fff',
+            text, timestamp: now, system: kind,
+        };
+        this.chat.push(msg);
+        if (this.chat.length > GameRoomV2.CHAT_KEEP) this.chat.shift();
+        this.io?.to(this.id).emit(GameEvents.CHAT_MESSAGE, msg);
+    }
+
+    /** Players announced as disconnected (a page refresh is too short to be announced) */
+    private announcedAway = new Set<string>();
+
+    private announceAway(player: RoomPlayer): void {
+        setTimeout(() => {
+            const p = this.players.find(x => x.id === player.id);
+            if (!p || p.isConnected || p.hasSurrendered || this.announcedAway.has(p.id)) return;
+            this.announcedAway.add(p.id);
+            this.postSystem('away', `${p.name} s'est déconnecté(e)`, p);
+        }, GameRoomV2.AWAY_NOTICE_MS);
+    }
+    private static readonly AWAY_NOTICE_MS = 2500;
     private chatTimes = new Map<string, number[]>();
     private static readonly CHAT_KEEP = 200;
     private static readonly CHAT_MAX_LENGTH = 300;

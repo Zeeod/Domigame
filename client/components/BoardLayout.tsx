@@ -23,6 +23,7 @@ import { AnimationDirector } from '../animations/AnimationDirector';
 import { PlayerDurationZone } from './PlayerDurationZone';
 import { SetAsideZone } from './SetAsideZone';
 import { SideSupplyBar } from './SideSupplyBar';
+import { RoomChat } from './RoomChat';
 import { usePromptInteraction } from '../hooks/usePromptInteraction';
 import { SmartCardOverlay, mapDecisionToOverlayProps } from './SmartCardOverlay';
 import { KingdomOverviewModal } from './KingdomOverviewModal';
@@ -59,7 +60,7 @@ interface BoardLayoutProps {
     onRequestRewind?: (logId: string) => void;
     roomState?: RoomState;
     onConfigureSpectator?: (options: { followId?: string, revealAll?: boolean }) => void;
-    /** Chat, shown in the log */
+    /** Chat, under the log */
     chatMessages?: ChatMessage[];
     onSendChat?: (text: string) => void;
 }
@@ -657,6 +658,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
     const isHandLocked = String(pendingDecision?.constraints?.sourceZone || '').toLowerCase() === 'supply' || !!isZoneSearch;
 
     const roomPlayer = roomState?.players.find(p => p.id === playerId);
+    const isAway = (id: string) => roomState?.players.find(p => p.id === id)?.isConnected === false;
     const isSpectator = roomPlayer?.isSpectator || false;
 
     return (
@@ -684,6 +686,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                                         {p.name}
                                     </span>
                                 </PersonaTooltip>
+                                {isAway(p.id) && <span className="away-badge">déconnecté(e)</span>}
                                 {(pub as any).hideScores ? <span className="opponent-vp-score hidden-score" title="Scores cachés jusqu'à la fin de la partie">? PV</span> : <span className="opponent-vp-score">{p.score} PV</span>}
                             </div>
                         );
@@ -701,10 +704,6 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                         onChoose={onSendDecision}
                         landscapeState={pub.landscapeState}
                     />
-                    {/* Piles that cannot be bought (Ruins, Spoils, Wisps…): here, so that the Kingdom keeps the whole width */}
-                    {pub.nonSupply && Object.keys(pub.nonSupply).length > 0 && (
-                        <SideSupplyBar nonSupply={pub.nonSupply} supplyIds={Object.keys(pub.supply || {})} />
-                    )}
                 </div>
                 <div className="zone-8-profile-area">
                     <div className="opponent-score-item my-profile-item">
@@ -744,7 +743,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                     <div className="opponents-hands-header">
                         {pub.players.filter(p => p.id !== playerId).map(p => (
                             <div key={p.id} data-player-id={p.id} className={`opponent-game-state ${pub.players[pub.currentPlayerIndex]?.id === p.id ? 'is-current' : ''}`} style={{ ['--pc' as any]: p.color }}>
-                                <div className="opponent-name-tag"><PersonaTooltip persona={personaFor(p.name)} color={p.color}>{p.name}</PersonaTooltip></div>
+                                <div className="opponent-name-tag"><PersonaTooltip persona={personaFor(p.name)} color={p.color}>{p.name}</PersonaTooltip>{isAway(p.id) && <span className="away-badge">déconnecté(e)</span>}</div>
                                 {/* Deck & Discard to the left */}
                                 <div className="opponent-piles">
                                     <div className="opponent-mini-pile deck" title={`${p.name}: ${p.deckCount} cartes en pioche`}>
@@ -1176,6 +1175,10 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                     {/* The Kingdom stays visible under the floating windows */ (
                             <FitToBox className="kingdom-fit">
                             <div className="kingdom-with-side-supply">
+                                {/* Piles that cannot be bought (Spoils, Wisps, Horses, Travellers…): a column left of the Kingdom */}
+                                {pub.nonSupply && Object.keys(pub.nonSupply).length > 0 && (
+                                    <SideSupplyBar nonSupply={pub.nonSupply} supplyIds={Object.keys(pub.supply || {})} />
+                                )}
                                 <SupplyGrid
                                     supply={pub.supply}
                                     variant="kingdom"
@@ -1565,10 +1568,12 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                         myPlayerId={playerId}
                         onRequestRewind={onRequestRewind}
                         canRewind={!isSpectator && !roomState?.activeRewindRequest}
-                        chatMessages={chatMessages}
-                        onSendChat={onSendChat}
                     />
                 </div>
+
+                {onSendChat && (
+                    <RoomChat messages={chatMessages || []} players={roomState?.players || []} myPlayerId={playerId} onSend={onSendChat} />
+                )}
 
                 <div className="zone-17-menu">
                     <button

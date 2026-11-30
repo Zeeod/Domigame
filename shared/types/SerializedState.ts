@@ -98,6 +98,10 @@ export interface PublicGameState {
     supply: Record<string, { cardId: string; count: number; isMixed?: boolean; topCardId?: string; tokens?: Record<string, number>; cost?: number; traits?: string[] }>;
     nonSupply: Record<string, { cardId: string; count: number; isMixed?: boolean; topCardId?: string; tokens?: Record<string, number> }>;
     landscapes: string[];
+    /** Shelters (Dark Ages) are in this game */
+    usesShelters?: boolean;
+    /** Content of the Black Market deck, sorted (its order is secret) */
+    blackMarketCards?: string[];
     /** Cards set aside at setup that players should see (Rising Sun — Riverboat), with what they belong to */
     setAsideForGame?: { cardId: string; label: string; sourceId?: string }[];
     /** Supply piles added on top of the 10 Kingdom piles (Approaching Army, Bane) */

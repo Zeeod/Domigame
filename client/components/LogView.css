@@ -316,7 +316,7 @@
 }
 
 
-/* Chat: messages among the log lines, input at the bottom */
+/* Chat (RoomChat.tsx) */
 .chat-entry {
     margin: 4px 0;
     padding: 5px 8px;

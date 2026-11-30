@@ -242,3 +242,65 @@
 .kingdom-overview-content .kingdom-section.wide .kingdom-card-grid {
     flex-wrap: nowrap;
 }
+
+/* Tabs, when the game has more than plain piles */
+.kingdom-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 24px 0;
+}
+
+.kingdom-tabs button {
+    padding: 6px 16px;
+    border-radius: 16px;
+    border: 1px solid rgba(141, 110, 99, 0.7);
+    background: rgba(255, 255, 255, 0.04);
+    color: #d7ccc8;
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.kingdom-tabs button:hover {
+    border-color: #d4af37;
+    color: #fff;
+}
+
+.kingdom-tabs button.active {
+    background: #d4af37;
+    border-color: #d4af37;
+    color: #1a1208;
+    font-weight: 700;
+}
+
+.kingdom-overview-content .kingdom-section.wide .kingdom-card-grid {
+    flex-wrap: wrap;
+}
+
+.kingdom-card-item {
+    position: relative;
+}
+
+.kingdom-card-copies {
+    position: absolute;
+    top: -7px;
+    right: -7px;
+    padding: 1px 8px;
+    border-radius: 10px;
+    background: #d4af37;
+    color: #1a1208;
+    font-weight: 800;
+    font-size: 13px;
+    z-index: 20;
+}
+
+.kingdom-card-note {
+    display: block;
+    margin-top: 3px;
+    max-width: 130px;
+    font-size: 11px;
+    text-align: center;
+    color: #d4af37;
+}

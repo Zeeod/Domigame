@@ -72,6 +72,8 @@ export interface ChatMessage {
     color: string;
     text: string;
     timestamp: number;
+    /** Written by the game: someone lost the connection, came back, left */
+    system?: 'away' | 'back' | 'info';
 }
 
 export interface UseSocketReturn {

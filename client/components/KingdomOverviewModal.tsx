@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { PublicGameState } from '../../shared/types/SerializedState';
 import { KingdomHelper, KingdomCardGroup } from '../utils/KingdomHelper';
@@ -18,7 +18,14 @@ interface KingdomOverviewModalProps {
  */
 export const KingdomOverviewModal: React.FC<KingdomOverviewModalProps> = ({ isOpen, onClose, gameState }) => {
     // Aggregate cards from game state
-    const cardGroups = useMemo(() => KingdomHelper.getAllGameCards(gameState), [gameState]);
+    const allGroups = useMemo(() => KingdomHelper.getAllGameCards(gameState), [gameState]);
+    const pages = useMemo(() => [...new Set(allGroups.map(g => g.page))], [allGroups]);
+    const [page, setPage] = useState<string>('Tout');
+    useEffect(() => { if (isOpen) setPage('Tout'); }, [isOpen]);
+    const cardGroups = page === 'Tout' || !pages.includes(page as any) ? allGroups : allGroups.filter(g => g.page === page);
+
+    // Many cards: the sections sit side by side on a wider sheet, so that everything stays as big as possible
+    const dense = cardGroups.reduce((n, g) => n + g.cards.length, 0) > 24;
 
     return (
         <AnimatePresence>
@@ -50,23 +57,32 @@ export const KingdomOverviewModal: React.FC<KingdomOverviewModalProps> = ({ isOp
                             </button>
                         </div>
 
+                        {pages.length > 1 && (
+                            <div className="kingdom-tabs">
+                                {['Tout', ...pages].map(p => (
+                                    <button key={p} className={p === page ? 'active' : ''} onClick={() => setPage(p)}>{p}</button>
+                                ))}
+                            </div>
+                        )}
                         <div className="kingdom-modal-body">
                             {/* Everything at once: the cards are scaled down to fit, no scrolling */}
-                            <FitToBox className="kingdom-overview-fit"><div className="kingdom-overview-content">
+                            <FitToBox className="kingdom-overview-fit" key={page}><div className="kingdom-overview-content" style={dense ? { width: 2300 } : undefined}>
                             {cardGroups.map((group: KingdomCardGroup) => (
-                                <div key={group.title} className={`kingdom-section ${group.cards.length > 6 ? 'wide' : ''}`}>
+                                <div key={group.title} className={`kingdom-section ${!dense && group.cards.length > 6 ? 'wide' : ''}`}>
                                     <div className="section-header">
                                         <h3 className="section-title">{group.title}</h3>
                                         <div className="section-line" />
                                     </div>
                                     <div className="kingdom-card-grid">
-                                        {group.cards.map(card => (
+                                        {group.cards.map(({ card, copies, note }) => (
                                             <div key={card.id} className="kingdom-card-item">
                                                 <CardFrame
                                                     cardId={card.id}
                                                     variant="full"
                                                     showCount={false}
                                                 />
+                                                {copies && <span className="kingdom-card-copies">×{copies}</span>}
+                                                {note && <span className="kingdom-card-note">{note}</span>}
                                             </div>
                                         ))}
                                     </div>

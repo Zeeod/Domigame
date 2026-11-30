@@ -120,10 +120,15 @@ export class StateSerializerV2 {
             // Per-player card changes, public (Adventures — Inheritance: Estates with another card's abilities)
             playerCardOverrides: state.playerCardOverrides || {},
             landscapes: state.landscapes || [],
+            // Shelters replaced the Estates; content of the Black Market deck (sorted: its order is secret)
+            usesShelters: state.players.some(p => [...p.deck, ...p.hand, ...p.discardPile, ...p.playArea].some(c => c.id === 'hovel' || c.id === 'necropolis' || c.id === 'overgrown_estate'))
+                || state.trash.some(c => c.id === 'hovel' || c.id === 'necropolis' || c.id === 'overgrown_estate'),
+            blackMarketCards: [...(state.blackMarketDeck || []), ...(state.blackMarketRevealed || [])].map((c: any) => c.id as string).sort(),
             // Cards set aside at setup that matter to everyone: Riverboat's card, Druid's 3 Boons
             setAsideForGame: [
                 ...((state as any).riverboatCard ? [{ cardId: (state as any).riverboatCard, label: 'Sampan', sourceId: 'riverboat' }] : []),
                 ...((state.landscapeState?.druid_boons?.state?.boons || []) as string[]).map(id => ({ cardId: id, label: 'Druide', sourceId: 'druid' })),
+                ...((state.landscapeState as any)?.way_of_the_mouse?.state?.cardId ? [{ cardId: (state.landscapeState as any).way_of_the_mouse.state.cardId as string, label: 'Voie de la Souris', sourceId: 'way_of_the_mouse' }] : []),
                 // Inheritance: the card each player's Estate token is on
                 ...state.players.filter(p => (state.landscapeState as any)?.[`inheritance_${p.id}`]?.state?.cardId)
                     .map(p => ({ cardId: (state.landscapeState as any)[`inheritance_${p.id}`].state.cardId as string, label: `Héritage (${p.name})`, sourceId: 'inheritance' }))

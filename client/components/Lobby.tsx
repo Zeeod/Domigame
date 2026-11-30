@@ -6,6 +6,7 @@ import { openBugReport } from '../utils/bugReport';
 import React, { useState, useEffect } from 'react';
 import { PersonaTooltip, personaFor } from './PersonaTooltip';
 import { RoomState, ChatMessage } from '../hooks/useSocket';
+import './RoomChat.css';
 import './Lobby.css';
 
 import { SavedGameConfig } from '../hooks/useSocket';
@@ -387,6 +388,7 @@ const LobbyChat: React.FC<{ messages: ChatMessage[]; onSend: (text: string) => v
             <div className="lobby-chat-list" ref={listRef}>
                 {messages.length === 0 && <div className="lobby-chat-empty">Pas encore de message.</div>}
                 {messages.map(m => (
+                    m.system ? <div key={m.id} className={`chat-system ${m.system}`}>{m.text}</div> :
                     <div key={m.id} className="lobby-chat-msg">
                         <span className="lobby-chat-author" style={{ color: m.color }}>{m.name}</span> {m.text}
                     </div>
