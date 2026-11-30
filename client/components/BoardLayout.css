@@ -1349,3 +1349,35 @@ body {
 .zone-14-hand > *:hover {
     z-index: 200 !important;
 }
+
+/* Four opponents: they share the width (the hands overlap), none goes out of the screen */
+.opponents-hands-header {
+    min-width: 0;
+}
+
+.opponent-game-state {
+    flex: 0 1 auto;
+    min-width: 0;
+}
+
+.opponents-hands-header:has(.opponent-game-state:nth-child(4)) {
+    gap: 6px;
+}
+
+.opponents-hands-header:has(.opponent-game-state:nth-child(4)) .opponent-game-state {
+    gap: 6px;
+    padding: 4px 6px;
+}
+
+.opponents-hands-header:has(.opponent-game-state:nth-child(4)) .opponent-hand-card:not(:first-child) {
+    margin-left: -41px;
+}
+
+.opponents-hands-header:has(.opponent-game-state:nth-child(4)) {
+    justify-content: flex-start;
+    margin-left: -12px;
+}
+
+.zone-5-trash {
+    flex-shrink: 0;
+}

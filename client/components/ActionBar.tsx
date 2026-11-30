@@ -125,6 +125,8 @@ export const ActionBar: React.FC<ActionBarProps> = ({
     const phaseLabels: Record<string, string> = {
         'ACTION': 'Phase Action',
         'BUY': 'Phase Achat',
+        'NIGHT': 'Phase Nuit',
+        'PREGAME': 'Préparation',
         'CLEANUP': 'Nettoyage',
         'GAME_OVER': 'Fin de partie'
     };

@@ -601,3 +601,28 @@
     width: 150px;
     min-height: 112px;
 }
+
+/* The cards of this game, to name one in a click */
+.name-card-modal {
+    max-width: 820px;
+}
+
+.name-card-known {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    padding: 10px 4px 4px;
+    overflow-y: auto;
+    min-height: 0;
+}
+
+.name-card-known .card-frame.mini {
+    width: 96px;
+    height: 96px;
+}
+
+.name-card-suggestions {
+    position: static;
+    max-height: min(320px, 45vh);
+}

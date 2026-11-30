@@ -1,3 +1,4 @@
+import { isPhone } from '../utils/device';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { motion, PanInfo } from 'framer-motion';
 import { CardInstance } from '../../shared/engine/CardInstance';
@@ -199,6 +200,13 @@ export const SmartCardOverlay: React.FC<SmartOverlayProps> = ({
         }
     };
 
+    // Phone: a tap sends the card to the next zone (dragging works too)
+    const nextZone = (card: CardInstance, fromZoneId: string) => {
+        if (!isPhone()) return;
+        const order = ['center', ...buckets.map((b: CompositeBucketDefinition) => b.id)];
+        moveCardToZone(card, fromZoneId, order[(order.indexOf(fromZoneId) + 1) % order.length]);
+    };
+
     const renderCardInZone = (card: CardInstance, zoneId: string, idx: number, isReorderable: boolean) => (
         <div
             key={card.instanceId}
@@ -211,6 +219,7 @@ export const SmartCardOverlay: React.FC<SmartOverlayProps> = ({
             <motion.div
                 drag={interactionType === 'DRAG_SORT'}
                 onDragEnd={(_: any, info: PanInfo) => handleDragEnd(card, zoneId, info)}
+                onTap={e => { if (!(e.target as HTMLElement).closest('button')) nextZone(card, zoneId); }}
                 dragSnapToOrigin
                 whileDrag={{ scale: 1.1, zIndex: 1000 }}
                 className="draggable-card"
@@ -242,6 +251,7 @@ export const SmartCardOverlay: React.FC<SmartOverlayProps> = ({
                 </div>
             </div>
 
+            {isPhone() && <div className="smart-hint">Touchez une carte pour la changer de case, ou glissez-la.</div>}
             <div className="smart-content">
                 {/* LEFT BUCKETS */}
                 <div className="side-zone-container">
@@ -278,6 +288,7 @@ export const SmartCardOverlay: React.FC<SmartOverlayProps> = ({
                                 key={card.instanceId}
                                 drag={interactionType === 'DRAG_SORT'}
                                 onDragEnd={(_: any, info: PanInfo) => handleDragEnd(card, 'center', info)}
+                                onTap={e => { if (!(e.target as HTMLElement).closest('button')) nextZone(card, 'center'); }}
                                 dragSnapToOrigin
                                 whileDrag={{ scale: 1.1, zIndex: 1000 }}
                                 className="draggable-card"

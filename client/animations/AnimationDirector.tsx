@@ -11,6 +11,7 @@
  *  - a Province / Colony gives a golden burst; a pile running out shakes.
  * Everything is short and never blocks a click. Options: full / reduced / off.
  */
+import { isPhone } from '../utils/device';
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -103,7 +104,7 @@ const CARD_W = 92, CARD_H = 130;
 function cardBox(el: HTMLElement | null, scale = 1): DOMRect | null {
     const r = rectOf(el);
     if (!r) return null;
-    const w = Math.min(CARD_W * scale, Math.max(40, r.width)), h = w * (CARD_H / CARD_W);
+    const w = Math.min((isPhone() ? 58 : CARD_W) * scale, Math.max(40, r.width)), h = w * (CARD_H / CARD_W);
     const c = center(r);
     return new DOMRect(c.x - w / 2, c.y - h / 2, w, h);
 }

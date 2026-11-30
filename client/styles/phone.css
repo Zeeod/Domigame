@@ -1,0 +1,1613 @@
+/**
+ * Phones (see utils/device.ts for the classes on <html>).
+ * Home and lobby work both ways; a game is played sideways. The board is scaled as a whole (--layout-scale):
+ * inside it, 1 px here is about 0.6 px on the screen, hence the big fonts.
+ */
+
+html.phone,
+html.phone body {
+    overscroll-behavior: none;
+    touch-action: manipulation;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html.phone body {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+
+html.phone input,
+html.phone textarea {
+    -webkit-user-select: text;
+    user-select: text;
+}
+
+html.phone img {
+    -webkit-user-drag: none;
+    pointer-events: none;
+}
+
+/* ============================================================================
+   Turn your phone
+   ============================================================================ */
+.rotate-phone {
+    position: fixed;
+    inset: 0;
+    z-index: 15000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 32px;
+    text-align: center;
+    color: #e8e2d0;
+    background: radial-gradient(circle at center, #1d232b 0%, #0b0f17 100%);
+}
+
+.rotate-phone-icon {
+    font-size: 72px;
+    animation: rotate-phone 2.4s ease-in-out infinite;
+}
+
+@keyframes rotate-phone {
+    0%, 25% { transform: rotate(0); }
+    60%, 100% { transform: rotate(-90deg); }
+}
+
+.rotate-phone-title {
+    font-size: 1.5rem;
+    color: #f1c84b;
+}
+
+.rotate-phone p {
+    margin: 0;
+    line-height: 1.4;
+}
+
+.rotate-phone button {
+    margin-top: 10px;
+    padding: 14px 26px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #e9bd4c, #c08f1c);
+    color: #1b1404;
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.rotate-phone small {
+    margin-top: 8px;
+    color: #8f98a6;
+}
+
+/* ============================================================================
+   Home
+   ============================================================================ */
+html.phone .join-screen {
+    height: 100dvh;
+    min-height: 0;
+    overflow-y: auto;
+    justify-content: flex-start;
+    padding: 24px max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left));
+    background-attachment: scroll;
+}
+
+html.phone .join-screen h1 {
+    font-size: 2.7rem;
+}
+
+html.phone .join-tagline {
+    margin: 0.1rem 0 1rem;
+}
+
+html.phone .home-columns {
+    width: 100%;
+    max-width: 440px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+}
+
+html.phone-landscape .home-columns {
+    max-width: 780px;
+    flex-direction: row;
+}
+
+html.phone .join-form,
+html.phone .open-rooms {
+    width: auto;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+    padding: 1.1rem;
+}
+
+html.phone .join-form input[type="text"],
+html.phone .join-form button {
+    padding: 0.8rem;
+    font-size: 16px;
+}
+
+/* ============================================================================
+   Lobby: the players and the settings, then the Kingdom, in one page; the main button stays at the bottom
+   ============================================================================ */
+html.phone .lobby {
+    width: 100%;
+    height: 100dvh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    display: block;
+}
+
+html.phone .lobby-content-wrapper {
+    display: flex;
+    flex-direction: column-reverse;
+    min-height: 100%;
+    padding-bottom: 84px;
+    background: rgba(13, 18, 26, 0.72);
+}
+
+html.phone .lobby-main {
+    flex: none;
+    padding: 14px max(14px, env(safe-area-inset-right)) 4px max(14px, env(safe-area-inset-left));
+    background: none;
+    border: none;
+    box-shadow: none;
+}
+
+html.phone .lobby-left-col {
+    flex: none;
+    overflow: visible;
+    padding: 4px max(12px, env(safe-area-inset-right)) 14px max(12px, env(safe-area-inset-left));
+    background: none;
+}
+
+html.phone .lobby-controls-row {
+    margin-bottom: 12px;
+    gap: 10px;
+}
+
+html.phone .players-list {
+    flex: none;
+    overflow: visible;
+    margin-bottom: 12px;
+    padding-right: 0;
+}
+
+html.phone .players-list h2 {
+    margin-bottom: 8px;
+}
+
+html.phone .player-row {
+    padding: 9px 12px;
+    gap: 10px;
+}
+
+html.phone .player-color-container {
+    margin-right: 0;
+}
+
+html.phone .player-row > .player-name {
+    flex: 1;
+    min-width: 0;
+}
+
+html.phone .lobby-timer-row {
+    margin-bottom: 10px;
+    padding: 9px 12px;
+}
+
+html.phone .lobby-timer-options {
+    flex-wrap: wrap;
+}
+
+html.phone .lobby-timer-option {
+    padding: 8px 12px;
+}
+
+html.phone-landscape .lobby-main {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 14px;
+    align-items: start;
+}
+
+html.phone-landscape .lobby-controls-row,
+html.phone-landscape .players-list {
+    grid-column: 1 / -1;
+}
+
+html.phone .lobby-chat input {
+    font-size: 16px;
+}
+
+html.phone .lobby-primary-actions {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 10px;
+    margin: 0;
+    padding: 10px max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    border-top: 1px solid rgba(255, 215, 0, 0.25);
+    background: rgba(12, 16, 23, 0.97);
+}
+
+html.phone .lobby-primary-actions .start-button,
+html.phone .lobby-primary-actions .ready-button {
+    flex: 1;
+    width: auto;
+    min-height: 48px;
+    padding: 8px 10px;
+    font-size: 1rem;
+}
+
+html.phone .lobby-primary-actions .leave-button {
+    min-height: 48px;
+    padding: 8px 12px;
+    font-size: 0.9rem;
+}
+
+html.phone .lobby-primary-actions .waiting-ready {
+    order: -1;
+    flex-basis: 100%;
+    margin: 0;
+    text-align: center;
+    font-size: 0.82rem;
+}
+
+html.phone .lobby-primary-actions .bug-link {
+    display: none;
+}
+
+/* --- Kingdom of the lobby --- */
+html.phone .kingdom-selector-container {
+    height: auto;
+    overflow: visible;
+}
+
+html.phone .kingdom-main-area {
+    flex: none;
+    overflow: visible;
+    padding: 8px;
+}
+
+html.phone-portrait .lobby-fit .landscape-list.redesign {
+    grid-template-columns: repeat(2, 186px);
+    margin: 0 auto;
+}
+
+html.phone .mode-visual {
+    height: 96px;
+}
+
+html.phone .kingdom-main-area > .fit-to-box.lobby-fit {
+    height: 88vw;
+}
+
+html.phone-landscape .kingdom-main-area > .fit-to-box.lobby-fit {
+    height: 31vw;
+}
+
+html.phone-portrait .lobby-fit .combined-cards-area {
+    flex-direction: column;
+    align-items: center;
+}
+
+html.phone .expansions-scroll {
+    max-height: none;
+    overflow: visible;
+}
+
+html.phone .exp-toggle {
+    padding: 8px 11px;
+    font-size: 0.85rem;
+}
+
+html.phone .bottom-controls {
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+}
+
+html.phone .mode-options {
+    justify-content: center;
+}
+
+html.phone .fill-random-container {
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+html.phone .fill-random-container button {
+    flex: 1 1 100px;
+    min-height: 44px;
+    font-size: 0.85rem;
+}
+
+/* Buttons shown on hover with a mouse: always there */
+html.phone .remove-btn,
+html.phone .landscape-slot-controls,
+html.phone .personalize-line {
+    opacity: 1;
+}
+
+html.phone .card-slot .remove-btn {
+    width: 34px;
+    height: 34px;
+    font-size: 22px;
+}
+
+/* Card pickers: the whole screen */
+html.phone .picker-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 12000;
+}
+
+html.phone .picker-modal {
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    border-radius: 0;
+}
+
+html.phone .picker-controls {
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+html.phone .picker-controls input,
+html.phone .picker-controls select {
+    min-width: 0;
+    font-size: 16px;
+    padding: 10px;
+}
+
+html.phone .picker-header .close-btn {
+    width: 44px;
+    height: 44px;
+    font-size: 1.4rem;
+}
+
+html.phone .kx-set-head {
+    flex-wrap: wrap;
+}
+
+html.phone .kx-choose {
+    padding: 9px 16px;
+}
+
+html.phone .kx-chip {
+    padding: 5px 9px;
+}
+
+/* ============================================================================
+   Board, sideways
+   ============================================================================ */
+html.phone .board-layout {
+    --edge-l: calc(env(safe-area-inset-left, 0px) / var(--layout-scale));
+    --edge-r: calc(env(safe-area-inset-right, 0px) / var(--layout-scale));
+    height: calc(100dvh / var(--layout-scale));
+    grid-template-columns: 172px 160px minmax(0, 1fr) 380px 66px;
+    grid-template-rows: minmax(0, 1fr) 62px 190px;
+    grid-template-areas:
+        "players basics kingdom kingdom tools"
+        "action action action action action"
+        "profile hand hand play play";
+    gap: 6px;
+    padding: 6px calc(6px + var(--edge-r)) calc(4px + env(safe-area-inset-bottom, 0px) / var(--layout-scale) / 2) calc(6px + var(--edge-l));
+}
+
+html.phone-portrait .board-layout {
+    display: none;
+}
+
+html.phone .layout-col-left,
+html.phone .layout-col-center,
+html.phone .phone-header {
+    display: contents;
+}
+
+html.phone .zone-1-opponents {
+    display: none;
+}
+
+/* --- Players --- */
+html.phone .phone-chips {
+    grid-area: players;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+.phone-chip {
+    flex-shrink: 0;
+    padding: 3px 7px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-left: 5px solid var(--pc);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.phone-chip.is-current {
+    background: rgba(255, 215, 0, 0.14);
+    border-color: rgba(255, 215, 0, 0.55);
+    border-left-color: var(--pc);
+}
+
+.phone-chip.is-away {
+    background: rgba(192, 57, 43, 0.3);
+}
+
+.phone-chip-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 17px;
+    line-height: 1.15;
+    font-weight: 700;
+    color: var(--pc);
+    filter: brightness(1.3);
+}
+
+.phone-chip-away {
+    display: block;
+    font-size: 14px;
+    color: #ff9d8f;
+}
+
+.phone-chip-info {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1px 7px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #e6e9ee;
+}
+
+.phone-chip-info .phone-vp {
+    color: #ffd700;
+}
+
+/* These two keep their class for the flying cards (AnimationDirector) */
+.phone-chip-info .opponent-hand-visual,
+.phone-chip-info .opponent-mini-pile {
+    display: inline;
+    width: auto;
+    height: auto;
+    padding: 0;
+}
+
+.phone-duration {
+    padding: 1px 6px;
+    border: 1px solid #f39c12;
+    border-radius: 8px;
+    background: rgba(243, 156, 18, 0.2);
+    color: #ffd9a0;
+    font-size: 16px;
+}
+
+/* --- Tools on the right --- */
+html.phone .phone-tools {
+    grid-area: tools;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.phone-tool {
+    position: relative;
+    width: 66px;
+    flex: 0 1 62px;
+    min-height: 0;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.07);
+    color: #e8e8e8;
+    font-size: 28px;
+    line-height: 1;
+}
+
+.phone-tool:active {
+    background: rgba(255, 215, 0, 0.25);
+}
+
+.phone-tool small {
+    position: absolute;
+    right: 3px;
+    bottom: 3px;
+    min-width: 22px;
+    padding: 2px 5px;
+    border-radius: 10px;
+    background: #3a4250;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.phone-tool small.unread {
+    top: -4px;
+    bottom: auto;
+    background: #e74c3c;
+}
+
+.phone-toast {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1500;
+    max-width: 60%;
+    padding: 10px 20px;
+    border-radius: 14px;
+    border: 1px solid rgba(52, 152, 219, 0.6);
+    background: rgba(13, 22, 34, 0.96);
+    color: #fff;
+    font-size: 20px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+}
+
+.phone-toast.away {
+    border-color: #e74c3c;
+    color: #ffb3a8;
+}
+
+.phone-toast.back {
+    border-color: #2ecc71;
+    color: #a9f0b8;
+}
+
+/* --- Basic cards: two columns --- */
+html.phone .zone-6-7-supply {
+    grid-area: basics;
+    min-height: 0;
+    padding: 0;
+}
+
+html.phone .zone-6-7-supply .supply-grid,
+html.phone .zone-6-7-supply .sidebar-split {
+    height: 100%;
+}
+
+html.phone .sidebar-split {
+    gap: 4px;
+}
+
+html.phone .sidebar-col {
+    height: 100%;
+    gap: 4px;
+    justify-content: flex-start;
+}
+
+html.phone .sidebar-col .card-frame.mini {
+    flex: 0 1 76px;
+    width: 76px;
+    min-height: 0;
+    height: auto;
+    aspect-ratio: auto;
+}
+
+/* --- Kingdom --- */
+html.phone .zone-11-kingdom {
+    grid-area: kingdom;
+    min-height: 0;
+    min-width: 0;
+}
+
+html.phone .kingdom-fit {
+    align-items: center;
+}
+
+html.phone .kingdom-fit .fit-to-box-content {
+    transform-origin: center center;
+}
+
+html.phone .side-supply-bar {
+    gap: 2px;
+    padding-right: 10px;
+}
+
+html.phone .side-supply-title {
+    font-size: 13px;
+}
+
+/* --- Action bar: one line --- */
+html.phone .action-bar-zone {
+    grid-area: action;
+    min-width: 0;
+}
+
+html.phone .action-bar-v3 {
+    gap: 14px;
+    padding: 4px 10px;
+    border-radius: 12px;
+}
+
+html.phone .res-group {
+    padding: 6px 12px;
+}
+
+html.phone .resources {
+    gap: 8px;
+}
+
+html.phone .res-value {
+    font-size: 25px;
+}
+
+html.phone .res-label {
+    font-size: 16px;
+}
+
+html.phone .center-module {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+}
+
+html.phone .instruction-zone {
+    flex: 0 1 auto;
+}
+
+html.phone .instruction-text {
+    font-size: 20px;
+    letter-spacing: 0;
+}
+
+html.phone .buttons-zone {
+    flex-shrink: 0;
+}
+
+html.phone .buttons-zone .indicator-btn {
+    height: 50px;
+    padding: 0 20px;
+    border-radius: 12px;
+    font-size: 20px;
+}
+
+html.phone .phase-end-warning {
+    max-width: 420px;
+    font-size: 19px;
+}
+
+html.phone .player-info {
+    gap: 0;
+}
+
+html.phone .turn-meta {
+    font-size: 15px;
+}
+
+html.phone .player-info .player-badge {
+    padding: 1px 10px;
+}
+
+html.phone .player-info .player-name {
+    max-width: 150px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 18px;
+}
+
+html.phone .decision-wait-text {
+    font-size: 18px;
+}
+
+/* --- My deck and discard --- */
+html.phone .zone-8-profile-area {
+    grid-area: profile;
+    position: relative;
+    margin: 0;
+    padding: 0;
+    gap: 2px;
+    border: none;
+    background: none;
+}
+
+html.phone .profile-main-info {
+    justify-content: center;
+    gap: 10px;
+    padding: 0;
+    font-size: 19px;
+    white-space: nowrap;
+}
+
+html.phone .profile-main-info > span:first-child {
+    max-width: 80px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+html.phone .profile-piles {
+    padding: 4px 0 0;
+    gap: 8px;
+}
+
+html.phone .profile-pile-item {
+    width: 80px;
+    height: 120px;
+}
+
+html.phone .profile-pile-item > * {
+    zoom: 0.667;
+}
+
+html.phone .zone-8-profile-area .deck-stats-panel {
+    position: absolute;
+    left: 0;
+    bottom: 100%;
+    z-index: 400;
+    width: 330px;
+    max-height: 330px;
+    overflow-y: auto;
+}
+
+/* --- Hand: the cards overlap when they are many --- */
+html.phone .zone-14-hand {
+    grid-area: hand;
+    min-width: 0;
+    gap: 0;
+    padding: 0 4px;
+    height: auto;
+    align-items: flex-end;
+}
+
+html.phone .zone-14-hand > * {
+    flex: 0 1 130px;
+    min-width: 0;
+    display: flex !important;
+    justify-content: center;
+}
+
+html.phone .zone-14-hand .card-frame {
+    flex-shrink: 0;
+}
+
+/* --- Cards in play --- */
+html.phone .zone-12-play-area {
+    grid-area: play;
+    min-width: 0;
+    height: auto;
+    padding: 26px 6px 4px;
+    flex-wrap: nowrap;
+    gap: 0;
+    overflow: hidden;
+}
+
+/* Many different cards: they overlap */
+html.phone .zone-12-play-area > div:not(.turn-summary):not(.play-area-owner) {
+    flex: 0 1 102px;
+    min-width: 0;
+}
+
+html.phone .zone-12-play-area .card-frame.full {
+    zoom: 0.8;
+}
+
+html.phone .play-area-owner {
+    font-size: 16px;
+}
+
+html.phone .turn-summary {
+    top: 2px;
+    left: 4px;
+    right: 4px;
+    max-width: none;
+    padding: 5px 9px 6px;
+    font-size: 17px;
+}
+
+html.phone .turn-summary-title {
+    font-size: 15px;
+}
+
+html.phone .turn-summary-line {
+    font-size: 18px;
+}
+
+html.phone .ready-btn-medieval {
+    font-size: 30px;
+}
+
+html.phone .duration-stack {
+    left: auto !important;
+    right: calc(8px + var(--edge-r, 0px));
+    bottom: 133px !important; /* on the title line of the cards in play (zoomed 1.25) */
+    flex-direction: row !important;
+    align-items: flex-end !important;
+    padding-bottom: 0 !important;
+    zoom: 1.25;
+}
+
+html.phone .inventory-panel {
+    position: fixed;
+    inset: auto;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    max-height: 420px;
+    overflow-y: auto;
+    zoom: 1.4;
+}
+
+html.phone .inventory-chip,
+html.phone .inventory-chip-icon,
+html.phone .inventory-chip-value {
+    font-size: 15px;
+}
+
+/* --- Menu: log, chat, options --- */
+.phone-drawer-veil {
+    position: fixed;
+    inset: 0;
+    z-index: 1900;
+    background: rgba(0, 0, 0, 0.55);
+}
+
+html.phone .layout-col-right {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2000;
+    display: none;
+    width: 720px;
+    height: auto;
+    padding: 10px calc(10px + var(--edge-r)) 8px 10px;
+    border-left: 2px solid rgba(255, 215, 0, 0.3);
+    box-shadow: -12px 0 40px rgba(0, 0, 0, 0.7);
+}
+
+html.phone .layout-col-right.drawer-open {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 8px;
+}
+
+html.phone .zone-15-log {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    margin: 0;
+}
+
+html.phone .room-chat {
+    grid-column: 2;
+    grid-row: 1;
+    height: auto;
+    margin: 0;
+    border-top: none;
+    border-left: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+html.phone .zone-17-menu {
+    grid-column: 2;
+    grid-row: 2;
+    justify-content: center;
+}
+
+html.phone .zone-17-menu button {
+    height: 58px;
+    padding: 0 14px;
+    font-size: 22px;
+}
+
+html.phone .journal-entry,
+html.phone .chat-entry,
+html.phone .chat-system,
+html.phone .room-chat-empty,
+html.phone .room-chat-away {
+    font-size: 18px !important;
+}
+
+html.phone .log-view h3,
+html.phone .room-chat h3 {
+    font-size: 19px;
+}
+
+html.phone .log-rewind-confirm button {
+    padding: 10px 14px;
+    font-size: 18px;
+}
+
+html.phone .chat-input {
+    padding: 10px;
+    font-size: 26px;
+}
+
+html.phone .chat-send {
+    padding: 0 18px;
+    font-size: 20px;
+}
+
+.phone-drawer-close {
+    position: absolute;
+    top: 8px;
+    right: calc(10px + var(--edge-r, 0px));
+    z-index: 60;
+    width: 58px;
+    height: 50px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    background: #222a35;
+    color: #fff;
+    font-size: 24px;
+}
+
+html.phone .options-panel {
+    bottom: 74px;
+    width: 460px;
+    font-size: 20px;
+}
+
+html.phone .options-panel small,
+html.phone .options-panel .options-hint {
+    font-size: 16px;
+}
+
+html.phone .options-panel button {
+    padding: 8px 12px;
+    font-size: 18px;
+}
+
+html.phone .options-panel input[type="checkbox"] {
+    width: 28px;
+    height: 28px;
+}
+
+/* ============================================================================
+   Windows
+   ============================================================================ */
+html.phone .draggable-window .window-header {
+    height: 46px;
+    touch-action: none;
+}
+
+html.phone .draggable-window .window-title {
+    font-size: 20px;
+}
+
+html.phone .window-close-btn {
+    width: 46px;
+    height: 42px;
+    font-size: 30px;
+}
+
+html.phone .window-resize-handle {
+    display: none;
+}
+
+html.phone .window-content {
+    padding: 8px;
+}
+
+html.phone .window-instruction {
+    max-width: 900px;
+    margin-bottom: 6px;
+    padding: 6px 14px;
+    font-size: 21px;
+}
+
+html.phone .tray-btn,
+html.phone .confirm-btn-medieval,
+html.phone .arrow-btn {
+    min-height: 50px;
+    font-size: 20px;
+}
+
+html.phone .selection-count {
+    font-size: 20px;
+}
+
+/* Chosen cards are already highlighted: the copy of the choice takes too much height */
+html.phone .draggable-window .selection-tray-items {
+    display: none;
+}
+
+html.phone .choice-modal {
+    padding: 18px 24px;
+}
+
+html.phone .choice-header {
+    margin-bottom: 14px;
+}
+
+html.phone .choice-modal h2 {
+    font-size: 27px;
+}
+
+html.phone .choice-modal button {
+    min-height: 58px;
+    font-size: 21px;
+}
+
+html.phone .choice-modal input {
+    font-size: 26px;
+}
+
+html.phone .way-picker-title { font-size: 18px; }
+html.phone .way-picker-normal { min-height: 54px; font-size: 20px; }
+html.phone .way-picker-way { min-height: 56px; font-size: 18px; }
+
+html.phone .custom-modal-content.medieval {
+    padding: 18px;
+    font-size: 20px;
+}
+
+html.phone .custom-modal-content.medieval p {
+    margin: 10px 0 !important;
+}
+
+html.phone .custom-modal-content.medieval button {
+    min-height: 56px;
+    font-size: 20px !important;
+}
+
+/* ============================================================================
+   A card seen big
+   ============================================================================ */
+.phone-card-view {
+    position: fixed;
+    inset: 0;
+    z-index: 20000;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    background: rgba(4, 6, 10, 0.86);
+}
+
+html.phone-landscape .phone-card-view {
+    flex-direction: row;
+    justify-content: center;
+    gap: 18px;
+}
+
+.phone-card-view .phone-card-main {
+    flex: 1;
+    min-height: 0;
+    align-items: center;
+}
+
+.phone-card-view .phone-card-main .fit-to-box-content {
+    transform-origin: center center;
+}
+
+html.phone-landscape .phone-card-view .phone-card-main {
+    flex: 0 1 56%;
+    height: 100%;
+}
+
+.phone-card-side {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    flex: 0 0 auto;
+}
+
+html.phone-landscape .phone-card-side {
+    flex: 0 0 34%;
+}
+
+.phone-card-set {
+    padding: 4px 14px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.1);
+    color: #d8d2c0;
+    font-size: 14px;
+}
+
+.phone-card-linked {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+}
+
+.phone-card-link {
+    width: 76px;
+    text-align: center;
+    font-size: 11px;
+    color: #cfc7b0;
+}
+
+.phone-card-link .card-frame.mini {
+    width: 76px;
+    height: 76px;
+}
+
+.phone-card-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+}
+
+.phone-card-buttons button {
+    min-width: 116px;
+    min-height: 50px;
+    padding: 8px 20px;
+    border-radius: 14px;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.phone-card-close {
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.08);
+    color: #e8e8e8;
+}
+
+.phone-card-action {
+    border: none;
+    background: linear-gradient(180deg, #2ecc71, #1f9d55);
+    color: #fff;
+}
+
+/* ============================================================================
+   Kingdom sheet
+   ============================================================================ */
+html.phone .kingdom-modal-content {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    border: none;
+    border-radius: 0;
+}
+
+html.phone .kingdom-modal-container {
+    width: 100%;
+    height: 100%;
+}
+
+html.phone .kingdom-modal-header {
+    padding: 4px 12px;
+    border-bottom: none;
+}
+
+html.phone .kingdom-modal-title,
+html.phone .kingdom-modal-header .header-decoration,
+html.phone .kingdom-modal-footer {
+    display: none;
+}
+
+html.phone .kingdom-modal-close {
+    top: 6px;
+    right: 12px;
+    z-index: 5;
+    width: 62px;
+    height: 56px;
+    font-size: 44px;
+    color: #f1c84b;
+}
+
+html.phone .kingdom-tabs {
+    padding: 8px 84px 0 12px;
+}
+
+html.phone .kingdom-tabs button {
+    min-height: 46px;
+    font-size: 19px;
+}
+
+html.phone .kingdom-modal-body {
+    padding: 8px 12px;
+}
+
+/* ============================================================================
+   Messages over the board
+   ============================================================================ */
+html.phone .error-toast {
+    bottom: 12px;
+    padding: 10px 18px;
+    max-width: 90vw;
+    text-align: center;
+}
+
+html.phone .reconnecting-overlay {
+    padding: 1.2rem 1.6rem;
+    gap: 0.8rem;
+}
+
+html.phone .bug-box {
+    max-height: 96dvh;
+    overflow-y: auto;
+    padding: 14px 16px;
+}
+
+html.phone-landscape .bug-box textarea {
+    height: 70px;
+}
+
+html.phone .bug-box textarea {
+    font-size: 16px;
+}
+
+html.phone .draggable-window {
+    min-width: 560px;
+}
+
+html.phone .draggable-window .grid-layout {
+    padding: 22px 12px 10px;
+}
+
+/* Basic cards: the whole name */
+html.phone .sidebar-col .card-frame.mini .card-name {
+    font-size: 11px !important;
+    letter-spacing: -0.4px;
+    text-overflow: clip;
+}
+
+html.phone .sidebar-col .card-frame.mini .card-count-badge {
+    transform: scale(0.82);
+    transform-origin: top left;
+}
+
+/* ============================================================================
+   End of the game: winner and buttons on the left, the details on the right
+   ============================================================================ */
+html.phone .game-over-modal {
+    display: grid;
+    grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas: "header details" "podium details" "actions details";
+    gap: 4px 14px;
+    width: 100%;
+    height: 100dvh;
+    max-height: none;
+    padding: 10px max(14px, env(safe-area-inset-right)) 8px max(14px, env(safe-area-inset-left));
+    border: none;
+    border-radius: 0;
+}
+
+html.phone .game-over-header { grid-area: header; }
+html.phone .go-kicker { font-size: 0.62rem; letter-spacing: 0.08em; }
+html.phone .go-winner-slot { min-height: 1.9rem; }
+html.phone .go-winner { margin: 0; font-size: 1.15rem; }
+html.phone .go-winner.long { font-size: 0.95rem; }
+
+html.phone .go-podium {
+    grid-area: podium;
+    flex-wrap: wrap;
+    align-items: center;
+    align-content: center;
+    gap: 6px;
+    overflow-y: auto;
+}
+
+html.phone .go-place,
+html.phone .go-place.winner {
+    flex: 0 1 112px;
+    padding: 6px 8px;
+}
+
+html.phone .go-rank { font-size: 1.1rem; }
+html.phone .go-name { margin-top: 2px; font-size: 0.82rem; }
+html.phone .go-score,
+html.phone .go-place.winner .go-score { margin-top: 0; font-size: 1.5rem; }
+html.phone .go-meta { font-size: 0.68rem; }
+html.phone .go-title { margin-top: 3px; font-size: 0.66rem; }
+
+html.phone .game-over-actions {
+    grid-area: actions;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2px 8px;
+}
+
+html.phone .game-over-actions .btn-premium {
+    flex: 1 1 0;
+    min-height: 42px;
+    min-width: 0;
+    padding: 4px 8px;
+    font-size: 0.82rem;
+    letter-spacing: 0;
+}
+
+html.phone .go-details { grid-area: details; }
+html.phone .go-tabs button { min-height: 38px; padding: 4px 12px; font-size: 0.85rem; }
+html.phone .go-tab-body { max-height: none; flex: 1; padding-top: 8px; }
+html.phone .go-summary { grid-template-columns: 1fr; }
+html.phone .go-stats { font-size: 0.72rem; }
+html.phone .go-skip-hint { display: none; }
+
+/* ============================================================================
+   Home, upright: one under the other, at their own height
+   ============================================================================ */
+html.phone-portrait .join-form,
+html.phone-portrait .open-rooms {
+    flex: none;
+}
+
+html.phone .card-slot .remove-btn {
+    width: 28px;
+    height: 28px;
+    font-size: 18px;
+}
+
+/* ============================================================================
+   Library of cards
+   ============================================================================ */
+html.phone .card-library-overlay {
+    height: 100dvh;
+    padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
+}
+
+html.phone-portrait .card-library-overlay {
+    flex-direction: column;
+}
+
+html.phone .library-sidebar {
+    flex-shrink: 0;
+    padding: 10px 12px;
+}
+
+html.phone-portrait .library-sidebar {
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+html.phone-landscape .library-sidebar {
+    width: 190px;
+}
+
+html.phone .library-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+html.phone .library-header h2 {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+html.phone .library-header .close-btn {
+    width: auto;
+    min-height: 40px;
+    padding: 6px 14px;
+    font-size: 0.8rem;
+}
+
+html.phone .search-box {
+    margin-bottom: 8px;
+}
+
+html.phone .search-box input {
+    padding: 10px;
+    font-size: 16px;
+}
+
+html.phone-portrait .expansion-list {
+    flex: none;
+    flex-direction: row;
+    overflow-x: auto;
+    gap: 6px;
+    scrollbar-width: none;
+}
+
+html.phone .expansion-item {
+    flex-shrink: 0;
+    padding: 10px 12px;
+    white-space: nowrap;
+    font-size: 0.95rem;
+}
+
+html.phone-portrait .expansion-item.active {
+    border-left: none;
+    border-bottom: 3px solid #3498db;
+}
+
+html.phone .library-content {
+    min-height: 0;
+    padding: 8px 4px 0;
+}
+
+html.phone .library-content-header {
+    margin: 0;
+    padding: 0 10px 6px;
+}
+
+html.phone .library-content-header h3 {
+    font-size: 1.1rem;
+}
+
+html.phone .library-scroll-area {
+    padding: 10px;
+    gap: 18px;
+}
+
+html.phone .library-grid {
+    justify-content: center;
+    gap: 14px 12px;
+}
+
+html.phone .category-header {
+    font-size: 1.05rem;
+}
+
+html.phone-landscape .join-screen { padding-top: 8px; }
+html.phone-landscape .join-screen h1 { font-size: 1.7rem; }
+html.phone-landscape .join-tagline { display: none; }
+html.phone-landscape .home-columns { margin-top: 6px; }
+html.phone-landscape .join-form { gap: 0.45rem; padding: 0.8rem 1.1rem; }
+html.phone-landscape .join-form input[type="text"],
+html.phone-landscape .join-form button { padding: 0.55rem; }
+
+html.phone .phone-chip .inventory-badge {
+    padding: 1px 4px;
+    border-width: 1px;
+}
+
+/* Sentry and the like: all the zones in one row */
+html.phone .smart-overlay-window {
+    padding: 4px 8px;
+    border-width: 1px;
+}
+
+html.phone .smart-header {
+    flex-direction: row;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+    border: none;
+}
+
+html.phone .smart-title {
+    display: none;
+}
+
+html.phone .smart-hint {
+    text-align: center;
+    font-size: 18px;
+    color: #cbbf9d;
+}
+
+html.phone .validation-msg {
+    font-size: 17px;
+}
+
+html.phone .smart-content {
+    gap: 8px;
+    padding: 6px 0;
+    touch-action: none;
+}
+
+html.phone .side-zone-container {
+    display: contents;
+}
+
+html.phone .smart-zone {
+    min-width: 0;
+    padding: 6px;
+}
+
+html.phone .side-zone {
+    flex: 0 0 170px;
+}
+
+html.phone .zone-label {
+    margin-bottom: 6px;
+    font-size: 16px;
+    letter-spacing: 0;
+}
+
+html.phone .zone-placeholder {
+    margin-top: 30px;
+}
+
+html.phone .center-card-grid {
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding: 2px;
+}
+
+html.phone .smart-footer {
+    padding: 2px 0 4px;
+}
+
+html.phone .reorder-arrows .arrow-btn {
+    width: 44px;
+    height: 44px;
+    min-height: 0;
+}
+
+html.phone .choice-modal.name-card-modal {
+    width: 96%;
+    max-width: none;
+    max-height: 96%;
+    padding: 10px 16px;
+}
+
+html.phone .name-card-modal .choice-header {
+    margin-bottom: 2px;
+}
+
+html.phone .name-card-input {
+    padding: 8px 14px;
+}
+
+/* Put a card in the deck, put cards in order */
+html.phone .insert-row {
+    max-width: none;
+    min-height: 0;
+    padding: 4px 10px;
+}
+
+html.phone .insert-back {
+    width: 58px;
+    height: 87px;
+}
+
+html.phone .insert-slot {
+    width: 26px;
+}
+
+html.phone .insert-slider {
+    height: 34px;
+}
+
+html.phone .insert-label,
+html.phone .reorder-help,
+html.phone .reorder-axis,
+html.phone .reorder-rank {
+    font-size: 17px;
+}
+
+html.phone .reorder-arrow {
+    width: 40px;
+    height: 40px;
+    font-size: 18px;
+}
+
+/* A finger leaves the "hover" of the card it touched: no lift */
+html.phone .group-item:hover,
+html.phone .option-item:hover,
+html.phone .tray-card-item:hover {
+    transform: none;
+}
+
+/* Four opponents or more: everything on two lines */
+html.phone .phone-chips:has(.phone-chip:nth-child(4)) { gap: 3px; }
+.phone-chips:has(.phone-chip:nth-child(4)) .phone-chip { padding: 1px 6px; }
+.phone-chips:has(.phone-chip:nth-child(4)) .phone-chip-name { font-size: 16px; }
+.phone-chips:has(.phone-chip:nth-child(4)) .phone-chip-info { gap: 0 5px; font-size: 14px; }
+
+/* End of the game with four players or more: one line each */
+html.phone .go-podium { align-content: safe center; }
+html.phone .go-podium:has(.go-place:nth-child(4)) .go-place {
+    flex: 1 1 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 2px 12px;
+    text-align: left;
+}
+html.phone .go-podium:has(.go-place:nth-child(4)) .go-name { flex: 1; min-width: 0; margin: 0; }
+html.phone .go-podium:has(.go-place:nth-child(4)) .go-score { font-size: 1.15rem; }
+html.phone .go-podium:has(.go-place:nth-child(4)) .go-meta { display: none; }
+html.phone .go-podium:has(.go-place:nth-child(4)) .go-title { margin: 0; font-size: 0.6rem; padding: 1px 7px; white-space: nowrap; }

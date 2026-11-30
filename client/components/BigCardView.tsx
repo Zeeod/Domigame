@@ -2,6 +2,8 @@ import React, { useEffect, useRef } from 'react';
 import ReactDOM from 'react-dom';
 import { useCardInspect } from '../context/CardInspectContext';
 import { CardFrame } from './CardFrame';
+import { PhoneCardView } from './PhoneCardView';
+import { useDevice } from '../utils/device';
 import { sourcesOf } from '../utils/gameCatalog';
 import { CardRegistry } from '../../shared/cards';
 import { EXPANSION_LABELS, getCardExpansion } from '../../shared/cards/expansions';
@@ -50,7 +52,9 @@ const TYPE_COLORS: Record<string, string> = {
     DOOM: '#c0392b',
 };
 
-export const BigCardView: React.FC = () => {
+export const BigCardView: React.FC = () => (useDevice() === 'desktop' ? <DesktopCardView /> : <PhoneCardView />);
+
+const DesktopCardView: React.FC = () => {
     const { zoomedCardId, zoomedOrigin, clearZoomed } = useCardInspect();
     const containerRef = useRef<HTMLDivElement>(null);
 

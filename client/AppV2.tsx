@@ -13,10 +13,23 @@ import { BigCardView } from './components/BigCardView';
 import { RewindVoteOverlay } from './components/RewindVoteOverlay';
 import { CardLibrary } from './components/CardLibrary';
 import { BugReport, CrashScreen } from './components/BugReport';
+import { canFullscreen, playFullscreen, useDevice } from './utils/device';
 import './AppV2.css';
 import { safeStorage } from './utils/safeStorage';
 
+/** A game is played with the phone held sideways */
+const RotatePhone: React.FC = () => (
+    <div className="rotate-phone">
+        <div className="rotate-phone-icon">📱</div>
+        <div className="rotate-phone-title">Tournez votre téléphone</div>
+        <p>Le plateau se joue à l'horizontale, comme une vidéo.</p>
+        {canFullscreen() && <button onClick={() => playFullscreen()}>Passer en plein écran</button>}
+        <small>Rien ne bouge ? Désactivez le verrouillage de la rotation.</small>
+    </div>
+);
+
 export const AppV2: React.FC = () => {
+    const device = useDevice();
     const {
         isConnected,
         playerId,
@@ -220,6 +233,8 @@ export const AppV2: React.FC = () => {
                                 <p>Chargement de la partie...</p>
                             </div>
                         ) : (
+                            <>
+                            {device === 'phone-portrait' && <RotatePhone />}
                             <CrashScreen send={reportBug}>
                             <BoardLayout
                                 gameState={gameState}
@@ -251,6 +266,7 @@ export const AppV2: React.FC = () => {
                                 onConfigureSpectator={configureSpectator}
                             />
                             </CrashScreen>
+                            </>
                         )}
                     </>
                 )}

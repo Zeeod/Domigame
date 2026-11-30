@@ -24,6 +24,8 @@ import { PlayerDurationZone } from './PlayerDurationZone';
 import { SetAsideZone } from './SetAsideZone';
 import { SideSupplyBar } from './SideSupplyBar';
 import { RoomChat } from './RoomChat';
+import { PhoneHeader } from './PhoneHeader';
+import { keepScreenOn, useDevice } from '../utils/device';
 import { usePromptInteraction } from '../hooks/usePromptInteraction';
 import { SmartCardOverlay, mapDecisionToOverlayProps } from './SmartCardOverlay';
 import { KingdomOverviewModal } from './KingdomOverviewModal';
@@ -356,23 +358,11 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
     }, [gameState.private?.hand]);
 
     useEffect(() => {
-        const handleResize = () => {
-            // Target Baseline: 1440x900 (Professional standard)
-            const targetWidth = 1440;
-            const targetHeight = 900;
-
-            const scaleX = window.innerWidth / targetWidth;
-            const scaleY = window.innerHeight / targetHeight;
-
-            // Global Scale: Smallest of both dimensions, capped at 1.0 (no zoom in)
-            const newScale = Math.min(scaleX, scaleY, 1);
-
-            document.documentElement.style.setProperty('--layout-scale', newScale.toString());
-        };
-        window.addEventListener('resize', handleResize);
-        handleResize();
-        return () => window.removeEventListener('resize', handleResize);
+        // The scale of the board (--layout-scale) is set by utils/device.ts
+        return keepScreenOn();
     }, []);
+    const phone = useDevice() !== 'desktop';
+    const [drawerOpen, setDrawerOpen] = useState(false);
 
     const { public: pub, private: rawPriv } = gameState;
     // Possession: I play another player's turn — their hand, their resources, their decisions
@@ -739,7 +729,27 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
 
             {/* Hub: CENTER COLUMN */}
             <div className="layout-col-center">
-                <div className="center-header">
+                {phone && (
+                    <PhoneHeader
+                        players={pub.players}
+                        currentPlayerId={pub.players[pub.currentPlayerIndex]?.id}
+                        myPlayerId={playerId}
+                        hideScores={!!(pub as any).hideScores}
+                        isAway={isAway}
+                        trashCount={pub.trash.length}
+                        gameCardIds={gameCardIds}
+                        messages={chatMessages || []}
+                        menuOpen={drawerOpen}
+                        onTrash={() => setActiveOverlay(prev => prev?.type === 'TRASH' ? null : { type: 'TRASH' })}
+                        onKingdom={() => setShowKingdomModal(true)}
+                        onMenu={() => setDrawerOpen(o => !o)}
+                        onDurations={id => setActiveOverlay({ type: 'DURATION', playerId: id })}
+                        durationCount={pl => (pl.playArea || []).filter((c: any) => CardRegistry.get(c.id)?.types.includes('DURATION')
+                            && (!c.isResolved || (c.durationTurns !== undefined && c.durationTurns > 0))
+                            && (c.turnPlayed !== undefined ? c.turnPlayed < pub.turnNumber : true)).length}
+                    />
+                )}
+                {!phone && <div className="center-header">
                     <div className="opponents-hands-header">
                         {pub.players.filter(p => p.id !== playerId).map(p => (
                             <div key={p.id} data-player-id={p.id} className={`opponent-game-state ${pub.players[pub.currentPlayerIndex]?.id === p.id ? 'is-current' : ''}`} style={{ ['--pc' as any]: p.color }}>
@@ -836,11 +846,12 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                         ))}
                     </div>
                     <div className="zone-5-trash" onClick={() => setActiveOverlay(prev => prev?.type === 'TRASH' ? null : { type: 'TRASH' })}>ÉCART ({pub.trash.length})</div>
-                </div>
+                </div>}
 
                 <div className="zone-11-kingdom" style={{ position: 'relative' }}>
 
-                    <AnimatePresence>
+                    {/* Windows have no exit animation: no AnimatePresence, which once kept an answered window on the screen */}
+                    <>
                         {(() => {
                             // 0. SMART OVERLAY (High Priority Universal UI)
                             // Only the player who has to decide sees the decision windows
@@ -1141,12 +1152,12 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
 
                             return null;
                         })()}
-                    </AnimatePresence>
+                    </>
 
                     {/* REMOVED SEPARATE ANCHORS FOR DURATION & SET ASIDE - Now handled above */}
 
                     {/* Selection Tray - Floating Draggable Window (When NOT in Zone Search AND NOT Supply Selection) */}
-                    <AnimatePresence>
+                    <>
                         {/* Cards chosen in the hand are picked right there (the action bar confirms): no extra window */}
                         {isSelectionMode && !isZoneSearch && !['SUPPLY', 'HAND'].includes(String(pendingDecision?.constraints?.sourceZone ?? 'HAND').toUpperCase()) && (
                             <DraggableWindow
@@ -1169,11 +1180,11 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                                 />
                             </DraggableWindow>
                         )}
-                    </AnimatePresence>
+                    </>
 
                     {/* Supply Grid - ALWAYS VISIBLE */}
                     {/* The Kingdom stays visible under the floating windows */ (
-                            <FitToBox className="kingdom-fit">
+                            <FitToBox className="kingdom-fit" maxScale={phone ? 1.6 : 1}>
                             <div className="kingdom-with-side-supply">
                                 {/* Piles that cannot be bought (Spoils, Wisps, Horses, Travellers…): a column left of the Kingdom */}
                                 {pub.nonSupply && Object.keys(pub.nonSupply).length > 0 && (
@@ -1559,7 +1570,9 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
             )}
 
             {/* Right Column */}
-            < div className="layout-col-right" >
+            {phone && drawerOpen && <div className="phone-drawer-veil" onClick={() => setDrawerOpen(false)} />}
+            < div className={`layout-col-right ${drawerOpen ? 'drawer-open' : ''}`} >
+                {phone && <button className="phone-drawer-close" onClick={() => setDrawerOpen(false)}>✕</button>}
                 <div className="zone-15-log">
                     <LogView
                         logs={pub.logs}

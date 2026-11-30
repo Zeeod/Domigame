@@ -1,4 +1,5 @@
 import React from 'react';
+import { isPhone } from '../utils/device';
 import { SelectionOverlay } from './SelectionOverlay';
 import { SmartCardOverlay, mapDecisionToOverlayProps } from './SmartCardOverlay';
 import { UniversalOverlay } from './UniversalOverlay';
@@ -218,7 +219,7 @@ export const ChoiceModalV2: React.FC<ChoiceModalProps> = ({
     // --- NAME_CARD (type a card name) ---
     if (type === 'NAME_CARD') {
         return (
-            <NameCardModal
+            <NameCardModal known={knownCards(supply, hand, discard)}
                 choice={choice}
                 onChoose={onChoose}
             />
@@ -336,8 +337,19 @@ export const ChoiceModalV2: React.FC<ChoiceModalProps> = ({
     return null;
 };
 
+/** The cards of this game, by price: one tap names them (typing is only needed for another card) */
+function knownCards(supply: Record<string, SupplyPile>, hand: CardData[], discard: CardData[]): string[] {
+    const ids = new Set<string>();
+    for (const [pileId, pile] of Object.entries(supply || {})) {
+        const mixed = CardRegistry.get(pileId)?.mixedPile?.cards;
+        if (mixed?.length) mixed.forEach(id => ids.add(id)); else ids.add(pile.topCardId || pileId);
+    }
+    [...(hand || []), ...(discard || [])].forEach(c => ids.add(c.id));
+    return [...ids].filter(id => CardRegistry.get(id)).sort((a, b) => (CardRegistry.get(b)!.cost ?? 0) - (CardRegistry.get(a)!.cost ?? 0) || CardRegistry.get(a)!.name.localeCompare(CardRegistry.get(b)!.name, 'fr'));
+}
+
 // --- Sub-component for NAME_CARD ---
-const NameCardModal: React.FC<{ choice: any; onChoose: (id: string, payload: any) => void }> = ({ choice, onChoose }) => {
+const NameCardModal: React.FC<{ choice: any; known: string[]; onChoose: (id: string, payload: any) => void }> = ({ choice, known, onChoose }) => {
     const [query, setQuery] = React.useState('');
     const [suggestions, setSuggestions] = React.useState<string[]>([]);
 
@@ -371,10 +383,10 @@ const NameCardModal: React.FC<{ choice: any; onChoose: (id: string, payload: any
                 </div>
                 <div className="name-card-input-area">
                     <input
-                        autoFocus
+                        autoFocus={!isPhone()}
                         type="text"
                         className="name-card-input"
-                        placeholder="Tapez un nom de carte..."
+                        placeholder="Touchez une carte, ou tapez un autre nom…"
                         value={query}
                         onChange={(e) => handleInput(e.target.value)}
                         onKeyDown={(e) => {
@@ -399,6 +411,13 @@ const NameCardModal: React.FC<{ choice: any; onChoose: (id: string, payload: any
                         </div>
                     )}
                 </div>
+                {suggestions.length === 0 && (
+                    <div className="name-card-known">
+                        {known.map(id => (
+                            <CardFrame key={id} cardId={id} variant="mini" showCost isSelectable onClick={() => confirm(id)} />
+                        ))}
+                    </div>
+                )}
             </div>
         </div>
     );

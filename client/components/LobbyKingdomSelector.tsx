@@ -1,3 +1,4 @@
+import { isPhone } from '../utils/device';
 import React, { useEffect, useState } from 'react';
 import { RecommendedSetsModal, BannedCardsModal } from './KingdomExtras';
 import type { RecommendedSet } from '../../shared/cards/recommendedSets';
@@ -577,7 +578,7 @@ export const LobbyKingdomSelector: React.FC<LobbyKingdomSelectorProps> = ({
                         <div className="picker-modal" onClick={e => e.stopPropagation()}>
                             <div className="picker-header">
                                 <h3>
-                                    {(!pickerType || pickerType === 'any') ? 'Choisir Spécial' : `Choisir ${LANDSCAPE_TYPES.find(t => t.id === pickerType)?.label}`}
+                                    {!pickerType ? 'Choisir une carte' : pickerType === 'any' ? 'Choisir une carte spéciale' : `Choisir ${LANDSCAPE_TYPES.find(t => t.id === pickerType)?.label}`}
                                 </h3>
                                 <button className="close-btn" onClick={() => { setActiveSlot(null); setPickerType(null); }}>✕</button>
                             </div>
@@ -588,7 +589,7 @@ export const LobbyKingdomSelector: React.FC<LobbyKingdomSelectorProps> = ({
                                     placeholder="Rechercher..."
                                     value={search}
                                     onChange={e => setSearch(e.target.value)}
-                                    autoFocus
+                                    autoFocus={!isPhone()}
                                 />
                                 {pickerType && (
                                     <select

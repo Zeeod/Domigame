@@ -1,3 +1,4 @@
+import { isPhone } from '../utils/device';
 import React, { useEffect, useMemo, useState } from 'react';
 import { CardRegistry } from '../../shared/cards/index';
 import { RECOMMENDED_SETS, RecommendedSet } from '../../shared/cards/recommendedSets';
@@ -55,13 +56,13 @@ export const RecommendedSetsModal: React.FC<RecommendedProps> = ({ readOnly, onC
                     <button className="close-btn" onClick={onClose}>✕</button>
                 </div>
                 <div className="picker-controls">
-                    <input type="text" placeholder="Rechercher un royaume ou une carte…" value={search} onChange={e => setSearch(e.target.value)} autoFocus />
+                    <input type="text" placeholder="Rechercher un royaume ou une carte…" value={search} onChange={e => setSearch(e.target.value)} autoFocus={!isPhone()} />
                     <select value={rulebook} onChange={e => setRulebook(e.target.value)}>
                         <option value="">Tous les livrets</option>
                         {rulebooks.map(r => <option key={r} value={r}>{r}</option>)}
                     </select>
                 </div>
-                <div className="kx-hint">Les royaumes proposés dans les livrets de règles. Clic droit sur une carte pour la voir.</div>
+                <div className="kx-hint">Les royaumes proposés dans les livrets de règles. Clic droit (ou appui long) sur une carte pour la voir.</div>
                 <div className="kx-list">
                     {shown.map(s => (
                         <div key={s.rulebook + s.name} className="kx-set">
@@ -152,7 +153,7 @@ export const BannedCardsModal: React.FC<BannedProps> = ({ banned: fromRoom, read
                 </div>
 
                 <div className="picker-controls">
-                    <input type="text" placeholder="Rechercher une carte…" value={search} onChange={e => setSearch(e.target.value)} autoFocus />
+                    <input type="text" placeholder="Rechercher une carte…" value={search} onChange={e => setSearch(e.target.value)} autoFocus={!isPhone()} />
                     <select value={expansion} onChange={e => setExpansion(e.target.value)}>
                         <option value="">Toutes les extensions</option>
                         {expansions.map(x => <option key={x} value={x}>{(EXPANSION_LABELS as any)[x] ?? x}</option>)}

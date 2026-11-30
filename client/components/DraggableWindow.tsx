@@ -70,7 +70,7 @@ export const DraggableWindow: React.FC<DraggableWindowProps> = ({
     const resizeStart = useRef({ x: 0, y: 0 });
     const sizeStart = useRef({ w: 0, h: 0 });
 
-    const handleMouseDownHeader = (e: React.MouseEvent) => {
+    const handleMouseDownHeader = (e: React.PointerEvent) => {
         // Only trigger drag if left button and target is self or title
         if (e.button !== 0) return;
 
@@ -79,11 +79,11 @@ export const DraggableWindow: React.FC<DraggableWindowProps> = ({
         dragStart.current = { x: e.clientX, y: e.clientY };
         windowStart.current = { ...position };
 
-        document.addEventListener('mousemove', handleMouseMove);
-        document.addEventListener('mouseup', handleMouseUp);
+        document.addEventListener('pointermove', handleMouseMove);
+        document.addEventListener('pointerup', handleMouseUp);
     };
 
-    const handleMouseDownResize = (e: React.MouseEvent) => {
+    const handleMouseDownResize = (e: React.PointerEvent) => {
         if (e.button !== 0) return;
         e.stopPropagation(); // Prevent drag
 
@@ -95,11 +95,11 @@ export const DraggableWindow: React.FC<DraggableWindowProps> = ({
         setManualSize(true);
         dragged.current = true;
 
-        document.addEventListener('mousemove', handleMouseMove);
-        document.addEventListener('mouseup', handleMouseUp);
+        document.addEventListener('pointermove', handleMouseMove);
+        document.addEventListener('pointerup', handleMouseUp);
     };
 
-    const handleMouseMove = (e: MouseEvent) => {
+    const handleMouseMove = (e: PointerEvent) => {
         if (isDragging.current) {
             const k = boardScale();
             const dx = (e.clientX - dragStart.current.x) / k;
@@ -126,15 +126,15 @@ export const DraggableWindow: React.FC<DraggableWindowProps> = ({
     const handleMouseUp = () => {
         isDragging.current = false;
         isResizing.current = false;
-        document.removeEventListener('mousemove', handleMouseMove);
-        document.removeEventListener('mouseup', handleMouseUp);
+        document.removeEventListener('pointermove', handleMouseMove);
+        document.removeEventListener('pointerup', handleMouseUp);
     };
 
     // Cleanup on unmount (safety)
     useEffect(() => {
         return () => {
-            document.removeEventListener('mousemove', handleMouseMove);
-            document.removeEventListener('mouseup', handleMouseUp);
+            document.removeEventListener('pointermove', handleMouseMove);
+            document.removeEventListener('pointerup', handleMouseUp);
         };
     }, []);
 
@@ -154,7 +154,7 @@ export const DraggableWindow: React.FC<DraggableWindowProps> = ({
                 maxHeight: limits.H - 16,
             }}
         >
-            <div className="window-header" onMouseDown={handleMouseDownHeader}>
+            <div className="window-header" onPointerDown={handleMouseDownHeader}>
                 <div className="window-title">{title}</div>
                 {showCloseButton && (
                     <div className="window-controls">
@@ -165,7 +165,7 @@ export const DraggableWindow: React.FC<DraggableWindowProps> = ({
             <div className="window-content">
                 {children}
             </div>
-            <div className="window-resize-handle" onMouseDown={handleMouseDownResize} />
+            <div className="window-resize-handle" onPointerDown={handleMouseDownResize} />
         </div>
     );
 };

@@ -1,3 +1,4 @@
+import { isTouch } from '../utils/device';
 import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react';
 
 type CardInspectContextType = CardInspectState & CardInspectActions;
@@ -9,6 +10,13 @@ interface CardInspectState {
     zoomedCardId: string | null;
     /** The card that put the zoomed card where it is (Bane: Young Witch…), shown beside it */
     zoomedOrigin: ZoomOrigin | null;
+    /** On a phone: what the button under the zoomed card does (buy, choose) */
+    zoomedAction: ZoomAction | null;
+}
+
+export interface ZoomAction {
+    label: string;
+    run: () => void;
 }
 
 export interface ZoomOrigin {
@@ -19,7 +27,7 @@ export interface ZoomOrigin {
 interface CardInspectActions {
     setHovered: (cardId: string, x: number, y: number, instanceId?: string) => void;
     clearHovered: () => void;
-    setZoomed: (cardId: string, origin?: ZoomOrigin) => void;
+    setZoomed: (cardId: string, origin?: ZoomOrigin, action?: ZoomAction) => void;
     clearZoomed: () => void;
 }
 
@@ -32,7 +40,10 @@ export const CardInspectProvider: React.FC<{ children: ReactNode }> = ({ childre
     const [zoomedCardId, setZoomedCardId] = useState<string | null>(null);
     const [zoomedOrigin, setZoomedOrigin] = useState<ZoomOrigin | null>(null);
 
+    const [zoomedAction, setZoomedAction] = useState<ZoomAction | null>(null);
+
     const setHovered = useCallback((cardId: string, x: number, y: number, instanceId?: string) => {
+        if (isTouch()) return; // no pointer to hover with: a tooltip would stay on the screen
         setHoveredCardId(cardId);
         setHoveredInstanceId(instanceId || null);
         setHoveredPosition({ x, y });
@@ -43,7 +54,8 @@ export const CardInspectProvider: React.FC<{ children: ReactNode }> = ({ childre
         setHoveredPosition(null);
     }, []);
 
-    const setZoomed = useCallback((cardId: string, origin?: ZoomOrigin) => {
+    const setZoomed = useCallback((cardId: string, origin?: ZoomOrigin, action?: ZoomAction) => {
+        setZoomedAction(action ?? null);
         setZoomedCardId(cardId);
         setZoomedOrigin(origin ?? null);
     }, []);
@@ -60,6 +72,7 @@ export const CardInspectProvider: React.FC<{ children: ReactNode }> = ({ childre
             hoveredPosition,
             zoomedCardId,
             zoomedOrigin,
+            zoomedAction,
             setHovered,
             clearHovered,
             setZoomed,

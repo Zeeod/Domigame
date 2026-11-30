@@ -4,6 +4,8 @@ import { CardInstance } from '../../shared/engine/CardInstance';
 import { CardRegistry } from '../../shared/cards';
 import { AnimatedCard } from './AnimatedCard';
 import { CardFrame } from './CardFrame';
+import { useCardInspect } from '../context/CardInspectContext';
+import { isPhone } from '../utils/device';
 import { ReorderCards } from './ReorderCards';
 import { InsertCard } from './InsertCard';
 import { CardType } from '../../shared/types/CardDefinition';
@@ -58,6 +60,7 @@ export const UniversalOverlay: React.FC<UniversalOverlayProps> = ({
     autoHideDuration,
     highlightedIds = []
 }) => {
+    const { setZoomed } = useCardInspect();
     // Local State for Reordering
     const [orderedItems, setOrderedItems] = useState<any[]>([]);
     const containerRef = useRef<HTMLDivElement>(null);
@@ -170,7 +173,7 @@ export const UniversalOverlay: React.FC<UniversalOverlayProps> = ({
                                 <div
                                     key={group.id}
                                     className={`group-item ${group.isFiltered ? 'dimmed' : ''}`}
-                                    onClick={() => !group.isFiltered && onToggleCard?.(group.instances.find(i => !selectedIds.includes(i.instanceId))?.instanceId || group.instances[0].instanceId, group.id)}
+                                    onClick={() => !onToggleCard ? isPhone() && setZoomed(group.id) : !group.isFiltered && onToggleCard(group.instances.find(i => !selectedIds.includes(i.instanceId))?.instanceId || group.instances[0].instanceId, group.id)}
                                 >
                                     <AnimatedCard
                                         cardId={group.id}

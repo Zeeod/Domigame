@@ -22,6 +22,7 @@
  * └────────────────────────┘
  */
 
+import { isPhone } from '../utils/device';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useCardInspect } from '../context/CardInspectContext';
@@ -403,6 +404,9 @@ function getTypeBadge(types: CardType[], variant: 'full' | 'mini' | 'micro'): st
 // Component
 // ============================================================================
 
+/** Where a tap shows a card big on a phone */
+const ZOOM_ON_TAP = '.library-card-wrapper, .zone-12-play-area, .profile-piles, .side-supply-bar, .kingdom-modal-content, .reveal-group, .reveal-mode';
+
 export const CardFrame: React.FC<CardFrameProps> = ({
     cardId,
     instanceId,
@@ -544,6 +548,11 @@ export const CardFrame: React.FC<CardFrameProps> = ({
     };
 
     const handleClick = (e: React.MouseEvent) => {
+        // Phone: a tap on a card that does nothing shows it big
+        if (!onClick && isPhone() && CardRegistry.get(cardId) && (e.currentTarget as HTMLElement).closest(ZOOM_ON_TAP)) {
+            setZoomed(cardId);
+            return;
+        }
         if (!disabled && onClick) {
             playSound('click', 0.1);
             if (cardId === 'sentinel') { // Assuming cardDef.id refers to cardId
@@ -939,7 +948,7 @@ export const CardStrip: React.FC<CardStripProps> = ({
             className={`card-strip ${isPurchasable ? 'purchasable' : ''} ${isSelectable ? 'selectable' : ''} ${selected ? 'selected' : ''} ${dimmed ? 'dimmed' : ''} ${onClick ? 'clickable' : ''}`}
             style={stripBannerStyle(coloured)}
             title={label ? `${data.name} — ${label} (clic droit pour voir la carte)` : `${data.name} (clic droit pour voir la carte)`}
-            onClick={e => onClick?.(e)}
+            onClick={e => { if (onClick) onClick(e); else if (isPhone()) setZoomed(cardId, sourceId ? { cardId: sourceId, label } : undefined); }}
             onContextMenu={e => { e.preventDefault(); setZoomed(cardId, sourceId ? { cardId: sourceId, label } : undefined); }}
             onMouseEnter={e => setHovered(cardId, e.clientX, e.clientY)}
             onMouseMove={e => setHovered(cardId, e.clientX, e.clientY)}

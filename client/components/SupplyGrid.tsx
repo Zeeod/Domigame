@@ -9,6 +9,8 @@
 
 import React from 'react';
 import { CardFrame, CardStrip } from './CardFrame';
+import { useCardInspect } from '../context/CardInspectContext';
+import { isPhone } from '../utils/device';
 import { CardRegistry } from '../../shared/cards/index';
 import './SupplyGrid.css';
 
@@ -76,6 +78,13 @@ export const SupplyGrid: React.FC<SupplyGridProps> = ({
     extraPiles = [],
     pileMarkers = {}
 }) => {
+    // On a phone the cards are small: a tap shows the card, with a button to buy or choose it
+    const { setZoomed } = useCardInspect();
+    const act = (cardId: string, label: string, run?: () => void, origin?: { cardId: string; label?: string }) => {
+        if (isPhone()) setZoomed(cardId, origin, run ? { label, run } : undefined);
+        else run?.();
+    };
+
     // Organize supply by type
 
     const treasures: string[] = [];
@@ -218,10 +227,14 @@ export const SupplyGrid: React.FC<SupplyGridProps> = ({
                 isSelectable={canSelect}
                 selected={isSelected}
                 dimmed={(isSupplySelectionMode && !canSelect) || pile.count === 0}
-                onClick={(e) => {
-                    if (canSelect && onToggleSupply) onToggleSupply(cardId);
-                    else if (canSelect && onChoose) onChoose(pendingDecision.id, { type: 'SUPPLY', cardId });
-                    else if (buyable && !isSupplySelectionMode) onBuy(cardId);
+                onClick={() => {
+                    const shown = pile.topCardId || cardId;
+                    const src = extraSource.get(cardId);
+                    const origin = src ? { cardId: src, label: extraLabel.get(cardId) } : undefined;
+                    if (canSelect && onToggleSupply) act(shown, isSelected ? 'Retirer' : 'Choisir', () => onToggleSupply(cardId), origin);
+                    else if (canSelect && onChoose) act(shown, 'Choisir', () => onChoose(pendingDecision.id, { type: 'SUPPLY', cardId }), origin);
+                    else if (buyable && !isSupplySelectionMode) act(shown, 'Acheter', () => onBuy(cardId), origin);
+                    else act(shown, '', undefined, origin);
                 }}
             />
         );
@@ -269,17 +282,20 @@ export const SupplyGrid: React.FC<SupplyGridProps> = ({
                 selected={isSelected} // NEW: Highlight selected piles
                 selectionIndex={isSelected ? selectionIndex : undefined}
                 dimmed={shouldDim || (pile.count === 0)}
-                disabled={pile.count === 0}
+                disabled={pile.count === 0 && !isPhone()}
                 tooltip={canSelect ? "Cliquez pour choisir une copie" : undefined}
                 onClick={(e: React.MouseEvent | undefined) => {
                     // The flight to the discard pile is played by AnimationDirector (for every player)
 
+                    const shown = pile.topCardId || cardId;
                     if (canSelect && onToggleSupply) {
-                        onToggleSupply(cardId);
+                        act(shown, isSelected ? 'Retirer' : 'Choisir', () => onToggleSupply(cardId));
                     } else if (canSelect && onChoose) {
-                        onChoose(pendingDecision.id, { type: 'SUPPLY', cardId });
+                        act(shown, 'Choisir', () => onChoose(pendingDecision.id, { type: 'SUPPLY', cardId }));
                     } else if (buyable && !isSupplySelectionMode) {
-                        onBuy(cardId);
+                        act(shown, 'Acheter', () => onBuy(cardId));
+                    } else {
+                        act(shown, '');
                     }
                 }}
             />
@@ -341,9 +357,9 @@ export const SupplyGrid: React.FC<SupplyGridProps> = ({
                                         isPurchasable={canBuy && coins >= coinCost}
                                         isSelectable={externalIsSelectable ? externalIsSelectable(landscapeId) : false}
                                         onClick={() => {
-                                            if (canBuy && coins >= coinCost) {
-                                                onBuy(landscapeId);
-                                            }
+                                            const buyable = canBuy && coins >= coinCost && (def.types.includes('EVENT') || def.types.includes('PROJECT'));
+                                            if (isPhone()) act(landscapeId, 'Acheter', buyable ? () => onBuy(landscapeId) : undefined);
+                                            else if (canBuy && coins >= coinCost) onBuy(landscapeId);
                                         }}
                                     />
                                 );
