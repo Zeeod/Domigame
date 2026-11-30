@@ -2,6 +2,7 @@
  * useSocket - React hook for Socket.IO connection
  */
 
+import { noteError } from '../utils/bugReport';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { io, Socket } from 'socket.io-client';
 import { SerializedState, PublicGameState, PrivatePlayerState } from '../../shared/types';
@@ -119,6 +120,7 @@ export interface UseSocketReturn {
     requestRewind: (targetLogId: string) => void;
     chatMessages: ChatMessage[];
     sendChat: (text: string) => void;
+    reportBug: (data: { comment: string; client: unknown }) => Promise<{ success: boolean; error?: string }>;
     voteRewind: (approved: boolean) => void;
     forceEndGame: () => void;
     returnToLobby: () => void;
@@ -261,6 +263,7 @@ export function useSocket(serverUrl: string = DEFAULT_SERVER_URL): UseSocketRetu
 
         socket.on('action_error', (data: { error: string }) => {
             console.log('[Socket] Action error:', data.error);
+            noteError(`refus : ${data.error}`);
             setError(data.error);
         });
 
@@ -421,6 +424,13 @@ export function useSocket(serverUrl: string = DEFAULT_SERVER_URL): UseSocketRetu
         if (t) socketRef.current?.emit('chat_send', { text: t });
     }, []);
 
+    const reportBug = useCallback((data: { comment: string; client: unknown }) => new Promise<{ success: boolean; error?: string }>(resolve => {
+        const socket = socketRef.current;
+        if (!socket?.connected) { resolve({ success: false, error: 'Pas de connexion au serveur.' }); return; }
+        socket.timeout(8000).emit('report_bug', data, (err: Error | null, r?: { success: boolean; error?: string }) =>
+            resolve(err ? { success: false, error: 'Le serveur ne répond pas.' } : r ?? { success: false }));
+    }), []);
+
     const requestRewind = useCallback((targetLogId: string) => {
         socketRef.current?.emit('request_rewind', { targetLogId });
     }, []);
@@ -485,6 +495,7 @@ export function useSocket(serverUrl: string = DEFAULT_SERVER_URL): UseSocketRetu
         voteRewind,
         chatMessages,
         sendChat,
+        reportBug,
         forceEndGame,
         returnToLobby,
         listSavedGames,

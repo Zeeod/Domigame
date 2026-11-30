@@ -2,6 +2,7 @@
  * Lobby - Pre-game lobby component
  */
 
+import { openBugReport } from '../utils/bugReport';
 import React, { useState, useEffect } from 'react';
 import { PersonaTooltip, personaFor } from './PersonaTooltip';
 import { RoomState, ChatMessage } from '../hooks/useSocket';
@@ -349,6 +350,7 @@ export const Lobby: React.FC<LobbyProps> = ({
                             </p>
                         )}
                         <button className="leave-button" onClick={onLeave}>Quitter la salle</button>
+                        <button className="bug-link" onClick={openBugReport}>Signaler un bug</button>
                     </div>
 
                     {/* The Kingdom count (x/10) is shown above the cards */}

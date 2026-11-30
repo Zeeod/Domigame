@@ -23,6 +23,7 @@ import { GameAction } from '../shared/types/GameAction.js';
 import { RulesValidator } from '../shared/engine/RulesValidator.js';
 import { ActionResolver } from '../shared/engine/ActionResolver.js';
 import { StateSerializerV2 } from './StateSerializerV2.js';
+import { writeBugReport } from './BugReports.js';
 import { BotInterface, BotType, createBot } from '../shared/bot/index.js';
 import { GameLogger, getLogger } from '../shared/engine/GameLogger.js';
 import { GameInvariants } from '../shared/engine/GameInvariants.js';
@@ -649,9 +650,13 @@ export class GameRoomV2 {
      * Helper to bypass socketId requirement for internal actions
      */
     private handleActionByPlayerId(playerId: string, action: GameAction): boolean {
+        const entry = this.recordAction(playerId, action, true);
         try {
-            return this.handleActionByPlayerIdUnsafe(playerId, action);
+            const ok = this.handleActionByPlayerIdUnsafe(playerId, action);
+            if (entry) entry.ok = ok;
+            return ok;
         } catch (e: any) {
+            if (entry) entry.error = String(e?.stack || e);
             this.logger.error('AUTO_ACTION_CRASH', `${action?.type}: ${e?.stack || e}`);
             return false;
         }
@@ -1250,9 +1255,13 @@ export class GameRoomV2 {
      */
     handleAction(socketId: string, action: GameAction): { success: boolean; error?: string } {
         // One bad action (malformed payload, engine bug) must never take the whole server down
+        const entry = this.recordAction(this.getPlayerIdBySocket(socketId), action);
         try {
-            return this.handleActionUnsafe(socketId, action);
+            const result = this.handleActionUnsafe(socketId, action);
+            if (entry) { entry.ok = result.success; entry.error = result.error; }
+            return result;
         } catch (e: any) {
+            if (entry) entry.error = String(e?.stack || e);
             this.logger.error('ACTION_CRASH', `${action?.type}: ${e?.stack || e}`);
             return { success: false, error: 'Action impossible (erreur interne)' };
         }
@@ -1450,6 +1459,65 @@ export class GameRoomV2 {
     // ========================================================================
 
     /** Last messages of the room (sent to players who join or come back) */
+    // ------------------------------------------------------------------------
+    // Bug reports
+    // ------------------------------------------------------------------------
+
+    /** The last actions, accepted or refused, with the state before each one (shared by Immer, cheap to keep) */
+    private recentActions: { at: number; playerId?: string; auto: boolean; action: any; ok: boolean; error?: string; before: GameState | null }[] = [];
+    private bugReportTimes = new Map<string, number>();
+    private static readonly RECENT_ACTIONS = 40;
+    private static readonly RECENT_STATES = 6;
+
+    private recordAction(playerId: string | undefined, action: any, auto = false) {
+        if (!action || action.type === 'UPDATE_SELECTION' || !this.gameState) return undefined;
+        const entry = { at: Date.now(), playerId, auto, action, ok: false, error: undefined as string | undefined, before: this.gameState };
+        this.recentActions.push(entry);
+        if (this.recentActions.length > GameRoomV2.RECENT_ACTIONS) this.recentActions.shift();
+        return entry;
+    }
+
+    reportBug(socketId: string, data: any): { success: boolean; error?: string; file?: string } {
+        const playerId = this.getPlayerIdBySocket(socketId);
+        const player = this.players.find(p => p.id === playerId);
+        if (!player) return { success: false, error: "Vous n'êtes pas dans cette salle." };
+        const now = Date.now();
+        if (now - (this.bugReportTimes.get(player.id) ?? 0) < 15000) {
+            return { success: false, error: "Un signalement vient déjà d'être envoyé : attendez quelques secondes." };
+        }
+        const comment = String(data?.comment ?? '').trim().slice(0, 1500);
+        let client: any = null; // what the player's screen knows (size, last errors): small, or left out
+        try {
+            const json = JSON.stringify(data?.client ?? null);
+            client = json && json.length <= 20000 ? JSON.parse(json) : 'trop gros';
+        } catch { client = null; }
+
+        const last = this.recentActions;
+        try {
+            const file = writeBugReport({
+                date: new Date(now).toISOString(),
+                room: this.id,
+                reporter: player.name,
+                reporterId: player.id,
+                spectator: !!player.isSpectator,
+                comment,
+                started: this.isStarted,
+                players: this.players.map(p => ({ id: p.id, name: p.name, isBot: !!p.isBot, isSpectator: !!p.isSpectator, isConnected: p.isConnected })),
+                config: this.config,
+                client,
+                actions: last.map((a, i) => i >= last.length - GameRoomV2.RECENT_STATES ? a : { ...a, before: undefined }),
+                state: this.isStarted ? this.gameState : null,
+                logs: this.isStarted && this.gameState ? GameLogStore.getLogs(this.gameState.id).slice(-300) : [],
+            }, this.players.map(p => p.id));
+            this.bugReportTimes.set(player.id, now);
+            this.logger.info('BUG_REPORT', file);
+            return { success: true, file };
+        } catch (e: any) {
+            this.logger.error('BUG_REPORT', String(e?.stack || e));
+            return { success: false, error: "Le signalement n'a pas pu être enregistré." };
+        }
+    }
+
     private chat: ChatMessage[] = [];
     private chatTimes = new Map<string, number[]>();
     private static readonly CHAT_KEEP = 200;

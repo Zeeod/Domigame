@@ -12,6 +12,7 @@ import { CardTooltip } from './components/CardTooltip';
 import { BigCardView } from './components/BigCardView';
 import { RewindVoteOverlay } from './components/RewindVoteOverlay';
 import { CardLibrary } from './components/CardLibrary';
+import { BugReport, CrashScreen } from './components/BugReport';
 import './AppV2.css';
 import { safeStorage } from './utils/safeStorage';
 
@@ -37,6 +38,7 @@ export const AppV2: React.FC = () => {
         requestRewind,
         chatMessages,
         sendChat,
+        reportBug,
         voteRewind,
         isReconnecting,
         forceEndGame,
@@ -218,6 +220,7 @@ export const AppV2: React.FC = () => {
                                 <p>Chargement de la partie...</p>
                             </div>
                         ) : (
+                            <CrashScreen send={reportBug}>
                             <BoardLayout
                                 gameState={gameState}
                                 playerId={playerId}
@@ -247,6 +250,7 @@ export const AppV2: React.FC = () => {
                                 roomState={roomState}
                                 onConfigureSpectator={configureSpectator}
                             />
+                            </CrashScreen>
                         )}
                     </>
                 )}
@@ -273,6 +277,8 @@ export const AppV2: React.FC = () => {
                         {error}
                     </div>
                 )}
+
+                {roomState && <BugReport gameState={gameState} send={reportBug} />}
 
                 <CardTooltip gameState={gameState} />
                 <BigCardView />

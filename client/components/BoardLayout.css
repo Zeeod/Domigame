@@ -499,14 +499,15 @@ body {
     justify-content: space-between;
     height: 100%;
     padding: 10px;
-    z-index: 50;
-    /* Ensure right column is above potential center overflows */
+    /* Ensure right column is above potential center overflows (z-index on its parts: the menu goes above a choice's veil) */
     position: relative;
 }
 
 .zone-15-log {
     flex: 1;
     overflow: hidden;
+    position: relative;
+    z-index: 50;
     margin-bottom: 10px;
 }
 
@@ -517,7 +518,7 @@ body {
     justify-content: flex-end;
     align-items: center;
     position: relative;
-    z-index: 100;
+    z-index: 160; /* above the dark veil of a choice (150): a bug can be reported while stuck on one */
     gap: 10px;
 }
 
@@ -536,6 +537,10 @@ body {
     border: 1px solid rgba(255, 255, 255, 0.2);
     color: #ccc;
     white-space: nowrap;
+}
+
+.zone-17-menu .volume-btn {
+    margin-right: 0;
 }
 
 .zone-17-menu button:hover:not(:disabled) {

@@ -1,3 +1,4 @@
+import { openBugReport } from '../utils/bugReport';
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { motion, AnimatePresence, animate } from 'framer-motion';
 import './GameOverScreen.css';
@@ -418,6 +419,7 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({ gameState, onRet
                         whileHover={{ scale: 1.05, y: -2 }} whileTap={{ scale: 0.97 }}>
                         Quitter la salle
                     </motion.button>
+                    <button className="bug-link" onClick={openBugReport}>Signaler un bug</button>
                 </motion.div>
                 {!showWinner && <div className="go-skip-hint">Cliquez pour tout afficher</div>}
             </motion.div>

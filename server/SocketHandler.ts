@@ -119,6 +119,13 @@ export function setupSocketHandlers(io: Server): void {
             if (!result.success && result.error) socket.emit(GameEvents.ACTION_ERROR, { error: result.error });
         });
 
+        // "Signaler un bug": saved in data/bug-reports, the answer says whether it worked
+        socket.on('report_bug', (data: any, ack?: (r: { success: boolean; error?: string }) => void) => {
+            const room = currentRoomId ? roomManager.getRoom(currentRoomId) : undefined;
+            const r = room ? room.reportBug(socket.id, data) : { success: false, error: "Vous n'êtes pas dans une salle." };
+            if (typeof ack === 'function') ack({ success: r.success, error: r.error });
+        });
+
         socket.on(GameEvents.CHANGE_COLOR, (data: { color: string }) => {
             if (!currentRoomId) return;
             const room = roomManager.getRoom(currentRoomId);

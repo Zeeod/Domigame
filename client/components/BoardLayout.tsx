@@ -1,4 +1,5 @@
-﻿import React, { useState, useEffect, useRef, useCallback } from 'react';
+﻿import { openBugReport } from '../utils/bugReport';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { GameState, ChatMessage } from '../hooks/useSocket';
 import { SupplyGrid } from './SupplyGrid';
 import { LogView } from './LogView';
@@ -1590,6 +1591,13 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                         title={isMuted ? "Activer le son" : "Couper le son"}
                     >
                         {isMuted ? '🔇' : '🔊'}
+                    </button>
+                    <button
+                        className="volume-btn"
+                        onClick={openBugReport}
+                        title="Signaler un bug"
+                    >
+                        🐞
                     </button>
                     <button
                         className="quit-btn"
