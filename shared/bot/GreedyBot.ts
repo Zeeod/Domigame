@@ -135,6 +135,12 @@ export class GreedyBot implements BotInterface {
         const player = state.players.find(p => p.id === playerId);
         if (!player) return { type: 'END_PHASE' };
 
+        // Changeling: exchanging everything bought for a Changeling is how to never win
+        const firstEffect: any = (choice as any).context?.options?.[0]?.effects?.[0] ?? (choice as any).options?.[0]?.effects?.[0];
+        if (firstEffect?.type === 'EXCHANGE_FOR' && firstEffect.to === 'changeling') {
+            return { type: 'CHOOSE', choiceId: choice.id, payload: { type: 'OPTION', optionIndex: 1 } };
+        }
+
         // 1. Identify source card
         const sourceCardId = (choice.context as any)?.sourceCardId || this.guessSourceFromMessage(choice.message);
 
