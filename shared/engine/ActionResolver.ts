@@ -825,54 +825,28 @@ export class ActionResolver {
 
         if (treasures.length === 0) return { success: true, state };
 
-        // Play them all
-        // Process one by one to trigger effects
-        // But logging "Play All" is cleaner usually.
-        // For Dominion rules, order matters if they have effects.
-        // Basic Treasures (Copper, Silver, Gold) can be batched.
-        // Special Treasures should be played individually? 
-        // "Play All Treasures" usually implies playing them in any order you choose?
-        // Or verifying order? 
-        // Standard online implementations usually just auto-play basics.
-        // Let's iterate.
-
-        // Sort: Specials first? Or just order in hand? 
-        // Order in hand matters if the user sorted them.
-        // Let's preserve order.
-
-        // Create a copy of hand IDs to iterate safely while modifying hand
-        const treasureIds = treasures.map(c => c.instanceId);
-
-        // Count treasures by type for batched logging
-        const treasureCounts = new Map<string, number>();
-        for (const t of treasures) {
-            treasureCounts.set(t.id, (treasureCounts.get(t.id) || 0) + 1);
-        }
-
-        // Log all treasure plays as aggregated entries (1 log per treasure type)
-        for (const [cardId, count] of treasureCounts.entries()) {
+        // Grouped by card (first one met first), played one by one: each card's effects are applied before
+        // the next one. As soon as one asks for a choice, the rest stays in hand (it may matter: Pickaxe
+        // trashes a card from it) and can be played afterwards.
+        const order = [...new Set(treasures.map(c => c.id))];
+        const simple = (id: string) => (CardRegistry.get(id)?.effects || []).every((e: any) => e.type === 'ADD_MONEY' || (e.type === 'MODIFY_RESOURCE' && e.resource === 'coins'));
+        play: for (const cardId of order) {
             const cardDef = CardRegistry.get(cardId);
             if (!cardDef) continue;
-
-            const treasureValue = cardDef.treasureValue || 0;
-            const totalValue = treasureValue * count;
-            const msg = (treasureValue > 0 && cardDef.types.includes('TREASURE'))
-                ? `${player.name} joue ${count} ${cardDef.name}${count > 1 ? 's' : ''} (+${totalValue} 💰)`
-                : `${player.name} joue ${count} ${cardDef.name}${count > 1 ? 's' : ''}`;
-            this.logEvent(state, { actionType: 'PLAY_CARD', activePlayerId: player.id, sourceCard: cardDef.id, message: msg, payload: { cardId: cardDef.id, count, coins: treasureValue > 0 ? totalValue : undefined } as any });
-        }
-
-        // Execute each treasure (without logging since we already logged)
-        for (const tid of treasureIds) {
-            // Find card in hand
-            const card = player.hand.find(c => c.instanceId === tid);
-            if (!card) continue;
-
-            const cardDef = CardRegistry.get(card.id);
-            if (!cardDef) continue;
-
-            // Execute the play without logging (logTreasurePlay = false)
-            state = this.executePlayCard(state, playerId, tid, undefined, false);
+            const ids = treasures.filter(c => c.id === cardId).map(c => c.instanceId);
+            const value = cardDef.treasureValue || 0;
+            const logPlay = (count: number) => this.logEvent(state, {
+                actionType: 'PLAY_CARD', activePlayerId: playerId, sourceCard: cardDef.id,
+                message: `${player.name} joue ${count} ${cardDef.name}${count > 1 ? 's' : ''}${value > 0 ? ` (+${value * count} 💰)` : ''}`,
+                payload: { cardId, count, coins: value > 0 ? value * count : undefined } as any
+            });
+            if (simple(cardId)) logPlay(ids.length); // plain Treasures: one line for all of them
+            for (const id of ids) {
+                if (!state.players.find(p => p.id === playerId)?.hand.some(c => c.instanceId === id)) continue;
+                if (!simple(cardId)) logPlay(1);
+                state = this.executePlayCard(state, playerId, id, undefined, false);
+                if (state.pendingDecision) break play;
+            }
         }
 
         return { success: true, state };

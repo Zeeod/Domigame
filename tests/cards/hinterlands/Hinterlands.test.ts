@@ -278,6 +278,32 @@ describe('Arrière-pays — 2e édition', () => {
         expect(s.supply.curse.count).toBe(10);
     });
 
+    it('Commerçant : l’Argent échangé n’est pas reçu, la réaction ne se redéclenche pas', () => {
+        // Exchanging used to "gain" the Silver, which offered the reaction again, for ever
+        let s = toBuy(makeGame(['trader']));
+        player(s).hand = cards('trader', 'trader');
+        player(s).coins = 0; player(s).buys = 2;
+        s = buy(s, 'curse');
+        s = chooseOption(s, 0);
+        expect(s.pendingDecision).toBeFalsy();
+        expect(ids(player(s).discardPile)).toEqual(['silver']);
+
+        s = toBuy(makeGame(['trader']));
+        player(s).hand = cards('trader');
+        player(s).coins = 3; player(s).buys = 2;
+        s = buy(s, 'silver');
+        expect(s.pendingDecision).toBeFalsy();
+        expect(ids(player(s).discardPile)).toEqual(['silver']);
+
+        s = toBuy(makeGame(['trader'])); // no Silver left: the card is kept
+        player(s).hand = cards('trader');
+        player(s).coins = 0; player(s).buys = 2;
+        s.supply.silver.count = 0;
+        s = buy(s, 'curse');
+        if (s.pendingDecision) s = chooseOption(s, 0);
+        expect(ids(player(s).discardPile)).toEqual(['curse']);
+    });
+
     it('Piste : +1 Carte +1 Action ; peut être jouée quand on la reçoit, l\'écarte ou la défausse', () => {
         let s = toBuy(makeGame(['trail']));
         player(s).coins = 4; player(s).buys = 2;

@@ -11,6 +11,7 @@ import { ActionBar } from './ActionBar';
 import { PersonaTooltip, personaFor } from './PersonaTooltip';
 import { setGameCatalog } from '../utils/gameCatalog';
 import { WayPicker } from './WayPicker';
+import { isCardWindow, isReorderWindow, cardsOfWindow } from '../utils/decisionView';
 import { TurnSummary } from './TurnSummary';
 import { SelectionTray } from './SelectionTray';
 import { UniversalOverlay } from './UniversalOverlay';
@@ -413,24 +414,8 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
     });
     const isMyChoice = pendingDecision && (pendingDecision.playerId === playerId || (controlling && pendingDecision.playerId === pub.possession?.possessedId));
     const isSelectionMode = isMyChoice && (pendingDecision?.type === PromptType.CHOOSE_CARDS || pendingDecision?.type === PromptType.ZONE_SEARCH);
-    const isZoneSearch = isMyChoice && (
-        (pendingDecision?.type === PromptType.ZONE_SEARCH || pendingDecision?.type === PromptType.CHOOSE_CARDS) &&
-        pendingDecision?.constraints?.sourceZone &&
-        String(pendingDecision.constraints.sourceZone).toUpperCase() !== 'HAND' &&
-        !String(pendingDecision.constraints.sourceZone).toUpperCase().includes('SUPPLY') && // Case-insensitive check
-
-        // HACK: If there is a maxCost constraint or message implies cost limit, it's likely a Supply Gain -> Grid View, not Inspector
-        !(pendingDecision.constraints?.maxCost !== undefined ||
-            pendingDecision.context?.maxCost !== undefined ||
-            pendingDecision.message.match(/(?:coût max|max cost|jusqu'à|up to)[:\s]+(\d+)/i))
-    );
-    const isReorderMode = isMyChoice && (
-        pendingDecision?.context?.specialAction === 'TOPDECK_FROM_HAND' ||
-        pendingDecision?.context?.specialAction === 'TOPDECK_FROM_DISCARD' ||
-        pendingDecision?.message.toLowerCase().includes('ordre')
-    );
-
-
+    const isZoneSearch = isMyChoice && isCardWindow(pendingDecision);
+    const isReorderMode = isMyChoice && isReorderWindow(pendingDecision);
 
     // Clear selection when decision ID changes
     useEffect(() => {
@@ -662,15 +647,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
     // Calculate cards for the inspector (Deck search, Discard search, etc.)
     let inspectorCards: any[] = [];
     if (isZoneSearch && pendingDecision) {
-        // STATE SERIALIZER V2: Specifically for ZONE_SEARCH, the server injects 'cards' directly into pendingDecision
-        const rootCards = (pendingDecision as any).cards;
-        inspectorCards = rootCards ?? pendingDecision.context?.cards ?? [];
-
-        // Fallback: If cards are in Limbo and it's a Limbo interaction
-        if (inspectorCards.length === 0 && (pendingDecision.constraints?.sourceZone === 'limbo' || pendingDecision.constraints?.sourceZone === 'LIMBO')) {
-            inspectorCards = (myPlayer as any)?.limbo || [];
-        }
-
+        inspectorCards = cardsOfWindow(pendingDecision, (myPlayer as any)?.limbo || []);
     }
 
     const isInteractionLocked = isZoneSearch;

@@ -163,13 +163,22 @@ export class ChoiceEffectHandler {
     public static handleSelectAndApply(state: GameState, player: PlayerState, effect: any, ctx: any = {}): EffectResult {
         const sourceZoneRaw = effect.sourceZone || effect.source || 'HAND';
         const sourceZone = sourceZoneRaw.toUpperCase();
+        const zoneCards = (sourceZone === 'HAND' ? player.hand :
+            sourceZone === 'DECK' ? player.deck :
+                (sourceZone === 'DISCARD' || sourceZone === 'DISCARDPILE') ? player.discardPile :
+                    sourceZone === 'LIMBO' ? player.limbo :
+                        (sourceZone === 'PLAYAREA' || sourceZone === 'PLAY_AREA') ? player.playArea :
+                            player.aside) || [];
+        // Nothing to choose from (Lookout with an almost empty deck): no question asked
+        const selectable = EffectUtils.filterCards(zoneCards, effect.filter);
+        if (selectable.length === 0 && !effect.next) return { state, needsChoice: false };
         state.pendingDecision = {
             id: `select_and_apply_${Date.now()}`,
             playerId: player.id,
             type: PromptType.CHOOSE_CARDS,
             message: effect.message || 'Choisissez des cartes',
             constraints: {
-                min: effect.min || 0,
+                min: Math.min(effect.min || 0, selectable.length),
                 max: effect.max || 1,
                 sourceZone: sourceZone as any,
                 filter: effect.filter
@@ -184,12 +193,7 @@ export class ChoiceEffectHandler {
                 effects: effect.effects,
                 next: effect.next,
                 onSuccess: effect.onSuccess,
-                cards: ((sourceZone === 'HAND' ? player.hand :
-                    sourceZone === 'DECK' ? player.deck :
-                        (sourceZone === 'DISCARD' || sourceZone === 'DISCARDPILE') ? player.discardPile :
-                            sourceZone === 'LIMBO' ? player.limbo :
-                                (sourceZone === 'PLAYAREA' || sourceZone === 'PLAY_AREA') ? player.playArea :
-                                    player.aside) || []).map(c => ({ id: c.id, instanceId: c.instanceId }))
+                cards: zoneCards.map(c => ({ id: c.id, instanceId: c.instanceId }))
             }
         };
         return { state, needsChoice: true };

@@ -459,11 +459,16 @@ export class RulesValidator {
                     if (sourceZone) {
                         const player = state.players.find(p => p.id === state.pendingDecision!.playerId);
                         if (player) {
-                            let availableCards = sourceZone === 'hand' ? player.hand :
-                                sourceZone === 'deck' ? player.deck :
-                                    sourceZone === 'discardPile' ? player.discardPile :
-                                        sourceZone === 'limbo' ? player.limbo :
-                                            player.aside;
+                            // Zone names come in both cases ('limbo' / 'LIMBO'); other zones: the cards of the decision itself
+                            const z = String(sourceZone).toLowerCase();
+                            let availableCards: any[] = z === 'hand' ? player.hand :
+                                z === 'deck' ? player.deck :
+                                    (z === 'discardpile' || z === 'discard') ? player.discardPile :
+                                        z === 'limbo' ? player.limbo :
+                                            (z === 'playarea' || z === 'play_area') ? player.playArea :
+                                                z === 'trash' ? state.trash :
+                                                    z === 'aside' ? player.aside :
+                                                        (state.pendingDecision.context as any)?.cards || [];
                             availableCards = availableCards || [];
                             const validCards = EffectUtils.filterCards(availableCards, state.pendingDecision.constraints?.filter);
                             effectiveMin = Math.min(min, validCards.length);

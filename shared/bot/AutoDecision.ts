@@ -54,9 +54,12 @@ export function autoPayload(state: GameState, strategy: Strategy = 'first'): any
                 const pick = strategy === 'first' ? ok[0] : ok[ok.length - 1];
                 return { type: 'SUPPLY', cardId: pick };
             }
-            const pool: CardInstance[] = d.context?.cards?.length
+            let pool: CardInstance[] = d.context?.cards?.length
                 ? d.context.cards
                 : EffectUtils.filterCards(zoneCards(state, d.playerId, zone), d.constraints?.filter);
+            // The decision may allow only some of them (Black Market: the affordable ones)
+            const allowed = d.context?.candidates;
+            if (Array.isArray(allowed)) pool = pool.filter(c => allowed.includes(c.instanceId));
             const count = Math.min(pool.length, strategy === 'first' ? min : Math.min(max, pool.length));
             const chosen = (strategy === 'first' ? pool.slice(0, count) : pool.slice(pool.length - count));
             return { type: 'CARDS', cardInstanceIds: chosen.map(c => c.instanceId) };

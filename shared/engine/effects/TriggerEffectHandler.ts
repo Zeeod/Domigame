@@ -225,6 +225,9 @@ export class TriggerEffectHandler {
             if (!def) return false;
 
             const isReaction = def.types.includes('REACTION') || (def as any).isReaction;
+            // Trader: exchanging a Silver for a Silver changes nothing, and a card is only exchanged once
+            if (c.id === 'trader' && (context?.gainedCardId || context?.boughtCardId) === 'silver') return false;
+            if (c.id === 'trader' && player.hand.find(o => o.id === 'trader') !== c) return false;
             if (!isReaction || def.reactionTrigger !== trigger) return false;
 
             if (def.reactionCondition) {

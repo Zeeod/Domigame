@@ -26,7 +26,6 @@ export class GreedyBot implements BotInterface {
         'gold',
         'wharf',
         'duchy',
-        'rats',
         'fortress',
         'market',
         'laboratory',
@@ -50,8 +49,12 @@ export class GreedyBot implements BotInterface {
         // ACTION phase: Play action cards then End Phase
         if (state.phase === 'ACTION') {
             if (player.actions > 0) {
+                const rats = [player.hand, player.deck, player.discardPile, player.playArea]
+                    .reduce((n, z) => n + z.filter((c: any) => c.id === 'rats').length, 0);
                 const actionCards = player.hand.filter(c => {
                     const def = CardRegistry.get(c.id);
+                    // Rats multiply and eat the deck: not played once there are a few of them
+                    if (c.id === 'rats' && rats > 3) return false;
                     return def?.types.includes('ACTION');
                 });
 

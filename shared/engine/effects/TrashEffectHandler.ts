@@ -53,6 +53,8 @@ export class TrashEffectHandler {
     }
 
     public static handleTrashActionGainUpTo3More(state: GameState, player: PlayerState, _effect: any): EffectResult {
+        // No Action in hand: nothing to trash, no question asked
+        if (!player.hand.some(c => CardRegistry.get(c.id)?.types.includes('ACTION'))) return { state, needsChoice: false };
         state.pendingDecision = {
             id: `trash_action_gain_${Date.now()}`,
             playerId: player.id,

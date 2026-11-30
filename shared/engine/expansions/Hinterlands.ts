@@ -233,10 +233,13 @@ export const HinterlandsModule: ExpansionModule = {
                 const card = id ? findOwned(player, id) : undefined;
                 if (!card) return done(state);
                 if (!GainEffectHandler.pileIdOf(state, card.id)) return done(state); // nowhere to put it back: keep it
+                // An exchange is not a gain: nothing reacts to the Silver (reacting to it, Trader never ended)
+                const silver = GainEffectHandler.takeFromPile(state, 'silver');
+                if (!silver) return done(state); // no Silver left: no exchange
                 EffectUtils.removeCardFromPlayer(state, player, card.instanceId);
                 GainEffectHandler.returnToPile(state, card);
+                player.discardPile.push(silver);
                 EffectUtils.log(state, `${player.name} échange ${nameOf(card.id)} contre un Argent.`, player.id);
-                push(state, player.id, { type: 'GAIN_CARD', cardId: 'silver' });
                 return done(state);
             }
         },

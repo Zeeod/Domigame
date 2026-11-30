@@ -18,6 +18,7 @@ import { GameLogStore } from '../shared/engine/GameLogStore.js';
 import { DeckEvaluator } from '../shared/bot/DeckEvaluator.js';
 import { possessionOf } from '../shared/engine/Possession.js';
 import { EconomyEngine } from '../shared/engine/EconomyEngine.js';
+import { EffectUtils } from '../shared/engine/EffectUtils.js';
 import { SerializedCard, PublicPlayerState, PublicGameState, PrivatePlayerState, SerializedState } from '../shared/types/index.js';
 
 // Extend PublicGameState to include turnEndTime
@@ -289,6 +290,15 @@ export class StateSerializerV2 {
 
                                 if (Array.isArray(cards)) {
                                     d.cards = cards.map(c => this.serializeCard(c));
+                                    const filter = decision.constraints?.filter;
+                                    if (filter && !safeContext?.candidates && decType === 'CHOOSE_CARDS') {
+                                        const ok = EffectUtils.filterCards(cards, filter).map(c => c.instanceId);
+                                        d.context = safeContext = { ...(safeContext || {}), candidates: ok };
+                                        // Fewer cards than asked: all of them are enough
+                                        if (safeConstraints?.min > ok.length) { safeConstraints.min = ok.length; d.min = ok.length; }
+                                    } else if (safeConstraints?.min > cards.length && mappedName === 'hand') {
+                                        safeConstraints.min = cards.length; d.min = cards.length;
+                                    }
                                 }
                             }
                         }
