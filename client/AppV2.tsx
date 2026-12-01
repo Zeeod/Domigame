@@ -12,6 +12,7 @@ import { CardTooltip } from './components/CardTooltip';
 import { BigCardView } from './components/BigCardView';
 import { RewindVoteOverlay } from './components/RewindVoteOverlay';
 import { CardLibrary } from './components/CardLibrary';
+import { Tutorial } from './components/Tutorial';
 import { BugReport, CrashScreen } from './components/BugReport';
 import { canFullscreen, playFullscreen, useDevice } from './utils/device';
 import './AppV2.css';
@@ -70,6 +71,7 @@ export const AppV2: React.FC = () => {
     });
     const [roomId, setRoomId] = useState('');
     const [showLibrary, setShowLibrary] = useState(false);
+    const [showTutorial, setShowTutorial] = useState(false);
 
     // Home page: the open rooms, refreshed every few seconds
     useEffect(() => {
@@ -142,12 +144,10 @@ export const AppV2: React.FC = () => {
                                     </button>
                                 </div>
 
-                                <button
-                                    className="secondary-btn"
-                                    onClick={() => setShowLibrary(true)}
-                                >
-                                    Voir les cartes du jeu
-                                </button>
+                                <div className="join-learn">
+                                    <button className="secondary-btn" onClick={() => setShowTutorial(true)}>Comment jouer</button>
+                                    <button className="secondary-btn" onClick={() => setShowLibrary(true)}>Les cartes</button>
+                                </div>
                             </div>
 
                             {/* Rooms already open: join friends in one click */}
@@ -194,6 +194,7 @@ export const AppV2: React.FC = () => {
                         {isConnected && showLibrary && (
                             <CardLibrary onClose={() => setShowLibrary(false)} />
                         )}
+                        {showTutorial && <Tutorial onClose={() => setShowTutorial(false)} />}
                         {error && (
                             <div className="error-message" onClick={clearError}>
                                 {error}
