@@ -91,6 +91,14 @@ export class ConnectionJournal {
 
     stop() { if (this.timer) clearInterval(this.timer); }
 
+    /** The server is stopping: the visits end now */
+    close() {
+        this.stop();
+        for (const { visit } of this.open.values()) visit.fin = this.iso();
+        this.open.clear();
+        this.write();
+    }
+
     enter(socketId: string, token: string, p: { name: string; room: string; userAgent?: string; spectator?: boolean }) {
         const was = this.tokenOfSocket.get(socketId);
         if (was !== undefined && was !== token) this.leave(socketId);

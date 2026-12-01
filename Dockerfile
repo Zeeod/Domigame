@@ -37,4 +37,5 @@ EXPOSE 3005
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
     CMD wget -qO- http://127.0.0.1:${PORT}/health || exit 1
 
-CMD ["npx", "tsx", "server/index.ts"]
+# Node itself is the main process (not npx): it receives the request to stop
+CMD ["node", "--import", "tsx", "server/index.ts"]

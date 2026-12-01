@@ -60,6 +60,11 @@ export class RoomManager {
         this.rooms.delete(roomId);
     }
 
+    /** The server is stopping: the games being played can be resumed afterwards */
+    saveAll(): void {
+        for (const room of this.rooms.values()) room.saveNow();
+    }
+
     /**
      * Clean up empty rooms
      */

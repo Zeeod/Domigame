@@ -5,6 +5,8 @@ import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { setupSocketHandlers } from "./SocketHandler.js";
+import { journal } from './ConnectionJournal.js';
+import { database } from './Database.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -28,7 +30,7 @@ const io = new Server(httpServer, {
     }
 });
 
-setupSocketHandlers(io);
+const saveGames = setupSocketHandlers(io);
 
 // Card images added on the server (data/card-images, the Docker volume) win over the ones built into the game
 const userImagesPath = path.join(__dirname, '../data/card-images');
@@ -74,6 +76,21 @@ process.on('unhandledRejection', (reason, promise) => {
     console.error('[SERVER] FATAL: Unhandled Rejection at:', promise, 'reason:', reason);
     process.exit(1);
 });
+
+// Stopped on purpose (docker stop, an update): everything is saved, and the exit is a normal one.
+// Without this, Docker waits 10 seconds then kills the server ("stopped unexpectedly" in DSM).
+let stopping = false;
+function stop(signal: string) {
+    if (stopping) return;
+    stopping = true;
+    console.log(`[SERVER] ${signal}: saving and stopping`);
+    for (const step of [saveGames, () => journal.close(), () => database.close()]) {
+        try { step(); } catch (e) { console.error('[SERVER] While stopping:', e); }
+    }
+    process.exit(0);
+}
+process.on('SIGTERM', () => stop('SIGTERM'));
+process.on('SIGINT', () => stop('SIGINT'));
 
 httpServer.listen(PORT, () => {
     console.log(`[SERVER] Authoritative Server running on :${PORT}`);

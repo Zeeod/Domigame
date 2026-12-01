@@ -781,6 +781,11 @@ export class GameRoomV2 {
         }
     }
 
+    /** Saves the game being played, if there is one */
+    saveNow(): void {
+        if (this.gameState && this.isStarted && this.gameState.phase !== 'GAME_OVER') this.saveGameToDb();
+    }
+
     private saveGameToDb(): void {
         if (!this.gameState) return;
         try {

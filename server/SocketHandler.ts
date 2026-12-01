@@ -9,7 +9,8 @@ import { GameAction } from '../shared/types/GameAction.js';
 import { database } from './Database.js';
 import { journal } from './ConnectionJournal.js';
 
-export function setupSocketHandlers(io: Server): void {
+/** Returns what to do before the server stops: save every game being played */
+export function setupSocketHandlers(io: Server): () => void {
     const roomManager = new RoomManager(io);
 
     io.on('connection', (socket: Socket) => {
@@ -411,4 +412,6 @@ export function setupSocketHandlers(io: Server): void {
     setInterval(() => {
         roomManager.cleanup();
     }, 60000);
+
+    return () => roomManager.saveAll();
 }
