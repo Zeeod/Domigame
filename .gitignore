@@ -29,3 +29,6 @@ tools/art/cards.json
 
 # Bug reports sent from the game
 data/bug-reports/
+
+# Connections of the players
+data/journal/

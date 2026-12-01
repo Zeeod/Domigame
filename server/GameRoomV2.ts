@@ -23,6 +23,7 @@ import { GameAction } from '../shared/types/GameAction.js';
 import { RulesValidator } from '../shared/engine/RulesValidator.js';
 import { ActionResolver } from '../shared/engine/ActionResolver.js';
 import { StateSerializerV2 } from './StateSerializerV2.js';
+import { journal } from './ConnectionJournal.js';
 import { writeBugReport } from './BugReports.js';
 import { BotInterface, BotType, createBot } from '../shared/bot/index.js';
 import { GameLogger, getLogger } from '../shared/engine/GameLogger.js';
@@ -761,7 +762,11 @@ export class GameRoomV2 {
         this.broadcastGameState();
         this.scheduleBotTurnIfNeeded();
         this.autoSaveIfNeeded();
+        // The game is over: results kept once (and the save no longer offered to be resumed)
+        if (this.isStarted && this.gameState?.phase === 'GAME_OVER') this.recordGameResults();
     }
+
+    private recordedGameId?: string;
 
     private autoSaveIfNeeded(): void {
         // A finished game is marked completed: saving it again would list it back as "in progress"
@@ -799,7 +804,8 @@ export class GameRoomV2 {
     }
 
     private recordGameResults(): void {
-        if (!this.gameState) return;
+        if (!this.gameState || this.recordedGameId === this.gameState.id) return;
+        this.recordedGameId = this.gameState.id;
         try {
             const scores = VictoryChecker.getCurrentScores(this.gameState)
                 .sort((a, b) => b.score - a.score);
@@ -816,6 +822,18 @@ export class GameRoomV2 {
                 );
             });
             database.markGameCompleted(this.gameState.id);
+            const started = Number(String(this.gameState.id).match(/_(\d{12,})$/)?.[1]);
+            journal.game({
+                salle: this.id,
+                debut: started ? new Date(started).toISOString() : null,
+                fin: new Date().toISOString(),
+                arretee: this.gameState.phase !== 'GAME_OVER',
+                tours: Math.max(0, ...this.gameState.players.map(p => p.turnNumber || 0)),
+                joueurs: scores.map(s => {
+                    const p = this.players.find(x => x.id === s.playerId) ?? this.gameState!.players.find(x => x.id === s.playerId);
+                    return { nom: p?.name || '?', pv: s.score, bot: !!(p as any)?.isBot };
+                })
+            });
         } catch (e) {
             this.logger.warn('DB', `Failed to record game results: ${e}`);
         }

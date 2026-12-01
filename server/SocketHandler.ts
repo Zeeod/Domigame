@@ -7,6 +7,7 @@ import { RoomManager } from './RoomManager.js';
 import { GameEvents } from './GameRoomV2.js';
 import { GameAction } from '../shared/types/GameAction.js';
 import { database } from './Database.js';
+import { journal } from './ConnectionJournal.js';
 
 export function setupSocketHandlers(io: Server): void {
     const roomManager = new RoomManager(io);
@@ -49,6 +50,7 @@ export function setupSocketHandlers(io: Server): void {
 
             if (player) {
                 currentRoomId = roomId;
+                journal.enter(socket.id, effectiveToken, { name: player.name, room: roomId, userAgent: socket.handshake?.headers?.['user-agent'], spectator: !!player.isSpectator });
 
                 // Save player profile to DB
                 try {
@@ -69,6 +71,7 @@ export function setupSocketHandlers(io: Server): void {
         });
 
         socket.on(GameEvents.LEAVE_ROOM, (data?: { reason?: 'disconnect' | 'leave' | 'surrender' }) => {
+            journal.leave(socket.id);
             if (currentRoomId) {
                 const room = roomManager.getRoom(currentRoomId);
                 if (room) {
@@ -123,6 +126,7 @@ export function setupSocketHandlers(io: Server): void {
         socket.on('report_bug', (data: any, ack?: (r: { success: boolean; error?: string }) => void) => {
             const room = currentRoomId ? roomManager.getRoom(currentRoomId) : undefined;
             const r = room ? room.reportBug(socket.id, data) : { success: false, error: "Vous n'êtes pas dans une salle." };
+            if (r.success) journal.reported();
             if (typeof ack === 'function') ack({ success: r.success, error: r.error });
         });
 
@@ -386,6 +390,7 @@ export function setupSocketHandlers(io: Server): void {
 
         socket.on('disconnect', () => {
             console.log(`[Socket] Disconnected: ${socket.id}`);
+            journal.leave(socket.id);
 
             if (currentRoomId) {
                 const room = roomManager.getRoom(currentRoomId);
