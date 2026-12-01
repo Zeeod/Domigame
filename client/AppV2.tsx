@@ -2,7 +2,7 @@
  * AppV2 - Main application component (new multiplayer version)
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { Suspense, lazy, useState, useEffect } from 'react';
 import { CardRegistry } from '../shared/cards/index';
 import { useSocket } from './hooks/useSocket';
 import { Lobby } from './components/Lobby';
@@ -12,11 +12,13 @@ import { CardTooltip } from './components/CardTooltip';
 import { BigCardView } from './components/BigCardView';
 import { RewindVoteOverlay } from './components/RewindVoteOverlay';
 import { CardLibrary } from './components/CardLibrary';
-import { Tutorial } from './components/Tutorial';
 import { BugReport, CrashScreen } from './components/BugReport';
 import { canFullscreen, playFullscreen, useDevice } from './utils/device';
 import './AppV2.css';
 import { safeStorage } from './utils/safeStorage';
+
+/** Loaded only when asked: it brings the rules of the game with it */
+const Tutorial = lazy(() => import('./tutorial/Tutorial'));
 
 /** A game is played with the phone held sideways */
 const RotatePhone: React.FC = () => (
@@ -99,7 +101,7 @@ export const AppV2: React.FC = () => {
         <CardInspectProvider>
             <div className="app-container">
                 {/* Join screen */}
-                {!roomState && (
+                {!roomState && !showTutorial && (
                     <div className="join-screen">
                         <h1>Dominion</h1>
                         {!showLibrary && <p className="join-tagline">Bâtissez votre royaume, entre amis</p>}
@@ -194,13 +196,18 @@ export const AppV2: React.FC = () => {
                         {isConnected && showLibrary && (
                             <CardLibrary onClose={() => setShowLibrary(false)} />
                         )}
-                        {showTutorial && <Tutorial onClose={() => setShowTutorial(false)} />}
                         {error && (
                             <div className="error-message" onClick={clearError}>
                                 {error}
                             </div>
                         )}
                     </div>
+                )}
+
+                {!roomState && showTutorial && (
+                    <Suspense fallback={<div className="loading-screen"><div className="loading-spinner"></div><p>Chargement du tutoriel...</p></div>}>
+                        <Tutorial onClose={() => setShowTutorial(false)} />
+                    </Suspense>
                 )}
 
                 {/* Lobby */}

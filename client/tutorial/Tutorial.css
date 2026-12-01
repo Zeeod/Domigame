@@ -1,0 +1,110 @@
+/* Tutorial: the real board under a veil, with lights and a bubble.
+   Above the board and its animations (9000), under the card tooltips (10000) and the big card (20000). */
+.tg-block { position: fixed; inset: 0; z-index: 9490; }
+.tg-veil { position: fixed; inset: 0; z-index: 9500; background: rgba(4, 6, 12, 0.68); animation: tg-fade 0.3s ease-out; }
+@keyframes tg-fade { from { opacity: 0; } }
+
+.tg-ring {
+    position: fixed;
+    z-index: 9510;
+    box-sizing: border-box;
+    border-radius: 12px;
+    border: 2px solid rgba(255, 215, 0, 0.75);
+    box-shadow: 0 0 18px rgba(255, 215, 0, 0.35);
+    pointer-events: none;
+    transition: left 0.3s ease, top 0.3s ease, width 0.3s ease, height 0.3s ease;
+}
+
+.tg-ring.ask { border-color: #7fe08f; animation: tg-pulse 1.3s ease-in-out infinite; }
+@keyframes tg-pulse {
+    0%, 100% { box-shadow: 0 0 6px 0 rgba(110, 230, 130, 0.5); }
+    50% { box-shadow: 0 0 22px 8px rgba(110, 230, 130, 0.75); }
+}
+
+/* --- Bubble --- */
+.tg-bubble {
+    position: fixed;
+    z-index: 9520;
+    box-sizing: border-box;
+    width: 400px;
+    max-height: calc(100dvh - 20px);
+    display: flex;
+    flex-direction: column;
+    padding: 14px 18px 16px;
+    border-radius: 14px;
+    background: #171a25;
+    border: 1px solid rgba(255, 215, 0, 0.45);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.75);
+    color: #ece6d8;
+    text-align: left;
+    transition: left 0.35s cubic-bezier(0.3, 0.8, 0.3, 1), top 0.35s cubic-bezier(0.3, 0.8, 0.3, 1), opacity 0.2s;
+}
+
+.tg-bubble.wide { width: 680px; }
+.tg-bubble.end { z-index: 10001; }
+.tg-bubble.hidden { opacity: 0; pointer-events: none; }
+.tg-bubble button { font-family: inherit; cursor: pointer; text-transform: none; letter-spacing: 0; }
+.tg-bubble button:focus-visible { outline: 2px solid #ffd700; outline-offset: 2px; }
+
+.tg-top { display: flex; align-items: flex-start; gap: 12px; }
+.tg-chapters { flex: 1; display: flex; gap: 6px; }
+.tg-chapters button { flex: 1; min-width: 0; padding: 4px 0 2px; border: none; background: none; color: rgba(236, 230, 216, 0.55); }
+.tg-chapters span { display: block; height: 5px; border-radius: 3px; overflow: hidden; background: rgba(255, 255, 255, 0.14); }
+.tg-chapters i { display: block; height: 100%; background: #ffd700; transition: width 0.3s; }
+.tg-chapters em { display: block; margin-top: 4px; font-style: normal; font-size: 0.72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tg-chapters button:hover em, .tg-chapters .active em { color: #ffe08a; }
+
+.tg-close { flex: none; width: 34px; height: 34px; padding: 0; display: grid; place-items: center; border: none; border-radius: 50%; background: rgba(255, 255, 255, 0.08); color: #ece6d8; font-size: 0.95rem; line-height: 1; }
+.tg-close:hover { background: rgba(255, 255, 255, 0.2); }
+
+.tg-body { min-height: 0; overflow-y: auto; animation: tg-in 0.3s ease-out; }
+@keyframes tg-in { from { opacity: 0; transform: translateY(6px); } }
+.tg-body h2 { margin: 8px 0; font-family: 'MedievalSharp', serif; font-size: 1.45rem; line-height: 1.15; color: #ffd700; }
+.tg-body p { margin: 0; font-size: 1.02rem; line-height: 1.5; }
+.tg-body b { color: #fff; }
+
+.tg-foot { display: flex; justify-content: space-between; gap: 10px; margin-top: 14px; }
+.tg-foot button { min-height: 42px; min-width: 110px; padding: 6px 16px; border-radius: 10px; font-size: 0.98rem; font-weight: 700; }
+.tg-prev { background: none; border: 1px solid rgba(255, 255, 255, 0.22); color: #ece6d8; }
+.tg-prev:disabled { opacity: 0.3; cursor: default; }
+.tg-next { border: none; background: linear-gradient(135deg, #ffd700, #ffab00); color: #1a1a2e; }
+.tg-next:disabled { filter: grayscale(0.8); opacity: 0.6; cursor: default; }
+.tg-show { background: none; border: 1px solid rgba(127, 224, 143, 0.6); color: #a9f0b5; }
+
+/* --- Panels --- */
+.tg-kinds { display: flex; justify-content: center; gap: 18px; padding: 4px 0 12px; }
+.tg-kind { width: 136px; display: flex; flex-direction: column; align-items: center; text-align: center; animation: tg-card 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards; }
+.tg-kind b { margin-top: 10px; padding-top: 6px; width: 100%; border-top: 3px solid var(--kind); font-size: 1.05rem; }
+.tg-kind span:last-child { font-size: 0.9rem; line-height: 1.3; color: rgba(236, 230, 216, 0.8); }
+.tg-kind:nth-child(2), .tg-phase:nth-child(2) { animation-delay: 0.15s; }
+.tg-kind:nth-child(3), .tg-phase:nth-child(3) { animation-delay: 0.3s; }
+.tg-kind:nth-child(4) { animation-delay: 0.45s; }
+@keyframes tg-card { from { opacity: 0; transform: translateY(24px) rotate(-5deg) scale(0.9); } }
+
+.tg-phases { display: flex; gap: 12px; padding: 4px 0 14px; }
+.tg-phase { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.06); text-align: center; animation: tg-card 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards; }
+.tg-phase i { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--kind); color: #14161f; font-style: normal; font-weight: 800; font-size: 1.3rem; }
+.tg-phase b { font-size: 1.1rem; }
+.tg-phase span { font-size: 0.92rem; line-height: 1.3; color: rgba(236, 230, 216, 0.8); }
+
+/* --- Phone --- */
+html.phone .tg-bubble { width: 300px; padding: 8px 12px 10px; }
+html.phone .tg-bubble.wide { width: 520px; }
+html.phone .tg-bubble.end { width: 340px; }
+html.phone .tg-chapters em { display: none; }
+html.phone .tg-chapters button { padding: 14px 0; }
+html.phone .tg-body h2 { margin: 2px 0 4px; font-size: 1.1rem; }
+html.phone .tg-body p { font-size: 14px; line-height: 1.35; }
+html.phone .tg-foot { margin-top: 8px; }
+html.phone .tg-foot button { min-height: 40px; min-width: 96px; padding: 4px 12px; font-size: 14px; }
+html.phone .tg-kinds { gap: 10px; padding-bottom: 6px; }
+html.phone .tg-kind { width: 116px; }
+html.phone .tg-kind .card-frame { zoom: 0.68; }
+html.phone .tg-kind b { margin-top: 6px; padding-top: 3px; font-size: 14px; }
+html.phone .tg-kind span:last-child, html.phone .tg-phase span { font-size: 12px; }
+html.phone .tg-phase { padding: 8px 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+    .tg-veil, .tg-body, .tg-kind, .tg-phase, .tg-ring.ask { animation: none; }
+    .tg-bubble, .tg-ring { transition: none; }
+}

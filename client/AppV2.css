@@ -495,3 +495,20 @@ textarea {
     color: #888;
     cursor: not-allowed;
 }
+
+/* Home: the two ways to learn, side by side */
+.join-learn {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.4rem;
+}
+
+.join-form .join-learn button.secondary-btn {
+    flex: 1;
+    margin: 0;
+    padding-left: 0.3rem;
+    padding-right: 0.3rem;
+    font-size: 0.85rem;
+    letter-spacing: 0;
+    white-space: nowrap;
+}
