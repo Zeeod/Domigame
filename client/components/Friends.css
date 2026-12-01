@@ -1,0 +1,76 @@
+/* Coming in, inviting friends, devices, the owner's list of players */
+.welcome { text-align: left; }
+.join-form.welcome { width: min(400px, 92vw); box-sizing: border-box; }
+.welcome form { display: flex; flex-direction: column; gap: 0.75rem; }
+.welcome h2 { margin: 0; font-size: 1.35rem; color: #ffd700; }
+.welcome p { margin: 0; line-height: 1.5; color: rgba(255, 244, 220, 0.9); }
+.welcome .welcome-note { font-size: 0.9rem; color: rgba(255, 244, 220, 0.65); }
+
+.friends-error { padding: 8px 12px; border-radius: 8px; background: rgba(231, 76, 60, 0.18); color: #ff9d92; font-size: 0.92rem; }
+
+/* Home: who you are */
+.join-me { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; }
+.join-me b { display: block; font-size: 1.25rem; color: #fff4dc; overflow: hidden; text-overflow: ellipsis; }
+.join-me > div { min-width: 0; }
+.join-form .join-me button { flex: none; padding: 0.55rem 0.9rem; background: rgba(255, 255, 255, 0.06); color: #f5deb3; border: 1px solid rgba(255, 215, 0, 0.35); font-size: 0.9rem; }
+
+/* Lobby */
+.room-links { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.room-links button { padding: 0.6rem; border-radius: 8px; border: 1px solid rgba(255, 215, 0, 0.35); background: rgba(0, 0, 0, 0.3); color: #ffe08a; font-size: 0.85rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.room-links button:hover { background: rgba(255, 215, 0, 0.15); }
+.room-links input { flex: 1 1 100%; min-width: 0; padding: 6px 8px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(0, 0, 0, 0.4); color: #fff; }
+
+@media (min-width: 541px) { .lobby-controls-row { gap: 8px; margin-bottom: 1rem; } .lobby-controls-row .add-bot-button { flex: none; padding: 0.6rem 0.8rem; font-size: 0.85rem; white-space: nowrap; } }
+
+/* Window */
+.friends-overlay { position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center; background: rgba(5, 7, 12, 0.78); backdrop-filter: blur(6px); }
+.friends { position: relative; box-sizing: border-box; width: min(460px, 94vw); max-height: 92dvh; overflow-y: auto; display: flex; gap: 28px; padding: 24px 26px; border-radius: 16px; background: #14161f; border: 1px solid rgba(255, 215, 0, 0.28); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.7); color: #ece6d8; text-align: left; }
+.friends.owner { width: min(960px, 94vw); }
+.friends > * { flex: 1; min-width: 0; }
+.friends > .friends-main { flex: 0 1 400px; }
+.friends button { font-family: inherit; text-transform: none; letter-spacing: 0; cursor: pointer; }
+.friends button:focus-visible, .friends input:focus-visible { outline: 2px solid #ffd700; outline-offset: 2px; }
+.friends .friends-close { position: absolute; top: 12px; right: 12px; flex: none; width: 38px; height: 38px; padding: 0; display: grid; place-items: center; border: none; border-radius: 50%; background: rgba(255, 255, 255, 0.08); color: #ece6d8; line-height: 1; }
+.friends section + section { margin-top: 20px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.friends h3 { margin: 0 0 10px; font-size: 1.15rem; color: #ffd700; }
+.friends h3 small { margin-left: 6px; padding: 1px 8px; border-radius: 10px; background: rgba(255, 255, 255, 0.12); color: #ece6d8; font-size: 0.8em; }
+.friends p { margin: 8px 0 0; font-size: 0.92rem; line-height: 1.4; color: rgba(236, 230, 216, 0.75); }
+.share-btn { padding: 10px 18px; border: none; border-radius: 10px; background: linear-gradient(135deg, #ffd700, #ffab00); color: #1a1a2e; font-size: 1rem; font-weight: 700; }
+.share-btn.plain { margin-top: 14px; background: none; border: 1px solid rgba(255, 255, 255, 0.22); color: #ece6d8; font-size: 0.92rem; font-weight: 600; }
+.share-result { display: flex; gap: 8px; margin-top: 10px; }
+.share-result input, .friend-name input { flex: 1; min-width: 0; padding: 9px 10px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(0, 0, 0, 0.4); color: #fff; font-size: 0.95rem; }
+.share-result button, .friend-row button { padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(255, 215, 0, 0.4); background: none; color: #ffe08a; white-space: nowrap; }
+.share-result button:disabled { opacity: 0.4; cursor: default; }
+.friends .share + .friends-error, .share .friends-error { margin-top: 8px; }
+.friend-row { display: flex; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+.friend-name { flex: 1; min-width: 0; }
+.friend-name small { display: block; font-size: 0.8rem; color: rgba(236, 230, 216, 0.6); }
+.friend-name input { width: 100%; box-sizing: border-box; margin-top: 6px; padding: 5px 8px; font-size: 0.8rem; }
+.friend-row button { padding: 6px 10px; font-size: 0.85rem; }
+.friend-row button.danger { border-color: #e74c3c; background: rgba(231, 76, 60, 0.2); color: #ff9d92; }
+
+@media (max-width: 760px) {
+    .friends, .friends.owner { flex-direction: column; gap: 0; width: 94vw; }
+    .friends > .friends-main { flex: none; }
+    .friends > section { margin-top: 20px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+}
+
+html.phone .friends { max-height: 100dvh; padding: 14px 16px; }
+html.phone .friends h3 { font-size: 1.05rem; margin-bottom: 6px; }
+html.phone .friends section + section { margin-top: 12px; padding-top: 10px; }
+html.phone .friends input, html.phone .welcome input { font-size: 16px; }
+html.phone .join-form.welcome { flex: none; }
+html.phone-landscape .join-form.welcome { width: min(560px, 92vw); padding: 0.9rem 1.2rem; gap: 0.5rem; }
+html.phone-landscape .welcome form { gap: 0.5rem; }
+html.phone-landscape .join-me b { font-size: 1.05rem; }
+html.phone-landscape .friends:not(.owner) { width: min(720px, 94vw); }
+html.phone-landscape .friends:not(.owner) .friends-main { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; flex: 1; }
+html.phone-landscape .friends:not(.owner) section + section { margin: 0; padding: 0; border: none; }
+
+/* Lobby on a computer: everything in the column without covering the chat */
+html:not(.phone) .lobby-main .players-list { margin-bottom: 0.8rem; }
+html:not(.phone) .lobby-main .lobby-timer-row { margin-bottom: 8px; padding-top: 7px; padding-bottom: 7px; }
+html:not(.phone) .lobby-primary-actions { gap: 0.55rem; margin-top: 0.5rem; padding: 0.8rem 0 0; }
+html:not(.phone) .lobby-primary-actions .waiting-ready { margin: 0; }
+html:not(.phone) .lobby-primary-actions .start-button,
+html:not(.phone) .lobby-primary-actions .ready-button { padding: 0.85rem; }

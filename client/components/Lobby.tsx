@@ -6,6 +6,7 @@ import { openBugReport } from '../utils/bugReport';
 import React, { useState, useEffect } from 'react';
 import { PersonaTooltip, personaFor } from './PersonaTooltip';
 import { RoomState, ChatMessage } from '../hooks/useSocket';
+import { RoomLinks } from './Friends';
 import './RoomChat.css';
 import './Lobby.css';
 
@@ -30,6 +31,7 @@ interface LobbyProps {
         turnTimeoutMs?: number,
         hideScores?: boolean,
         isPublic?: boolean,
+        spectatorsSeeHands?: boolean,
         bannedCards?: string[],
         setupOverrides?: any
     }) => void;
@@ -75,19 +77,12 @@ export const Lobby: React.FC<LobbyProps> = ({
     onSendChat
 }) => {
     const [showColorPicker, setShowColorPicker] = useState(false);
-    const [copied, setCopied] = useState(false);
 
     useEffect(() => {
         if (isHost && onListSavedGames) {
             onListSavedGames();
         }
     }, [isHost, onListSavedGames]);
-
-    const handleCopyRoomCode = () => {
-        navigator.clipboard.writeText(roomState.id);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
-    };
 
     const myPlayer = roomState.players.find(p => p.id === playerId);
     const isReady = myPlayer?.isReady ?? false;
@@ -143,14 +138,9 @@ export const Lobby: React.FC<LobbyProps> = ({
                 {/* Right Column: Players & Controls */}
                 <div className="lobby-main">
 
-                    {/* 1. Room Code & Bot Button - Top of Right Column */}
+                    {/* 1. Links to this room & Bot Button - Top of Right Column */}
                     <div className="lobby-controls-row">
-                        <div className="room-code-inline" onClick={handleCopyRoomCode} title="Cliquer pour copier le code">
-                            <div className="room-code-box-small clickable">
-                                <span className="room-id-text">{roomState.id}</span>
-                                <span className={`copy-status-small ${copied ? 'visible' : ''}`}>Copié !</span>
-                            </div>
-                        </div>
+                        <RoomLinks roomId={roomState.id} />
 
                         {canAddBot && (
                             <button
@@ -264,14 +254,31 @@ export const Lobby: React.FC<LobbyProps> = ({
 
                     {/* Listed on the home page or not (visible by default) */}
                     <div className="lobby-timer-row">
-                        <span className="lobby-timer-label" title="Visible : la salle apparaît sur l'accueil et vos amis la rejoignent en un clic. Invisible : il faut le code.">👁 Salle sur l'accueil</span>
+                        <span className="lobby-timer-label" title="Visible : la salle apparaît sur l'accueil et vos amis la rejoignent en un clic. Privée : il faut le lien de la salle.">👁 Salle sur l'accueil</span>
                         <div className="lobby-timer-options">
-                            {([[true, 'Visible'], [false, 'Invisible']] as const).map(([pub, label]) => (
+                            {([[true, 'Visible'], [false, 'Privée']] as const).map(([pub, label]) => (
                                 <button
                                     key={label}
                                     className={`lobby-timer-option ${(roomState.isPublic !== false) === pub ? 'active' : ''}`}
                                     disabled={!isHost}
                                     onClick={() => isHost && onSetupChange?.({ isPublic: pub })}
+                                >
+                                    {label}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Those who watch: the hands are hidden unless the host chose so */}
+                    <div className="lobby-timer-row">
+                        <span className="lobby-timer-label" title="Cachées : ceux qui regardent la partie ne voient pas les mains. Visibles : ils voient toutes les mains.">👀 Mains (spectateurs)</span>
+                        <div className="lobby-timer-options">
+                            {([[false, 'Cachées'], [true, 'Visibles']] as const).map(([see, label]) => (
+                                <button
+                                    key={label}
+                                    className={`lobby-timer-option ${!!roomState.spectatorsSeeHands === see ? 'active' : ''}`}
+                                    disabled={!isHost}
+                                    onClick={() => isHost && onSetupChange?.({ spectatorsSeeHands: see })}
                                 >
                                     {label}
                                 </button>

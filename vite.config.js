@@ -26,6 +26,7 @@ export default defineConfig({
         proxy: {
             // Card images come from the game server, which also serves the ones added in data/card-images
             '/card-images': 'http://localhost:3005',
+            '/api': 'http://localhost:3005',
             '/socket.io': {
                 target: 'http://localhost:3005',
                 ws: true,

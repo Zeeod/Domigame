@@ -1,0 +1,147 @@
+/**
+ * /api: who this device belongs to, invitations, devices, the owner's list of players.
+ * The device is recognised by a cookie the page's scripts cannot read (HttpOnly), and that other sites cannot
+ * send (SameSite): it lasts much longer than what a browser lets a page remember by itself.
+ */
+import crypto from 'crypto';
+import fs from 'fs';
+import path from 'path';
+import express, { Request, Response } from 'express';
+import { Member, Members, RETURN_LINK_MS } from './Members.js';
+
+export const COOKIE = 'dominion_appareil';
+/** Browsers keep a cookie 400 days at most; each visit starts them again */
+const COOKIE_MS = 400 * 24 * 60 * 60 * 1000;
+
+export function tokenFromCookies(header: string | undefined): string | undefined {
+    for (const part of (header || '').split(';')) {
+        const i = part.indexOf('=');
+        if (i > 0 && part.slice(0, i).trim() === COOKIE) return part.slice(i + 1).trim();
+    }
+    return undefined;
+}
+
+/** The owner's key, written on the server's disk (data/cle-proprietaire.txt) the first time */
+export function ownerKey(file: string): string {
+    try {
+        const key = fs.readFileSync(file, 'utf8').match(/#proprietaire=([\w-]{20,})/)?.[1];
+        if (key) return key;
+    } catch { /* first start */ }
+    const key = crypto.randomBytes(24).toString('base64url');
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, [
+        'Clé du propriétaire du jeu. Ne la donnez à personne.',
+        'Ajoutez ceci à la fin de l\'adresse du jeu, puis ouvrez-la dans votre navigateur :',
+        '',
+        `/#proprietaire=${key}`,
+        '',
+        'Vous pourrez alors voir les joueurs, en retirer, et annuler les invitations.',
+        'Pour changer de clé : supprimez ce fichier et redémarrez le jeu.',
+        '',
+    ].join('\r\n'));
+    return key;
+}
+
+export interface ApiOptions {
+    members: Members;
+    ownerKey: string;
+    /** The member was removed: their games are disconnected */
+    onRemoved?: (id: string) => void;
+    /** Requests that change something, per address and per minute */
+    perMinute?: number;
+}
+
+export function createApi({ members, ownerKey: key, onRemoved, perMinute = 40 }: ApiOptions) {
+    const api = express.Router();
+    api.use(express.json({ limit: '10kb' }));
+    api.use((_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
+
+    let counts = new Map<string, number>();
+    const timer = setInterval(() => { counts = new Map(); }, 60_000);
+    timer.unref?.();
+    api.post(/.*/, (req, res, next) => {
+        // Only our own pages can send JSON to us
+        if (!req.is('application/json')) { res.status(415).json({ error: 'JSON attendu.' }); return; }
+        const n = (counts.get(req.ip || '') ?? 0) + 1;
+        counts.set(req.ip || '', n);
+        if (n > perMinute) { res.status(429).json({ error: 'Trop d’essais : attendez une minute.' }); return; }
+        next();
+    });
+
+    const tokenOf = (req: Request) => tokenFromCookies(req.headers.cookie);
+    const setCookie = (req: Request, res: Response, token: string) =>
+        res.cookie(COOKIE, token, { httpOnly: true, sameSite: 'lax', secure: req.secure, maxAge: COOKIE_MS, path: '/' });
+    const isKey = (k: unknown) => {
+        if (typeof k !== 'string') return false;
+        const a = crypto.createHash('sha256').update(k).digest(), b = crypto.createHash('sha256').update(key).digest();
+        return crypto.timingSafeEqual(a, b);
+    };
+    const asMember = (f: (req: Request, res: Response, me: Member) => void) => (req: Request, res: Response) => {
+        const me = members.byToken(tokenOf(req));
+        if (!me) res.status(401).json({ error: 'Cet appareil n’est pas reconnu.' });
+        else f(req, res, me);
+    };
+    const asOwner = (f: (req: Request, res: Response, me: Member) => void) => asMember((req, res, me) => {
+        if (!me.owner) res.status(403).json({ error: 'Réservé au propriétaire.' });
+        else f(req, res, me);
+    });
+
+    api.get('/me', (req, res) => {
+        const token = tokenOf(req), member = members.byToken(token);
+        if (member) setCookie(req, res, token!); // 400 more days
+        res.json({ member });
+    });
+
+    /** What the link followed is worth, before doing anything with it */
+    api.post('/look', (req, res) => {
+        const { invitation, appareil, legacy } = req.body ?? {};
+        res.json({ invitedBy: members.inviteFrom(invitation), device: members.deviceOf(appareil), known: members.canEnterAsLegacy(legacy) });
+    });
+
+    api.post('/enter', (req, res) => {
+        const { name, invitation, appareil, proprietaire, legacy } = req.body ?? {};
+        const r = appareil ? members.enterWithDeviceLink(appareil)
+            : isKey(proprietaire) ? members.enterAsOwner(name)
+            : members.canEnterAsLegacy(legacy) ? members.enterAsLegacy(legacy, name)
+            : members.enterWithInvite(invitation, name);
+        if (!r.ok) { res.status(400).json({ error: r.error }); return; }
+        // Before taking another name on this device, the former one is forgotten
+        const old = tokenOf(req);
+        if (old) members.forgetDevice(old);
+        setCookie(req, res, r.value.token);
+        res.json({ member: r.value.member });
+    });
+
+    api.post('/name', asMember((req, res, me) => {
+        const r = members.rename(me.id, req.body?.name);
+        if (r.ok) res.json({ member: r.value });
+        else res.status(400).json({ error: r.error });
+    }));
+    api.post('/invite', asMember((_req, res, me) => { res.json({ code: members.invite(me.id) }); }));
+    api.post('/device-link', asMember((_req, res, me) => { res.json({ code: members.deviceLink(me.id) }); }));
+    api.post('/owner', asMember((req, res, me) => {
+        if (!isKey(req.body?.proprietaire)) { res.status(403).json({ error: 'Cette clé n’est pas la bonne.' }); return; }
+        members.makeOwner(me.id);
+        res.json({ member: members.byId(me.id) });
+    }));
+
+    api.get('/members', asOwner((_req, res) => { res.json({ members: members.list() }); }));
+    api.post('/members/return-link', asOwner((req, res) => {
+        if (!members.byId(String(req.body?.id))) { res.status(404).json({ error: 'Joueur introuvable.' }); return; }
+        res.json({ code: members.deviceLink(String(req.body.id), RETURN_LINK_MS) });
+    }));
+    api.post('/members/remove', asOwner((req, res) => {
+        const id = String(req.body?.id);
+        if (!members.remove(id)) { res.status(400).json({ error: 'Ce joueur ne peut pas être retiré.' }); return; }
+        onRemoved?.(id);
+        res.json({ members: members.list() });
+    }));
+    api.post('/members/cancel-invites', asOwner((_req, res) => { res.json({ cancelled: members.cancelInvites() }); }));
+
+    api.use((_req: Request, res: Response) => { res.status(404).json({ error: 'Inconnu.' }); });
+    api.use((err: any, _req: Request, res: Response, _next: unknown) => {
+        if ((err?.status ?? 500) >= 500) console.error('[API]', err);
+        res.status(err?.status ?? 500).json({ error: 'Demande impossible.' });
+    });
+    return api;
+}

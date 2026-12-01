@@ -8,13 +8,47 @@ import { GameEvents } from './GameRoomV2.js';
 import { GameAction } from '../shared/types/GameAction.js';
 import { database } from './Database.js';
 import { journal } from './ConnectionJournal.js';
+import type { Member } from './Members.js';
 
-/** Returns what to do before the server stops: save every game being played */
-export function setupSocketHandlers(io: Server): () => void {
+/** Messages a player can send: at once, then per second (a hurried click is far below) */
+const BURST = 150, PER_SECOND = 40;
+const MAX_SOCKETS = 10;
+
+/**
+ * identify: whose device this is (a cookie; see Members). Nothing the browser says about who it is is believed.
+ * Returns what to do before the server stops: save every game being played.
+ */
+export function setupSocketHandlers(io: Server, identify: (socket: Socket) => Member | null): () => void {
     const roomManager = new RoomManager(io);
+
+    io.use((socket, next) => {
+        const member = identify(socket);
+        if (!member) { next(new Error('unauthorized')); return; }
+        if ((io.sockets.adapter.rooms.get(`member:${member.id}`)?.size ?? 0) >= MAX_SOCKETS) { next(new Error('too_many')); return; }
+        next();
+    });
 
     io.on('connection', (socket: Socket) => {
         console.log(`[Socket] Connected: ${socket.id}`);
+        const memberId = identify(socket)?.id;
+        if (!memberId) { socket.disconnect(true); return; }
+        socket.join(`member:${memberId}`);
+
+        // A bad message must never stop the server, nor a flood of them slow it down
+        let allowance = BURST, lastAt = Date.now();
+        const on = (event: string, handler: (...args: any[]) => void) => socket.on(event, (...args: any[]) => {
+            if (event !== 'disconnect') {
+                const now = Date.now();
+                allowance = Math.min(BURST, allowance + (now - lastAt) / 1000 * PER_SECOND);
+                lastAt = now;
+                if (allowance < 1) return;
+                allowance--;
+            }
+            try { handler(...args); } catch (e) {
+                console.error(`[Socket] ${event}:`, e);
+                socket.emit(GameEvents.ACTION_ERROR, { error: 'Demande impossible.' });
+            }
+        });
 
         let currentRoomId: string | null = null;
 
@@ -22,56 +56,47 @@ export function setupSocketHandlers(io: Server): () => void {
         // Room Events
         // ====================================================================
 
-        socket.on(GameEvents.JOIN_ROOM, (data: { roomId: string; playerName: string; color: string; playerToken?: string }) => {
-            // Default to socket.id if no token provided (legacy/bot/test support)
-            const { roomId, playerName, color, playerToken } = data;
-            const effectiveToken = playerToken || socket.id;
+        /** The name is read again: it may have been changed since the connection */
+        const me = () => identify(socket);
 
-            // Leave current room if in one (handled by cleanup logic mostly, but explicit check good)
-            if (currentRoomId) {
-                const oldRoom = roomManager.getRoom(currentRoomId);
-                if (oldRoom) {
-                    // Only remove if switching identity? Logic complex here. 
-                    // Simpler: Just try join new room.
-                    // oldRoom.removePlayer(socket.id); 
-                }
+        const enter = (roomId: string): boolean => {
+            const member = me();
+            if (!member) { socket.disconnect(true); return false; }
+            const room = roomManager.getRoom(roomId);
+            if (!room) return false;
+
+            // One room at a time
+            if (currentRoomId && currentRoomId !== roomId) roomManager.getRoom(currentRoomId)?.removePlayer(socket.id, 'leave');
+
+            const player = room.addPlayer(socket, member.name, '#fff', member.id);
+            if (!player) {
+                socket.emit('join_error', { error: 'Cette salle est pleine.' });
+                return true;
             }
+            currentRoomId = roomId;
+            journal.enter(socket.id, member.id, { name: player.name, room: roomId, userAgent: socket.handshake?.headers?.['user-agent'], spectator: !!player.isSpectator });
+            socket.emit('joined', { roomId, playerId: player.id, isHost: player.isHost });
+            console.log(`[Socket] ${member.name} joined room ${roomId}`);
+            return true;
+        };
 
-            // Reject empty room IDs
-            if (!roomId || roomId.trim() === '') {
-                socket.emit('join_error', { error: 'Invalid Room ID' });
-                return;
-            }
-
-            // Join/create room
-            const room = roomManager.getOrCreateRoom(roomId);
-
-            // Pass token as canonical ID, socket as connection channel
-            const player = room.addPlayer(socket, playerName, color, effectiveToken);
-
-            if (player) {
-                currentRoomId = roomId;
-                journal.enter(socket.id, effectiveToken, { name: player.name, room: roomId, userAgent: socket.handshake?.headers?.['user-agent'], spectator: !!player.isSpectator });
-
-                // Save player profile to DB
-                try {
-                    database.upsertPlayer(effectiveToken, player.name, player.color);
-                } catch (e) {
-                    console.error('[DB] Failed to upsert player profile:', e);
-                }
-
-                socket.emit('joined', {
-                    roomId,
-                    playerId: player.id,
-                    isHost: player.isHost
-                });
-                console.log(`[Socket] ${playerName} joined room ${roomId} (ID: ${player.id})`);
-            } else {
-                socket.emit('join_error', { error: 'Could not join room' });
-            }
+        on('create_room', () => {
+            const room = roomManager.createRoom();
+            if (!room) { socket.emit('join_error', { error: 'Il y a trop de salles ouvertes en ce moment.' }); return; }
+            enter(room.id);
         });
 
-        socket.on(GameEvents.LEAVE_ROOM, (data?: { reason?: 'disconnect' | 'leave' | 'surrender' }) => {
+        /** back: after a network cut or a server restart. The room may be gone: it is opened again (the saved game is resumed there) */
+        on(GameEvents.JOIN_ROOM, (data: { roomId: string; back?: boolean; hidden?: boolean }) => {
+            const roomId = String(data?.roomId ?? '');
+            if (!roomManager.getRoom(roomId) && data?.back && RoomManager.isRoomId(roomId)) {
+                const room = roomManager.createRoom(roomId);
+                if (room && data.hidden) room.hide();
+            }
+            if (!enter(roomId)) socket.emit('join_error', { error: 'Cette salle n\'existe plus.', gone: true });
+        });
+
+        on(GameEvents.LEAVE_ROOM, (data?: { reason?: 'disconnect' | 'leave' | 'surrender' }) => {
             journal.leave(socket.id);
             if (currentRoomId) {
                 const room = roomManager.getRoom(currentRoomId);
@@ -82,7 +107,7 @@ export function setupSocketHandlers(io: Server): () => void {
             }
         });
 
-        socket.on(GameEvents.TOGGLE_READY, () => {
+        on(GameEvents.TOGGLE_READY, () => {
             if (!currentRoomId) return;
             const room = roomManager.getRoom(currentRoomId);
             if (room) {
@@ -90,7 +115,7 @@ export function setupSocketHandlers(io: Server): () => void {
             }
         });
 
-        socket.on(GameEvents.START_GAME, (data: { kingdomCards?: string[] } = {}) => {
+        on(GameEvents.START_GAME, (data: { kingdomCards?: string[] } = {}) => {
             if (!currentRoomId) return;
             const room = roomManager.getRoom(currentRoomId);
             if (!room) return;
@@ -110,12 +135,12 @@ export function setupSocketHandlers(io: Server): () => void {
             room.startGame(data.kingdomCards);
         });
 
-        socket.on(GameEvents.SET_PREFERENCES, (data: { autoForcedChoices?: boolean }) => {
+        on(GameEvents.SET_PREFERENCES, (data: { autoForcedChoices?: boolean }) => {
             if (!currentRoomId) return;
             roomManager.getRoom(currentRoomId)?.setPreferences(socket.id, data);
         });
 
-        socket.on(GameEvents.CHAT_SEND, (data: { text: string }) => {
+        on(GameEvents.CHAT_SEND, (data: { text: string }) => {
             if (!currentRoomId) return;
             const room = roomManager.getRoom(currentRoomId);
             if (!room) return;
@@ -124,14 +149,14 @@ export function setupSocketHandlers(io: Server): () => void {
         });
 
         // "Signaler un bug": saved in data/bug-reports, the answer says whether it worked
-        socket.on('report_bug', (data: any, ack?: (r: { success: boolean; error?: string }) => void) => {
+        on('report_bug', (data: any, ack?: (r: { success: boolean; error?: string }) => void) => {
             const room = currentRoomId ? roomManager.getRoom(currentRoomId) : undefined;
             const r = room ? room.reportBug(socket.id, data) : { success: false, error: "Vous n'êtes pas dans une salle." };
             if (r.success) journal.reported();
             if (typeof ack === 'function') ack({ success: r.success, error: r.error });
         });
 
-        socket.on(GameEvents.CHANGE_COLOR, (data: { color: string }) => {
+        on(GameEvents.CHANGE_COLOR, (data: { color: string }) => {
             if (!currentRoomId) return;
             const room = roomManager.getRoom(currentRoomId);
             if (room) {
@@ -139,7 +164,7 @@ export function setupSocketHandlers(io: Server): () => void {
             }
         });
 
-        socket.on(GameEvents.CHANGE_KINGDOM, (data: { kingdomCards: (string | null)[] }) => {
+        on(GameEvents.CHANGE_KINGDOM, (data: { kingdomCards: (string | null)[] }) => {
             if (!currentRoomId) return;
             const room = roomManager.getRoom(currentRoomId);
             if (room) {
@@ -147,7 +172,7 @@ export function setupSocketHandlers(io: Server): () => void {
             }
         });
 
-        socket.on(GameEvents.CHANGE_SETUP, (data: {
+        on(GameEvents.CHANGE_SETUP, (data: {
             prosperityMode?: 'always' | 'never' | 'random',
             sheltersMode?: 'always' | 'never' | 'random',
             enabledExpansions?: string[],
@@ -169,7 +194,7 @@ export function setupSocketHandlers(io: Server): () => void {
         // Bot Management Events
         // ====================================================================
 
-        socket.on(GameEvents.ADD_BOT, (data: { botType: 'random' | 'greedy' }) => {
+        on(GameEvents.ADD_BOT, (data: { botType: 'random' | 'greedy' }) => {
             if (!currentRoomId) return;
             const room = roomManager.getRoom(currentRoomId);
             if (!room) return;
@@ -186,7 +211,7 @@ export function setupSocketHandlers(io: Server): () => void {
             }
         });
 
-        socket.on(GameEvents.REMOVE_BOT, (data: { botId: string }) => {
+        on(GameEvents.REMOVE_BOT, (data: { botId: string }) => {
             if (!currentRoomId) return;
             const room = roomManager.getRoom(currentRoomId);
             if (!room) return;
@@ -203,7 +228,7 @@ export function setupSocketHandlers(io: Server): () => void {
             }
         });
 
-        socket.on(GameEvents.HOST_FORCE_END_GAME, () => {
+        on(GameEvents.HOST_FORCE_END_GAME, () => {
             if (!currentRoomId) return;
             const room = roomManager.getRoom(currentRoomId);
             if (!room) return;
@@ -224,7 +249,7 @@ export function setupSocketHandlers(io: Server): () => void {
         // Game Events
         // ====================================================================
 
-        socket.on(GameEvents.GAME_ACTION, (action: GameAction) => {
+        on(GameEvents.GAME_ACTION, (action: GameAction) => {
             if (!currentRoomId) {
                 socket.emit(GameEvents.ACTION_ERROR, { error: 'Not in a room' });
                 return;
@@ -246,7 +271,7 @@ export function setupSocketHandlers(io: Server): () => void {
         // Rewind Events
         // ====================================================================
 
-        socket.on(GameEvents.REQUEST_REWIND, (data: { targetLogId: string }) => {
+        on(GameEvents.REQUEST_REWIND, (data: { targetLogId: string }) => {
             if (!currentRoomId) return;
             const room = roomManager.getRoom(currentRoomId);
             if (!room) return;
@@ -257,7 +282,7 @@ export function setupSocketHandlers(io: Server): () => void {
             }
         });
 
-        socket.on(GameEvents.VOTE_REWIND, (data: { approved: boolean }) => {
+        on(GameEvents.VOTE_REWIND, (data: { approved: boolean }) => {
             if (!currentRoomId) return;
             const room = roomManager.getRoom(currentRoomId);
             if (room) {
@@ -265,7 +290,7 @@ export function setupSocketHandlers(io: Server): () => void {
             }
         });
 
-        socket.on(GameEvents.GET_LOGS, (data: { fromSequence: number }) => {
+        on(GameEvents.GET_LOGS, (data: { fromSequence: number }) => {
             if (!currentRoomId) return;
             const room = roomManager.getRoom(currentRoomId);
             if (room) {
@@ -273,7 +298,7 @@ export function setupSocketHandlers(io: Server): () => void {
             }
         });
 
-        socket.on(GameEvents.SPECTATOR_CONFIG, (data: { followId?: string, revealAll?: boolean }) => {
+        on(GameEvents.SPECTATOR_CONFIG, (data: { followId?: string, revealAll?: boolean }) => {
             if (!currentRoomId) return;
             const room = roomManager.getRoom(currentRoomId);
             if (room) {
@@ -285,9 +310,9 @@ export function setupSocketHandlers(io: Server): () => void {
         // Persistence & Profiles
         // ====================================================================
 
-        socket.on(GameEvents.LIST_SAVED_GAMES, (data?: { playerToken?: string }) => {
+        on(GameEvents.LIST_SAVED_GAMES, () => {
             try {
-                const savedGames = database.listSavedGames(data?.playerToken);
+                const savedGames = database.listSavedGames(memberId);
                 socket.emit(GameEvents.SAVED_GAMES_LIST, {
                     games: savedGames.map(g => ({
                         id: g.id,
@@ -303,7 +328,7 @@ export function setupSocketHandlers(io: Server): () => void {
             }
         });
 
-        socket.on(GameEvents.RESUME_GAME, (data: { gameId: string }) => {
+        on(GameEvents.RESUME_GAME, (data: { gameId: string }) => {
             if (!currentRoomId) return;
             const room = roomManager.getRoom(currentRoomId);
             if (!room) return;
@@ -315,8 +340,8 @@ export function setupSocketHandlers(io: Server): () => void {
             }
 
             try {
-                const savedGame = database.loadGame(data.gameId);
-                if (!savedGame) {
+                const savedGame = database.loadGame(String(data?.gameId ?? ''));
+                if (!savedGame || !database.isInSavedGame(savedGame.id, memberId)) {
                     socket.emit(GameEvents.ACTION_ERROR, { error: 'Game not found or not resumable' });
                     return;
                 }
@@ -336,60 +361,42 @@ export function setupSocketHandlers(io: Server): () => void {
             }
         });
 
-        socket.on('get_player_profile', (data: { playerToken: string }) => {
-            try {
-                const profile = database.getPlayerProfile(data.playerToken);
-                socket.emit('player_profile', { profile });
-            } catch (e) {
-                socket.emit(GameEvents.ACTION_ERROR, { error: 'Failed to get profile' });
-            }
-        });
-
         // After the end of a game: back to the lobby of the same room (rematch)
-        socket.on(GameEvents.RETURN_TO_LOBBY, () => {
+        on(GameEvents.RETURN_TO_LOBBY, () => {
             const room = currentRoomId ? roomManager.getRoom(currentRoomId) : undefined;
             const result = room ? room.returnToLobby(socket.id) : { success: false, error: 'Not in a room' };
             if (!result.success) socket.emit(GameEvents.ACTION_ERROR, { error: result.error });
         });
 
         // Development only: GameRoomV2.debugGiveCard refuses unless DOMINION_DEBUG=1
-        socket.on('debug_give_card', (data: { cardId: string }) => {
+        on('debug_give_card', (data: { cardId: string }) => {
             const room = currentRoomId ? roomManager.getRoom(currentRoomId) : undefined;
             const result = room ? room.debugGiveCard(socket.id, String(data?.cardId || '')) : { success: false, error: 'Not in a room' };
             if (!result.success) socket.emit(GameEvents.ACTION_ERROR, { error: result.error });
         });
 
-        socket.on('debug_load_state', (data: { json: string }) => {
+        on('debug_load_state', (data: { json: string }) => {
             const room = currentRoomId ? roomManager.getRoom(currentRoomId) : undefined;
             const result = room ? room.debugLoadState(socket.id, String(data?.json || '')) : { success: false, error: 'Not in a room' };
             if (!result.success) socket.emit(GameEvents.ACTION_ERROR, { error: result.error });
         });
 
-        socket.on('debug_set_pile', (data: { cardId: string; count: number }) => {
+        on('debug_set_pile', (data: { cardId: string; count: number }) => {
             const room = currentRoomId ? roomManager.getRoom(currentRoomId) : undefined;
             const result = room ? room.debugSetPile(socket.id, String(data?.cardId || ''), Number(data?.count)) : { success: false, error: 'Not in a room' };
             if (!result.success) socket.emit(GameEvents.ACTION_ERROR, { error: result.error });
         });
 
         // Home page: the rooms friends can join
-        socket.on('list_rooms', () => {
+        on('list_rooms', () => {
             socket.emit('room_list', roomManager.listPublicRooms());
-        });
-
-        socket.on('get_leaderboard', () => {
-            try {
-                const leaderboard = database.getLeaderboard(10);
-                socket.emit('leaderboard', { players: leaderboard });
-            } catch (e) {
-                socket.emit(GameEvents.ACTION_ERROR, { error: 'Failed to get leaderboard' });
-            }
         });
 
         // ====================================================================
         // Disconnect
         // ====================================================================
 
-        socket.on('disconnect', () => {
+        on('disconnect', () => {
             console.log(`[Socket] Disconnected: ${socket.id}`);
             journal.leave(socket.id);
 

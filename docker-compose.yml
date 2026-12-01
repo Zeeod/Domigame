@@ -20,6 +20,14 @@ services:
       - CLIENT_URL=*
       - SOCKET_PATH=/socket.io/
 
+    # The game needs no special right on the machine: only to write its own folder (./data)
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - DAC_OVERRIDE
+
     volumes:
       # Saved games (to resume after a restart or an update)
       - ./data:/app/data

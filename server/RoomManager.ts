@@ -2,10 +2,15 @@
  * RoomManager - Manages all game rooms
  */
 
+import crypto from 'crypto';
 import { Server } from 'socket.io';
 import { GameRoomV2 } from './GameRoomV2.js';
 
+const MAX_ROOMS = 60;
+
 export class RoomManager {
+    static isRoomId(id: string): boolean { return /^[A-Z0-9]{4,12}$/.test(id); }
+
     private io: Server;
     private rooms: Map<string, GameRoomV2> = new Map();
 
@@ -16,33 +21,21 @@ export class RoomManager {
     /**
      * Create a new room
      */
-    createRoom(roomId?: string): GameRoomV2 {
+    createRoom(roomId?: string): GameRoomV2 | null {
+        if (this.rooms.size >= MAX_ROOMS) return null;
         let id = roomId;
 
         if (!id) {
-            // Generate simple 4-char code (A-Z, 0-9) avoiding ambiguous chars
+            // The id of a private room is what lets people in: it cannot be guessed
             const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
             do {
                 id = '';
-                for (let i = 0; i < 4; i++) {
-                    id += chars.charAt(Math.floor(Math.random() * chars.length));
-                }
+                for (let i = 0; i < 10; i++) id += chars.charAt(crypto.randomInt(chars.length));
             } while (this.rooms.has(id));
         }
 
         const room = new GameRoomV2(this.io, id);
         this.rooms.set(id, room);
-        return room;
-    }
-
-    /**
-     * Get a room by ID, creating one if it doesn't exist
-     */
-    getOrCreateRoom(roomId: string): GameRoomV2 {
-        let room = this.rooms.get(roomId);
-        if (!room) {
-            room = this.createRoom(roomId);
-        }
         return room;
     }
 

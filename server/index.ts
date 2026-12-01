@@ -7,6 +7,8 @@ import { fileURLToPath } from 'url';
 import { setupSocketHandlers } from "./SocketHandler.js";
 import { journal } from './ConnectionJournal.js';
 import { database } from './Database.js';
+import { Members } from './Members.js';
+import { createApi, ownerKey, tokenFromCookies } from './Api.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -16,11 +18,17 @@ const httpServer = createServer(app);
 
 // Use environment variables or defaults
 const PORT = process.env.PORT || 3005;
-const CLIENT_URL = process.env.CLIENT_URL || "*";
+// The page and the server have the same address: other sites have nothing to do here, unless one is named
+const CLIENT_URL = process.env.CLIENT_URL && process.env.CLIENT_URL !== '*' ? process.env.CLIENT_URL : false;
 const SOCKET_PATH = process.env.SOCKET_PATH || "/socket.io/";
 
 // Reverse proxy support
 app.set('trust proxy', 1);
+app.disable('x-powered-by');
+app.use((_req, res, next) => {
+    res.set({ 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'SAMEORIGIN', 'Referrer-Policy': 'same-origin' });
+    next();
+});
 
 const io = new Server(httpServer, {
     path: SOCKET_PATH,
@@ -30,7 +38,14 @@ const io = new Server(httpServer, {
     }
 });
 
-const saveGames = setupSocketHandlers(io);
+// Only members connect to the game: the device is recognised by its cookie
+const members = new Members(database.getDb());
+const saveGames = setupSocketHandlers(io, socket => members.byToken(tokenFromCookies(socket.handshake.headers.cookie)));
+app.use('/api', createApi({
+    members,
+    ownerKey: ownerKey(path.join(__dirname, '../data/cle-proprietaire.txt')),
+    onRemoved: id => io.in(`member:${id}`).disconnectSockets(true),
+}));
 
 // Card images added on the server (data/card-images, the Docker volume) win over the ones built into the game
 const userImagesPath = path.join(__dirname, '../data/card-images');

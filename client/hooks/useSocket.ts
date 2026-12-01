@@ -7,7 +7,6 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import { io, Socket } from 'socket.io-client';
 import { SerializedState, PublicGameState, PrivatePlayerState } from '../../shared/types';
 import { getPreferences, onPreferencesChange } from '../utils/preferences';
-import { safeStorage } from '../utils/safeStorage';
 
 // ============================================================================
 // Types
@@ -41,6 +40,7 @@ export interface RoomState {
     hideScores?: boolean;
     /** Listed on the home page */
     isPublic?: boolean;
+    spectatorsSeeHands?: boolean;
     bannedCards?: string[];
     setupOverrides?: any;
     activeRewindRequest?: {
@@ -99,7 +99,7 @@ export interface UseSocketReturn {
     clearError: () => void;
 
     // Actions
-    joinRoom: (roomId: string, playerName: string, color: string) => void;
+    joinRoom: (roomId: string, back?: boolean) => void;
     leaveRoom: (reason?: 'disconnect' | 'leave' | 'surrender') => void;
     toggleReady: () => void;
     startGame: (kingdomCards?: (string | null)[] | null) => void;
@@ -116,6 +116,7 @@ export interface UseSocketReturn {
         turnTimeoutMs?: number,
         hideScores?: boolean,
         isPublic?: boolean,
+        spectatorsSeeHands?: boolean,
         bannedCards?: string[],
         setupOverrides?: any
     }) => void;
@@ -132,6 +133,7 @@ export interface UseSocketReturn {
     /** Rooms listed on the home page (friends can join in one click) */
     publicRooms: PublicRoom[];
     refreshRooms: () => void;
+    createRoom: () => void;
 }
 
 export interface PublicRoom {
@@ -148,16 +150,14 @@ export interface PublicRoom {
 const DEFAULT_SERVER_URL = import.meta.env.VITE_SERVER_URL || '';
 const DEFAULT_SOCKET_PATH = import.meta.env.VITE_SOCKET_PATH || '/socket.io/';
 
-export function useSocket(serverUrl: string = DEFAULT_SERVER_URL): UseSocketReturn {
+/** enabled: the device is recognised (the server refuses the others). onRefused: it is not any more */
+export function useSocket(enabled: boolean, onRefused: () => void, serverUrl: string = DEFAULT_SERVER_URL): UseSocketReturn {
     const socketRef = useRef<Socket | null>(null);
     const isLeavingRef = useRef(false); // Track when client is leaving to ignore incoming events
     const [isConnected, setIsConnected] = useState(false);
-    const [playerId, setPlayerId] = useState<string | null>(() => {
-        if (typeof window !== 'undefined') {
-            return safeStorage.get('dominion_player_token');
-        }
-        return null;
-    });
+    const [playerId, setPlayerId] = useState<string | null>(null);
+    const onRefusedRef = useRef(onRefused);
+    onRefusedRef.current = onRefused;
     const [isHost, setIsHost] = useState(false);
     const [roomState, setRoomState] = useState<RoomState | null>(null);
     const [gameState, setGameState] = useState<GameState | null>(null);
@@ -168,10 +168,16 @@ export function useSocket(serverUrl: string = DEFAULT_SERVER_URL): UseSocketRetu
 
     // Connect on mount
     useEffect(() => {
+        if (!enabled) return;
         const socket = io(serverUrl, {
             path: DEFAULT_SOCKET_PATH,
             transports: ['websocket'],
+            withCredentials: true,
             autoConnect: true
+        });
+        socket.on('connect_error', (e: Error) => {
+            if (e.message === 'unauthorized') onRefusedRef.current();
+            else if (e.message === 'too_many') setError('Le jeu est ouvert dans trop d’onglets.');
         });
 
         socketRef.current = socket;
@@ -192,18 +198,23 @@ export function useSocket(serverUrl: string = DEFAULT_SERVER_URL): UseSocketRetu
             // After a network cut or a server restart, ask for our room again: the server puts us
             // back in the game, or (room gone) opens a new room where the saved game can be resumed
             const savedRoomId = sessionStorage.getItem('dominion_current_room');
-            const savedName = sessionStorage.getItem('dominion_player_name');
-            const token = safeStorage.get('dominion_player_token');
-            if (connectedBefore && savedRoomId && savedName && token) {
-                console.log('[Socket] Reconnected: rejoining room', savedRoomId);
-                socket.emit('join_room', { roomId: savedRoomId, playerName: savedName, color: sessionStorage.getItem('dominion_player_color') || '#fff', playerToken: token });
+            if (connectedBefore && savedRoomId) {
+                console.log('[Socket] Reconnected: rejoining room');
+                socket.emit('join_room', { roomId: savedRoomId, back: true, hidden: sessionStorage.getItem('dominion_room_hidden') === '1' });
             }
             connectedBefore = true;
         });
 
-        socket.on('disconnect', () => {
+        socket.on('disconnect', reason => {
             console.log('[Socket] Disconnected');
             setIsConnected(false);
+            // The server closed it: is this device still recognised?
+            if (reason === 'io server disconnect') {
+                sessionStorage.removeItem('dominion_current_room');
+                setRoomState(null);
+                setGameState(null);
+                onRefusedRef.current();
+            }
         });
 
         const sendPreferences = () => socket.emit('set_preferences', { autoForcedChoices: getPreferences().autoForcedChoices });
@@ -211,8 +222,8 @@ export function useSocket(serverUrl: string = DEFAULT_SERVER_URL): UseSocketRetu
 
         socket.on('joined', (data: { roomId: string; playerId: string; isHost: boolean }) => {
             sendPreferences();
-            console.log('[Socket] Joined room:', data);
-            setPlayerId(data.playerId); // This is now the persistent token
+            sessionStorage.setItem('dominion_current_room', data.roomId);
+            setPlayerId(data.playerId);
             setIsHost(data.isHost);
         });
 
@@ -224,7 +235,8 @@ export function useSocket(serverUrl: string = DEFAULT_SERVER_URL): UseSocketRetu
             setIsHost(data.isHost);
         });
 
-        socket.on('join_error', (data: { error: string }) => {
+        socket.on('join_error', (data: { error: string; gone?: boolean }) => {
+            sessionStorage.removeItem('dominion_current_room');
             setError(data.error);
         });
 
@@ -247,6 +259,7 @@ export function useSocket(serverUrl: string = DEFAULT_SERVER_URL): UseSocketRetu
                 return;
             }
             setRoomState(state);
+            sessionStorage.setItem('dominion_room_hidden', state.isPublic === false ? '1' : '0');
             // Back in the lobby (rematch): forget the finished game, so it never flashes when the next one starts
             if (!state.isStarted) setGameState(null);
         });
@@ -294,7 +307,7 @@ export function useSocket(serverUrl: string = DEFAULT_SERVER_URL): UseSocketRetu
             stopPrefs();
             socket.disconnect();
         };
-    }, [serverUrl]);
+    }, [serverUrl, enabled]);
 
     // Auto-clear error after 2 seconds
     useEffect(() => {
@@ -308,48 +321,22 @@ export function useSocket(serverUrl: string = DEFAULT_SERVER_URL): UseSocketRetu
 
 
 
-    // Helper to get/create persistent token
-    const getOrCreatePlayerToken = useCallback(() => {
-        let token = safeStorage.get('dominion_player_token');
-        if (!token) {
-            token = `p_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-            safeStorage.set('dominion_player_token', token);
-        }
-        return token;
-    }, []);
-
     // Actions
-    const joinRoom = useCallback((roomId: string, playerName: string, color: string) => {
-        const token = getOrCreatePlayerToken();
-
+    const joinRoom = useCallback((roomId: string, back = false) => {
         // Clear leaving flag to allow receiving events
         isLeavingRef.current = false;
+        socketRef.current?.emit('join_room', { roomId, ...(back ? { back, hidden: sessionStorage.getItem('dominion_room_hidden') === '1' } : {}) });
+    }, []);
 
-        // Persist session
-        sessionStorage.setItem('dominion_current_room', roomId);
-        sessionStorage.setItem('dominion_player_name', playerName);
-        sessionStorage.setItem('dominion_player_color', color);
-
-        socketRef.current?.emit('join_room', {
-            roomId,
-            playerName,
-            color,
-            playerToken: token // Send persistent token
-        });
-
-        // Diagnostic: log join intent
-    }, [getOrCreatePlayerToken]);
+    const createRoom = useCallback(() => {
+        isLeavingRef.current = false;
+        socketRef.current?.emit('create_room');
+    }, []);
 
     // Auto-rejoin on connect/mount
     useEffect(() => {
         const savedRoomId = sessionStorage.getItem('dominion_current_room');
-        const savedName = sessionStorage.getItem('dominion_player_name');
-        const savedColor = sessionStorage.getItem('dominion_player_color');
-
-        if (savedRoomId && savedName && isConnected && !roomState) {
-            console.log('[Socket] Auto-rejoining room:', savedRoomId);
-            joinRoom(savedRoomId, savedName, savedColor || '#fff');
-        }
+        if (savedRoomId && isConnected && !roomState) joinRoom(savedRoomId, true);
     }, [isConnected, joinRoom, roomState]);
 
     const leaveRoom = useCallback((reason?: 'disconnect' | 'leave' | 'surrender') => {
@@ -416,6 +403,7 @@ export function useSocket(serverUrl: string = DEFAULT_SERVER_URL): UseSocketRetu
         turnTimeoutMs?: number,
         hideScores?: boolean,
         isPublic?: boolean,
+        spectatorsSeeHands?: boolean,
         bannedCards?: string[],
         setupOverrides?: any
     }) => {
@@ -452,8 +440,7 @@ export function useSocket(serverUrl: string = DEFAULT_SERVER_URL): UseSocketRetu
     }, []);
 
     const listSavedGames = useCallback(() => {
-        const token = safeStorage.get('dominion_player_token');
-        socketRef.current?.emit('list_saved_games', { playerToken: token });
+        socketRef.current?.emit('list_saved_games');
     }, []);
 
     const resumeGame = useCallback((gameId: string) => {
@@ -474,7 +461,7 @@ export function useSocket(serverUrl: string = DEFAULT_SERVER_URL): UseSocketRetu
 
     return {
         isConnected,
-        isReconnecting: !isConnected && !!sessionStorage.getItem('dominion_current_room'),
+        isReconnecting: enabled && !isConnected && !!sessionStorage.getItem('dominion_current_room'),
         playerId,
         isHost,
         roomState,
@@ -505,6 +492,7 @@ export function useSocket(serverUrl: string = DEFAULT_SERVER_URL): UseSocketRetu
         resumeGame,
         configureSpectator,
         publicRooms,
-        refreshRooms
+        refreshRooms,
+        createRoom
     };
 }

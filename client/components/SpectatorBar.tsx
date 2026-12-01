@@ -26,7 +26,9 @@ export const SpectatorBar: React.FC<SpectatorBarProps> = ({
                 👁️ Mode Spectateur
             </div>
 
-            <div className="spectator-controls">
+            {!roomState.spectatorsSeeHands ? (
+                <div className="spectator-controls"><span className="control-label">Les mains sont cachées</span></div>
+            ) : <div className="spectator-controls">
                 <span className="control-label">Suivre:</span>
                 <div className="player-pills">
                     {gameState.public.players.map(p => {
@@ -60,7 +62,7 @@ export const SpectatorBar: React.FC<SpectatorBarProps> = ({
                     />
                     Révéler toutes les mains
                 </label>
-            </div>
+            </div>}
         </div>
     );
 };

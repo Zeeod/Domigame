@@ -95,6 +95,8 @@ export interface RoomConfig {
     hideScores?: boolean;
     /** Listed on the home page so friends can join in one click (default: yes) */
     isPublic?: boolean;
+    /** May the people watching see the players' hands? (hidden by default: a player could be told) */
+    spectatorsSeeHands?: boolean;
     /** Cards and landscapes never drawn at random (host's choice) */
     bannedCards?: string[];
     /** Setup fixed by a recommended Kingdom; used only if the game starts with exactly these cards */
@@ -911,7 +913,7 @@ export class GameRoomV2 {
 
     changePlayerColor(socketId: string, color: string): void {
         const player = this.getPlayerBySocket(socketId);
-        if (!player) return;
+        if (!player || !/^#[0-9a-f]{3,6}$/i.test(String(color))) return;
 
         // Check for conflicts
         const conflictingPlayer = this.players.find(p => p.id !== player.id && p.color === color);
@@ -1425,6 +1427,8 @@ export class GameRoomV2 {
         return this.players.filter(p => !p.isBot && !p.isSpectator && p.isConnected && !this.isAutoPiloted(p));
     }
 
+    hide(): void { this.config.isPublic = false; }
+
     /** What the home page shows about this room (undefined when it is hidden or empty) */
     publicSummary(): { id: string; players: { name: string; color: string; isBot: boolean; isHost: boolean; isConnected: boolean }[]; isStarted: boolean; turn?: number } | undefined {
         if (this.config.isPublic === false) return undefined;
@@ -1825,7 +1829,8 @@ export class GameRoomV2 {
         bannedCards?: string[],
         setupOverrides?: SetupOverrides | null,
         hideScores?: boolean,
-        isPublic?: boolean
+        isPublic?: boolean,
+        spectatorsSeeHands?: boolean
     }): void {
         const player = this.getPlayerBySocket(socketId);
         if (!player || !player.isHost) return;
@@ -1846,6 +1851,7 @@ export class GameRoomV2 {
         }
         if (typeof options.hideScores === "boolean") this.config.hideScores = options.hideScores;
         if (typeof options.isPublic === "boolean") this.config.isPublic = options.isPublic;
+        if (typeof options.spectatorsSeeHands === "boolean") this.config.spectatorsSeeHands = options.spectatorsSeeHands;
         if (typeof options.turnTimeoutMs === "number" && Number.isFinite(options.turnTimeoutMs)) {
             // 0 = no timer; otherwise between 30 s and 10 min
             const ms = Math.round(options.turnTimeoutMs);
@@ -1886,6 +1892,7 @@ export class GameRoomV2 {
                 turnTimeoutMs: this.config.turnTimeoutMs || 0,
                 hideScores: !!this.config.hideScores,
                 isPublic: this.config.isPublic !== false,
+                spectatorsSeeHands: !!this.config.spectatorsSeeHands,
                 bannedCards: this.config.bannedCards || [],
                 setupOverrides: this.config.setupOverrides || null,
                 activeRewindRequest: this.activeRewindRequest ? {
@@ -1913,7 +1920,7 @@ export class GameRoomV2 {
             try {
                 // Determine whose perspective this player should see
                 let targetSerializeId = player.id;
-                if (player.isSpectator && player.spectatorFollowId) {
+                if (player.isSpectator && player.spectatorFollowId && this.config.spectatorsSeeHands) {
                     targetSerializeId = player.spectatorFollowId;
                 }
 
@@ -1924,7 +1931,7 @@ export class GameRoomV2 {
                 const serialized = StateSerializerV2.serialize(playerView, targetSerializeId);
 
                 // If spectator has "Reveal All" enabled, inject all hands into the payload
-                if (player.isSpectator && player.spectatorRevealAll) {
+                if (player.isSpectator && player.spectatorRevealAll && this.config.spectatorsSeeHands) {
                     // We must serialize the raw unmasked GameState cards, not the playerView (which has masked hands)
                     serialized.spectatorData = this.gameState.players.map(enginePlayer => ({
                         playerId: enginePlayer.id,

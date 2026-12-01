@@ -62,7 +62,7 @@ export interface PlayerProfile {
 class DatabaseManager {
     private db: DatabaseSync | null = null;
 
-    private getDb(): DatabaseSync {
+    getDb(): DatabaseSync {
         if (!this.db) {
             // Ensure data directory exists
             const dataDir = path.dirname(DB_PATH);
@@ -182,7 +182,7 @@ class DatabaseManager {
                 ORDER BY updated_at DESC
                 LIMIT 20
             `);
-            rows = stmt.all(`%${playerToken}%`);
+            rows = stmt.all(`%${JSON.stringify(playerToken)}%`);
         } else {
             const stmt = db.prepare(`
                 SELECT * FROM saved_games 
@@ -203,6 +203,17 @@ class DatabaseManager {
             createdAt: row.created_at,
             updatedAt: row.updated_at,
         }));
+    }
+
+    /** Only those who were playing may resume a game */
+    isInSavedGame(gameId: string, playerToken: string): boolean {
+        const row = this.getDb().prepare('SELECT player_tokens, state_json FROM saved_games WHERE id = ?').get(gameId) as any;
+        if (!row) return false;
+        try {
+            const tokens = JSON.parse(row.player_tokens);
+            // Older saves did not record the players
+            return tokens.length ? tokens.includes(playerToken) : JSON.parse(row.state_json).players?.some((p: any) => p.id === playerToken);
+        } catch { return false; }
     }
 
     deleteSavedGame(gameId: string): void {

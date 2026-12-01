@@ -32,3 +32,6 @@ data/bug-reports/
 
 # Connections of the players
 data/journal/
+
+# Key of the owner of the game
+data/cle-proprietaire.txt

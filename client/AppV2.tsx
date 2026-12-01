@@ -15,7 +15,8 @@ import { CardLibrary } from './components/CardLibrary';
 import { BugReport, CrashScreen } from './components/BugReport';
 import { canFullscreen, playFullscreen, useDevice } from './utils/device';
 import './AppV2.css';
-import { safeStorage } from './utils/safeStorage';
+import { useMember } from './hooks/useMember';
+import { FriendsWindow, Welcome } from './components/Friends';
 
 /** Loaded only when asked: it brings the rules of the game with it */
 const Tutorial = lazy(() => import('./tutorial/Tutorial'));
@@ -33,6 +34,7 @@ const RotatePhone: React.FC = () => (
 
 export const AppV2: React.FC = () => {
     const device = useDevice();
+    const { state: memberState, member, link, setLink, look, enter, rename, refresh } = useMember();
     const {
         isConnected,
         playerId,
@@ -65,13 +67,11 @@ export const AppV2: React.FC = () => {
         resumeGame,
         configureSpectator,
         publicRooms,
-        refreshRooms
-    } = useSocket();
+        refreshRooms,
+        createRoom
+    } = useSocket(memberState === 'member', refresh);
 
-    const [playerName, setPlayerName] = useState(() => {
-        return safeStorage.get('dominion_player_name_pref') || '';
-    });
-    const [roomId, setRoomId] = useState('');
+    const [showFriends, setShowFriends] = useState(false);
     const [showLibrary, setShowLibrary] = useState(false);
     const [showTutorial, setShowTutorial] = useState(false);
 
@@ -84,12 +84,24 @@ export const AppV2: React.FC = () => {
     }, [roomState, isConnected, refreshRooms]);
 
 
-    // Save name on change
-    const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const name = e.target.value;
-        setPlayerName(name);
-        safeStorage.set('dominion_player_name_pref', name);
-    };
+    // The link of a room was followed (first out of the one we are in, if any)
+    useEffect(() => {
+        if (!isConnected || !link.salle || link.appareil) return;
+        if (!roomState && sessionStorage.getItem('dominion_current_room')) return; // coming back to our room first: a game may be going on there
+        if (roomState && roomState.id !== link.salle && isGameStarted) return; // not in the middle of a game
+        if (roomState?.id !== link.salle) joinRoom(link.salle);
+        setLink({});
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isConnected, link, !!roomState, isGameStarted]);
+
+    const learn = (
+        <div className="join-learn">
+            <button className="secondary-btn" onClick={() => setShowTutorial(true)}>Comment jouer</button>
+            <button className="secondary-btn" onClick={() => setShowLibrary(true)}>Les cartes</button>
+        </div>
+    );
+    /** A new device link is followed, or the device is nobody's */
+    const welcoming = memberState === 'guest' || (memberState === 'member' && !!link.appareil);
 
     // Handle leave (confirmation moved to button in BoardLayout)
     const handleLeaveGame = () => {
@@ -105,51 +117,23 @@ export const AppV2: React.FC = () => {
                     <div className="join-screen">
                         <h1>Dominion</h1>
                         {!showLibrary && <p className="join-tagline">Bâtissez votre royaume, entre amis</p>}
-                        {!isConnected && <p className="connecting">Connexion...</p>}
-                        {isConnected && !showLibrary && (
+                        {!showLibrary && (memberState === 'loading' || memberState === 'offline' || (memberState === 'member' && !isConnected && !welcoming)) && <p className="connecting">Connexion...</p>}
+                        {welcoming && !showLibrary && (
+                            <Welcome link={link} look={look} member={member} onEnter={async (name, useDevice) => {
+                                await enter(name, useDevice);
+                                // Another name than the one this page was connected with
+                                if (member) window.location.reload();
+                            }} onCancel={member ? () => setLink({}) : undefined}>{learn}</Welcome>
+                        )}
+                        {memberState === 'member' && member && isConnected && !welcoming && !showLibrary && (
                             <div className="home-columns">
                             <div className="join-form">
-                                <label className="join-label" htmlFor="join-name">Votre nom</label>
-                                <input
-                                    id="join-name"
-                                    type="text"
-                                    placeholder="Votre nom"
-                                    value={playerName}
-                                    onChange={handleNameChange}
-                                    maxLength={20}
-                                />
-                                <button
-                                    className="join-primary"
-                                    onClick={() => joinRoom(Math.random().toString(36).substring(2, 6).toUpperCase(), playerName || 'Joueur', '#ffd700')}
-                                    disabled={!playerName.trim()}
-                                    title={!playerName.trim() ? 'Entrez d\'abord votre nom' : undefined}
-                                >
-                                    Créer une salle
-                                </button>
-
-                                <div className="join-or"><span>ou rejoindre des amis</span></div>
-                                <div className="join-row">
-                                    <input
-                                        type="text"
-                                        placeholder="Code de la salle"
-                                        value={roomId}
-                                        maxLength={8}
-                                        onChange={e => setRoomId(e.target.value.toUpperCase())}
-                                        onKeyDown={e => { if (e.key === 'Enter' && roomId.trim() && playerName.trim()) joinRoom(roomId.trim(), playerName, '#ffd700'); }}
-                                    />
-                                    <button
-                                        onClick={() => joinRoom(roomId.trim(), playerName || 'Joueur', '#ffd700')}
-                                        disabled={!playerName.trim() || !roomId.trim()}
-                                        title={!playerName.trim() ? 'Entrez d\'abord votre nom' : !roomId.trim() ? 'Entrez le code donné par vos amis' : undefined}
-                                    >
-                                        Rejoindre
-                                    </button>
+                                <div className="join-me">
+                                    <div><span className="join-label">Vous jouez en tant que</span><b>{member.name}</b></div>
+                                    <button onClick={() => setShowFriends(true)} title="Inviter des amis, relier un appareil, changer de nom">👥 Amis</button>
                                 </div>
-
-                                <div className="join-learn">
-                                    <button className="secondary-btn" onClick={() => setShowTutorial(true)}>Comment jouer</button>
-                                    <button className="secondary-btn" onClick={() => setShowLibrary(true)}>Les cartes</button>
-                                </div>
+                                <button className="join-primary" onClick={createRoom}>Créer une salle</button>
+                                {learn}
                             </div>
 
                             {/* Rooms already open: join friends in one click */}
@@ -174,14 +158,13 @@ export const AppV2: React.FC = () => {
                                                             {bots > 0 && <span className="open-room-bots">+ {bots} bot{bots > 1 ? 's' : ''}</span>}
                                                         </div>
                                                         <div className="open-room-status">
-                                                            {room.isStarted ? `Partie en cours${room.turn ? ` · tour ${room.turn}` : ''}` : 'Dans le salon, en attente'} · <span className="open-room-code">{room.id}</span>
+                                                            {room.isStarted ? `Partie en cours${room.turn ? ` · tour ${room.turn}` : ''}` : 'Dans le salon, en attente'}
                                                         </div>
                                                     </div>
                                                     <button
                                                         className="open-room-join"
-                                                        disabled={!playerName.trim()}
-                                                        title={!playerName.trim() ? 'Entrez d\'abord votre nom' : room.isStarted ? 'Regarder la partie en cours' : 'Rejoindre cette salle'}
-                                                        onClick={() => joinRoom(room.id, playerName, '#ffd700')}
+                                                        title={room.isStarted ? 'Regarder la partie en cours' : 'Rejoindre cette salle'}
+                                                        onClick={() => joinRoom(room.id)}
                                                     >
                                                         {room.isStarted ? 'Regarder' : 'Rejoindre'}
                                                     </button>
@@ -193,9 +176,10 @@ export const AppV2: React.FC = () => {
                             </div>
                             </div>
                         )}
-                        {isConnected && showLibrary && (
+                        {showLibrary && (
                             <CardLibrary onClose={() => setShowLibrary(false)} />
                         )}
+                        {showFriends && member && <FriendsWindow me={member} onRename={rename} onClose={() => setShowFriends(false)} />}
                         {error && (
                             <div className="error-message" onClick={clearError}>
                                 {error}
