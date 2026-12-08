@@ -26,7 +26,7 @@ import { SideSupplyBar } from './SideSupplyBar';
 import { RoomChat } from './RoomChat';
 import { PhoneHeader } from './PhoneHeader';
 import { keepScreenOn, useDevice } from '../utils/device';
-import { usePromptInteraction } from '../hooks/usePromptInteraction';
+import { usePromptInteraction, pickInStack } from '../hooks/usePromptInteraction';
 import { SmartCardOverlay, mapDecisionToOverlayProps } from './SmartCardOverlay';
 import { KingdomOverviewModal } from './KingdomOverviewModal';
 import { TavernMat } from './TavernMat';
@@ -359,6 +359,10 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
     const flourishing = (pub.landscapes || []).includes('flourishing_trade') && pub.landscapeState?.flourishing_trade?.tokens?.sun === 0;
     const buysLeft = ((possessedPlayer ?? myPlayer)?.buys ?? 0) + (flourishing ? ((possessedPlayer ?? myPlayer)?.actions ?? 0) : 0);
     const priv = (controlling && pub.possession?.hand ? { ...(rawPriv || {}), hand: pub.possession.hand } : rawPriv) as typeof rawPriv;
+    // The cards really in hand now: a card leaving the hand stays clickable while it flies away, and a
+    // quick click on it must not send it again (the server would refuse: "Carte non trouvée dans la main")
+    const handIdsRef = useRef<Set<string>>(new Set());
+    handIdsRef.current = new Set((priv?.hand || []).map((c: any) => c.instanceId));
     // Adventures: every player's tokens, shown on the piles they are on
     const pileMarkers: Record<string, { label: string; color: string; title?: string }[]> = {};
     for (const p of pub.players) {
@@ -1021,10 +1025,10 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                                             cards={inspectorCards}
                                             selectedIds={selectedCards.map(c => c.id)}
                                             onToggleCard={(id, cardId) => {
-                                                // A click on a group adds the next copy not yet selected (from the latest selection)
-                                                const latest = latestSelectionRef.current;
-                                                const free = latest.includes(id) ? inspectorCards.find((c: any) => c.id === cardId && !latest.includes(c.instanceId)) : undefined;
-                                                toggleHandSelection(free ? free.instanceId : id, cardId);
+                                                // A click on a group adds the next copy not yet selected, or takes one back once the choice is full
+                                                const copies = inspectorCards.filter((c: any) => c.id === cardId).map((c: any) => c.instanceId as string);
+                                                const pick = pickInStack(copies.length ? copies : [id], latestSelectionRef.current, pendingDecision.constraints?.max);
+                                                toggleHandSelection(pick ?? id, cardId);
                                             }}
                                             filter={pendingDecision.constraints?.filter}
                                             candidates={(pendingDecision.context as any)?.candidates}
@@ -1426,14 +1430,9 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                                     if (isFiltered || isHandLocked) return;
 
                                     if (isSelectionMode) {
-                                        // In selection mode, find an unselected VISIBLE instance to toggle
-                                        const unselected = visibleInstances.find(inst => !latestSelectionRef.current.includes(inst.instanceId));
-                                        if (unselected) {
-                                            toggleHandSelection(unselected.instanceId, group.id);
-                                        } else if (visibleInstances.length > 0) {
-                                            // All visible are selected, toggle the last visible one
-                                            toggleHandSelection(visibleInstances[visibleInstances.length - 1].instanceId, group.id);
-                                        }
+                                        // The next copy not yet chosen; once the choice is full, a chosen copy goes back
+                                        const pick = pickInStack(visibleInstances.map(inst => inst.instanceId).filter(id => handIdsRef.current.has(id)), latestSelectionRef.current, pendingDecision?.constraints?.max);
+                                        if (pick) toggleHandSelection(pick, group.id);
                                     } else if (isMyTurn) {
                                         if (canPlayInPhase(group.id, pub.phase)) {
                                             const currentPending = pendingPlayIdsRef.current;
@@ -1441,6 +1440,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                                             // Find first available VISIBLE instance that isn't already pending
                                             // PRIORITIZE: Cards not selected in tray (though play should interact with hand directly)
                                             const targetInstance = visibleInstances.find(inst =>
+                                                handIdsRef.current.has(inst.instanceId) &&
                                                 !currentPending.has(inst.instanceId) &&
                                                 !selectedCards.some(s => s.id === inst.instanceId)
                                             );

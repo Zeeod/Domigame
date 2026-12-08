@@ -5,6 +5,19 @@ import { CardInteraction } from '../types/Interaction';
 // Note: Selection state is now managed via PlayerState.currentSelection (Server)
 // This hook calculates interaction states derived from that prop.
 
+/**
+ * Copies of the same card are shown as one stack: which copy should a click on that stack toggle?
+ * The next copy not yet chosen, while there is room; once the choice is full, a chosen copy, so that
+ * a wrong click can be undone by clicking the stack again.
+ */
+export function pickInStack(instanceIds: string[], selected: string[], max: number | undefined): string | undefined {
+    const free = instanceIds.find(id => !selected.includes(id));
+    const chosen = [...instanceIds].reverse().find(id => selected.includes(id));
+    const full = max !== undefined && max !== 1 && selected.length >= max;
+    if (free && !(full && chosen)) return free;
+    return chosen ?? free;
+}
+
 export function usePromptInteraction(
     prompt: Prompt | undefined,
     currentSelection: string[] | undefined,
