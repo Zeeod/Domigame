@@ -35,3 +35,8 @@ data/journal/
 
 # Key of the owner of the game
 data/cle-proprietaire.txt
+
+# Trials of the image and sound generators (tools/art, tools/sound)
+data/card-images-essai/
+data/card-images-ancien/
+data/sons-essai/

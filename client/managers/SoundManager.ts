@@ -1,7 +1,11 @@
 import { safeStorage } from '../utils/safeStorage';
 
 /**
- * SoundManager - game sound effects, made on the fly with the Web Audio API (no files to load).
+ * SoundManager - game sound effects and background music.
+ *
+ * Recorded sounds come from tools/sound (client/public/sounds/gen, listed in manifest.json): each effect
+ * has a few variants, one picked at random and slightly re-pitched each time, so that nothing sounds
+ * mechanical. An effect without a file is made on the fly with the Web Audio API, as below.
  *
  * The sounds imitate real things rather than beeps: paper for the cards (filtered noise),
  * metal for the coins (inharmonic partials), a small bell for the start of a turn, a fanfare
@@ -15,6 +19,7 @@ export type SoundEffect =
     | 'card_gain'
     | 'shuffle'
     | 'coins'
+    | 'coins_big'
     | 'turn_start'
     | 'turn_other'
     | 'error'
@@ -35,6 +40,17 @@ class SoundManager {
     private room: GainNode | null = null;
     private noise: AudioBuffer | null = null;
     private isMuted = false;
+    /** Effects and music have their own volume (0..1), kept in this browser */
+    private sfxVolume = 1;
+    private musicVolume = 0.35;
+    private sfxGain: GainNode | null = null;
+    private musicGain: GainNode | null = null;
+    /** Recorded variants per sound (from manifest.json), their decoded audio, the last one played */
+    private variants: Record<string, number> = {};
+    private buffers = new Map<string, AudioBuffer | null>();
+    private lastVariant: Record<string, number> = {};
+    private music: { source: AudioBufferSourceNode; track: string } | null = null;
+    private musicWanted = false;
     /** Last time each sound started: the same sound many times in a row is played once */
     private lastPlayed: Partial<Record<SoundEffect, number>> = {};
 
@@ -51,6 +67,10 @@ class SoundManager {
             comp.ratio.value = 4;
             this.masterGain.connect(comp);
             comp.connect(this.ctx.destination);
+            this.sfxGain = this.ctx.createGain();
+            this.sfxGain.connect(this.masterGain);
+            this.musicGain = this.ctx.createGain();
+            this.musicGain.connect(comp);
             // Small room: two short echoes, low-passed
             this.room = this.ctx.createGain();
             this.room.gain.value = 0.18;
@@ -63,7 +83,7 @@ class SoundManager {
                 d.delayTime.value = t;
                 const dg = this.ctx.createGain();
                 dg.gain.value = g;
-                lp.connect(d); d.connect(dg); dg.connect(this.masterGain);
+                lp.connect(d); d.connect(dg); dg.connect(this.sfxGain!);
             }
             // One second of white noise, reused by every "paper" sound
             const len = this.ctx.sampleRate;
@@ -73,6 +93,12 @@ class SoundManager {
         }
         const saved = safeStorage.get('dominion_muted');
         this.isMuted = saved === 'true';
+        const sfx = parseFloat(safeStorage.get('dominion_sfx_volume') ?? '');
+        if (!Number.isNaN(sfx)) this.sfxVolume = sfx;
+        const music = parseFloat(safeStorage.get('dominion_music_volume') ?? '');
+        if (!Number.isNaN(music)) this.musicVolume = music;
+        this.applyVolumes();
+        this.loadManifest();
         // Browsers start audio only after a click or a key: wake it up on the first one
         const wake = () => this.resume();
         window.addEventListener('pointerdown', wake, { passive: true });
@@ -83,6 +109,135 @@ class SoundManager {
         this.isMuted = muted;
         safeStorage.set('dominion_muted', String(muted));
         if (!muted) this.resume();
+        this.applyVolumes();
+        if (!muted && this.musicWanted) this.startMusic();
+    }
+
+    public getVolumes() {
+        return { sfx: this.sfxVolume, music: this.musicVolume };
+    }
+
+    public setVolumes(v: { sfx?: number; music?: number }) {
+        if (v.sfx !== undefined) {
+            this.sfxVolume = Math.max(0, Math.min(1, v.sfx));
+            safeStorage.set('dominion_sfx_volume', String(this.sfxVolume));
+        }
+        if (v.music !== undefined) {
+            this.musicVolume = Math.max(0, Math.min(1, v.music));
+            safeStorage.set('dominion_music_volume', String(this.musicVolume));
+            if (this.musicVolume > 0 && this.musicWanted) this.startMusic();
+        }
+        this.applyVolumes();
+    }
+
+    /** Whether recorded music exists (the music slider is shown only then) */
+    public hasMusic(): boolean {
+        return this.musicTracks().length > 0;
+    }
+
+    private applyVolumes() {
+        if (!this.ctx || !this.sfxGain || !this.musicGain) return;
+        const t = this.ctx.currentTime;
+        this.sfxGain.gain.setTargetAtTime(this.isMuted ? 0 : this.sfxVolume, t, 0.05);
+        this.musicGain.gain.setTargetAtTime(this.isMuted ? 0 : this.musicVolume * 0.8, t, 0.3);
+    }
+
+    // --- Recorded sounds ---
+
+    private async loadManifest() {
+        try {
+            const res = await fetch('/sounds/gen/manifest.json', { cache: 'no-cache' });
+            if (!res.ok) return;
+            this.variants = await res.json();
+            // Effects are small: decode them all now, so that the first play is instant
+            for (const [id, n] of Object.entries(this.variants)) {
+                if (id.startsWith('music_')) continue;
+                for (let i = 1; i <= n; i++) this.load(`${id}_${i}`);
+            }
+            if (this.musicWanted) this.startMusic();
+        } catch { /* no recorded sounds: the made-up ones are used */ }
+    }
+
+    private async load(name: string): Promise<AudioBuffer | null> {
+        if (this.buffers.has(name)) return this.buffers.get(name) ?? null;
+        this.buffers.set(name, null);
+        if (!this.ctx) return null;
+        try {
+            const res = await fetch(`/sounds/gen/${name}.mp3`);
+            const buf = await this.ctx.decodeAudioData(await res.arrayBuffer());
+            this.buffers.set(name, buf);
+            return buf;
+        } catch {
+            return null;
+        }
+    }
+
+    /** Plays a recorded variant of the sound; false when there is none ready (the made-up one plays then) */
+    private playRecorded(effect: string, volume: number): boolean {
+        const id = effect === 'warning' ? 'error' : effect;
+        const n = this.variants[id];
+        if (!n || !this.ctx || !this.sfxGain) return false;
+        // Never the same variant twice in a row
+        let k = 1 + Math.floor(Math.random() * n);
+        if (n > 1 && k === this.lastVariant[id]) k = (k % n) + 1;
+        const buf = this.buffers.get(`${id}_${k}`);
+        if (!buf) return false;
+        this.lastVariant[id] = k;
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        // A slightly different pitch each time: the same card played 5 times does not sound copied
+        const long = buf.duration > 2;
+        src.playbackRate.value = long ? 1 : 0.94 + Math.random() * 0.12;
+        const g = this.ctx.createGain();
+        g.gain.value = Math.max(0, Math.min(1, volume)) * 2;
+        src.connect(g);
+        g.connect(this.sfxGain);
+        if (this.room && !long) g.connect(this.room);
+        src.start();
+        if (long) this.duckMusic(buf.duration);
+        return true;
+    }
+
+    // --- Music ---
+
+    private musicTracks(): string[] {
+        return Object.keys(this.variants).filter(id => id.startsWith('music_') && this.variants[id] > 0);
+    }
+
+    /** Background music during a game (a recorded loop picked at random) */
+    public async startMusic() {
+        this.musicWanted = true;
+        if (this.music || !this.ctx || !this.musicGain || this.musicVolume <= 0 || this.isMuted) return;
+        const tracks = this.musicTracks();
+        if (!tracks.length) return;
+        const track = tracks[Math.floor(Math.random() * tracks.length)];
+        const buf = await this.load(`${track}_1`);
+        if (!buf || this.music || !this.musicWanted) return;
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        src.loop = true;
+        src.connect(this.musicGain);
+        src.start();
+        this.music = { source: src, track };
+    }
+
+    public stopMusic() {
+        this.musicWanted = false;
+        if (!this.music || !this.ctx || !this.musicGain) return;
+        const { source } = this.music;
+        this.music = null;
+        try { source.stop(this.ctx.currentTime + 0.05); } catch { /* already stopped */ }
+    }
+
+    /** Music steps back while a fanfare plays */
+    private duckMusic(seconds: number) {
+        if (!this.ctx || !this.musicGain || !this.music) return;
+        const g = this.musicGain.gain;
+        const t = this.ctx.currentTime;
+        const full = this.isMuted ? 0 : this.musicVolume * 0.8;
+        g.cancelScheduledValues(t);
+        g.setTargetAtTime(full * 0.3, t, 0.08);
+        g.setTargetAtTime(full, t + seconds, 0.6);
     }
 
     public getMute(): boolean {
@@ -97,14 +252,14 @@ class SoundManager {
         if (this.isMuted || !this.ctx || !this.masterGain || this.ctx.state !== 'running') return;
         const now = performance.now();
         const minGap = effect === 'coins' || effect === 'card_draw' ? 45 : 70;
+        if (effect === 'hover') return; // silent on purpose: a sound on every hover tires quickly
         if (now - (this.lastPlayed[effect] ?? 0) < minGap) return;
         this.lastPlayed[effect] = now;
+        if (this.playRecorded(effect, volume)) return;
         const t = this.ctx.currentTime + 0.005;
         const v = Math.max(0, Math.min(1, volume)) * 1.6;
 
         switch (effect) {
-            case 'hover':
-                return; // silent on purpose: a sound on every hover tires quickly
             case 'click':
                 this.tone(1500, t, 0.035, v * 0.25, 'sine', 900);
                 this.paper(t, 0.02, v * 0.2, 4000, 3);
@@ -130,6 +285,9 @@ class SoundManager {
                     this.paper(ti, 0.03, v * (0.25 + Math.random() * 0.15), 2500 + Math.random() * 2500, 2);
                 }
                 this.paper(t + 0.48, 0.08, v * 0.4, 1500, 1.2);
+                return;
+            case 'coins_big':
+                for (let i = 0; i < 6; i++) this.coin(t + i * 0.05 + Math.random() * 0.03, v * (0.55 - i * 0.06));
                 return;
             case 'coins':
                 // Two or three coins clinking
@@ -199,7 +357,7 @@ class SoundManager {
     // --- Building blocks ---
 
     private out(node: AudioNode, wet = true) {
-        node.connect(this.masterGain!);
+        node.connect(this.sfxGain ?? this.masterGain!);
         if (wet && this.room) node.connect(this.room);
     }
 

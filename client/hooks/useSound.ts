@@ -16,6 +16,19 @@ export function useSound() {
         setIsMuted(newState);
     }, []);
 
+    const [volumes, setVolumeState] = useState(soundManager.getVolumes());
+    const setVolumes = useCallback((v: { sfx?: number; music?: number }) => {
+        soundManager.setVolumes(v);
+        setVolumeState(soundManager.getVolumes());
+    }, []);
+    // The list of recorded sounds arrives a moment after the page: check again shortly
+    const [hasMusic, setHasMusic] = useState(soundManager.hasMusic());
+    useEffect(() => {
+        if (hasMusic) return;
+        const t = setTimeout(() => setHasMusic(soundManager.hasMusic()), 1500);
+        return () => clearTimeout(t);
+    }, [hasMusic]);
+
     const playSound = useCallback((effect: SoundEffect, volume: number = 0.5) => {
         soundManager.play(effect, volume);
     }, []);
@@ -24,5 +37,5 @@ export function useSound() {
         soundManager.playCardSound(cardId);
     }, []);
 
-    return { playSound, playCardSound, isMuted, toggleMute };
+    return { playSound, playCardSound, isMuted, toggleMute, volumes, setVolumes, hasMusic };
 }

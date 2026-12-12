@@ -35,6 +35,28 @@ Tout est dans `tools/art/` :
 | `prompts/*.json` | La description visuelle de chaque carte (en anglais), par extension. Modifiez-en une puis refaites la carte. |
 | `generate.py` | Le générateur (modèle DreamShaper XL Lightning, style peinture fantasy). |
 
+### Le style
+
+Chaque image reçoit sa description (`prompts/*.json`) puis le style commun : peinture fantasy semi-réaliste, ambiance de livre d'images joyeuse, visages expressifs. Pour que les cartes ne soient pas toutes brunes, chacune reçoit **une palette de couleurs tirée de son identifiant**, parmi dix palettes vives (printemps, été, automne, hiver, fête, pastel, coucher de soleil, bord de mer, marché, conte) et trois palettes de nuit pour les scènes nocturnes. Les couleurs ne dépendent donc pas du type de carte, mais deux cartes voisines ont rarement la même.
+
+Les descriptions décrivent **un personnage qui fait quelque chose, avec un détail drôle** quand c'est possible, d'après le nom et l'effet de la carte. Elles restent courtes (moins de 28 mots environ) : le modèle ne lit qu'environ 75 « jetons », et le générateur prévient si une description est trop longue. Les marins, marchands et pêcheurs ne doivent pas ressembler à des pirates : « pirate, cache-œil, tricorne » est interdit sauf si la description parle de pirates.
+
+### Essayer avant de tout refaire
+
+```
+tools\art\generer-images.bat --essai
+```
+
+refait seize cartes variées dans `data/card-images-essai` et ouvre une **planche avant / après** (`planche.jpg`). `--essai --only village,witch` pour choisir les cartes, `--voir` pour afficher les descriptions envoyées au modèle sans rien générer.
+
+### Tout refaire
+
+```
+tools\art\generer-images.bat --tout-refaire
+```
+
+Environ 15 secondes par image sur une RTX 2070 Super, soit 3 à 4 heures pour les 820 cartes. On peut fermer la fenêtre et relancer la même commande : elle reprend aux cartes pas encore refaites. Chaque image remplacée est d'abord copiée dans `data/card-images-ancien` (la première version seulement) : pour revenir en arrière sur une carte, recopiez-la dans `data/card-images`. Ensuite `envoyer-nas.bat`.
+
 Refaire une carte qui ne plaît pas, avec un autre tirage (en ligne de commande, depuis le dossier du jeu) :
 
 ```

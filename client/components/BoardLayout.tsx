@@ -18,6 +18,7 @@ import { SelectionTray } from './SelectionTray';
 import { UniversalOverlay } from './UniversalOverlay';
 import { DraggableWindow } from './DraggableWindow';
 import { useSound } from '../hooks/useSound';
+import { soundManager } from '../managers/SoundManager';
 import { ParticleOverlay } from './ParticleOverlay';
 import { AnimationDirector } from '../animations/AnimationDirector';
 import { PlayerDurationZone } from './PlayerDurationZone';
@@ -135,7 +136,12 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
     onSendChat
 }) => {
     const { registerTarget, playGainAnimation, playShuffleAnimation, hiddenIds, freshIds } = useGameAnimations();
-    const { playSound, isMuted, toggleMute } = useSound();
+    const { playSound, isMuted, toggleMute, volumes, setVolumes, hasMusic } = useSound();
+    // Background music while the board is shown
+    useEffect(() => {
+        soundManager.startMusic();
+        return () => soundManager.stopMusic();
+    }, []);
     const [showQuitConfirm, setShowQuitConfirm] = useState(false);
 
     // Rewind Selection State
@@ -262,7 +268,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
         // Coins sound (the floating "+2 💰" and the other effects: AnimationDirector)
         const myPlayer = gameState.public.players.find(p => p.id === playerId);
         const currentCoins = myPlayer?.coins ?? 0;
-        if (myPlayer && currentCoins > prevCoinsRef.current) playSound('coins', 0.4);
+        if (myPlayer && currentCoins > prevCoinsRef.current) playSound(currentCoins - prevCoinsRef.current >= 3 ? 'coins_big' : 'coins', 0.4);
         prevCoinsRef.current = currentCoins;
 
     }, [gameState.public.phase, gameState.public.currentPlayerIndex, gameState.public.players, gameState.public.logs, playerId, playSound]);
@@ -1652,6 +1658,19 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                             <input type="checkbox" checked={!isMuted} onChange={toggleMute} />
                             <span>Sons</span>
                         </label>
+                        <label className="options-row options-volume">
+                            <span>Effets</span>
+                            <input type="range" min={0} max={1} step={0.05} value={volumes.sfx} disabled={isMuted}
+                                onChange={e => setVolumes({ sfx: parseFloat(e.target.value) })}
+                                onPointerUp={() => playSound('coins', 0.4)} />
+                        </label>
+                        {hasMusic && (
+                            <label className="options-row options-volume">
+                                <span>Musique</span>
+                                <input type="range" min={0} max={1} step={0.05} value={volumes.music} disabled={isMuted}
+                                    onChange={e => setVolumes({ music: parseFloat(e.target.value) })} />
+                            </label>
+                        )}
                         <div className="options-row options-anim">
                             <span>Animations<small>Cartes qui volent, bannière de tour, effets d'attaque…</small></span>
                             <div className="options-segmented">
