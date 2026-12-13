@@ -63,6 +63,10 @@ ACCENTS = {  # name given to the model -> colour of the final grade
 ACCENT_NAMES = list(ACCENTS)
 # The basic treasures are recognised by their metal: no card colour on them
 METAL = {"copper", "silver", "gold", "platinum"}
+# Cards that show an animal or a thing alone: no clothing or banners in the style (they bring people in)
+NO_PEOPLE = {"curse"}
+NO_PEOPLE_STYLE = ("{subject}. No people, no humans. Dark gothic medieval fantasy oil painting, "
+                   "bleak ominous night atmosphere, cold fog, deep shadows, dramatic lighting, highly detailed")
 METAL_STYLE = ("{subject}. Realistic precious metal, sharp engraving, dramatic lighting, "
                "medieval fantasy oil painting, highly detailed")
 GRADE = 0.35  # share of the card's colour in the final grade
@@ -101,7 +105,9 @@ def build_prompt(card: dict, subject: str, tokenizer=None) -> str:
     era = "feudal Japan" if card.get("expansion") == "rising_sun" else "medieval Europe"
     mood = MOODS.get(card.get("expansion"), MOODS["base"])
     accent = accent_for(card["id"])
-    if card["id"] in METAL:
+    if card["id"] in NO_PEOPLE:
+        prompt = NO_PEOPLE_STYLE.format(subject=subject[0].upper() + subject[1:])
+    elif card["id"] in METAL:
         prompt = METAL_STYLE.format(subject=subject[0].upper() + subject[1:])
     else:
         prompt = STYLE.format(subject=subject[0].upper() + subject[1:], accent=accent, era=era, mood=mood)
