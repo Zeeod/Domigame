@@ -18,7 +18,7 @@ NEW = ROOT / "data" / "card-images"
 OLD = ROOT / "data" / "card-images-ancien"
 PORT = 8765
 
-DONE = re.compile(r"^\[(\d+)/(\d+)\] (\S+) \((.*)\)")
+DONE = re.compile(r"^\[(\d+)/(\d+)\] (\S+) \((.*)\)(?: - reste environ (\d+) min)?")
 DRAWN = re.compile(r"^  dessin (\d+)/(\d+)")
 TOTAL = re.compile(r"^(\d+) image\(s\) à générer")
 
@@ -27,25 +27,26 @@ def status() -> dict:
     if not LOG.exists():
         return {"state": "absent"}
     text = LOG.read_text(encoding="utf-8", errors="replace").splitlines()
-    started = LOG.stat().st_ctime
-    total, done, drawn, recent = 0, 0, 0, []
+    total, done, drawn, recent, left_min = 0, 0, 0, [], None
     for line in text:
         if m := TOTAL.match(line):
             total = int(m.group(1))
         elif m := DONE.match(line):
             done, total = int(m.group(1)), int(m.group(2))
             recent.append({"id": m.group(3), "name": m.group(4)})
+            left_min = int(m.group(5)) if m.group(5) else left_min
         elif m := DRAWN.match(line):
             drawn = int(m.group(1))
     finished = any(l.startswith("Terminé") or l.startswith("fin code") for l in text)
     error = next((l for l in text if "Traceback" in l or l.startswith("RuntimeError") or "Error:" in l), None)
     # The log is rewritten only when a line is added: a long silence means the generator stopped
     silent = time.time() - LOG.stat().st_mtime
-    elapsed = time.time() - started
-    eta = None
-    if done and not finished:
-        left = elapsed / done * (total - done)
-        eta = (datetime.now() + timedelta(seconds=left)).strftime("%H:%M")
+    # The generator's own estimate ("reste environ N min") is the most reliable: it knows when it started
+    eta, elapsed = None, 0
+    if left_min is not None and not finished:
+        eta = (datetime.fromtimestamp(LOG.stat().st_mtime) + timedelta(minutes=left_min)).strftime("%H:%M")
+    if done and left_min is not None and total > done:
+        elapsed = left_min * 60 * done / (total - done)  # same pace as the estimate
     return {
         "state": "error" if error else "finished" if finished else "running",
         "error": error,
@@ -53,7 +54,7 @@ def status() -> dict:
         "done": done,
         "drawn": max(drawn, done),
         "elapsed": int(elapsed),
-        "per_image": round(elapsed / done, 1) if done else None,
+        "per_image": round(elapsed / done, 1) if done and elapsed else None,
         "eta": eta,
         "silent": int(silent),
         "recent": recent[-12:][::-1],
