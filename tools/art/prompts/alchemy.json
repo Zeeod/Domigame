@@ -1,15 +1,15 @@
 {
-  "alchemist": "a bearded alchemist with singed eyebrows and smoking hair holding a glowing flask",
-  "apothecary": "an apothecary shop with colorful jars of herbs and potions, the apothecary sorting them on a ladder",
-  "apprentice": "a young apprentice wizard whose spell turned his cat bright blue",
-  "familiar": "a black cat familiar wearing a tiny witch hat, riding a broom",
-  "golem": "a massive gentle stone golem carefully watering tiny flowers",
-  "herbalist": "a woman herbalist gathering herbs in a sunny meadow with a basket, a bee on her nose",
-  "philosophers_stone": "a glowing red philosopher's stone on a pedestal, scholars staring at it in awe",
-  "possession": "a mischievous ghost steering a man like a puppet through a town square",
+  "alchemist": "a bearded alchemist with singed eyebrows holding a glowing flask in his smoky laboratory",
+  "apothecary": "an apothecary shop with jars of herbs and potions, the apothecary grinding herbs",
+  "apprentice": "a young apprentice alchemist with soot on his face in a cloud of smoke after a small explosion in the laboratory",
+  "familiar": "a black cat familiar with glowing green eyes sitting beside a bubbling cauldron in a witch's den",
+  "golem": "a massive stone golem with glowing runes towering over a village",
+  "herbalist": "an old monk herbalist gathering herbs in a monastery garden with a basket",
+  "philosophers_stone": "a glowing red philosopher's stone on a pedestal, scholars staring in awe",
+  "possession": "a ghostly spirit possessing a man in a dark hall, swirling ghostly light",
   "potion": "a single blue glowing potion bottle with a cork, tiny bubbles rising, close-up",
-  "scrying_pool": "a mystical pool in a garden showing glowing visions, a seer and a frog peering in",
-  "transmute": "an astonished alchemist watching a pot of turnips turn into gold",
-  "university": "a grand university courtyard with scholars in colorful robes debating, one hit by a falling apple",
-  "vineyard": "rows of grapevines on a sunny hillside, harvesters stomping grapes in a big barrel"
+  "scrying_pool": "a mystical pool showing glowing visions, a seer leaning over it",
+  "transmute": "a gleaming gold ingot cooling in an alchemist's crucible, dull lead bars beside it, smoky laboratory",
+  "university": "a medieval university courtyard with scholars in robes debating",
+  "vineyard": "rows of grapevines on a sunny hillside, harvesters with baskets"
 }

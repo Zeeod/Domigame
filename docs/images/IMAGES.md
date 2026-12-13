@@ -33,13 +33,19 @@ Tout est dans `tools/art/` :
 | `generer-images.bat` | Double-clic : installe le nécessaire au premier lancement (dans `..\DomigameArt`, ~12 Go avec le modèle), puis génère toutes les images manquantes dans `data/card-images`. On peut l'arrêter (fermer la fenêtre) et le relancer : il reprend où il s'était arrêté. |
 | `envoyer-nas.bat` | Copie les images générées vers `\\NAS_ZEEOD\docker\dominion\data\card-images`. |
 | `prompts/*.json` | La description visuelle de chaque carte (en anglais), par extension. Modifiez-en une puis refaites la carte. |
-| `generate.py` | Le générateur (modèle DreamShaper XL Lightning, style peinture fantasy). |
+| `generate.py` | Le générateur (modèle DreamShaper XL Lightning, peinture médiévale). |
 
 ### Le style
 
-Chaque image reçoit sa description (`prompts/*.json`) puis le style commun : peinture fantasy semi-réaliste, ambiance de livre d'images joyeuse, visages expressifs. Pour que les cartes ne soient pas toutes brunes, chacune reçoit **une palette de couleurs tirée de son identifiant**, parmi dix palettes vives (printemps, été, automne, hiver, fête, pastel, coucher de soleil, bord de mer, marché, conte) et trois palettes de nuit pour les scènes nocturnes. Les couleurs ne dépendent donc pas du type de carte, mais deux cartes voisines ont rarement la même.
+Chaque image reçoit sa description (`prompts/*.json`) puis le style commun : **peinture à l'huile médiévale**, costumes d'époque, cadrage de cinéma et éclairage dramatique (Japon féodal pour Rising Sun). L'**ambiance dépend de l'extension**, comme dans le vrai jeu : l'Âge des Ténèbres est lugubre et brumeux, Prospérité dorée et chaleureuse, Nocturne sombre et inquiétante, Seaside et Plunder marines, etc. (`MOODS` dans `generate.py`). Les dessins animés, le « mignon », les vêtements modernes et les couleurs criardes sont exclus.
 
-Les descriptions décrivent **un personnage qui fait quelque chose, avec un détail drôle** quand c'est possible, d'après le nom et l'effet de la carte. Elles restent courtes (moins de 28 mots environ) : le modèle ne lit qu'environ 75 « jetons », et le générateur prévient si une description est trop longue. Les marins, marchands et pêcheurs ne doivent pas ressembler à des pirates : « pirate, cache-œil, tricorne » est interdit sauf si la description parle de pirates.
+Chaque image est faite en deux passes : le dessin, puis une **passe de détail** qui l'agrandit et la redessine légèrement (visages, mains et objets plus nets). Les deux modèles ne tiennent pas ensemble sur la carte graphique : le générateur fait les images par groupes de 24, puis la passe de détail sur ce groupe. `--rapide` saute la passe de détail. Pendant la génération, **quittez Ollama** (ou tout autre modèle local) : il prend plus de 20 Go de mémoire et rend tout dix fois plus lent.
+
+Les descriptions décrivent la scène de la carte du vrai jeu, **sérieusement, avec au plus une touche d'humour discrète**. Les personnages sont des hommes, sauf quand le nom français de la carte est féminin (Chasseuse, Dame…). Les trésors (Cuivre, Argent, Or, Platine) sont une seule grande pièce. Pour ce modèle, une bonne description :
+- commence par le sujet principal et reste courte (le modèle ne lit qu'environ 75 « jetons », le générateur prévient si c'est trop long) ;
+- évite un animal posé sur un personnage (épaule, bras) : le modèle fusionne les deux ;
+- évite les transformations, les « pendant que », les nombres et les idées abstraites : il dessine une scène figée ;
+- évite trop de sujets : il en oublie.
 
 ### Essayer avant de tout refaire
 
