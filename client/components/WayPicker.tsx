@@ -68,3 +68,31 @@ export const WayPicker: React.FC<WayPickerProps> = ({ cardId, ways, anchor, onPl
         </div>
     );
 };
+
+/** "Voie du cheval" -> "Cheval": the chip has little room */
+function wayShortName(wayId: string): string {
+    const name = CardRegistry.get(wayId)?.name ?? wayId;
+    const short = name.replace(/^Voie\s+(du|de la|de l'|des|de)\s*/i, '');
+    return short.charAt(0).toUpperCase() + short.slice(1);
+}
+
+/**
+ * On a computer: the Ways shown on an Action card of the hand when the mouse is over it.
+ * A click on the card plays it normally, a click on a chip plays it as that Way.
+ */
+export const WayChips: React.FC<{ ways: string[]; onPlay: (wayId: string) => void }> = ({ ways, onPlay }) => (
+    <div className="hand-way-chips" onClick={e => e.stopPropagation()}>
+        {ways.map(wayId => (
+            <button
+                key={wayId}
+                type="button"
+                className="hand-way-chip"
+                title={`Jouer en suivant la ${CardRegistry.get(wayId)?.name ?? wayId} : ${shortWay(wayId)}`}
+                onClick={e => { e.stopPropagation(); onPlay(wayId); }}
+            >
+                <span className="hand-way-chip-thumb" style={{ backgroundImage: `url(${cardImageUrl(wayId)})` }} />
+                <span className="hand-way-chip-name">{wayShortName(wayId)}</span>
+            </button>
+        ))}
+    </div>
+);

@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom';
 import { useCardInspect } from '../context/CardInspectContext';
 import { CardFrame } from './CardFrame';
 import { PhoneCardView } from './PhoneCardView';
+import { ImageReport, SendImageReport } from './ImageReport';
 import { useDevice } from '../utils/device';
 import { sourcesOf } from '../utils/gameCatalog';
 import { CardRegistry } from '../../shared/cards';
@@ -52,9 +53,10 @@ const TYPE_COLORS: Record<string, string> = {
     DOOM: '#c0392b',
 };
 
-export const BigCardView: React.FC = () => (useDevice() === 'desktop' ? <DesktopCardView /> : <PhoneCardView />);
+export const BigCardView: React.FC<{ reportImage?: SendImageReport }> = ({ reportImage }) =>
+    useDevice() === 'desktop' ? <DesktopCardView reportImage={reportImage} /> : <PhoneCardView reportImage={reportImage} />;
 
-const DesktopCardView: React.FC = () => {
+const DesktopCardView: React.FC<{ reportImage?: SendImageReport }> = ({ reportImage }) => {
     const { zoomedCardId, zoomedOrigin, clearZoomed } = useCardInspect();
     const containerRef = useRef<HTMLDivElement>(null);
 
@@ -354,6 +356,8 @@ const DesktopCardView: React.FC = () => {
                         ))}
                     </div>
                 )}
+
+                <ImageReport cardId={zoomedCardId} send={reportImage} />
 
                 {/* Related Cards Grid */}
                 {cardDef && (

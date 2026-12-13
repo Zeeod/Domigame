@@ -8,6 +8,7 @@ import { GameEvents } from './GameRoomV2.js';
 import { GameAction } from '../shared/types/GameAction.js';
 import { database } from './Database.js';
 import { journal } from './ConnectionJournal.js';
+import { writeImageReport } from './ImageReports.js';
 import type { Member } from './Members.js';
 
 /** Messages a player can send: at once, then per second (a hurried click is far below) */
@@ -154,6 +155,17 @@ export function setupSocketHandlers(io: Server, identify: (socket: Socket) => Me
             const r = room ? room.reportBug(socket.id, data) : { success: false, error: "Vous n'êtes pas dans une salle." };
             if (r.success) journal.reported();
             if (typeof ack === 'function') ack({ success: r.success, error: r.error });
+        });
+
+        // "Signaler cette image": from any screen, in a game or not
+        let lastImageReport = 0;
+        on('report_image', (data: any, ack?: (r: { success: boolean; error?: string }) => void) => {
+            const now = Date.now();
+            const r = now - lastImageReport < 3000
+                ? { success: false, error: 'Attendez quelques secondes entre deux signalements.' }
+                : writeImageReport(data, me()?.name ?? '?');
+            if (r.success) lastImageReport = now;
+            if (typeof ack === 'function') ack(r);
         });
 
         on(GameEvents.CHANGE_COLOR, (data: { color: string }) => {

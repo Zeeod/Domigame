@@ -57,6 +57,7 @@ export const AppV2: React.FC = () => {
         chatMessages,
         sendChat,
         reportBug,
+        reportImage,
         voteRewind,
         isReconnecting,
         forceEndGame,
@@ -289,7 +290,7 @@ export const AppV2: React.FC = () => {
                 {roomState && <BugReport gameState={gameState} send={reportBug} />}
 
                 <CardTooltip gameState={gameState} />
-                <BigCardView />
+                <BigCardView reportImage={reportImage} />
             </div>
         </CardInspectProvider>
     );

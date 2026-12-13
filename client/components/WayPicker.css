@@ -123,3 +123,59 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
+
+/* On a computer: the Ways as buttons on the card of the hand, shown on hover */
+.hand-way-chips {
+    position: absolute;
+    left: 50%;
+    top: 22%;
+    transform: translateX(-50%);
+    z-index: 60; /* above the card frame (z-index 50 when playable) */
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    width: 86%;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+}
+.has-ways:hover .hand-way-chips {
+    opacity: 1;
+    pointer-events: auto;
+}
+.hand-way-chip {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 6px 3px 3px;
+    border-radius: 10px;
+    border: 1px solid rgba(224, 184, 79, 0.75);
+    background: rgba(20, 18, 15, 0.9);
+    color: #f5e6c4;
+    font-size: 0.62rem;
+    font-weight: 700;
+    line-height: 1.1;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.6);
+    transition: background 0.12s, transform 0.12s;
+}
+.hand-way-chip:hover {
+    background: rgba(192, 138, 43, 0.95);
+    color: #1a1208;
+    transform: scale(1.06);
+}
+.hand-way-chip-thumb {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background-size: cover;
+    background-position: center;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+}
+.hand-way-chip-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}

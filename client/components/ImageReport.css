@@ -1,0 +1,109 @@
+/* "Signaler cette image": discreet until the player wants it */
+.image-report {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 20001;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    pointer-events: auto;
+    font-family: inherit;
+}
+.image-report-flag {
+    padding: 6px 12px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(0, 0, 0, 0.45);
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: color 0.2s, background 0.2s, border-color 0.2s;
+}
+.image-report-flag:hover {
+    color: #fff;
+    background: rgba(0, 0, 0, 0.75);
+    border-color: rgba(255, 255, 255, 0.35);
+}
+.image-report-panel {
+    width: 300px;
+    max-width: calc(100vw - 36px);
+    padding: 14px;
+    border-radius: 10px;
+    background: rgba(20, 18, 16, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+    color: #eee;
+    font-size: 0.85rem;
+}
+.image-report-title {
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+.image-report-problems {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+.image-report-problems button,
+.image-report-actions button {
+    padding: 5px 10px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.06);
+    color: #ddd;
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+.image-report-problems button.selected {
+    background: #c08a2b;
+    border-color: #e0b050;
+    color: #1a1208;
+    font-weight: 700;
+}
+.image-report-panel textarea {
+    width: 100%;
+    box-sizing: border-box;
+    resize: vertical;
+    padding: 6px 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(0, 0, 0, 0.35);
+    color: #eee;
+    font: inherit;
+    font-size: 0.8rem;
+}
+.image-report-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 10px;
+}
+.image-report-actions button.send {
+    background: #c08a2b;
+    border-color: #e0b050;
+    color: #1a1208;
+    font-weight: 700;
+}
+.image-report-actions button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+.image-report-error {
+    margin-right: auto;
+    color: #ff8f8f;
+    font-size: 0.75rem;
+}
+.image-report-done {
+    color: #a8e0a0;
+    font-weight: 600;
+}
+/* Phone (landscape): smaller, out of the way of the buttons of the card view */
+@media (max-height: 500px) {
+    .image-report { right: 10px; bottom: 10px; }
+    .image-report-flag { padding: 4px 9px; font-size: 0.7rem; }
+    .image-report-panel { width: 260px; padding: 10px; font-size: 0.78rem; }
+}

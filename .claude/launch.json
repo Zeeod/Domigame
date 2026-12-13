@@ -21,6 +21,14 @@
         "dev"
       ],
       "port": 3000
+    },
+    {
+      "name": "suivi-images",
+      "runtimeExecutable": "E:/DomigameArt/venv/Scripts/python.exe",
+      "runtimeArgs": [
+        "tools/art/suivi.py"
+      ],
+      "port": 8765
     }
   ]
 }

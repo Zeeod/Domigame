@@ -77,3 +77,12 @@ Autres options : `--expansion base` (une extension), `--limit 10`.
   `fantasy medieval painting, oil painting style, warm lighting, detailed, no text, no border` + la description de la carte.
 - Le nom anglais aide souvent le modèle à comprendre le sujet (l'identifiant `fishing_village` → « fishing village »).
 - Prompt négatif : `text, letters, watermark, frame, border, card, logo`.
+
+## Images signalées par les joueurs
+
+Sur une carte agrandie, le bouton « ⚑ Signaler l'image » (en bas à droite) enregistre le problème dans
+`data/image-reports.jsonl` sur le serveur. Pour les lire et obtenir la commande qui refait ces images :
+
+    python tools/art/signalements.py
+
+(il lit le fichier du NAS, ou celui donné en argument). Après avoir refait les images, videz ce fichier.

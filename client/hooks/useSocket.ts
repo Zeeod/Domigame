@@ -124,6 +124,7 @@ export interface UseSocketReturn {
     chatMessages: ChatMessage[];
     sendChat: (text: string) => void;
     reportBug: (data: { comment: string; client: unknown }) => Promise<{ success: boolean; error?: string }>;
+    reportImage: (data: { cardId: string; problem: string; comment: string }) => Promise<{ success: boolean; error?: string }>;
     voteRewind: (approved: boolean) => void;
     forceEndGame: () => void;
     returnToLobby: () => void;
@@ -422,6 +423,13 @@ export function useSocket(enabled: boolean, onRefused: () => void, serverUrl: st
             resolve(err ? { success: false, error: 'Le serveur ne répond pas.' } : r ?? { success: false }));
     }), []);
 
+    const reportImage = useCallback((data: { cardId: string; problem: string; comment: string }) => new Promise<{ success: boolean; error?: string }>(resolve => {
+        const socket = socketRef.current;
+        if (!socket?.connected) { resolve({ success: false, error: 'Pas de connexion au serveur.' }); return; }
+        socket.timeout(8000).emit('report_image', data, (err: Error | null, r?: { success: boolean; error?: string }) =>
+            resolve(err ? { success: false, error: 'Le serveur ne répond pas.' } : r ?? { success: false }));
+    }), []);
+
     const requestRewind = useCallback((targetLogId: string) => {
         socketRef.current?.emit('request_rewind', { targetLogId });
     }, []);
@@ -486,6 +494,7 @@ export function useSocket(enabled: boolean, onRefused: () => void, serverUrl: st
         chatMessages,
         sendChat,
         reportBug,
+        reportImage,
         forceEndGame,
         returnToLobby,
         listSavedGames,

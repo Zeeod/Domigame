@@ -1,6 +1,9 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
+// The game server in development (another port if 3005 is taken: DOMINION_SERVER_PORT)
+const GAME_SERVER = `http://localhost:${process.env.DOMINION_SERVER_PORT || 3005}`;
+
 export default defineConfig({
     plugins: [react()],
     root: '.', // Ensure root is set correctly
@@ -25,10 +28,10 @@ export default defineConfig({
         hmr: true,
         proxy: {
             // Card images come from the game server, which also serves the ones added in data/card-images
-            '/card-images': 'http://localhost:3005',
-            '/api': 'http://localhost:3005',
+            '/card-images': GAME_SERVER,
+            '/api': GAME_SERVER,
             '/socket.io': {
-                target: 'http://localhost:3005',
+                target: GAME_SERVER,
                 ws: true,
                 changeOrigin: true
             }

@@ -11,7 +11,7 @@ import { PromptType } from '../../shared/engine/prompts/Prompt';
 import { ActionBar } from './ActionBar';
 import { PersonaTooltip, personaFor } from './PersonaTooltip';
 import { setGameCatalog } from '../utils/gameCatalog';
-import { WayPicker } from './WayPicker';
+import { WayPicker, WayChips } from './WayPicker';
 import { isCardWindow, isReorderWindow, cardsOfWindow, isDeclinable, declineLabel } from '../utils/decisionView';
 import { TurnSummary } from './TurnSummary';
 import { SelectionTray } from './SelectionTray';
@@ -1454,8 +1454,9 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
 
                                             if (targetInstance) {
                                                 pendingPlayIdsRef.current.add(targetInstance.instanceId);
-                                                const ways = (pub.landscapes || []).filter(id => CardRegistry.get(id)?.types.includes('WAY' as any));
-                                                if (ways.length && pub.phase === 'ACTION' && CardRegistry.get(group.id)?.types.includes('ACTION')) {
+                                                // On a computer the Ways are buttons on the card itself (shown on hover): a click
+                                                // on the card plays it normally. A phone has no hover: it asks.
+                                                if (phone && cardWays.length) {
                                                     pendingPlayIdsRef.current.delete(targetInstance.instanceId);
                                                     const el = document.querySelector(`.zone-14-hand [data-card-id="${group.id}"]`) as HTMLElement | null;
                                                     setWayPrompt({ instanceId: targetInstance.instanceId, cardId: group.id, anchor: el?.getBoundingClientRect() ?? null });
@@ -1465,6 +1466,18 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                                             }
                                         }
                                     }
+                                };
+
+                                // Menagerie: the Ways this card can follow right now (Action card, Action phase, playable)
+                                const cardWays = !isFiltered && !isHandLocked && !isSelectionMode && isMyTurn && pub.phase === 'ACTION'
+                                    && CardRegistry.get(group.id)?.types.includes('ACTION' as any) && canPlayInPhase(group.id, pub.phase)
+                                    ? (pub.landscapes || []).filter(id => CardRegistry.get(id)?.types.includes('WAY' as any))
+                                    : [];
+                                const playAsWay = (wayId: string) => {
+                                    if (isHandLocked) return;
+                                    const target = visibleInstances.find(inst =>
+                                        handIdsRef.current.has(inst.instanceId) && !pendingPlayIdsRef.current.has(inst.instanceId));
+                                    if (target) { pendingPlayIdsRef.current.add(target.instanceId); onPlayCard(target.instanceId, wayId); }
                                 };
 
                                 // Determine if this group is partially or fully selected
@@ -1480,7 +1493,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                                         cardId={group.id}
                                         index={i}
                                         variant="full"
-                                        className={`${visibleInstances.length === 0 ? 'is-arriving' : ''} ${instances.some(inst => freshIds.has(inst.instanceId)) ? 'just-drawn' : ''}`}
+                                        className={`${visibleInstances.length === 0 ? 'is-arriving' : ''} ${instances.some(inst => freshIds.has(inst.instanceId)) ? 'just-drawn' : ''} ${!phone && cardWays.length ? 'has-ways' : ''}`}
                                         showCount={visibleInstances.length > 1}
                                         count={visibleInstances.length}
                                         // Visual State
@@ -1489,7 +1502,9 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                                         selectionIndex={isGroupSelected && visibleInstances.length > 1 ? selectedCards.filter(s => instances.some(inst => inst.instanceId === s.id)).length : undefined}
                                         playable={isPlayable}
                                         onClick={handleStackedClick}
-                                    />
+                                    >
+                                        {!phone && cardWays.length > 0 && <WayChips ways={cardWays} onPlay={playAsWay} />}
+                                    </AnimatedCard>
                                 );
                             });
                         })()}

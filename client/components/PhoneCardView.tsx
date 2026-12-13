@@ -9,8 +9,9 @@ import { FitToBox } from './FitToBox';
 import { sourcesOf } from '../utils/gameCatalog';
 import { CardRegistry } from '../../shared/cards';
 import { EXPANSION_LABELS, getCardExpansion } from '../../shared/cards/expansions';
+import { ImageReport, SendImageReport } from './ImageReport';
 
-export const PhoneCardView: React.FC = () => {
+export const PhoneCardView: React.FC<{ reportImage?: SendImageReport }> = ({ reportImage }) => {
     const { zoomedCardId, zoomedOrigin, zoomedAction, setZoomed, clearZoomed } = useCardInspect();
     if (!zoomedCardId) return null;
     const def = CardRegistry.get(zoomedCardId);
@@ -44,6 +45,7 @@ export const PhoneCardView: React.FC = () => {
                     )}
                 </div>
             </div>
+            <ImageReport cardId={zoomedCardId} send={reportImage} />
         </div>,
         document.body
     );
