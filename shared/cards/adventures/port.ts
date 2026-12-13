@@ -6,7 +6,7 @@ export const port: CardDefinition = {
     types: ['ACTION'],
     cost: 4,
     expansion: 'adventures',
-    description: '+1 Carte, +2 Actions. Quand vous achetez cette carte, gagnez un autre Port.',
+    description: '+1 Carte, +2 Actions. Quand vous achetez cette carte, recevez une autre Ville portuaire.',
     effects: [
         { type: 'DRAW', amount: 1 },
         { type: 'ADD_ACTIONS', amount: 2 }

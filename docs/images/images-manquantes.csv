@@ -209,7 +209,7 @@
 "peasant";"Paysan";"Aventures";"action traveller";"standard";"+1 Achat, +1 💰. Quand vous défaussez du jeu, vous pouvez échanger contre un Soldat (depuis la pile)."
 "pilgrimage";"Pèlerinage";"Aventures";"event";"paysage";"Une fois par tour : retournez votre jeton Voyage (il commence face visible). Puis, s'il est face visible, choisissez jusqu'à 3 cartes de noms différents que vous avez en jeu et recevez-en une copie."
 "plan";"Plan de Bataille";"Aventures";"event";"paysage";"Déplacez votre jeton Écart sur une pile Action de la réserve (quand vous achetez une carte de cette pile, vous pouvez écarter une carte de votre main)."
-"port";"Ville portuaire";"Aventures";"action";"standard";"+1 Carte, +2 Actions. Quand vous achetez cette carte, gagnez un autre Port."
+"port";"Ville portuaire";"Aventures";"action";"standard";"+1 Carte, +2 Actions. Quand vous achetez cette carte, recevez une autre Ville portuaire."
 "quest";"Quête";"Aventures";"event";"paysage";"Vous pouvez défausser une Attaque, deux Malédictions ou six cartes. Si vous le faites, recevez un Or."
 "raid";"Raid";"Aventures";"event";"paysage";"Recevez un Argent par Argent que vous avez en jeu. Chaque autre joueur place son jeton -1 Carte sur sa pioche."
 "ranger";"Forestier";"Aventures";"action";"standard";"+1 Achat. Retournez votre jeton Voyage (il commence face visible). S'il est alors face visible, +5 Cartes."

@@ -19,6 +19,7 @@ import { CardFrame } from '../components/CardFrame';
 import { CardRegistry } from '../../shared/cards';
 import { soundManager } from '../managers/SoundManager';
 import { getPreferences } from '../utils/preferences';
+import { gainRecipients } from './gainRecipients';
 import './animations.css';
 
 type Level = 'full' | 'reduced' | 'off';
@@ -175,23 +176,21 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
             if (!was || pile.count >= was.count) continue;
             const n = Math.min(3, was.count - pile.count);
             const cardId = was.top;
-            // The player whose discard now shows this card, or whose hand / deck grew; else the current player
-            const recipients = Object.keys(now.players).filter(id => {
-                const a = now.players[id], b = before.players[id];
-                return b && a.topDiscard === cardId && (a.discardCount > b.discardCount || b.topDiscard !== cardId);
-            });
-            const fallback = currentId ? [currentId] : [];
-            const who = recipients.length ? recipients : fallback;
+            // Whose discard now shows this card, or who has more cards; else the player who was playing
+            // (the last buy ends the turn in the same update: the current player is already the next one)
+            const actingId: string | undefined = pub.players[before.current]?.id ?? currentId;
+            const { ids: who, seenOnDiscard } = gainRecipients(cardId, before.players, now.players, actingId);
+            const turnPassed = now.current !== before.current || now.turn !== before.turn;
             for (const pid of who) {
                 const mine = pid === playerId;
                 let to: HTMLElement | null;
                 if (mine) {
                     const gotInHand = now.hand.length > before.hand.length && gameState.private?.hand?.some((c: any) => c.id === cardId && !before.hand.includes(c.instanceId));
-                    to = gotInHand ? anchors.myHand() : (recipients.includes(pid) ? anchors.myDiscard() : (now.players[pid].deckCount > before.players[pid].deckCount ? anchors.myDeck() : anchors.myDiscard()));
+                    to = gotInHand ? anchors.myHand() : (!seenOnDiscard && !turnPassed && now.players[pid].deckCount > before.players[pid].deckCount ? anchors.myDeck() : anchors.myDiscard());
                 } else {
                     to = anchors.oppDiscard(pid) || anchors.opponent(pid);
                 }
-                for (let i = 0; i < (recipients.length > 1 ? 1 : n); i++) sideTargets.push({ cardId, to, who: pid });
+                for (let i = 0; i < (who.length > 1 ? 1 : n); i++) sideTargets.push({ cardId, to, who: pid });
             }
             if (pile.count === 0) setTimeout(() => pulse(anchors.supplyPile(cardId)?.closest('.card-frame') as HTMLElement || anchors.supplyPile(cardId), 'anim-pile-empty', 900), 400);
         }
