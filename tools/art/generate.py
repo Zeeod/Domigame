@@ -29,32 +29,56 @@ MODEL = "Lykon/dreamshaper-xl-lightning"
 VAE = "madebyollin/sdxl-vae-fp16-fix"
 
 # The subject comes first: the model reads only about 75 tokens, and what is cut must be the style, not the scene.
-STYLE = ("{subject}. Medieval fantasy oil painting, {era}, authentic period clothing, "
-         "cinematic composition, dramatic lighting, {mood}, highly detailed, masterpiece")
-# One mood per expansion, as the games themselves have one: gloomy Dark Ages, warm Prosperity...
+STYLE = ("{subject}. Vivid {accent} colors in clothing, banners and light, rich saturated palette, "
+         "medieval fantasy oil painting, {era}, period clothing, cinematic composition, {mood}, highly detailed")
+# The expansion gives the atmosphere (light, weather), as in the real games: gloomy Dark Ages, warm Prosperity...
 MOODS = {
-    "base": "warm daylight, rich earthy greens with touches of red and blue",
-    "intrigue": "candlelit court intrigue, deep crimson, gold and shadows",
-    "seaside": "salty sea air, deep ocean blues, weathered wood and white sails",
-    "prosperity": "warm golden glow, opulent gold, burgundy and amber",
-    "dark_ages": "bleak and ominous, cold grey fog, muted desaturated colors, deep shadows",
-    "hinterlands": "wild frontier, vast landscape, ochre, sage green and dusty sky",
-    "cornucopia": "festive harvest light, warm autumn oranges, reds and gold",
-    "guilds": "busy craftsmen's town, warm workshop light, wood, brass and soot",
-    "alchemy": "mysterious arcane glow, emerald, violet and smoky amber",
-    "adventures": "epic adventure, dramatic sky, sweeping vista, bold blue and gold",
-    "empires": "imperial grandeur, marble, bronze and crimson, bright sunlight",
-    "nocturne": "dark eerie night, cold moonlight, deep blue and sickly green, gothic",
-    "renaissance": "rich velvet colors, warm candlelight and sunbeams",
-    "menagerie": "pastoral countryside, soft natural light, green fields and warm earth",
-    "allies": "lively medieval town, warm daylight, stone, wood and heraldic colors",
-    "plunder": "age of sail, sun-bleached sea, turquoise water, weathered wood and gold",
-    "rising_sun": "misty mountains, red lacquer, cherry blossom pink and ink-wash tones",
-    "promos": "warm daylight, rich natural colors",
+    "base": "bright daylight",
+    "intrigue": "candlelit court intrigue, deep shadows",
+    "seaside": "fresh sea air, bright sky",
+    "prosperity": "warm opulent golden light",
+    "dark_ages": "bleak ominous atmosphere, cold fog, deep shadows",
+    "hinterlands": "wild frontier, vast open landscape",
+    "cornucopia": "festive warm harvest light",
+    "guilds": "warm workshop light",
+    "alchemy": "mysterious arcane glow, smoky air",
+    "adventures": "epic adventure, dramatic sky",
+    "empires": "imperial grandeur, bright sunlight",
+    "nocturne": "dark eerie night, cold moonlight, gothic",
+    "renaissance": "rich candlelight and sunbeams",
+    "menagerie": "soft pastoral light",
+    "allies": "lively daylight",
+    "plunder": "sunny age of sail, sparkling sea",
+    "rising_sun": "misty mountains, ink-wash atmosphere",
+    "promos": "bright daylight",
 }
+# ...and each card its own dominant color, so that the piles of the Supply are told apart at a glance
+# instead of all being brown
+ACCENTS = {  # name given to the model -> colour of the final grade
+    "vivid crimson red": (200, 30, 45), "deep royal blue": (35, 70, 200), "rich emerald green": (20, 150, 80),
+    "royal purple": (120, 40, 170), "teal and turquoise": (20, 160, 170), "rose and magenta": (210, 50, 130),
+    "icy blue and silver": (150, 190, 230), "scarlet and black": (210, 35, 30), "sky blue and white": (110, 170, 235),
+    "bright cobalt blue": (0, 90, 220), "indigo and violet": (80, 60, 180), "ruby red and gold": (190, 20, 60),
+}
+ACCENT_NAMES = list(ACCENTS)
+GRADE = 0.35  # share of the card's colour in the final grade
+
+
+def accent_for(card_id: str) -> str:
+    return ACCENT_NAMES[int(hashlib.md5(card_id.encode()).hexdigest(), 16) % len(ACCENT_NAMES)]
+
+
+def color_grade(image, card_id: str):
+    """Tints the whole image with the card's colour, as a film grade: the model keeps wood and stone brown
+    whatever the prompt says, and the piles of the Supply must be told apart at a glance."""
+    from PIL import Image, ImageChops, ImageEnhance
+    image = image.convert("RGB")
+    light = tuple(int(255 - (255 - v) * 0.75) for v in ACCENTS[accent_for(card_id)])
+    tinted = ImageEnhance.Brightness(ImageChops.multiply(image, Image.new("RGB", image.size, light))).enhance(1.15)
+    return ImageEnhance.Color(Image.blend(image, tinted, GRADE)).enhance(1.15)
 NEGATIVE = ("text, letters, watermark, signature, logo, frame, border, playing cards, "
             "cartoon, cute, anime, 3d render, modern clothing, oversaturated, neon, "
-            "blurry, lowres, deformed, bad anatomy, extra fingers, extra limbs, nsfw, nude")
+            "sepia, brown monochrome, beige, muddy dull colors, blurry, lowres, deformed, bad anatomy, extra fingers, extra limbs, nsfw, nude")
 
 # Generation size (multiple of 64, SDXL-friendly) -> saved size
 SIZES = {
@@ -64,15 +88,16 @@ SIZES = {
 }
 
 # A varied sample, to judge a change of style before redoing everything
-ESSAI = ["village", "smithy", "witch", "gold", "province", "lookout", "fishing_village", "bridge_troll",
-         "treasure_hunter", "first_mate", "werewolf", "sheepdog", "courtier", "graverobber", "hoard", "bank"]
+ESSAI = ["apothecary", "anvil", "amulet", "amass", "village", "smithy", "market", "militia",
+         "moat", "cellar", "graverobber", "bank", "witch", "platinum", "lookout", "vampire"]
 
 
 def build_prompt(card: dict, subject: str, tokenizer=None) -> str:
     subject = subject.strip().rstrip(".")
     era = "feudal Japan" if card.get("expansion") == "rising_sun" else "medieval Europe"
     mood = MOODS.get(card.get("expansion"), MOODS["base"])
-    prompt = STYLE.format(subject=subject[0].upper() + subject[1:], era=era, mood=mood)
+    accent = accent_for(card["id"])
+    prompt = STYLE.format(subject=subject[0].upper() + subject[1:], accent=accent, era=era, mood=mood)
     if tokenizer is not None:
         n = len(tokenizer(prompt).input_ids)
         if n > 77:
@@ -151,7 +176,7 @@ def main():
                    help="refaire une quinzaine de cartes variées dans data/card-images-essai, avec une planche avant / après")
     p.add_argument("--tout-refaire", action="store_true",
                    help="refaire toutes les cartes au nouveau style ; reprend où il s'était arrêté "
-                        "(une carte déjà refaite a sa première version dans data/card-images-ancien)")
+                        "(cartes faites listées dans data/card-images-faites.txt, à supprimer pour tout recommencer)")
     p.add_argument("--voir", action="store_true", help="afficher les descriptions envoyées au modèle, sans rien générer")
     p.add_argument("--full-gpu", action="store_true",
                    help="garder tout le modèle sur la carte graphique (par défaut seulement à partir de 12 Go)")
@@ -187,9 +212,11 @@ def main():
     # Images about to be redone are kept aside once (the first version), to go back if needed
     old_dir = ROOT / "data" / "card-images-ancien"
     main_dir = (ROOT / "data" / "card-images").resolve()
+    done_list = ROOT / "data" / "card-images-faites.txt"
     if args.tout_refaire:
-        # Redone = its first version was kept aside; a card that never had an image is simply missing
-        todo = [c for c in cards if not (old_dir / f"{c['id']}.jpg").exists()]
+        # Cards already redone by this full redo are listed in a file: delete it to start a new one
+        done_ids = set(done_list.read_text(encoding="utf-8").split()) if done_list.exists() else set()
+        todo = [c for c in cards if c["id"] not in done_ids]
     else:
         todo = [c for c in cards if args.force or not (out / f"{c['id']}.jpg").exists()]
     if args.limit:
@@ -207,6 +234,7 @@ def main():
         (_, _), (sw, sh) = SIZES.get(card["format"], SIZES["standard"])
         if image.size != (sw, sh):
             image = image.resize((sw, sh), Image.LANCZOS)
+        image = color_grade(image, card["id"])
         tmp = out / f"{card['id']}.tmp.jpg"
         image.convert("RGB").save(tmp, "JPEG", quality=85, optimize=True)
         target = out / f"{card['id']}.jpg"
@@ -218,6 +246,9 @@ def main():
                 else:
                     (old_dir / target.name).write_bytes(b"")  # no first version: only marks the card as done
         tmp.replace(target)
+        if args.tout_refaire:
+            with done_list.open("a", encoding="utf-8") as fh:
+                fh.write(card["id"] + "\n")
 
     # By groups of cards: first the images, then the detail pass on them. The two models cannot share the
     # graphics card (the detail pass would then run on the processor, 10x slower), so each is loaded in turn.
@@ -242,6 +273,7 @@ def main():
                 report(done, len(todo), card, start)
             else:
                 bases.append((card, prompt, image))
+                print(f"  dessin {b0 + len(bases)}/{len(todo)}", flush=True)
         del pipe
         free_gpu()
         if not bases:

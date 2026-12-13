@@ -27,6 +27,7 @@ const cards = Object.values(CardRegistry.getAll())
             name: c.name,
             expansion: getCardExpansion(c) ?? 'autre',
             format: BASICS.has(c.id) ? 'square' : types.some(t => LANDSCAPES.includes(t)) ? 'landscape' : 'standard',
+            types,
             prompt: prompts[c.id] ?? '',
         };
     })
