@@ -50,6 +50,22 @@ app.use('/api', createApi({
 // Card images added on the server (data/card-images, the Docker volume) win over the ones built into the game
 const userImagesPath = path.join(__dirname, '../data/card-images');
 try { fs.mkdirSync(userImagesPath, { recursive: true }); } catch { /* read-only disk: built-in images only */ }
+// Each picture's version (its date): a picture replaced on the server gets a new address, so that
+// no cache (browser, Cloudflare) keeps showing the old one. Read again at most every 30 s.
+let imageVersions: { at: number; value: Record<string, string> } = { at: 0, value: {} };
+app.get('/card-image-versions', (_req, res) => {
+    if (Date.now() - imageVersions.at > 30_000) {
+        const value: Record<string, string> = {};
+        try {
+            for (const name of fs.readdirSync(userImagesPath)) {
+                const m = name.match(/^(.+)\.(jpg|png)$/);
+                if (m) value[m[1]] = Math.floor(fs.statSync(path.join(userImagesPath, name)).mtimeMs / 1000).toString(36);
+            }
+        } catch { /* no pictures on the server */ }
+        imageVersions = { at: Date.now(), value };
+    }
+    res.set('Cache-Control', 'no-store').json(imageVersions.value);
+});
 app.use('/card-images', express.static(userImagesPath));
 
 // Serve static files from 'dist' directory
