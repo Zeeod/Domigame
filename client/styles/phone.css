@@ -956,6 +956,8 @@ html.phone .options-panel {
     bottom: 74px;
     width: 460px;
     font-size: 20px;
+    /* Longer than a phone held sideways: it scrolls instead of going past the top */
+    max-height: calc(100% - 84px);
 }
 
 html.phone .options-panel small,

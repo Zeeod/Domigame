@@ -12,12 +12,15 @@ export interface Preferences {
     autoForcedChoices: boolean;
     /** Board animations: full, reduced (no flying cards), off */
     animations: 'full' | 'reduced' | 'off';
+    /** Look of the interface: the plain default one, or the medieval one (wood, parchment, iron) */
+    theme: 'classic' | 'medieval';
 }
 
 const DEFAULTS: Preferences = {
     confirmEndPhase: true,
     autoForcedChoices: true,
     animations: typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full',
+    theme: 'classic',
 };
 
 const KEY = 'dominion_preferences';
@@ -45,4 +48,19 @@ export function usePreference<K extends keyof Preferences>(key: K): Preferences[
     const [value, setValue] = useState(() => getPreferences()[key]);
     useEffect(() => onPreferencesChange(() => setValue(getPreferences()[key])), [key]);
     return value;
+}
+
+/**
+ * Puts the chosen theme on <html data-theme="…">, and the animation level on <html data-motion="…">
+ * (the medieval ornaments stop moving when it is "off"), now and each time they change (styles/theme-medieval.css)
+ */
+export function installTheme(root: HTMLElement = document.documentElement): () => void {
+    const apply = () => {
+        const prefs = getPreferences();
+        if (prefs.theme === 'medieval') root.dataset.theme = 'medieval';
+        else delete root.dataset.theme;
+        root.dataset.motion = prefs.animations;
+    };
+    apply();
+    return onPreferencesChange(apply);
 }

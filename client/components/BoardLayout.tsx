@@ -388,6 +388,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
     const confirmEndPhase = usePreference('confirmEndPhase');
     const autoForcedChoices = usePreference('autoForcedChoices');
     const animations = usePreference('animations');
+    const theme = usePreference('theme');
     const [showOptions, setShowOptions] = useState(false);
     /** Grouped reveal (attack) closed by this player */
     const [dismissedReveal, setDismissedReveal] = useState<string | null>(null);
@@ -675,7 +676,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                         return (
                             <div key={p.id} className="opponent-score-item">
                                 <PersonaTooltip persona={persona} color={p.color}>
-                                    <span style={{ color: p.color }}>
+                                    <span className="player-name-tag" data-seat={pub.players.indexOf(p)} style={{ color: p.color }}>
                                         {p.name}
                                     </span>
                                 </PersonaTooltip>
@@ -705,7 +706,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                 <div className="zone-8-profile-area">
                     <div className="opponent-score-item my-profile-item">
                         <div className="profile-main-info" onClick={() => setIsDeckStatsVisible(!isDeckStatsVisible)} style={{ cursor: 'pointer' }}>
-                            <span style={{ color: myPlayer?.color }}>{myPlayer?.name}</span>
+                            <span className="player-name-tag" data-seat={myPlayer ? pub.players.indexOf(myPlayer) : 0} style={{ color: myPlayer?.color }}>{myPlayer?.name}</span>
                             <VpTokens player={myPlayer} />
                             {(pub as any).hideScores ? <span className="opponent-vp-score hidden-score" title="Scores cachés jusqu'à la fin de la partie">? PV</span> : <span className="opponent-vp-score">{myPlayer?.score} PV</span>}
                             <span className="stats-toggle-icon">{isDeckStatsVisible ? '📊' : '📈'}</span>
@@ -1676,6 +1677,14 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                             <div className="options-segmented">
                                 {([['full', 'Complètes'], ['reduced', 'Réduites'], ['off', 'Aucune']] as const).map(([v, label]) => (
                                     <button key={v} className={animations === v ? 'active' : ''} onClick={() => setPreference('animations', v)}>{label}</button>
+                                ))}
+                            </div>
+                        </div>
+                        <div className="options-row options-anim options-theme">
+                            <span>Apparence<small>Habillage de l'interface, modifiable à tout moment.</small></span>
+                            <div className="options-segmented">
+                                {([['classic', 'Classique'], ['medieval', 'Médiévale']] as const).map(([v, label]) => (
+                                    <button key={v} className={theme === v ? 'active' : ''} onClick={() => setPreference('theme', v)}>{label}</button>
                                 ))}
                             </div>
                         </div>

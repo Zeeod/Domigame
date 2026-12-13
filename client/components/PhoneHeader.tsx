@@ -54,7 +54,7 @@ export const PhoneHeader: React.FC<PhoneHeaderProps> = p => {
                 {p.players.filter(pl => pl.id !== p.myPlayerId).map(pl => {
                     const durations = p.durationCount(pl);
                     return (
-                        <div key={pl.id} data-player-id={pl.id} className={`phone-chip ${pl.id === p.currentPlayerId ? 'is-current' : ''} ${p.isAway(pl.id) ? 'is-away' : ''}`} style={{ ['--pc' as any]: pl.color }}>
+                        <div key={pl.id} data-player-id={pl.id} data-seat={p.players.indexOf(pl)} className={`phone-chip ${pl.id === p.currentPlayerId ? 'is-current' : ''} ${p.isAway(pl.id) ? 'is-away' : ''}`} style={{ ['--pc' as any]: pl.color }}>
                             <div className="phone-chip-name">{pl.name}{p.isAway(pl.id) && <span className="phone-chip-away">déconnecté(e)</span>}</div>
                             <div className="phone-chip-info">
                                 <span className="phone-vp">{score(pl)} PV</span>

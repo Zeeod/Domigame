@@ -2,12 +2,16 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { AppV2 } from './AppV2';
 import { installTouchGestures } from './utils/device';
+import { installTheme } from './utils/preferences';
 import './styles/phone.css';
+// Last, so that it wins over the default look when <html data-theme="medieval">
+import './styles/theme-medieval.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Root element not found');
 
 installTouchGestures();
+installTheme();
 
 ReactDOM.createRoot(root).render(
     <React.StrictMode>

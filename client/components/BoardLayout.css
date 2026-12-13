@@ -1130,6 +1130,10 @@ body {
     color: #e8e8e8;
     z-index: 600;
     font-size: 13px;
+    /* Never taller than the column it opens in: it scrolls instead */
+    max-height: calc(100% - 74px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
 }
 
 .options-title {
