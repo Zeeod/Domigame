@@ -61,6 +61,10 @@ ACCENTS = {  # name given to the model -> colour of the final grade
     "bright cobalt blue": (0, 90, 220), "indigo and violet": (80, 60, 180), "ruby red and gold": (190, 20, 60),
 }
 ACCENT_NAMES = list(ACCENTS)
+# The basic treasures are recognised by their metal: no card colour on them
+METAL = {"copper", "silver", "gold", "platinum"}
+METAL_STYLE = ("{subject}. Realistic precious metal, sharp engraving, dramatic lighting, "
+               "medieval fantasy oil painting, highly detailed")
 GRADE = 0.35  # share of the card's colour in the final grade
 
 
@@ -97,7 +101,10 @@ def build_prompt(card: dict, subject: str, tokenizer=None) -> str:
     era = "feudal Japan" if card.get("expansion") == "rising_sun" else "medieval Europe"
     mood = MOODS.get(card.get("expansion"), MOODS["base"])
     accent = accent_for(card["id"])
-    prompt = STYLE.format(subject=subject[0].upper() + subject[1:], accent=accent, era=era, mood=mood)
+    if card["id"] in METAL:
+        prompt = METAL_STYLE.format(subject=subject[0].upper() + subject[1:])
+    else:
+        prompt = STYLE.format(subject=subject[0].upper() + subject[1:], accent=accent, era=era, mood=mood)
     if tokenizer is not None:
         n = len(tokenizer(prompt).input_ids)
         if n > 77:
@@ -234,7 +241,8 @@ def main():
         (_, _), (sw, sh) = SIZES.get(card["format"], SIZES["standard"])
         if image.size != (sw, sh):
             image = image.resize((sw, sh), Image.LANCZOS)
-        image = color_grade(image, card["id"])
+        if card["id"] not in METAL:
+            image = color_grade(image, card["id"])
         tmp = out / f"{card['id']}.tmp.jpg"
         image.convert("RGB").save(tmp, "JPEG", quality=85, optimize=True)
         target = out / f"{card['id']}.jpg"
