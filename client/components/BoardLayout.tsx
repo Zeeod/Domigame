@@ -1197,7 +1197,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
 
                     {/* Supply Grid - ALWAYS VISIBLE */}
                     {/* The Kingdom stays visible under the floating windows */ (
-                            <FitToBox className="kingdom-fit" maxScale={phone ? 1.6 : 1}>
+                            <FitToBox className="kingdom-fit" maxScale={1.6}>
                             <div className="kingdom-with-side-supply">
                                 {/* Piles that cannot be bought (Spoils, Wisps, Horses, Travellers…): a column left of the Kingdom */}
                                 {pub.nonSupply && Object.keys(pub.nonSupply).length > 0 && (
