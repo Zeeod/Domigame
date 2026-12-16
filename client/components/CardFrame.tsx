@@ -969,3 +969,35 @@ export const CardStrip: React.FC<CardStripProps> = ({
         </div>
     );
 };
+
+/**
+ * Allies and Prophecies: a thin banner under the Kingdom (picture, name, what it does), so that the other
+ * landscapes keep two rows and the whole Supply can be shown bigger. Right-click (or tap) shows the card.
+ */
+export const LandscapeBanner: React.FC<{ cardId: string; tokens?: Record<string, number> }> = ({ cardId, tokens }) => {
+    const { setHovered, clearHovered, setZoomed } = useCardInspect();
+    const def = CardRegistry.get(cardId);
+    if (!def) return null;
+    const isProphecy = def.types.includes('PROPHECY' as any);
+    const sun = tokens?.['sun'];
+    return (
+        <div
+            className={`landscape-banner ${isProphecy ? 'is-prophecy' : 'is-ally'} ${isProphecy && sun === 0 ? 'prophecy-fulfilled' : ''}`}
+            data-card-id={cardId}
+            title={`${def.name} (clic droit pour voir la carte)`}
+            onClick={() => { if (isPhone()) setZoomed(cardId); }}
+            onContextMenu={e => { e.preventDefault(); setZoomed(cardId); }}
+            onMouseEnter={e => setHovered(cardId, e.clientX, e.clientY)}
+            onMouseMove={e => setHovered(cardId, e.clientX, e.clientY)}
+            onMouseLeave={() => clearHovered()}
+        >
+            <span className="landscape-banner-art" style={{ backgroundImage: `url(${cardImageUrl(cardId)})` }} />
+            <span className="landscape-banner-head">
+                <span className="landscape-banner-name">{def.name}</span>
+                <span className="landscape-banner-type">{isProphecy ? (sun === 0 ? 'Prophétie accomplie' : 'Prophétie') : 'Allié'}</span>
+            </span>
+            <span className="landscape-banner-text">{renderDescription((def as any).description || '')}</span>
+            {isProphecy && sun !== undefined && sun > 0 && <span className="landscape-banner-sun"><SunSymbol value={sun} size="md" /></span>}
+        </div>
+    );
+};

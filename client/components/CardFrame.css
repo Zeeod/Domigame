@@ -2164,3 +2164,65 @@
     color: #fff !important;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85) !important;
 }
+
+/* Allies and Prophecies: a thin banner under the Kingdom */
+.landscape-banner {
+    --banner-color: #3fbf73;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1 1 0;
+    min-width: 200px;
+    box-sizing: border-box;
+    height: 54px;
+    padding: 0 10px 0 0;
+    border: 2px solid var(--banner-color);
+    border-radius: 8px;
+    overflow: hidden;
+    background: linear-gradient(90deg, rgba(27, 26, 23, 0.97), rgba(36, 34, 30, 0.97));
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+    color: #f1ead8;
+    cursor: default;
+    user-select: none;
+}
+.landscape-banner.is-prophecy { --banner-color: #f39c12; }
+.landscape-banner.prophecy-fulfilled { --banner-color: #ffd35c; box-shadow: 0 0 12px rgba(255, 211, 92, 0.55); }
+.landscape-banner-art {
+    flex: none;
+    align-self: stretch;
+    width: 92px;
+    background-size: cover;
+    background-position: center 35%;
+    -webkit-mask-image: linear-gradient(90deg, #000 70%, transparent);
+    mask-image: linear-gradient(90deg, #000 70%, transparent);
+}
+.landscape-banner-head {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+}
+.landscape-banner-name {
+    font-weight: 800;
+    font-size: 0.92rem;
+    white-space: nowrap;
+}
+.landscape-banner-type {
+    font-size: 0.66rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--banner-color);
+}
+/* Up to three lines (the text is made of blocks: no line-clamp, a height limit instead) */
+.landscape-banner-text {
+    flex: 1;
+    min-width: 0;
+    max-height: 48px;
+    font-size: 0.75rem;
+    line-height: 1.17;
+    overflow: hidden;
+    opacity: 0.92;
+}
+.landscape-banner-sun { flex: none; }

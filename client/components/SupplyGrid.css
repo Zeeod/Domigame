@@ -168,3 +168,21 @@
     width: fit-content;
     margin-top: -4px;
 }
+
+/* Under the Kingdom: extra piles and Allies/Prophecies banners on one line, as wide as the Kingdom
+   (never wider: the banners' text would otherwise widen the Kingdom) */
+.kingdom-bottom-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 0;
+    min-width: 100%;
+}
+.kingdom-bottom-row > .special-strip-row {
+    flex: none;
+}
+/* Next to a banner: only as wide as its piles (one column each, up to 3 per line) */
+.kingdom-bottom-row:has(.landscape-banner) > .special-strip-row {
+    grid-template-columns: repeat(var(--strips, 1), 112px);
+    margin-top: 0;
+}

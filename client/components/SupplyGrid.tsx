@@ -8,7 +8,7 @@
  */
 
 import React from 'react';
-import { CardFrame, CardStrip } from './CardFrame';
+import { CardFrame, CardStrip, LandscapeBanner } from './CardFrame';
 import { useCardInspect } from '../context/CardInspectContext';
 import { isPhone } from '../utils/device';
 import { CardRegistry } from '../../shared/cards/index';
@@ -306,6 +306,11 @@ export const SupplyGrid: React.FC<SupplyGridProps> = ({
         );
     };
 
+    // Allies and Prophecies are shown as banners under the Kingdom, the other landscapes as cards on its right
+    const isBanner = (id: string) => !!CardRegistry.get(id)?.types.some(t => t === ('ALLY' as any) || t === ('PROPHECY' as any));
+    const bannerLandscapes = landscapes.filter(isBanner);
+    const cardLandscapes = landscapes.filter(id => !isBanner(id));
+
     return (
         <div className={`supply-grid variant-${variant}`}>
             {/* Treasures & Victories - 2 Columns */}
@@ -330,20 +335,27 @@ export const SupplyGrid: React.FC<SupplyGridProps> = ({
                             {mainKingdom.map(renderPile)}
                         </div>
                         {/* Extra piles and set-aside cards: name banners only (right-click shows the card) */}
-                        {(extras.length > 0 || setAsideForGame.length > 0) && (
-                            <div className="supply-row special-strip-row">
-                                {extras.map(renderStrip)}
-                                {setAsideForGame.map(({ cardId, label, sourceId }) => (
-                                    <CardStrip key={'aside_' + cardId + label} cardId={cardId} label={label} sourceId={sourceId} showCost={false} />
-                                ))}
+                        {/* Under the Kingdom, on one line: extra piles and set-aside cards (name banners only, right-click
+                            shows the card), then the Allies and Prophecies as banners */}
+                        {(extras.length > 0 || setAsideForGame.length > 0 || bannerLandscapes.length > 0) && (
+                            <div className="kingdom-bottom-row">
+                                {(extras.length > 0 || setAsideForGame.length > 0) && (
+                                    <div className="supply-row special-strip-row" style={{ ['--strips' as any]: Math.min(3, extras.length + setAsideForGame.length) }}>
+                                        {extras.map(renderStrip)}
+                                        {setAsideForGame.map(({ cardId, label, sourceId }) => (
+                                            <CardStrip key={'aside_' + cardId + label} cardId={cardId} label={label} sourceId={sourceId} showCost={false} />
+                                        ))}
+                                    </div>
+                                )}
+                                {bannerLandscapes.map(id => <LandscapeBanner key={id} cardId={id} tokens={landscapeState[id]?.tokens} />)}
                             </div>
                         )}
                     </div>
 
                     {/* Landscape Column - To the RIGHT of the Kingdom Grid */}
-                    {landscapes.length > 0 && (
-                        <div className="landscape-column" style={{ gridTemplateColumns: landscapes.length > 2 ? 'repeat(2, max-content)' : 'max-content' }}>
-                            {landscapes.map(landscapeId => {
+                    {cardLandscapes.length > 0 && (
+                        <div className="landscape-column" style={{ gridTemplateColumns: cardLandscapes.length > 2 ? 'repeat(2, max-content)' : 'max-content' }}>
+                            {cardLandscapes.map(landscapeId => {
                                 const def = CardRegistry.get(landscapeId);
                                 if (!def) return null;
 

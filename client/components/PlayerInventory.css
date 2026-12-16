@@ -153,3 +153,19 @@
     font-size: 10px;
     text-align: center;
 }
+
+/* Computer: my tokens (Favours, keys, Coffers…) bottom-left of the hand, big enough to read at a glance */
+html:not(.phone) .player-inventory.is-me .inventory-badge {
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    max-width: 260px;
+}
+html:not(.phone) .player-inventory.is-me .inventory-chip {
+    gap: 3px;
+    font-size: 20px;
+}
+html:not(.phone) .player-inventory.is-me .inventory-chip-icon,
+html:not(.phone) .player-inventory.is-me .inventory-chip-value {
+    font-size: 20px;
+}

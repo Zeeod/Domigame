@@ -1484,3 +1484,16 @@ body {
     flex: 1;
     margin: 0;
 }
+
+/* Computer: the "Mise de côté" and Duration pills bottom-left of the hand, a little bigger */
+html:not(.phone) .player-set-aside-pill,
+html:not(.phone) .player-duration-pill {
+    padding: 8px 15px;
+    font-size: 1.05rem;
+}
+html:not(.phone) .player-set-aside-pill .pill-count,
+html:not(.phone) .player-duration-pill .pill-count {
+    width: 22px;
+    height: 22px;
+    font-size: 0.9rem;
+}
