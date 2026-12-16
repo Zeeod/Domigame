@@ -903,8 +903,11 @@
 
 /* --- Torches vacillantes sur le mur de pierre, de part et d'autre du Royaume, sous les cartes (pas sur téléphone).
    Un seul calque pour les deux, qui ne déborde pas : sinon la colonne centrale prendrait une barre de défilement. --- */
-:root[data-theme="medieval"] .zone-11-kingdom {
-    isolation: isolate;
+/* No stacking context on the Kingdom zone (no isolation, no z-index): the choice windows opened from it
+   must pass over the play area and the action bar. The torches stay under the Kingdom's cards. */
+:root[data-theme="medieval"] .zone-11-kingdom > .fit-to-box {
+    position: relative;
+    z-index: 1;
 }
 
 :root[data-theme="medieval"] .zone-11-kingdom::after {
@@ -914,7 +917,7 @@
     left: 0;
     right: 0;
     height: 150px;
-    z-index: -1;
+    z-index: 0;
     pointer-events: none;
     background:
         var(--m-torch) left 24px top 8px / 28px 90px no-repeat,
