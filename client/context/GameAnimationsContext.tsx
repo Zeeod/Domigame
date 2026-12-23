@@ -89,11 +89,9 @@ export const GameAnimationsProvider: React.FC<{ children: React.ReactNode }> = (
         for (let i = 0; i < count; i++) {
             setTimeout(() => {
                 const id = `shuffle-${Date.now()}-${i}`;
-                // Use a generic card back or a specific card ID if available
-                // Here we use 'copper' as a placeholder, but in a real shuffle it's face down anyway
                 setFlyingCards(prev => [...prev, {
                     id,
-                    cardId: 'copper', // Placeholder
+                    cardId: '', // Face down
                     startRect,
                     target: 'deck'
                 }]);
@@ -179,7 +177,7 @@ const FlyingCardsLayer: React.FC<{ cards: FlyingCard[]; targets: Record<string, 
                         // Remove exit animation to prevent ghosting or fading 
                         // The real card appears exactly when this disappears (controlled by parent timeout)
                         >
-                            <CardFrame cardId={card.cardId} variant="full" showCost={false} />
+                            {card.cardId ? <CardFrame cardId={card.cardId} variant="full" showCost={false} /> : <div className="drawn-card-back is-shuffled" />}
                         </motion.div>
                     );
                 })}

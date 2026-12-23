@@ -302,15 +302,17 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
         }
 
         // --- SHUFFLE DETECTION ---
-        let shuffleDelay = 0;
+        const newInHand = currentHand.filter(c => !prevHand.some(p => p.instanceId === c.instanceId)).length;
+        // A new hand: the old one and the played cards are first swept to the discard pile (AnimationDirector)
+        const sweep = newInHand >= 5 && getPreferences().animations === 'full' && !document.hidden ? 420 : 0;
+        let shuffleDelay = sweep;
         // If discard went to 0 (from >0) AND deck increased -> Implicit Shuffle
         if (prevDiscardCountRef.current > 0 && currentDiscardCount === 0 && currentDeckCount > prevDeckCountRef.current) {
             if (discardRef.current && deckRef.current) {
                 const startRect = discardRef.current.getBoundingClientRect();
                 const targetRect = deckRef.current.getBoundingClientRect();
-                playShuffleAnimation(startRect, targetRect);
-                playSound('shuffle');
-                shuffleDelay = 550; // Wait for shuffle to finish before drawing
+                setTimeout(() => { playShuffleAnimation(startRect, targetRect); playSound('shuffle'); }, sweep);
+                shuffleDelay = sweep + 550; // Wait for shuffle to finish before drawing
             }
         }
 

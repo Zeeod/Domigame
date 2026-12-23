@@ -3,9 +3,11 @@
  *
  * It compares each new game state with the previous one (rather than reading log texts, which vary
  * from card to card) and plays short animations over the board:
- *  - a card taken from the Supply flies to the discard pile (or hand / deck) of whoever got it;
- *  - a card played by another player flies from their hand to the play area;
- *  - a trashed card flies to the Trash and fades;
+ *  - a card taken from the Supply rises from its pile and flies to the discard pile (or hand / deck) of whoever
+ *    got it, with a trail in their colour and its name on arrival;
+ *  - a card played flies from the hand to its place on the table; a discarded one, from the hand to the discard pile;
+ *  - at the end of a turn, the played cards and the hand are swept to the discard pile;
+ *  - a trashed card flies from where it was to the Trash and burns;
  *  - "+2 💰", "+1 Action"… float up from the counters;
  *  - a banner announces each turn; attacks flash red and shake the targets;
  *  - a Province / Colony gives a golden burst; a pile running out shakes.
@@ -18,6 +20,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CardFrame } from '../components/CardFrame';
+import { FlightCard, FLIGHT_MS, type Flight } from './FlightCard';
 import { CardRegistry } from '../../shared/cards';
 import { soundManager } from '../managers/SoundManager';
 import { getPreferences } from '../utils/preferences';
@@ -32,18 +35,21 @@ import './animations.css';
 type Level = 'full' | 'reduced' | 'off';
 export const animationLevel = (): Level => getPreferences().animations;
 
-interface Flight { id: string; cardId: string; from: DOMRect; to: DOMRect; delay: number; fade?: boolean; glow?: string }
-interface Float { id: string; text: string; x: number; y: number; color: string }
+interface Float { id: string; text: string; x: number; y: number; color: string; down: boolean }
+/** The former top card of a discard pile, kept there until the new one lands */
+interface Cover { id: string; cardId: string; rect: DOMRect; count: number; mini: boolean }
+interface Card { id: string; iid: string }
 interface Burst { id: string; x: number; y: number; color: string }
 interface Banner { id: string; text: string; color: string; mine: boolean }
 
 interface Snapshot {
     supply: Record<string, { count: number; top: string }>;
     trash: string[];
-    players: Record<string, { topDiscard?: string; discardCount: number; deckCount: number; handCount: number; play: string[] }>;
+    players: Record<string, { topDiscard?: string; discardCount: number; deckCount: number; handCount: number; play: string[]; inPlay: Card[] }>;
     current: number;
     turn: number;
     hand: string[];
+    handCards: Card[];
     res: { coins: number; actions: number; buys: number };
 }
 
@@ -85,6 +91,7 @@ function snapshotOf(gs: any, playerId: string | null): Snapshot {
             deckCount: p.deckCount ?? 0,
             handCount: p.handCount ?? 0,
             play: (p.playArea || []).map((c: any) => c.instanceId || c.id),
+            inPlay: (p.playArea || []).map((c: any) => ({ id: c.id, iid: c.instanceId || c.id })),
         };
     }
     const me = pub.players.find((p: any) => p.id === playerId);
@@ -94,6 +101,7 @@ function snapshotOf(gs: any, playerId: string | null): Snapshot {
         current: pub.currentPlayerIndex,
         turn: pub.turnNumber,
         hand: (gs.private?.hand || []).map((c: any) => c.instanceId),
+        handCards: (gs.private?.hand || []).map((c: any) => ({ id: c.id, iid: c.instanceId })),
         res: { coins: me?.coins ?? 0, actions: me?.actions ?? 0, buys: me?.buys ?? 0 },
     };
 }
@@ -143,6 +151,12 @@ function windowOver(r: DOMRect): boolean {
     });
 }
 
+/** A player's colour as a number, for the particles */
+function tint(color?: string): number {
+    const m = /^#([0-9a-f]{6})$/i.exec(color || '');
+    return m ? parseInt(m[1], 16) : 0xffd45e;
+}
+
 function quake(el: HTMLElement | null, px: number) {
     if (!el) return;
     el.style.setProperty('--quake', `${px}px`);
@@ -156,7 +170,10 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
     const [banner, setBanner] = useState<Banner | null>(null);
     const [vignette, setVignette] = useState<string | null>(null);
     const [heroes, setHeroes] = useState<Hero[]>([]);
+    const [covers, setCovers] = useState<Cover[]>([]);
     const prev = useRef<Snapshot | null>(null);
+    /** Where the cards of the table and of my hand were at the last state: those that leave start from there */
+    const places = useRef({ hand: new Map<string, DOMRect>(), play: new Map<string, DOMRect>() });
     const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
     /** The card of my hand last pressed: it is already gone when the game says it was played */
     const pressed = useRef<{ cardId: string; rect: DOMRect } | null>(null);
@@ -218,17 +235,56 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
         return { impact: start + s.impact, hit: start + s.hit };
     };
 
-    const addFlight = (f: Omit<Flight, 'id'>) => {
+    const remember = (s: Snapshot) => {
+        const hand = new Map<string, DOMRect>(), play = new Map<string, DOMRect>();
+        const zone = anchors.playArea();
+        const inHand = new Set(s.handCards.map(c => c.id));
+        const onTable = new Set(Object.values(s.players).flatMap(p => p.inPlay.map(c => c.id)));
+        // Without the cards still fading away
+        document.querySelectorAll<HTMLElement>('.zone-14-hand [data-card-id]').forEach(el => {
+            const r = rectOf(el);
+            if (r && inHand.has(el.dataset.cardId!)) hand.set(el.dataset.cardId!, r);
+        });
+        zone?.querySelectorAll<HTMLElement>('[data-card-id]').forEach(el => {
+            const r = onTable.has(el.dataset.cardId!) ? restRect(el, zone) : null;
+            if (r) play.set(el.dataset.cardId!, r);
+        });
+        places.current = { hand, play };
+    };
+
+    /** Sends a card on its way; returns when it lands (ms) */
+    const addFlight = (f: Omit<Flight, 'id'>): number => {
         const id = nextId();
-        setFlights(list => [...list.slice(-12), { ...f, id }]);
-        setTimeout(() => setFlights(list => list.filter(x => x.id !== id)), f.delay + 700);
+        const lands = f.delay + FLIGHT_MS[f.kind];
+        setFlights(list => [...list.slice(-24), { ...f, id }]);
+        later(lands + 30, () => setFlights(list => list.filter(x => x.id !== id)));
+        return lands;
     };
     const addFloat = (text: string, el: HTMLElement | null, color: string) => {
         const r = rectOf(el);
         if (!r) return;
         const id = nextId();
-        setFloats(list => [...list.slice(-8), { id, text, x: r.left + r.width / 2, y: r.top, color }]);
-        setTimeout(() => setFloats(list => list.filter(x => x.id !== id)), 1100);
+        // At the top of the screen, it goes down
+        const down = r.top < 70;
+        const x = Math.max(90, Math.min(window.innerWidth - 90, r.left + r.width / 2));
+        setFloats(list => [...list.slice(-8), { id, text, x, y: down ? r.bottom + 4 : r.top, color, down }]);
+        later(1500, () => setFloats(list => list.filter(x => x.id !== id)));
+    };
+    /** Keeps the look a discard pile had until a card lands on it */
+    const coverPile = (pid: string, was: Snapshot['players'][string], ms: number) => {
+        const mine = pid === playerId;
+        const pile = mine ? anchors.myDiscard() : anchors.oppDiscard(pid);
+        const card = pile?.querySelector<HTMLElement>('.card-frame') ?? null;
+        const r = rectOf(card);
+        if (!card || !r) return;
+        if (!was.topDiscard && !mine) {
+            card.parentElement!.setAttribute('data-fx-waiting', '');
+            later(ms, () => card.parentElement?.removeAttribute('data-fx-waiting'));
+            return;
+        }
+        const id = nextId();
+        setCovers(list => [...list, { id, cardId: was.topDiscard ?? 'Défausse', rect: r, count: was.discardCount, mini: !mine }]);
+        later(ms, () => setCovers(list => list.filter(x => x.id !== id)));
     };
     const addBurst = (el: HTMLElement | null, color: string, delay = 0) => {
         const r = rectOf(el);
@@ -246,6 +302,10 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
         const now = snapshotOf(gameState, playerId);
         const before = prev.current;
         prev.current = now;
+        const was = places.current;
+        remember(now);
+        // Again once everything has slid into place
+        later(450, () => { if (prev.current === now) remember(now); });
         const level = animationLevel();
         if (!before) soundManager.preloadWorlds(new Set(['gold', ...Object.values(now.supply).map(p => soundFor(p.top))]));
         if (!before || level === 'off' || gameState.public.isGameOver) return;
@@ -257,10 +317,15 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
         const nameOf = (id: string) => pub.players.find((p: any) => p.id === id);
         const currentId: string | undefined = pub.players[now.current]?.id;
         let delay = 0;
+        const newTurn = now.current !== before.current || now.turn !== before.turn;
+        const visible = full && !document.hidden;
+        /** First landing on each discard pile */
+        const landing = new Map<string, number>();
+        const lands = (pid: string, ms: number) => landing.set(pid, Math.min(ms, landing.get(pid) ?? Infinity));
         const step = () => { const d = delay; delay = Math.min(delay + 90, 450); return d; };
 
         // --- New turn: a banner ---
-        if (now.current !== before.current || now.turn !== before.turn) {
+        if (newTurn) {
             const p = nameOf(currentId || '');
             if (p) {
                 const mine = p.id === playerId;
@@ -303,7 +368,8 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
         }
 
         // --- Cards that left the Supply: who got them? ---
-        const sideTargets: { cardId: string; to: HTMLElement | null; who?: string }[] = [];
+        const sideTargets: { cardId: string; to: HTMLElement | null; who?: string; where?: string }[] = [];
+        const gainers = new Set<string>();
         for (const [pileId, pile] of Object.entries(now.supply)) {
             const was = before.supply[pileId];
             if (!was || pile.count >= was.count) continue;
@@ -317,19 +383,24 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
             for (const pid of who) {
                 const mine = pid === playerId;
                 let to: HTMLElement | null;
+                let where = '';
+                gainers.add(pid);
                 if (mine) {
-                    const gotInHand = now.hand.length > before.hand.length && gameState.private?.hand?.some((c: any) => c.id === cardId && !before.hand.includes(c.instanceId));
+                    // (when the turn passes, the new hand may hold the same card: the gained one was discarded)
+                    const gotInHand = !turnPassed && now.hand.length > before.hand.length && gameState.private?.hand?.some((c: any) => c.id === cardId && !before.hand.includes(c.instanceId));
                     to = gotInHand ? anchors.myHand() : (!seenOnDiscard && !turnPassed && now.players[pid].deckCount > before.players[pid].deckCount ? anchors.myDeck() : anchors.myDiscard());
+                    where = to === anchors.myHand() ? ' (en main)' : to === anchors.myDeck() ? ' (sur la pioche)' : '';
                 } else {
                     to = anchors.oppDiscard(pid) || anchors.opponent(pid);
                 }
-                for (let i = 0; i < (who.length > 1 ? 1 : n); i++) sideTargets.push({ cardId, to, who: pid });
+                for (let i = 0; i < (who.length > 1 ? 1 : n); i++) sideTargets.push({ cardId, to, who: pid, where });
             }
             if (pile.count === 0) setTimeout(() => pulse(anchors.supplyPile(cardId)?.closest('.card-frame') as HTMLElement || anchors.supplyPile(cardId), 'anim-pile-empty', 900), 400);
         }
         for (const t of sideTargets) {
-            const from = cardBox(anchors.supplyPile(t.cardId));
-            const to = cardBox(t.to, 0.8);
+            const pileEl = anchors.supplyPile(t.cardId);
+            const from = rectOf(pileEl);
+            const to = cardBox(t.to, 0.9);
             const big = t.cardId === 'province' || t.cardId === 'colony';
             const curse = t.cardId === 'curse';
             // The Curses given by a spell leave when it hits
@@ -340,19 +411,30 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
                 showHero(t.cardId, recipe, from, to, { delay: d });
                 continue;
             }
-            if (full && from && to) {
-                addFlight({ cardId: t.cardId, from, to, delay: d, glow: big ? '#ffd54a' : curse ? '#a855f7' : undefined });
-                if (!big) later(d + 480, () => (curse ? themeEffect('dark', center(to), to.width, 0.7) : gainGlint(center(to), to.width)));
+            const owner = nameOf(t.who || '');
+            let end = d + 420;
+            if (visible && from && to) {
+                const color = curse ? '#a855f7' : big ? '#ffd54a' : owner?.color || '#ffd54a';
+                end = addFlight({ kind: 'gain', cardId: t.cardId, from, to, delay: d, glow: color, trail: tint(color) });
+                later(d, () => pulse(pileEl, 'fx-leave', 520));
+                if (t.who && (t.to === anchors.myDiscard() || t.to === anchors.oppDiscard(t.who))) lands(t.who, end);
+                later(end - 20, () => {
+                    pulse(t.to, 'fx-land', 380);
+                    if (curse) themeEffect('dark', center(to), to.width, 0.7);
+                    else if (!big) gainGlint(center(to), to.width);
+                    addFloat(`+ ${CardRegistry.get(t.cardId)?.name ?? t.cardId}${t.where}`, t.to, owner?.color || '#ffd54a');
+                });
             }
             if (big) {
-                addBurst(t.to, '#ffd54a', d + 420);
-                setTimeout(() => soundManager.play('province', 0.45), d + 380);
+                addBurst(t.to, '#ffd54a', end);
+                later(end - 40, () => soundManager.play('province', 0.45));
             } else if (curse) {
-                addBurst(t.to, '#a855f7', d + 420);
-                setTimeout(() => soundManager.play('curse', 0.4), d + 300);
+                addBurst(t.to, '#a855f7', end);
+                later(end - 150, () => soundManager.play('curse', 0.4));
                 pulse(t.who === playerId ? anchors.myHand() : anchors.opponent(t.who || ''), 'anim-shake', 600);
             } else {
-                setTimeout(() => soundManager.play('card_gain', 0.3), d);
+                // The recording ends with the card landing
+                later(Math.max(d, end - 230), () => soundManager.play('card_gain', 0.3));
             }
         }
 
@@ -368,21 +450,22 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
             const mine = pid === playerId;
             // The table shows the cards of the player whose turn it is
             const landings = !full || !zone || document.hidden || pid !== currentId ? [] : [...new Set<string>(cards.map((c: any) => c.id))].slice(0, 6);
-            const others = mine ? null : cardBox(anchors.oppHand(pid), 0.7) || cardBox(anchors.opponent(pid), 0.7);
+            const hand = mine ? null : cardBox(anchors.oppHand(pid), 0.7) || cardBox(anchors.opponent(pid), 0.7);
             landings.forEach((cardId, i) => {
                 const el = [...zone!.querySelectorAll<HTMLElement>(`[data-card-id="${esc(cardId)}"]`)].pop();
                 const to = el && restRect(el, zone!);
                 if (!el || !to) return;
-                // Mine slide from the hand by themselves (BoardLayout); the others' fly from their hand
+                const from = mine ? was.hand.get(cardId) ?? (pressed.current?.cardId === cardId ? pressed.current.rect : null) : hand;
                 const d = i * 90;
-                if (others) {
+                let land = d + 240;
+                if (from) {
                     if (!inPlay.some(c => c.id === cardId && !added.includes(c.instanceId || c.id))) {
                         el.setAttribute('data-fx-waiting', '');
-                        later(d + 500, () => el.removeAttribute('data-fx-waiting'));
+                        later(d + FLIGHT_MS.play, () => el.removeAttribute('data-fx-waiting'));
                     }
-                    addFlight({ cardId, from: others, to, delay: d });
+                    land = addFlight({ kind: 'play', cardId, from, to, delay: d });
                 }
-                later(d + (others ? 480 : 240), () => {
+                later(land, () => {
                     pulse(el, 'fx-land', 380);
                     if (!windowOver(to)) themeEffect(themeFor(cardId), center(to), to.width);
                     soundManager.play('card_play', 0.35);
@@ -405,14 +488,63 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
         if (now.trash.length > before.trash.length) {
             const added = now.trash.slice(before.trash.length).slice(-3);
             const fromEl = currentId === playerId ? anchors.myHand() : anchors.playArea();
+            const minePlayed = new Set(playerId ? now.players[playerId]?.play : []);
             const to = cardBox(anchors.trash(), 0.6);
             added.forEach(cardId => {
-                const from = cardBox(fromEl, 0.9);
-                if (full && from && to) addFlight({ cardId, from, to, delay: step(), fade: true, glow: '#ef4444' });
+                const left = (cards: Card[], stay: Set<string>) => cards.some(c => c.id === cardId && !stay.has(c.iid));
+                const from = (left(before.handCards, new Set([...now.hand, ...minePlayed])) && was.hand.get(cardId))
+                    || (Object.keys(now.players).some(id => before.players[id] && left(before.players[id].inPlay, new Set(now.players[id].play))) && was.play.get(cardId))
+                    || cardBox(fromEl, 0.9);
+                if (visible && from && to) addFlight({ kind: 'trash', cardId, from, to, delay: step(), glow: '#ef4444' });
             });
-            setTimeout(() => pulse(anchors.trash(), 'anim-trash-hit', 600), 350);
-            if (full && to) later(360, () => burn(center(to), to.width));
-            later(full ? 260 : 0, () => soundManager.play('trash', 0.45));
+            setTimeout(() => pulse(anchors.trash(), 'anim-trash-hit', 600), 500);
+            if (full && to) later(520, () => burn(center(to), to.width));
+            later(full ? 400 : 0, () => soundManager.play('trash', 0.45));
+        }
+
+        // --- Cards put in a discard pile: swept there at the end of a turn, or discarded from the hand ---
+        if (visible) {
+            const sweeper: string | undefined = newTurn ? pub.players[before.current]?.id : undefined;
+            const pileOf = (pid: string) => (pid === playerId ? anchors.myDiscard() : anchors.oppDiscard(pid) || anchors.opponent(pid));
+            const swept = sweeper ? cardBox(pileOf(sweeper), 0.9) : null;
+            if (sweeper && swept && now.players[sweeper] && before.players[sweeper]) {
+                const kept = new Set(now.players[sweeper].play);
+                const ids = new Set(before.players[sweeper].inPlay.filter(c => !kept.has(c.iid)).map(c => c.id));
+                [...ids].slice(0, 10).forEach((cardId, i) => {
+                    const from = was.play.get(cardId);
+                    if (from) lands(sweeper, addFlight({ kind: 'sweep', cardId, from, to: swept, delay: i * 30 }));
+                });
+                if (ids.size) soundManager.play('card_gain', 0.22);
+            }
+            const me = playerId ? now.players[playerId] : undefined, meBefore = playerId ? before.players[playerId] : undefined;
+            if (me && meBefore) {
+                const gone = new Set([...now.hand, ...me.play]);
+                const trashed = now.trash.slice(before.trash.length);
+                const left = before.handCards.filter(c => {
+                    if (gone.has(c.iid)) return false;
+                    const k = trashed.indexOf(c.id);
+                    if (k >= 0) trashed.splice(k, 1);
+                    return k < 0;
+                });
+                const toDeck = sweeper !== playerId && me.discardCount <= meBefore.discardCount && me.deckCount > meBefore.deckCount;
+                const to = sweeper === playerId || me.discardCount > meBefore.discardCount ? cardBox(anchors.myDiscard(), 0.9) : toDeck ? cardBox(anchors.myDeck(), 0.9) : null;
+                [...new Set(left.map(c => c.id))].slice(0, 10).forEach((cardId, i) => {
+                    const from = was.hand.get(cardId);
+                    if (!from || !to) return;
+                    const at = addFlight({ kind: sweeper === playerId ? 'sweep' : 'discard', cardId, from, to, delay: i * 30 + spellHit });
+                    if (!toDeck) lands(playerId!, at);
+                    if (i === 0 && sweeper !== playerId) later(Math.max(0, at - 200), () => soundManager.play('card_draw', 0.3));
+                });
+            }
+            // Another player discards from their hand: the card seen on their pile
+            for (const [pid, p] of Object.entries(now.players)) {
+                const b = before.players[pid];
+                if (!b || pid === playerId || pid === sweeper || gainers.has(pid) || !p.topDiscard) continue;
+                if (p.discardCount <= b.discardCount || p.handCount >= b.handCount) continue;
+                const from = cardBox(anchors.oppHand(pid), 0.7), to = cardBox(anchors.oppDiscard(pid), 0.9);
+                if (from && to) lands(pid, addFlight({ kind: 'discard', cardId: p.topDiscard, from, to, delay: spellHit }));
+            }
+            for (const [pid, ms] of landing) if (before.players[pid]) coverPile(pid, before.players[pid], ms);
         }
 
         // --- My counters: "+2 💰" floating up ---
@@ -458,30 +590,15 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
                 )}
             </AnimatePresence>
 
+            {/* Discard piles waiting for the card that flies to them */}
+            {covers.map(c => (
+                <div key={c.id} className="anim-cover" style={{ left: c.rect.left, top: c.rect.top, width: c.rect.width, height: c.rect.height }}>
+                    <CardFrame cardId={c.cardId} variant={c.mini ? 'mini' : 'full'} showCost={false} count={c.mini ? undefined : c.count} showCount={!c.mini} />
+                </div>
+            ))}
+
             {/* Flying cards */}
-            {flights.map(f => {
-                const dx = f.to.left - f.from.left, dy = f.to.top - f.from.top;
-                const s = f.to.width / f.from.width;
-                const lift = Math.min(70, Math.abs(dx) * 0.15 + 20);
-                return (
-                    <motion.div
-                        key={f.id}
-                        className="anim-flight"
-                        style={{ left: f.from.left, top: f.from.top, width: f.from.width, height: f.from.height, ['--glow' as any]: f.glow || 'transparent' }}
-                        initial={{ x: 0, y: 0, scale: 1, opacity: 0, rotate: 0 }}
-                        animate={{
-                            x: [0, dx * 0.5, dx],
-                            y: [0, dy * 0.5 - lift, dy],
-                            scale: [1, 1.08, s],
-                            opacity: f.fade ? [0, 1, 0] : [0, 1, 1],
-                            rotate: [0, dx > 0 ? 6 : -6, 0],
-                        }}
-                        transition={{ duration: 0.52, delay: f.delay / 1000, ease: [0.3, 0.7, 0.4, 1], times: [0, 0.45, 1] }}
-                    >
-                        <CardFrame cardId={f.cardId} variant="full" showCost={false} />
-                    </motion.div>
-                );
-            })}
+            {flights.map(f => <FlightCard key={f.id} flight={f} />)}
 
             {/* Floating numbers */}
             {floats.map(f => (
@@ -490,8 +607,8 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
                     className="anim-float"
                     style={{ left: f.x, top: f.y, color: f.color }}
                     initial={{ opacity: 0, y: 0, x: '-50%', scale: 0.8 }}
-                    animate={{ opacity: [0, 1, 1, 0], y: -46, scale: 1 }}
-                    transition={{ duration: 1, ease: 'easeOut', times: [0, 0.15, 0.7, 1] }}
+                    animate={{ opacity: [0, 1, 1, 0], y: f.down ? 30 : -46, scale: 1 }}
+                    transition={{ duration: 1.4, ease: 'easeOut', times: [0, 0.15, 0.7, 1] }}
                 >
                     {f.text}
                 </motion.div>
