@@ -3,7 +3,7 @@ import { safeStorage } from '../utils/safeStorage';
 /**
  * SoundManager - game sound effects and background music.
  *
- * Recorded sounds come from tools/sound (client/public/sounds/gen, listed in manifest.json): each effect
+ * Recorded sounds are mixed by tools/sound/mix.py into data/sounds (given by the server at /sounds/gen, listed in manifest.json): each effect
  * has a few variants, one picked at random and slightly re-pitched each time, so that nothing sounds
  * mechanical. An effect without a file is made on the fly with the Web Audio API, as below.
  *
@@ -42,6 +42,11 @@ export type SoundEffect =
     | 'fx_orb_hit'
     | 'fx_gold_hit';
 
+/** Loaded with the page (the worlds of the cards come later) */
+const EFFECTS = new Set<string>(['click', 'card_play', 'card_draw', 'card_gain', 'shuffle', 'coins', 'coins_big', 'turn_start', 'turn_other', 'error',
+    'success', 'trash', 'attack', 'curse', 'province', 'reveal', 'victory', 'defeat', 'fx_whoosh', 'fx_slam', 'fx_hammer', 'fx_spell', 'fx_orb',
+    'fx_orb_hit', 'fx_gold_hit'] satisfies SoundEffect[]);
+
 class SoundManager {
     private ctx: AudioContext | null = null;
     private masterGain: GainNode | null = null;
@@ -59,6 +64,8 @@ class SoundManager {
     private lastVariant: Record<string, number> = {};
     private music: { source: AudioBufferSourceNode; track: string } | null = null;
     private musicWanted = false;
+    private worldsWanted = new Set<string>();
+    private lastWorld = { id: '', at: -Infinity };
     /** Last time each sound started: the same sound many times in a row is played once */
     private lastPlayed: Partial<Record<SoundEffect, number>> = {};
 
@@ -157,13 +164,36 @@ class SoundManager {
             const res = await fetch('/sounds/gen/manifest.json', { cache: 'no-cache' });
             if (!res.ok) return;
             this.variants = await res.json();
-            // Effects are small: decode them all now, so that the first play is instant
-            for (const [id, n] of Object.entries(this.variants)) {
-                if (id.startsWith('music_')) continue;
-                for (let i = 1; i <= n; i++) this.load(`${id}_${i}`);
+            // Everyday effects are decoded now, so that the first play is instant; the worlds of the cards
+            // when a game needs them (preloadWorlds)
+            for (const id of Object.keys(this.variants)) {
+                if (!id.startsWith('music_') && (EFFECTS.has(id) || this.worldsWanted.has(id))) this.loadAll(id);
             }
             if (this.musicWanted) this.startMusic();
         } catch { /* no recorded sounds: the made-up ones are used */ }
+    }
+
+    private loadAll(id: string) {
+        for (let i = 1; i <= (this.variants[id] ?? 0); i++) this.load(`${id}_${i}`);
+    }
+
+    /** The worlds (client/fx/themes.ts) of the cards of this game, ready before they are played */
+    public preloadWorlds(ids: Iterable<string>) {
+        for (const id of ids) {
+            if (this.worldsWanted.has(id)) continue;
+            this.worldsWanted.add(id);
+            this.loadAll(id);
+        }
+    }
+
+    /** The sound of a card's world. Several cards at once: the first is heard, the next ones are quieter or skipped */
+    public playWorld(id: string, volume = 0.45) {
+        if (this.isMuted || !this.ctx || this.ctx.state !== 'running') return;
+        const now = performance.now(), since = now - this.lastWorld.at;
+        if (since < 160 || (this.lastWorld.id === id && since < 500)) return;
+        this.lastWorld = { id, at: now };
+        this.preloadWorlds([id]);
+        this.playRecorded(id, since < 1200 ? volume * 0.65 : volume);
     }
 
     private async load(name: string): Promise<AudioBuffer | null> {

@@ -252,3 +252,12 @@
     66% { translate: calc(var(--quake) * -0.2) calc(var(--quake) * -0.2); }
     84% { translate: 0 calc(var(--quake) * 0.1); }
 }
+/* A card has just landed on the table */
+.fx-land {
+    animation: fx-land 0.36s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+@keyframes fx-land {
+    0% { scale: 1.16; filter: brightness(1.5); }
+    45% { scale: 0.965; }
+    100% { scale: 1; filter: brightness(1); }
+}

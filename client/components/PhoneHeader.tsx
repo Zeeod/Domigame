@@ -69,7 +69,7 @@ export const PhoneHeader: React.FC<PhoneHeaderProps> = p => {
                 })}
             </div>
             <div className="phone-tools">
-            <button className="phone-tool" onClick={p.onTrash} aria-label="Écart">🗑<small>{p.trashCount}</small></button>
+            <button className="phone-tool" data-anchor="trash" onClick={p.onTrash} aria-label="Écart">🗑<small>{p.trashCount}</small></button>
             <button className="phone-tool" onClick={p.onKingdom} aria-label="Cartes de la partie">🏰</button>
             <button className="phone-tool" onClick={p.onMenu} aria-label="Menu">☰{unread > 0 && <small className="unread">{unread}</small>}</button>
             {canFullscreen() && !full && <button className="phone-tool" onClick={() => playFullscreen()} aria-label="Plein écran">⛶</button>}

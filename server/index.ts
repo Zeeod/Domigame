@@ -67,6 +67,8 @@ app.get('/card-image-versions', (_req, res) => {
     res.set('Cache-Control', 'no-store').json(imageVersions.value);
 });
 app.use('/card-images', express.static(userImagesPath));
+// The recorded sounds (made by tools/sound/mix.py) are only on the server: their licence forbids putting them in the public repository
+app.use('/sounds/gen', express.static(path.join(__dirname, '../data/sounds')));
 
 // Serve static files from 'dist' directory
 const distPath = path.join(__dirname, '../dist');

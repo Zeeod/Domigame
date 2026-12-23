@@ -5,8 +5,10 @@
  */
 import { soundManager } from '../managers/SoundManager';
 import { fx, rand } from './fx';
+import { dust, flash, hitEffect, projectile, sparks, themeEffect, type Point } from './effects';
+import { isBigPlay, soundFor, themeFor, THEME_COLOR, type Theme } from './themes';
+import { CardRegistry } from '../../shared/cards';
 
-export interface Point { x: number; y: number }
 export interface Timing { lift: number; hold: number; slam: number }
 
 export interface ImpactContext {
@@ -37,31 +39,9 @@ export interface Recipe {
 
 /** Dust pushed sideways from under the card, and a ring of light */
 export function slamDust(at: Point, width: number, color: number) {
-    const h = width * 1.4;
-    fx.emit('smoke', 26, i => {
-        const side = i % 2 ? 1 : -1;
-        return {
-            x: at.x + side * rand(width * 0.2, width * 0.5), y: at.y + h * rand(0.3, 0.5),
-            vx: side * rand(60, 260), vy: rand(-70, 10), drag: 3,
-            life: rand(450, 850), size: rand(24, 46), sizeEnd: rand(80, 130),
-            color: 0xb9a78c, alpha: 0.5, rotation: rand(0, 6), spin: rand(-1, 1), light: false,
-        };
-    });
+    dust(at, width, 26);
     fx.one('ring', { x: at.x, y: at.y, life: 420, size: width * 0.7, sizeEnd: width * 3.4, color, alpha: 0.75 });
 }
-
-function sparks(at: Point, n: number, colors: number[], speed: number, gravity = 900) {
-    fx.emit('spark', n, i => {
-        const a = rand(-Math.PI, 0) + rand(-0.25, 0.25), v = rand(speed * 0.35, speed);
-        return {
-            x: at.x, y: at.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, ay: gravity, drag: 0.7,
-            life: rand(380, 900), size: rand(12, 30), sizeEnd: 4, color: colors[i % colors.length], follow: true,
-        };
-    });
-}
-
-const flash = (at: Point, size: number, color: number, life = 260, alpha = 1) =>
-    fx.one('glow', { ...at, life, size, sizeEnd: size * 1.5, color, alpha });
 
 // ------------------------------------------------------------------------------------ the three cards
 
@@ -191,15 +171,50 @@ function provinceImpact({ at, width }: ImpactContext) {
     sparks(at, 95, [0xfff6d0, 0xffd45e, 0xffa81f], 900, 1000);
 }
 
-/** The cards with a staging of their own (the others keep the plain animations) */
+// ------------------------------------------------------------------------------------ the other big cards
+
+const THROW_AFTER = 120;
+const THROW_MS = 380;
+/** Worlds whose attacks are spells; the others strike with a weapon */
+const SPELLS = new Set<Theme>(['magic', 'dark', 'ghost', 'holy', 'brew', 'ice', 'fire']);
+
+/** Any attack or expensive card: its world bursts out on the table, then an attack flies to each opponent */
+function bigPlay(cardId: string): Recipe {
+    const theme = themeFor(cardId);
+    const spell = SPELLS.has(theme);
+    const attack = !!CardRegistry.get(cardId)?.types?.includes('ATTACK');
+    return {
+        on: 'play',
+        glow: `#${THEME_COLOR[theme].toString(16).padStart(6, '0')}`,
+        timing: { lift: 260, hold: 110, slam: 130 },
+        hitAfter: attack ? THROW_AFTER + THROW_MS : 0,
+        shake: attack || theme === 'siege' ? 5 : 3,
+        onImpact({ at, width, targets, pace, later }) {
+            themeEffect(theme, at, width, 1.5);
+            soundManager.playWorld(soundFor(cardId), 0.5);
+            if (!targets.length) return;
+            later(THROW_AFTER * pace, () => {
+                if (spell) soundManager.play('fx_orb', 0.4);
+                targets.forEach((t, i) => projectile(theme, at, t.at, width, THROW_MS * pace, i % 2 ? -1 : 1));
+            });
+            later((THROW_AFTER + THROW_MS) * pace, () => {
+                soundManager.play(spell ? 'fx_orb_hit' : 'attack', 0.5);
+                targets.forEach(t => { hitEffect(theme, t.at); t.onHit(); });
+            });
+        },
+    };
+}
+
+/** The cards with a staging of their own */
 export const RECIPES: Record<string, Recipe> = {
     smithy: { on: 'play', glow: '#ff9a3d', timing: { lift: 280, hold: 90, slam: 130 }, onImpact: hammerStrikes, shake: 5 },
     witch: { on: 'play', glow: '#a855f7', timing: { lift: 300, hold: 110, slam: 130 }, onImpact: witchSpell, hitAfter: CHARGE_MS + ORB_MS, shake: 5 },
     province: { on: 'gain', glow: '#ffd54a', timing: { lift: 430, hold: 620, slam: 190 }, onHold: provinceRays, onImpact: provinceImpact, shake: 8 },
+    colony: { on: 'gain', glow: '#ffd54a', timing: { lift: 430, hold: 620, slam: 190 }, onHold: provinceRays, onImpact: provinceImpact, shake: 8 },
 };
 
 export const recipeFor = (cardId: string, on: Recipe['on']): Recipe | undefined => {
-    const r = Object.hasOwn(RECIPES, cardId) ? RECIPES[cardId] : undefined;
+    const r = Object.hasOwn(RECIPES, cardId) ? RECIPES[cardId] : on === 'play' && isBigPlay(cardId) ? bigPlay(cardId) : undefined;
     return r?.on === on ? r : undefined;
 };
 

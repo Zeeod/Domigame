@@ -1,387 +1,574 @@
 {
- "card_play": {
-  "title": "Carte jouée",
-  "when": "Chaque carte posée sur la table",
-  "level": -17,
-  "versions": [
-   {
-    "name": "Claquée, nette",
-    "layers": [
-     { "file": "kenney/kenney_casino-audio/Audio/card-place-1.ogg", "at": 0, "gain": 0, "pitch": 1 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/bookPlace1.ogg", "at": 0, "gain": -12, "pitch": 0.8 }
-    ]
-   },
-   {
-    "name": "Glissée puis posée",
-    "layers": [
-     { "file": "kenney/kenney_casino-audio/Audio/card-slide-3.ogg", "at": 0, "gain": -7, "pitch": 1 },
-     { "file": "kenney/kenney_casino-audio/Audio/card-place-3.ogg", "at": 0.09, "gain": 0, "pitch": 1 }
-    ]
-   },
-   {
-    "name": "Lourde",
-    "layers": [
-     { "file": "kenney/kenney_casino-audio/Audio/card-place-2.ogg", "at": 0, "gain": 0, "pitch": 1 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/dropLeather.ogg", "at": 0, "gain": -5, "pitch": 0.7 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/bookPlace2.ogg", "at": 0, "gain": -7, "pitch": 0.65 }
-    ]
-   }
-  ]
- },
- "card_draw": {
-  "title": "Carte piochée",
-  "when": "Chaque carte qui arrive en main",
-  "level": -22,
-  "versions": [
-   {
-    "name": "Glissée courte",
-    "layers": [
-     { "file": "kenney/kenney_casino-audio/Audio/card-slide-1.ogg", "at": 0, "gain": 0, "pitch": 1 }
-    ]
-   },
-   {
-    "name": "Glissée douce",
-    "layers": [
-     { "file": "kenney/kenney_casino-audio/Audio/card-slide-6.ogg", "at": 0, "gain": 0, "pitch": 0.9 }
-    ]
-   },
-   {
-    "name": "Sortie du paquet",
-    "layers": [
-     { "file": "kenney/kenney_casino-audio/Audio/card-shove-2.ogg", "at": 0, "gain": 0, "pitch": 1 }
-    ]
-   }
-  ]
- },
- "shuffle": {
-  "title": "Mélange",
-  "when": "La défausse redevient la pioche",
-  "level": -18,
-  "versions": [
-   {
-    "name": "Mélange simple",
-    "layers": [
-     { "file": "kenney/kenney_casino-audio/Audio/card-shuffle.ogg", "at": 0, "gain": 0, "pitch": 1 }
-    ]
-   },
-   {
-    "name": "Éventail puis tassement",
-    "layers": [
-     { "file": "kenney/kenney_casino-audio/Audio/card-fan-1.ogg", "at": 0, "gain": 0, "pitch": 1 },
-     { "file": "kenney/kenney_casino-audio/Audio/card-fan-2.ogg", "at": 0.32, "gain": 0, "pitch": 1 },
-     { "file": "kenney/kenney_casino-audio/Audio/card-place-4.ogg", "at": 0.8, "gain": 0, "pitch": 1 }
-    ]
-   },
-   {
-    "name": "Mélange long",
-    "layers": [
-     { "file": "kenney/kenney_casino-audio/Audio/card-shuffle.ogg", "at": 0, "gain": 0, "pitch": 1 },
-     { "file": "kenney/kenney_casino-audio/Audio/card-fan-2.ogg", "at": 0.55, "gain": -5, "pitch": 1 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/bookPlace3.ogg", "at": 1.05, "gain": -6, "pitch": 1 }
-    ]
-   }
-  ]
- },
- "coins": {
-  "title": "Quelques pièces",
-  "when": "+1 ou +2 pièces",
-  "level": -20,
-  "versions": [
-   {
-    "name": "Pièces en main",
-    "layers": [
-     { "file": "kenney/RPGsounds_Kenney/OGG/handleCoins.ogg", "at": 0, "gain": 0, "pitch": 1 }
-    ]
-   },
-   {
-    "name": "Deuxième poignée",
-    "layers": [
-     { "file": "kenney/RPGsounds_Kenney/OGG/handleCoins2.ogg", "at": 0, "gain": 0, "pitch": 1 }
-    ]
-   },
-   {
-    "name": "Plus graves",
-    "layers": [
-     { "file": "kenney/RPGsounds_Kenney/OGG/handleCoins2.ogg", "at": 0, "gain": 0, "pitch": 0.82 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/metalClick.ogg", "at": 0.03, "gain": -14, "pitch": 1.1 }
-    ]
-   }
-  ]
- },
- "coins_big": {
-  "title": "Beaucoup de pièces",
-  "when": "+3 pièces ou plus",
-  "level": -18,
-  "versions": [
-   {
-    "name": "Bourse renversée",
-    "layers": [
-     { "file": "kenney/RPGsounds_Kenney/OGG/handleCoins.ogg", "at": 0, "gain": 0, "pitch": 0.9 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/handleCoins2.ogg", "at": 0.13, "gain": 0, "pitch": 1 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/handleCoins.ogg", "at": 0.3, "gain": -4, "pitch": 1.06 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/dropLeather.ogg", "at": 0, "gain": -6, "pitch": 0.8 }
-    ]
-   },
-   {
-    "name": "Cascade",
-    "layers": [
-     { "file": "kenney/RPGsounds_Kenney/OGG/handleCoins2.ogg", "at": 0, "gain": 0, "pitch": 1 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/handleCoins.ogg", "at": 0.1, "gain": -2, "pitch": 0.85 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/handleCoins2.ogg", "at": 0.22, "gain": -3, "pitch": 1.12 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/handleCoins.ogg", "at": 0.38, "gain": -5, "pitch": 0.95 },
-     { "file": "kenney/kenney_casino-audio/Audio/chips-handle-3.ogg", "at": 0.1, "gain": -14, "pitch": 1 }
-    ]
-   },
-   {
-    "name": "Coffre",
-    "layers": [
-     { "file": "kenney/RPGsounds_Kenney/OGG/metalLatch.ogg", "at": 0, "gain": -5, "pitch": 0.8 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/creak1.ogg", "at": 0.05, "gain": -10, "pitch": 0.8 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/handleCoins.ogg", "at": 0.3, "gain": 0, "pitch": 0.85 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/handleCoins2.ogg", "at": 0.42, "gain": 0, "pitch": 1 }
-    ],
-    "room": [
-     0.2,
-     0.6
-    ]
-   }
-  ]
- },
- "fx_whoosh": {
-  "title": "Grande carte soulevée",
-  "when": "Début du Forgeron, de la Sorcière, de la Province",
-  "level": -22,
-  "versions": [
-   {
-    "name": "Étoffe",
-    "layers": [
-     { "file": "kenney/RPGsounds_Kenney/OGG/cloth2.ogg", "at": 0, "gain": 0, "pitch": 0.8 }
-    ]
-   },
-   {
-    "name": "Coup de vent",
-    "layers": [
-     { "file": "kenney/RPGsounds_Kenney/OGG/cloth4.ogg", "at": 0, "gain": 0, "pitch": 0.62 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/knifeSlice.ogg", "at": 0.05, "gain": -10, "pitch": 0.5, "high": 2500 }
-    ]
-   },
-   {
-    "name": "Carte et cape",
-    "layers": [
-     { "file": "kenney/kenney_casino-audio/Audio/card-slide-5.ogg", "at": 0, "gain": -5, "pitch": 1 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/cloth1.ogg", "at": 0.02, "gain": 0, "pitch": 0.75 }
-    ]
-   }
-  ]
- },
- "fx_slam": {
-  "title": "Grande carte abattue",
-  "when": "Le choc sur la table",
-  "level": -12,
-  "versions": [
-   {
-    "name": "Table en bois",
-    "layers": [
-     { "file": "kenney/RPGsounds_Kenney/OGG/bookPlace1.ogg", "at": 0, "gain": 0, "pitch": 0.6 },
-     { "file": "kenney/kenney_casino-audio/Audio/card-place-2.ogg", "at": 0, "gain": -4, "pitch": 1 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/doorClose_3.ogg", "at": 0, "gain": -6, "pitch": 0.55, "high": 900 }
-    ],
-    "room": [
-     0.2,
-     0.5
-    ]
-   },
-   {
-    "name": "Très lourd",
-    "layers": [
-     { "file": "kenney/RPGsounds_Kenney/OGG/doorClose_1.ogg", "at": 0, "gain": 0, "pitch": 0.42, "high": 700 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/bookPlace3.ogg", "at": 0, "gain": -2, "pitch": 0.55 },
-     { "file": "kenney/kenney_casino-audio/Audio/card-place-1.ogg", "at": 0, "gain": -6, "pitch": 1 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/dropLeather.ogg", "at": 0, "gain": -4, "pitch": 0.5 }
-    ],
-    "room": [
-     0.25,
-     0.8
-    ]
-   },
-   {
-    "name": "Sec",
-    "layers": [
-     { "file": "kenney/RPGsounds_Kenney/OGG/bookClose.ogg", "at": 0, "gain": 0, "pitch": 0.7 },
-     { "file": "kenney/kenney_casino-audio/Audio/card-place-4.ogg", "at": 0, "gain": -3, "pitch": 1 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/chop.ogg", "at": 0, "gain": -8, "pitch": 0.6 }
-    ],
-    "room": [
-     0.12,
-     0.3
-    ]
-   }
-  ]
- },
- "fx_hammer": {
-  "title": "Marteau du Forgeron",
-  "when": "Deux coups par Forgeron",
-  "level": -14,
-  "versions": [
-   {
-    "name": "Enclume grave",
-    "layers": [
-     { "file": "kenney/RPGsounds_Kenney/OGG/metalPot1.ogg", "at": 0, "gain": 0, "pitch": 0.72 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/metalLatch.ogg", "at": 0, "gain": -6, "pitch": 0.7 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/chop.ogg", "at": 0, "gain": -6, "pitch": 0.6 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/metalPot3.ogg", "at": 0.01, "gain": -8, "pitch": 1.3 }
-    ],
-    "room": [
-     0.3,
-     1
-    ]
-   },
-   {
-    "name": "Fer clair",
-    "layers": [
-     { "file": "kenney/RPGsounds_Kenney/OGG/metalPot2.ogg", "at": 0, "gain": 0, "pitch": 1.15 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/metalClick.ogg", "at": 0, "gain": -3, "pitch": 0.8 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/chop.ogg", "at": 0, "gain": -8, "pitch": 0.7 }
-    ],
-    "room": [
-     0.28,
-     0.9
-    ]
-   },
-   {
-    "name": "Forge massive",
-    "layers": [
-     { "file": "kenney/RPGsounds_Kenney/OGG/metalPot3.ogg", "at": 0, "gain": 0, "pitch": 0.55 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/metalPot1.ogg", "at": 0, "gain": -5, "pitch": 1.05 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/doorClose_2.ogg", "at": 0, "gain": -5, "pitch": 0.5, "high": 600 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/metalLatch.ogg", "at": 0, "gain": -8, "pitch": 1 }
-    ],
-    "room": [
-     0.35,
-     1.3
-    ]
-   }
-  ]
- },
- "fx_gold_hit": {
-  "title": "Province gagnée",
-  "when": "La carte tombe dans une pluie d'or",
-  "level": -12,
-  "versions": [
-   {
-    "name": "Choc et pluie d'or",
-    "layers": [
-     { "file": "kenney/RPGsounds_Kenney/OGG/doorClose_1.ogg", "at": 0, "gain": 0, "pitch": 0.45, "high": 800 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/bookPlace1.ogg", "at": 0, "gain": -4, "pitch": 0.6 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/handleCoins2.ogg", "at": 0.12, "gain": -3, "pitch": 1 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/handleCoins.ogg", "at": 0.26, "gain": -4, "pitch": 1.05 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/handleCoins2.ogg", "at": 0.45, "gain": -7, "pitch": 1.12 }
-    ],
-    "room": [
-     0.3,
-     1.3
-    ]
-   },
-   {
-    "name": "Avec timbales",
-    "layers": [
-     { "file": "kenney/RPGsounds_Kenney/OGG/doorClose_4.ogg", "at": 0, "gain": 0, "pitch": 0.38, "high": 500 },
-     { "file": "kenney/jingleSounds_Kenney/OGG/jingles_STEEL/jingles_STEEL10.ogg", "at": 0.02, "gain": -7, "pitch": 1 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/handleCoins.ogg", "at": 0.15, "gain": -5, "pitch": 1 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/handleCoins2.ogg", "at": 0.33, "gain": -6, "pitch": 0.95 }
-    ],
-    "room": [
-     0.3,
-     1.5
-    ]
-   },
-   {
-    "name": "Trésor royal",
-    "layers": [
-     { "file": "kenney/RPGsounds_Kenney/OGG/metalLatch.ogg", "at": 0, "gain": -7, "pitch": 0.6 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/bookPlace3.ogg", "at": 0, "gain": 0, "pitch": 0.5 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/handleCoins.ogg", "at": 0.08, "gain": -1, "pitch": 0.85 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/handleCoins2.ogg", "at": 0.2, "gain": -2, "pitch": 1 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/handleCoins.ogg", "at": 0.36, "gain": -4, "pitch": 1.1 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/handleCoins2.ogg", "at": 0.55, "gain": -7, "pitch": 1.2 }
-    ],
-    "room": [
-     0.35,
-     1.6
-    ]
-   }
-  ]
- },
- "trash": {
-  "title": "Carte écartée",
-  "when": "La carte part à l'Écart",
-  "level": -18,
-  "versions": [
-   {
-    "name": "Papier froissé, jeté",
-    "layers": [
-     { "file": "kenney/RPGsounds_Kenney/OGG/bookFlip2.ogg", "at": 0, "gain": 0, "pitch": 0.85 },
-     { "file": "kenney/kenney_interfaceSounds/Audio/scratch_003.ogg", "at": 0.05, "gain": -14, "pitch": 1 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/dropLeather.ogg", "at": 0.28, "gain": -3, "pitch": 0.8 }
-    ]
-   },
-   {
-    "name": "Coup de hache",
-    "layers": [
-     { "file": "kenney/RPGsounds_Kenney/OGG/chop.ogg", "at": 0, "gain": 0, "pitch": 0.85 },
-     { "file": "kenney/kenney_casino-audio/Audio/card-shove-3.ogg", "at": 0.08, "gain": -7, "pitch": 1 }
-    ]
-   },
-   {
-    "name": "Livre refermé",
-    "layers": [
-     { "file": "kenney/RPGsounds_Kenney/OGG/bookFlip3.ogg", "at": 0, "gain": 0, "pitch": 1 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/bookClose.ogg", "at": 0.22, "gain": -2, "pitch": 0.8 }
-    ]
-   }
-  ]
- },
- "attack": {
-  "title": "Attaque",
-  "when": "Milice, Voleur et les autres attaques",
-  "level": -15,
-  "versions": [
-   {
-    "name": "Épée tirée, coup",
-    "layers": [
-     { "file": "kenney/RPGsounds_Kenney/OGG/drawKnife2.ogg", "at": 0, "gain": -3, "pitch": 0.85 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/knifeSlice.ogg", "at": 0.3, "gain": 0, "pitch": 0.75 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/chop.ogg", "at": 0.34, "gain": -4, "pitch": 0.6 }
-    ],
-    "room": [
-     0.25,
-     0.8
-    ]
-   },
-   {
-    "name": "Coup rapide",
-    "layers": [
-     { "file": "kenney/RPGsounds_Kenney/OGG/knifeSlice2.ogg", "at": 0, "gain": 0, "pitch": 0.7 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/metalPot1.ogg", "at": 0.06, "gain": -9, "pitch": 1.4 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/chop.ogg", "at": 0.05, "gain": -5, "pitch": 0.6 }
-    ],
-    "room": [
-     0.2,
-     0.6
-    ]
-   },
-   {
-    "name": "Armes et cuir",
-    "layers": [
-     { "file": "kenney/RPGsounds_Kenney/OGG/beltHandle1.ogg", "at": 0, "gain": -6, "pitch": 1 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/drawKnife3.ogg", "at": 0.08, "gain": 0, "pitch": 0.8 },
-     { "file": "kenney/RPGsounds_Kenney/OGG/metalLatch.ogg", "at": 0.35, "gain": -5, "pitch": 0.7 }
-    ],
-    "room": [
-     0.25,
-     0.8
-    ]
-   }
-  ]
- }
+"sources": {
+ "anvil": "sonniss2026/METLImpt_Metal Old File",
+ "ring": "sonniss2026/METLImpt_METAL SWING HIT",
+ "pipe": "sonniss2026/GOREMisc_Concrete_MetalPipe",
+ "bangs": "sonniss2026/METLImpt_Metal Bangs",
+ "gong": "sonniss2026/DSGNImpt_Metal Hit",
+ "fire": "sonniss2026/FIREBurn_Loop",
+ "fwhoosh": "sonniss2026/FIREWhsh_",
+ "camp": "sonniss2026/24 Campfire",
+ "oil": "sonniss2026/Camp fire_",
+ "sizzle": "sonniss2026/42 Campfire",
+ "cauldron": "sonniss2026/FIRECrkl_",
+ "sword": "sonniss2026/WEAPSwrd_",
+ "slice": "sonniss2026/DSGNStngr_Action",
+ "blade": "sonniss2026/METLFric_SWING",
+ "shield": "sonniss2026/WEAPArmr_",
+ "spear": "sonniss2026/WEAPBlnt_",
+ "swing": "sonniss2026/SWSH_SWING",
+ "whip": "sonniss2026/WEAPWhip_",
+ "arrow": "sonniss2026/Arrow Hit",
+ "punch": "sonniss2026/FGHTImpt_4 x",
+ "orc": "sonniss2026/CREAHmn_Designed Orc",
+ "boom1": "sonniss2026/EffectiveTrailer_Booms_Vol2_011",
+ "boom2": "sonniss2026/EffectiveTrailer_Booms_Vol2_075",
+ "boom3": "sonniss2026/EffectiveTrailer_Booms_Vol2_214",
+ "debris": "sonniss2026/Woosh Debris",
+ "blast": "sonniss2026/EXPLDsgn_",
+ "bass": "sonniss2026/DSGNBass_Bass Drop _ Downer Fast 12",
+ "thunder": "sonniss2026/STORM_Texas",
+ "rumble": "sonniss2026/THUN_",
+ "firework": "sonniss2026/SBfa_Fireworks",
+ "braam": "sonniss2026/Transition Braam",
+ "horn": "sonniss2026/DSGNBram____Cinematic Horn Braam_ Epic_ Cinematic_ Dark_ Instrument_ Huge-67",
+ "wave": "sonniss2026/WATRWave_Medium",
+ "soft": "sonniss2026/WATRWave_Soft",
+ "lap": "sonniss2026/WATRLap_Summer",
+ "rock": "sonniss2026/WATRLap_Small",
+ "splash": "sonniss2026/WATRImpt_",
+ "bubble": "sonniss2026/WATRMisc_",
+ "wind": "sonniss2026/WINDDsgn_",
+ "swoosh": "sonniss2026/Woosh Sweep",
+ "pull": "sonniss2026/Cartoon Pull Swoosh",
+ "cloth": "sonniss2026/CLOTHFlp_",
+ "cloth2": "sonniss2026/FOLYClth_ClothMovement24",
+ "cloth3": "sonniss2026/FOLYClth_ClothMovement29",
+ "harness": "sonniss2026/MAGMisc_Sleigh",
+ "birds": "sonniss2026/AMBSwmp_",
+ "jungle": "sonniss2026/AMBTrop_",
+ "frog": "sonniss2026/ANMLAmph_",
+ "broom": "sonniss2026/FOODMisc_Broom",
+ "pub": "sonniss2026/CRWDWalla_Pub Walla Atmos",
+ "pub2": "sonniss2026/CRWDWalla_Pub Walla_ Crowd",
+ "toast": "sonniss2026/CRWDWalla_Dinner",
+ "adults": "sonniss2026/CRWDWalla_Crowd_ Walla_ Dense",
+ "kids": "sonniss2026/CRWDChld_",
+ "cheer": "sonniss2026/CRWDCheer_",
+ "bell": "sonniss2026/04 Church",
+ "farbell": "sonniss2026/25 Church",
+ "woodhit": "sonniss2026/WOODImpt_Wooden Hit",
+ "woodtap": "sonniss2026/WOODImpt_Hit",
+ "pieces": "sonniss2026/GAMEBoard_Event",
+ "piece": "sonniss2026/GAMEBoard_Game",
+ "stone": "sonniss2026/ice_ block",
+ "crack": "sonniss2026/ice_ crack",
+ "fissure": "sonniss2026/ice_ surface",
+ "freeze": "sonniss2026/ICEBrk_",
+ "glass": "sonniss2026/GLASMvmt_",
+ "pages": "sonniss2026/PAPRMisc_Antique Books Flicking",
+ "turn": "sonniss2026/PAPRMisc_Antique Books Slow",
+ "books": "sonniss2026/PAPRMisc_Pile",
+ "paper": "sonniss2026/A4 Printing",
+ "wrap": "sonniss2026/MAGMisc_Wrapping",
+ "growl": "sonniss2026/CREABeast_",
+ "raptor": "sonniss2026/ANMLRept_Raptor",
+ "dog": "sonniss2026/ANMLDog_Dog Barks",
+ "sea": "sonniss2026/CREAMnstr_",
+ "whisper": "sonniss2026/DSGNEthr_",
+ "drone": "sonniss2026/CREAEthr_Aztec Death Whistle Drone",
+ "whistle": "sonniss2026/CREAEthr_Aztec Death Whistle DryPitch12",
+ "lock": "sonniss2026/METLMvmt_  Tinkering",
+ "lid": "sonniss2026/METLMvmt_  Opening",
+ "mech": "sonniss2026/MACHMech_",
+ "latch": "sonniss2026/MECHLtch_",
+ "trunk": "sonniss2026/OBJLug_Suitcase Being",
+ "chest": "sonniss2026/OBJLug_Suitcase Opening",
+ "case": "sonniss2026/OBJLug_Case_Closed",
+ "rummage": "sonniss2026/OBJLug_Rumaging",
+ "scissor": "sonniss2026/OBJMisc_Hair Scissor",
+ "shimmer": "sonniss2026/MAGShim_",
+ "spell": "sonniss2026/MAGAngl_",
+ "create": "sonniss2026/GAMEMisc_Magic",
+ "jingle": "sonniss2026/MAGMisc_Magic",
+ "evil": "sonniss2026/magic_ action",
+ "spellbound": "sonniss2026/magic_ drone",
+ "wonder": "sonniss2026/magic_ energy flow_ astonishment",
+ "astral": "sonniss2026/magic_ energy flow_ astral",
+ "crash": "sonniss2026/DSGNStngr_Power",
+ "flip": "sonniss2026/Foley Coin",
+ "ting": "sonniss2026/Ting Coins",
+ "coinhandle": "kenney/handleCoins.",
+ "coinhandle2": "kenney/handleCoins2",
+ "chips": "kenney/chips-handle-3",
+ "toss": "sonniss2026/PAPRHndl_",
+ "tarot": "sonniss2026/GAMEMisc_Source Card",
+ "place1": "kenney/card-place-1",
+ "place2": "kenney/card-place-2",
+ "place3": "kenney/card-place-3",
+ "slide1": "kenney/card-slide-1",
+ "slide2": "kenney/card-slide-3",
+ "slide3": "kenney/card-slide-6",
+ "slide4": "kenney/card-slide-5",
+ "shuffle": "kenney/card-shuffle",
+ "fan1": "kenney/card-fan-1",
+ "fan2": "kenney/card-fan-2",
+ "book": "kenney/bookPlace1"
+},
+"sounds": {
+ "click": {"title":"Bouton","when":"Chaque bouton","level":-26,"room":[0.05,0.2], "versions": [
+  {"name": "Loquet", "layers": [
+   ["latch",0,0,0.8]]},
+  {"name": "Pion", "layers": [
+   ["piece",0,0,0.7]]}]},
+ "card_play": {"title":"Carte posée","when":"Chaque carte jouée","level":-18, "versions": [
+  {"name": "Claquée", "layers": [
+   ["toss",0,0,0.85],
+   ["place1",0.05,-3],
+   ["woodhit",0.06,-9,0.9,2.2,3.4,{"high":900}]]},
+  {"name": "Posée", "layers": [
+   ["place2",0],
+   ["toss",0,-8,0.7],
+   ["woodhit",0,-9,0.9,2.2,3.4,{"high":900}]]},
+  {"name": "Glissée", "layers": [
+   ["slide2",0,-8],
+   ["place3",0.08],
+   ["woodhit",0.08,-10,0.9,2.2,3.4,{"high":900}]]}]},
+ "card_draw": {"title":"Carte piochée","when":"Chaque carte qui arrive en main","level":-23,"room":[0.06,0.2], "versions": [
+  {"name": "Une", "layers": [
+   ["slide1",0]]},
+  {"name": "Deux", "layers": [
+   ["slide3",0,0,0.95]]},
+  {"name": "Trois", "layers": [
+   ["slide4",0,0,1.05]]}]},
+ "card_gain": {"title":"Carte reçue","when":"Une carte part de la Réserve","level":-20, "versions": [
+  {"name": "Une", "layers": [
+   ["slide2",0,-3],
+   ["place2",0.2],
+   ["ting",0.22,-17]]},
+  {"name": "Deux", "layers": [
+   ["slide4",0,-3,0.9],
+   ["place1",0.24],
+   ["flip",0.2,-20]]}]},
+ "shuffle": {"title":"Mélange","when":"La défausse redevient la pioche","level":-20, "versions": [
+  {"name": "Une", "layers": [
+   ["shuffle",0,0,1.1,0,1.3],
+   ["place2",1.05,-6]]},
+  {"name": "Deux", "layers": [
+   ["fan1",0],
+   ["fan2",0.3],
+   ["place3",0.72,-2]]},
+  {"name": "Trois", "layers": [
+   ["tarot",0,0,1,2.7,3.9]]}]},
+ "coins": {"title":"Quelques pièces","when":"+1 ou +2 pièces","level":-22, "versions": [
+  {"name": "Une", "layers": [
+   ["ting",0]]},
+  {"name": "Deux", "layers": [
+   ["coinhandle2",0,0,0.95]]},
+  {"name": "Trois", "layers": [
+   ["flip",0,-2,1,0.25,0.9],
+   ["coinhandle2",0.08,-6]]}]},
+ "coins_big": {"title":"Beaucoup de pièces","when":"+3 pièces ou plus","level":-19, "versions": [
+  {"name": "Une", "layers": [
+   ["coinhandle",0,0,0.9],
+   ["coinhandle2",0.14],
+   ["ting",0.3,-3]]},
+  {"name": "Deux", "layers": [
+   ["ting",0,0,0.85],
+   ["coinhandle",0.06,-1],
+   ["coinhandle2",0.22,-3,1.1],
+   ["ting",0.38,-6,1.1]]}]},
+ "turn_start": {"title":"À toi de jouer","when":"Le début de ton tour","level":-21,"room":[0.2,0.8], "versions": [
+  {"name": "Cloche", "layers": [
+   ["bell",0,0,1.5,4.9,8.4,{"fade":1.8}],
+   ["shimmer",0,-16,1,5.9,7.4]]}]},
+ "turn_other": {"title":"Tour d'un autre","when":"Le début du tour des autres","level":-27,"room":[0.3,0.8], "versions": [
+  {"name": "Cloche au loin", "layers": [
+   ["bell",0,0,1.1,4.9,7,{"fade":1,"high":1500}]]}]},
+ "error": {"title":"Impossible","when":"Un coup refusé","level":-22, "versions": [
+  {"name": "Bois sourd", "layers": [
+   ["woodhit",0,0,0.9,2.2,3.4,{"high":900}],
+   ["piece",0.09,-8,0.5]]}]},
+ "success": {"title":"Réussi","when":"Une bonne nouvelle","level":-20,"room":[0.2,0.6], "versions": [
+  {"name": "Éclat", "layers": [
+   ["create",0,0,1.1,0.5,2],
+   ["ting",0.1,-14]]}]},
+ "reveal": {"title":"Révélation","when":"Une carte est montrée","level":-22, "versions": [
+  {"name": "Retournée", "layers": [
+   ["swoosh",0,-6,0.8],
+   ["toss",0.12],
+   ["shimmer",0.12,-14,1,5.9,7]]}]},
+ "trash": {"title":"Carte écartée","when":"Une carte part à l'Écart","level":-19, "versions": [
+  {"name": "Froissée et brûlée", "layers": [
+   ["wrap",0,0,1.1,0.3,0.75],
+   ["fwhoosh",0.15,-4,1.2,0.5,1.7],
+   ["fire",0.2,-8,1,10.6,11.6]]},
+  {"name": "Jetée au feu", "layers": [
+   ["paper",0,-3,1.1],
+   ["camp",0.2,0,1,9.5,10.7]]},
+  {"name": "Braises", "layers": [
+   ["toss",0,-4,0.7],
+   ["sizzle",0.05,0,1,2.4,3.6]]}]},
+ "attack": {"title":"Attaque","when":"Le choc sur les adversaires","level":-16,"room":[0.2,0.6], "versions": [
+  {"name": "Épée", "layers": [
+   ["sword",0,0,1,4.2,5.4],
+   ["punch",0.05,-4,0.8,1.05,1.7]]},
+  {"name": "Coup lourd", "layers": [
+   ["swing",0,0,0.85,3,4.2],
+   ["ring",0.1,-12,0.8,0.3,1.4]]},
+  {"name": "Taillade", "layers": [
+   ["slice",0,0,0.95,0,1.5],
+   ["punch",0.2,-3,0.75,2.15,2.8]]}]},
+ "curse": {"title":"Malédiction","when":"Une Malédiction arrive","level":-20,"room":[0.35,1], "versions": [
+  {"name": "Souffle", "layers": [
+   ["whisper",0,-2,0.8,0.3,1.9],
+   ["bass",0,-6,0.8,0,1.2]]},
+  {"name": "Cri au loin", "layers": [
+   ["drone",0,-3,0.6,8,9.4,{"in":0.15,"high":2500}],
+   ["evil",0,-3,0.9,30.5,32]]}]},
+ "province": {"title":"Province","when":"Une Province est prise","level":-16,"room":[0.2,0.8], "versions": [
+  {"name": "Cloches et foule", "layers": [
+   ["bell",0,0,1,4.9,8,{"fade":1.6}],
+   ["cheer",0.15,-5,1,1,3.6,{"in":0.3,"fade":1.4}]]}]},
+ "victory": {"title":"Victoire","when":"La fin de la partie, gagnée","level":-15,"room":[0.2,0.9], "versions": [
+  {"name": "Fête au château", "layers": [
+   ["cheer",0,-1,1,0.8,7,{"in":0.2,"fade":3}],
+   ["bell",0,-2,1,1.5,8,{"fade":3}],
+   ["firework",0.6,-5,1,4.4,8.5,{"fade":2}],
+   ["boom1",0,-4,1,0.2,2.5]]}]},
+ "defeat": {"title":"Défaite","when":"La fin de la partie, perdue","level":-19,"room":[0.3,1.2], "versions": [
+  {"name": "Orage au loin", "layers": [
+   ["rumble",0,0,0.9,6.2,10.5,{"fade":2}],
+   ["bell",0.3,-6,0.6,4.9,8,{"fade":2}]]}]},
+ "fx_whoosh": {"title":"Grande carte soulevée","when":"Les cartes montrées en grand","level":-23, "versions": [
+  {"name": "Étoffe", "layers": [
+   ["cloth",0,0,0.75],
+   ["wind",0,-4,0.8]]},
+  {"name": "Air", "layers": [
+   ["wind",0,0,0.65],
+   ["cloth3",0.05,-8,0.8]]},
+  {"name": "Balayage", "layers": [
+   ["swoosh",0,0,0.6],
+   ["cloth2",0.05,-8,0.8,0.5,1]]}]},
+ "fx_slam": {"title":"Grande carte abattue","when":"Le choc sur la table","level":-13,"room":[0.15,0.5], "versions": [
+  {"name": "Bois et grave", "layers": [
+   ["woodhit",0,0,0.85,2.2,3.5],
+   ["boom1",0,-5,1,0.2,1.5],
+   ["place1",0,-6]]},
+  {"name": "Très lourd", "layers": [
+   ["boom2",0,-2,1,0.2,1.6],
+   ["woodhit",0,-2,0.8,13.2,14.4],
+   ["toss",0,-9,0.7]]},
+  {"name": "Sec et poussière", "layers": [
+   ["woodhit",0,0,1,20.8,21.9],
+   ["debris",0.02,-10,0.9,0.3,1.4],
+   ["boom3",0,-7,1,0.2,1.2]]}]},
+ "fx_hammer": {"title":"Marteau du Forgeron","when":"Deux coups par Forgeron","level":-14,"room":[0.25,0.9], "versions": [
+  {"name": "Enclume", "layers": [
+   ["anvil",0,0,0.75],
+   ["ring",0,-6,0.9,0.38,2.2,{"fade":1.2}],
+   ["woodhit",0,-6,0.9,2.2,3.4,{"high":900}],
+   ["fire",0.05,-13,1,0.5,1.6]]},
+  {"name": "Fer rouge", "layers": [
+   ["anvil",0,0,0.88],
+   ["pipe",0,-5,0.7],
+   ["ring",0,-8,1.1,0.38,2,{"fade":1.2}],
+   ["sizzle",0.08,-9,1,2.6,3.6]]},
+  {"name": "Masse", "layers": [
+   ["anvil",0,0,0.62],
+   ["gong",0,-3,1.2,0,1.8],
+   ["woodhit",0,-3,0.9,2.2,3.4,{"high":900}]]}]},
+ "fx_spell": {"title":"Sortilège qui monte","when":"La Sorcière prépare son sort","level":-18,"room":[0.25,0.8], "versions": [
+  {"name": "Présence", "layers": [
+   ["evil",0,0,1,30,31.6,{"in":0.2}],
+   ["bubble",0.05,-4,0.8],
+   ["bubble",0.4,-6,0.65]]},
+  {"name": "Murmure", "layers": [
+   ["whisper",0,-3,0.75,0.3,1.6],
+   ["spellbound",0,-2,1,28.2,30,{"in":0.2}],
+   ["bubble",0.15,-4,0.7]]}]},
+ "fx_orb": {"title":"Le sort vole","when":"Vers chaque adversaire","level":-20, "versions": [
+  {"name": "Flamme", "layers": [
+   ["fwhoosh",0,0,1.4,0.3,1.6]]},
+  {"name": "Souffle", "layers": [
+   ["pull",0,0,1.1,0.6,1.6],
+   ["fwhoosh",0,-6,1.7,0.4,1.5]]}]},
+ "fx_orb_hit": {"title":"Le sort frappe","when":"L'arrivée sur l'adversaire","level":-14,"room":[0.25,0.8], "versions": [
+  {"name": "Choc et éclats", "layers": [
+   ["boom3",0,0,1.1,0.2,1.6],
+   ["glass",0,-6,1,1.3,2.5],
+   ["bass",0,-5,0.9,0,1.2]]},
+  {"name": "Déflagration", "layers": [
+   ["blast",0,0,0.8],
+   ["boom1",0,-3,1,0.2,1.5],
+   ["whistle",0.02,-16,0.7,0.7,1.5]]}]},
+ "fx_gold_hit": {"title":"Province abattue","when":"La grande carte tombe dans l'or","level":-12,"room":[0.25,1], "versions": [
+  {"name": "Choc et pluie d'or", "layers": [
+   ["boom2",0,0,1,0.2,2],
+   ["woodhit",0,-4,0.8,2.2,3.4],
+   ["coinhandle",0.1,-4,0.9],
+   ["coinhandle2",0.22,-3],
+   ["ting",0.34,-6],
+   ["coinhandle",0.5,-8,1.1]]},
+  {"name": "Trésor royal", "layers": [
+   ["boom1",0,0,1,0.2,2],
+   ["ting",0.05,-3,0.8],
+   ["coinhandle2",0.16,-3,0.9],
+   ["coinhandle",0.3,-5],
+   ["ting",0.48,-8,1.15],
+   ["shimmer",0.1,-14,1,5.9,7.6]]}]},
+ "forge": {"title":"Univers : la forge","when":"Forge, Enclume, Forgeron royal…","level":-19,"room":[0.2,0.7], "versions": [
+  {"name": "Enclume", "layers": [
+   ["anvil",0,0,0.85],
+   ["ring",0,-10,1,0.38,1.8],
+   ["fire",0.05,-12,1,0.5,1.5]]},
+  {"name": "Deux coups", "layers": [
+   ["anvil",0,-3,0.95],
+   ["anvil",0.2,0,0.8],
+   ["ring",0.2,-11,1,0.38,1.6]]},
+  {"name": "Trempe", "layers": [
+   ["pipe",0,-2,0.75],
+   ["sizzle",0.08,-3,1,2.5,3.7]]}]},
+ "steel": {"title":"Univers : l'acier","when":"Chevaliers, Milice, Mercenaire…","level":-18,"room":[0.15,0.5], "versions": [
+  {"name": "Lame", "layers": [
+   ["sword",0,0,1,2.15,3.2]]},
+  {"name": "Bouclier", "layers": [
+   ["shield",0,0,1,2.7,3.6],
+   ["spear",0.02,-4,1,2.5,3.1]]},
+  {"name": "Taillade", "layers": [
+   ["blade",0,0,1,0,1.1],
+   ["sword",0.12,-4,1,6.2,7.2]]},
+  {"name": "Lances", "layers": [
+   ["spear",0,0,0.9,0.6,1.2],
+   ["spear",0.17,-3,0.8,1.25,1.9]]}]},
+ "fire": {"title":"Univers : le feu","when":"Torches, Démons, Feux de camp…","level":-19, "versions": [
+  {"name": "Embrasement", "layers": [
+   ["fwhoosh",0,0,1,0.4,2],
+   ["fire",0.1,-8,1,10.6,12]]},
+  {"name": "Huile", "layers": [
+   ["fwhoosh",0,0,0.8,0.5,1.9,{"fade":0.7}],
+   ["camp",0.05,-3,1,9.5,11,{"fade":0.7}]]},
+  {"name": "Crépitement", "layers": [
+   ["camp",0,0,1,12.3,13.8,{"fade":0.7}],
+   ["fwhoosh",0,-9,1.3,0.5,1.6]]}]},
+ "siege": {"title":"Univers : le siège","when":"Catapulte, Géant, Barbare…","level":-15,"room":[0.15,0.7], "versions": [
+  {"name": "Boulet", "layers": [
+   ["boom1",0,0,1,0.2,1.9],
+   ["debris",0.03,-6,1,0.3,1.7]]},
+  {"name": "Muraille", "layers": [
+   ["boom3",0,0,1,0.2,1.7],
+   ["stone",0.04,-3,0.7,1.3,2.5]]},
+  {"name": "Foudre", "layers": [
+   ["thunder",0,0,1,3.25,5.2,{"fade":1.2}]]}]},
+ "sea": {"title":"Univers : la mer","when":"Navires, Pirates, Îles…","level":-20, "versions": [
+  {"name": "Vague", "layers": [
+   ["wave",0,0,1,9.2,11.3,{"in":0.12,"fade":1.2}]]},
+  {"name": "Coque", "layers": [
+   ["lap",0,0,1,29,30.8,{"fade":1}],
+   ["woodhit",0,-14,1.3,2.2,3]]},
+  {"name": "Plongeon", "layers": [
+   ["splash",0,-2,1.15,0,1.4],
+   ["rock",0.1,-4,1,19.7,21.2,{"fade":0.9}]]}]},
+ "ride": {"title":"Univers : la route","when":"Chevaux, Caravanes, Messagers…","level":-20, "versions": [
+  {"name": "Galop", "layers": [
+   ["piece",0,-3,0.36,0,null,{"high":1600}],
+   ["piece",0.11,-3,0.3312,0,null,{"high":1600}],
+   ["piece",0.22,-3,0.3816,0,null,{"high":1600}],
+   ["piece",0.44,-3,0.36,0,null,{"high":1600}],
+   ["piece",0.55,-3,0.3312,0,null,{"high":1600}],
+   ["piece",0.66,-3,0.3816,0,null,{"high":1600}],
+   ["harness",0,-12,1,2.9,3.9]]},
+  {"name": "Trot", "layers": [
+   ["piece",0,-3,0.378,0,null,{"high":1600}],
+   ["piece",0.18,-3,0.34199999999999997,0,null,{"high":1600}],
+   ["piece",0.36,-3,0.378,0,null,{"high":1600}],
+   ["piece",0.54,-3,0.34199999999999997,0,null,{"high":1600}],
+   ["harness",0,-10,1,0.6,1.6]]},
+  {"name": "Coup de vent", "layers": [
+   ["wind",0,0,0.75],
+   ["cloth",0.08,-6,0.8]]}]},
+ "nature": {"title":"Univers : la nature","when":"Champs, Forêts, Jardins…","level":-23, "versions": [
+  {"name": "Alouettes", "layers": [
+   ["birds",0,0,1,34.2,36,{"in":0.1,"fade":0.9,"low":900}],
+   ["broom",0,-9,1,1.3,2]]},
+  {"name": "Sous-bois", "layers": [
+   ["jungle",0,-2,1,19.4,21,{"in":0.15,"fade":0.9}],
+   ["cloth3",0,-9]]},
+  {"name": "Feuillage", "layers": [
+   ["broom",0,0,1.1,1.25,2.2],
+   ["birds",0.1,-5,1,40,41.6,{"in":0.1,"fade":0.8,"low":900}]]}]},
+ "village": {"title":"Univers : le village","when":"Villages, Marchés, Auberges…","level":-22, "versions": [
+  {"name": "La place", "layers": [
+   ["adults",0,0,1,1.6,3.2,{"in":0.08,"fade":0.9}],
+   ["farbell",0,-8,1.2,12,14,{"in":0.05,"fade":1}]]},
+  {"name": "L'auberge", "layers": [
+   ["pub",0,0,1,32,33.6,{"in":0.1,"fade":0.9}],
+   ["place2",0,-8,0.6]]},
+  {"name": "Les enfants", "layers": [
+   ["kids",0,0,1,24.4,26,{"in":0.08,"fade":0.9}]]},
+  {"name": "La tablée", "layers": [
+   ["toast",0,0,1,16.1,17.7,{"in":0.05,"fade":0.9}]]}]},
+ "festive": {"title":"Univers : la fête","when":"Fêtes, Bouffons, Tournois…","level":-20, "versions": [
+  {"name": "Acclamations", "layers": [
+   ["cheer",0,0,1,1,2.9,{"in":0.08,"fade":1.1}]]},
+  {"name": "Feu de joie", "layers": [
+   ["firework",0,0,1,4.4,5.9,{"fade":0.8}],
+   ["cheer",0.1,-6,1,4,5.6,{"in":0.1,"fade":0.9}]]}]},
+ "build": {"title":"Univers : le chantier","when":"Atelier, Charpentier, Rénovation…","level":-19, "versions": [
+  {"name": "Charpente", "layers": [
+   ["spear",0,0,0.8,0,0.6],
+   ["spear",0.16,-1,0.9,0.6,1.2],
+   ["spear",0.32,0,0.75,1.9,2.5]]},
+  {"name": "Planches", "layers": [
+   ["pieces",0,0,0.6],
+   ["woodhit",0.02,-3,0.9,2.2,3.4,{"high":900}]]},
+  {"name": "Clous", "layers": [
+   ["anvil",0,-7,1.35],
+   ["spear",0,0,0.85,2.5,3.1],
+   ["anvil",0.19,-6,1.3],
+   ["spear",0.19,0,0.8,3.4,4]]}]},
+ "stone": {"title":"Univers : la pierre","when":"Carrière, Donjon, Forteresse…","level":-18,"room":[0.25,0.8], "versions": [
+  {"name": "Éboulis", "layers": [
+   ["stone",0,0,0.65,1.25,2.6]]},
+  {"name": "Bloc posé", "layers": [
+   ["woodhit",0,0,0.7,13.2,14.4],
+   ["fissure",0.02,-6,0.6,0.25,1.1]]},
+  {"name": "Fissure", "layers": [
+   ["crack",0,0,0.65,0.4,1.5],
+   ["woodhit",0,-4,0.9,2.2,3.4,{"high":900}]]}]},
+ "scholar": {"title":"Univers : les livres","when":"Bibliothèque, Conseiller, Cartes…","level":-22, "versions": [
+  {"name": "Pages", "layers": [
+   ["pages",0,0,1,0.2,1.6]]},
+  {"name": "Grimoire", "layers": [
+   ["books",0,0,0.9,0.8,1.6],
+   ["pages",0.12,-3,1,0.5,1.6]]},
+  {"name": "Parchemin", "layers": [
+   ["paper",0],
+   ["turn",0.1,-4,1,2.6,3.4]]}]},
+ "craft": {"title":"Univers : les outils","when":"Serrures, Coffres, Instruments…","level":-20, "versions": [
+  {"name": "Serrure", "layers": [
+   ["lock",0,0,1,3.2,4],
+   ["latch",0.32,-4,0.8]]},
+  {"name": "Coffre", "layers": [
+   ["trunk",0,0,1,2.1,3],
+   ["case",0.2,-6,0.9]]},
+  {"name": "Mécanisme", "layers": [
+   ["mech",0],
+   ["lid",0.12,-3,1,0.15,0.9],
+   ["latch",0.4,-6,0.9]]}]},
+ "beast": {"title":"Univers : les bêtes","when":"Loup-garou, Troll, Chauve-souris…","level":-19,"room":[0.2,0.7], "versions": [
+  {"name": "Grondement", "layers": [
+   ["growl",0,0,1,0.2,1.8,{"fade":0.8}]]},
+  {"name": "Rugissement", "layers": [
+   ["raptor",0,0,0.75],
+   ["growl",0,-7,0.8,2,3.4]]},
+  {"name": "Monstre", "layers": [
+   ["orc",0,0,0.85,0.2,1.7,{"fade":0.6}]]}]},
+ "dog": {"title":"Le chien","when":"Chien de berger, Molosse…","level":-20,"room":[0.2,0.5], "versions": [
+  {"name": "Aboiements", "layers": [
+   ["dog",0,0,1,3.4,4.5]]}]},
+ "frog": {"title":"La grenouille","when":"Sorcière du marais, Crapauds…","level":-22,"room":[0.2,0.6], "versions": [
+  {"name": "Coassement", "layers": [
+   ["frog",0,0,0.9,0,1.3],
+   ["bubble",0.3,-6,0.8]]}]},
+ "ghost": {"title":"Univers : les esprits","when":"Fantômes, Cimetières, Nécromancie…","level":-21,"room":[0.4,1.2], "versions": [
+  {"name": "Souffle", "layers": [
+   ["whisper",0,0,0.65,0.3,1.6,{"in":0.1}],
+   ["spellbound",0,-6,1,28.4,30.2,{"in":0.15}]]},
+  {"name": "Plainte", "layers": [
+   ["drone",0,0,0.5,8.2,9.2,{"in":0.15,"high":1800}],
+   ["wind",0,-6,0.6]]},
+  {"name": "Passage", "layers": [
+   ["astral",0,0,0.8,16,17.6,{"in":0.15}],
+   ["whisper",0.1,-9,0.9,1.2,2.2]]}]},
+ "shadow": {"title":"Univers : l'ombre","when":"Voleurs, Espions, Complots…","level":-21, "versions": [
+  {"name": "Cape", "layers": [
+   ["cloth",0,0,0.85],
+   ["swoosh",0,-5,0.65],
+   ["lock",0.24,-9,1.2,3.25,3.7]]},
+  {"name": "Bourse coupée", "layers": [
+   ["scissor",0,0,1,1.25,1.7],
+   ["coinhandle2",0.14,-3,0.9],
+   ["cloth3",0.2,-6]]},
+  {"name": "Lame cachée", "layers": [
+   ["cloth2",0,-2,0.9,0.5,1],
+   ["sword",0.12,-6,1.15,8.4,9.2]]}]},
+ "royal": {"title":"Univers : la couronne","when":"Trône, Reines, Châteaux…","level":-19,"room":[0.3,1], "versions": [
+  {"name": "Cloche du palais", "layers": [
+   ["bell",0,0,0.85,4.9,7.2,{"fade":1.2}],
+   ["boom1",0,-9,1,0.2,1.4]]},
+  {"name": "La cour", "layers": [
+   ["bell",0,-2,1.15,6,8,{"fade":1}],
+   ["cheer",0.05,-6,1,6,7.6,{"in":0.1,"fade":0.9}]]},
+  {"name": "Joyaux", "layers": [
+   ["gong",0,-2,1.5,0,1.5],
+   ["ting",0.08,-5],
+   ["shimmer",0.05,-8,1,5.9,7.3]]}]},
+ "holy": {"title":"Univers : le sacré","when":"Chapelle, Évêque, Temples…","level":-20,"room":[0.35,1.2], "versions": [
+  {"name": "Clocher", "layers": [
+   ["bell",0,0,1.25,4.9,7,{"fade":1.2}],
+   ["shimmer",0,-14,1,5.9,7.4]]},
+  {"name": "Lumière", "layers": [
+   ["spell",0,0,1,0.7,2.5,{"in":0.08,"fade":1}],
+   ["farbell",0,-8,1,12,13.8,{"in":0.05}]]}]},
+ "magic": {"title":"Univers : la magie","when":"Enchanteresse, Orbe, Amulette…","level":-20,"room":[0.3,1], "versions": [
+  {"name": "Enchantement", "layers": [
+   ["spell",0,0,1.1,0.75,2.4,{"fade":0.9}]]},
+  {"name": "Création", "layers": [
+   ["create",0,0,1,0.5,2.1,{"fade":0.9}]]},
+  {"name": "Poussière de fée", "layers": [
+   ["jingle",0,0,1,13.2,14.8,{"fade":0.8}],
+   ["wonder",0,-5,1,1.8,3.4,{"in":0.05,"fade":0.9}]]},
+  {"name": "Cristal", "layers": [
+   ["glass",0,0,1.1,1.2,2.4],
+   ["shimmer",0,-6,1,5.9,7.4]]}]},
+ "dark": {"title":"Univers : la magie noire","when":"Sorcières, Cultistes, Vampires…","level":-19,"room":[0.35,1], "versions": [
+  {"name": "Onde noire", "layers": [
+   ["evil",0,0,1,30.6,32.2,{"fade":0.8}],
+   ["bass",0,-7,0.9,0,1.2]]},
+  {"name": "Incantation", "layers": [
+   ["whisper",0,-1,0.7,0.3,1.7],
+   ["boom3",0,-8,0.8,0.2,1.4]]},
+  {"name": "Chaudron", "layers": [
+   ["bubble",0,0,0.75],
+   ["bubble",0.25,-3,0.6],
+   ["evil",0,-6,1.1,30.6,31.8]]}]},
+ "brew": {"title":"Univers : les potions","when":"Alchimiste, Apothicaire, Chaudron…","level":-21,"room":[0.2,0.6], "versions": [
+  {"name": "Bouillon", "layers": [
+   ["bubble",0,0,0.85],
+   ["bubble",0.2,-3,0.7],
+   ["cauldron",0,-9,1,19.4,20.6]]},
+  {"name": "Fiole", "layers": [
+   ["glass",0,-5,1.2,1.3,2],
+   ["bubble",0.12,0,1]]},
+  {"name": "Réaction", "layers": [
+   ["bubble",0,-2,0.9],
+   ["sizzle",0.1,0,1.1,2.5,3.5],
+   ["create",0.1,-9,1.1,0.6,1.8]]}]},
+ "gold": {"title":"Univers : l'or","when":"Trésors, Banquiers, Marchands…","level":-21, "versions": [
+  {"name": "Pièces", "layers": [
+   ["ting",0],
+   ["coinhandle2",0.06,-5]]},
+  {"name": "Poignée", "layers": [
+   ["coinhandle",0,0,0.95],
+   ["ting",0.12,-6]]},
+  {"name": "Pièce lancée", "layers": [
+   ["flip",0,0,1,0.2,0.9],
+   ["coinhandle2",0.2,-5,1.05]]},
+  {"name": "Coffre ouvert", "layers": [
+   ["chest",0,-5,1,1.5,2.1],
+   ["coinhandle",0.1,0,0.88]]}]},
+ "ice": {"title":"Univers : l'hiver","when":"Village enneigé, Traîneau, Banquise…","level":-20,"room":[0.25,0.8], "versions": [
+  {"name": "Gel", "layers": [
+   ["freeze",0,0,1,0,1.5,{"fade":0.7}]]},
+  {"name": "Glace", "layers": [
+   ["fissure",0,0,1,0.25,1.4],
+   ["jingle",0,-9,1,3.6,4.9]]}]},
+ "music_taverne": {"title":"Ambiance : la taverne","when":"En fond pendant la partie (réglage « Musique »)","level":-24,"room":[0,0.1],"loop":45, "versions": [
+  {"name": "Feu et conversations", "layers": [
+   ["cauldron",0,-5,1,20,72,{"fade":0.1}],
+   ["pub2",0,-6,1,25,77,{"high":750,"fade":0.1}],
+   ["pub",0,-10,1,42,94,{"high":600,"fade":0.1}],
+   ["camp",0,-13,1,40,92,{"fade":0.1}]]}]}
+}
 }

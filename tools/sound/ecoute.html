@@ -1,17 +1,16 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Écoute des sons</title><style>
 body{margin:0;background:#16120d;color:#efe6d3;font:17px/1.45 system-ui,sans-serif}
-main{max-width:760px;margin:auto;padding:22px 16px 130px}h1{font-size:25px;margin:0 0 4px}
-section{border-top:1px solid #43372a;padding:15px 0}h2{font-size:19px;margin:0}p{margin:2px 0 10px;color:#b8a98f}
-section div{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
-button{font:inherit;color:inherit;background:#2a2219;border:2px solid #43372a;border-radius:9px;padding:11px;text-align:left;cursor:pointer}
-button b{margin-right:9px;color:#f0b84a}button.ok{border-color:#f0b84a;background:#43331c}
+main{max-width:860px;margin:auto;padding:22px 16px 130px}h1{font-size:25px;margin:0 0 4px}
+section{border-top:1px solid #43372a;padding:13px 0}h2{font-size:19px;margin:0}p{margin:2px 0 9px;color:#b8a98f}
+section div{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}span{display:flex}
+button{font:inherit;color:inherit;background:#2a2219;border:2px solid #43372a;padding:10px;cursor:pointer}
+.play{flex:1;text-align:left;border-radius:9px 0 0 9px}.no{border-left:0;border-radius:0 9px 9px 0;width:46px}
+.play b{margin-right:9px;color:#f0b84a}.play:active{background:#43331c}.off{background:#5a1f1a;border-color:#c0564b}
 footer{position:fixed;inset:auto 0 0;background:#0e0b08;border-top:1px solid #43372a;padding:11px 16px}
-footer>div{max-width:760px;margin:auto}#r{user-select:all;overflow-wrap:anywhere;color:#f0b84a}</style></head><body><main>
-<h1>Écoute des sons</h1><p>Touche un bouton pour l'écouter : le dernier touché devient ton choix. Retouche-le pour l'enlever si aucun ne va.</p>
-<!--SONS--></main><footer><div>Copie cette ligne et envoie-la-moi : <span id="r">aucun choix</span></div></footer><script>
-let son;const c={},ids=[...new Set([...document.querySelectorAll('button')].map(b=>b.dataset.son))];
-document.querySelectorAll('button').forEach(b=>b.onclick=()=>{son?.pause();son=new Audio(b.dataset.a);son.play();
-const s=b.dataset.son;c[s]=c[s]===b.dataset.v&&b.dataset.deja?undefined:b.dataset.v;
-document.querySelectorAll(`button[data-son="${s}"]`).forEach(x=>{const on=x.dataset.v===c[s];x.classList.toggle('ok',on);on?x.dataset.deja=1:delete x.dataset.deja});
-r.textContent=ids.map(i=>i+'='+(c[i]||'aucun')).join(', ')});</script></body></html>
+footer div{max-width:860px;margin:auto}#r{user-select:all;overflow-wrap:anywhere;color:#f0b84a;display:inline}</style></head><body><main>
+<h1>Les sons du jeu</h1><p>Touche un son pour l'écouter. Touche ✕ sur ceux qui ne te plaisent pas.</p>
+<!--SONS--></main><footer><div>À m'envoyer : <span id="r">tout me plaît</span></div></footer><script>
+let son;document.querySelectorAll('.play').forEach(b=>b.onclick=()=>{son?.pause();son=new Audio(b.dataset.a);son.play()});
+document.querySelectorAll('.no').forEach(b=>b.onclick=()=>{b.classList.toggle('off');
+const n=[...document.querySelectorAll('.off')].map(x=>x.dataset.n);document.getElementById('r').textContent=n.length?'à changer : '+n.join(', '):'tout me plaît'});</script></body></html>

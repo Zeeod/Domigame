@@ -9,7 +9,8 @@
  *  - "+2 💰", "+1 Action"… float up from the counters;
  *  - a banner announces each turn; attacks flash red and shake the targets;
  *  - a Province / Colony gives a golden burst; a pile running out shakes.
- *  - signature cards (client/fx/recipes.ts) are lifted big, slammed on the table, with their own effects.
+ *  - attacks and expensive cards (client/fx/recipes.ts) are lifted big, slammed on the table, with their own effects;
+ *  - every other card played lands with the effect and the sound of its world (client/fx/themes.ts).
  * Everything is short and never blocks a click. Options: full / reduced / off.
  */
 import { isPhone } from '../utils/device';
@@ -24,6 +25,8 @@ import { gainRecipients } from './gainRecipients';
 import { HeroCard, type Hero } from '../fx/HeroCard';
 import { loadFx } from '../fx/fx';
 import { currentPace, recipeFor, schedule, slamDust, type Recipe } from '../fx/recipes';
+import { burn, gainGlint, themeEffect } from '../fx/effects';
+import { soundFor, themeFor } from '../fx/themes';
 import './animations.css';
 
 type Level = 'full' | 'reduced' | 'off';
@@ -63,7 +66,7 @@ const anchors = {
     myDeck: () => $('[data-anchor="my-deck"]'),
     myHand: () => $('.zone-14-hand'),
     playArea: () => $('.zone-12-play-area'),
-    trash: () => $('.zone-5-trash'),
+    trash: () => $('.zone-5-trash') || $('[data-anchor="trash"]'),
     opponent: (id: string) => $(`[data-player-id="${esc(id)}"]`),
     oppDiscard: (id: string) => $(`[data-player-id="${esc(id)}"] .opponent-mini-pile.discard`),
     oppHand: (id: string) => $(`[data-player-id="${esc(id)}"] .opponent-hand-visual`),
@@ -244,6 +247,7 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
         const before = prev.current;
         prev.current = now;
         const level = animationLevel();
+        if (!before) soundManager.preloadWorlds(new Set(['gold', ...Object.values(now.supply).map(p => soundFor(p.top))]));
         if (!before || level === 'off' || gameState.public.isGameOver) return;
         // Back in time (rewind) or another game: no animation
         if (now.turn < before.turn) return;
@@ -336,7 +340,10 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
                 showHero(t.cardId, recipe, from, to, { delay: d });
                 continue;
             }
-            if (full && from && to) addFlight({ cardId: t.cardId, from, to, delay: d, glow: big ? '#ffd54a' : curse ? '#a855f7' : undefined });
+            if (full && from && to) {
+                addFlight({ cardId: t.cardId, from, to, delay: d, glow: big ? '#ffd54a' : curse ? '#a855f7' : undefined });
+                if (!big) later(d + 480, () => (curse ? themeEffect('dark', center(to), to.width, 0.7) : gainGlint(center(to), to.width)));
+            }
             if (big) {
                 addBurst(t.to, '#ffd54a', d + 420);
                 setTimeout(() => soundManager.play('province', 0.45), d + 380);
@@ -349,19 +356,40 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
             }
         }
 
-        // --- Cards played by the others: from their hand to the play area ---
+        // --- The other cards played: they land one after the other, each with the effect of its world ---
         for (const [pid, p] of Object.entries(now.players)) {
             const b = before.players[pid];
             if (!b) continue;
             const added = p.play.filter(id => !b.play.includes(id));
             if (!added.length) continue;
-            const cards = (pub.players.find((x: any) => x.id === pid)?.playArea || []).filter((c: any) => added.includes(c.instanceId || c.id) && !shown.has(c.instanceId || c.id));
-            if (pid !== playerId && full) {
-                const from = cardBox(anchors.oppHand(pid), 0.7);
-                const to = cardBox(anchors.playArea(), 1);
-                cards.slice(0, 3).forEach((c: any) => { if (from && to) addFlight({ cardId: c.id, from, to, delay: step() }); });
-            }
-            if (cards.length) soundManager.play('card_play', 0.35);
+            const inPlay: any[] = pub.players.find((x: any) => x.id === pid)?.playArea || [];
+            const cards = inPlay.filter((c: any) => added.includes(c.instanceId || c.id) && !shown.has(c.instanceId || c.id));
+            const zone = anchors.playArea();
+            const mine = pid === playerId;
+            // The table shows the cards of the player whose turn it is
+            const landings = !full || !zone || document.hidden || pid !== currentId ? [] : [...new Set<string>(cards.map((c: any) => c.id))].slice(0, 6);
+            const others = mine ? null : cardBox(anchors.oppHand(pid), 0.7) || cardBox(anchors.opponent(pid), 0.7);
+            landings.forEach((cardId, i) => {
+                const el = [...zone!.querySelectorAll<HTMLElement>(`[data-card-id="${esc(cardId)}"]`)].pop();
+                const to = el && restRect(el, zone!);
+                if (!el || !to) return;
+                // Mine slide from the hand by themselves (BoardLayout); the others' fly from their hand
+                const d = i * 90;
+                if (others) {
+                    if (!inPlay.some(c => c.id === cardId && !added.includes(c.instanceId || c.id))) {
+                        el.setAttribute('data-fx-waiting', '');
+                        later(d + 500, () => el.removeAttribute('data-fx-waiting'));
+                    }
+                    addFlight({ cardId, from: others, to, delay: d });
+                }
+                later(d + (others ? 480 : 240), () => {
+                    pulse(el, 'fx-land', 380);
+                    if (!windowOver(to)) themeEffect(themeFor(cardId), center(to), to.width);
+                    soundManager.play('card_play', 0.35);
+                    soundManager.playWorld(soundFor(cardId), 0.4);
+                });
+            });
+            if (cards.length && !landings.length) soundManager.play('card_play', 0.35);
             // Attacks: red flash, the others shake
             if (cards.some((c: any) => CardRegistry.get(c.id)?.types?.includes('ATTACK'))) {
                 setVignette(nextId());
@@ -383,7 +411,8 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
                 if (full && from && to) addFlight({ cardId, from, to, delay: step(), fade: true, glow: '#ef4444' });
             });
             setTimeout(() => pulse(anchors.trash(), 'anim-trash-hit', 600), 350);
-            soundManager.play('trash', 0.45);
+            if (full && to) later(360, () => burn(center(to), to.width));
+            later(full ? 260 : 0, () => soundManager.play('trash', 0.45));
         }
 
         // --- My counters: "+2 💰" floating up ---

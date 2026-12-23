@@ -1687,7 +1687,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                         </label>
                         {hasMusic && (
                             <label className="options-row options-volume">
-                                <span>Musique</span>
+                                <span>Ambiance</span>
                                 <input type="range" min={0} max={1} step={0.05} value={volumes.music} disabled={isMuted}
                                     onChange={e => setVolumes({ music: parseFloat(e.target.value) })} />
                             </label>

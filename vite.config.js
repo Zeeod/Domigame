@@ -32,6 +32,7 @@ export default defineConfig({
             // Card images come from the game server, which also serves the ones added in data/card-images
             '/card-images': GAME_SERVER,
             '/card-image-versions': GAME_SERVER,
+            '/sounds/gen': GAME_SERVER,
             '/api': GAME_SERVER,
             '/socket.io': {
                 target: GAME_SERVER,
