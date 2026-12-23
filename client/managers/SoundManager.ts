@@ -32,7 +32,15 @@ export type SoundEffect =
     | 'reveal'
     | 'victory'
     | 'defeat'
-    | 'warning';
+    | 'warning'
+    // Signature cards (client/fx/recipes.ts)
+    | 'fx_whoosh'
+    | 'fx_slam'
+    | 'fx_hammer'
+    | 'fx_spell'
+    | 'fx_orb'
+    | 'fx_orb_hit'
+    | 'fx_gold_hit';
 
 class SoundManager {
     private ctx: AudioContext | null = null;
@@ -341,6 +349,51 @@ class SoundManager {
                 this.tone(440, t, 0.7, v * 0.22, 'triangle', 300, 1200);
                 this.tone(466, t, 0.7, v * 0.18, 'triangle', 310, 1200);
                 this.paper(t, 0.5, v * 0.15, 400, 0.7);
+                return;
+            case 'fx_whoosh':
+                // The card leaves the table
+                this.paper(t, 0.3, v * 0.5, 500, 1.1, 2600);
+                this.paper(t, 0.05, v * 0.3, 3200, 1.5);
+                return;
+            case 'fx_slam':
+                // Heavy: a deep thump, the wood, the snap of the card
+                this.tone(120, t, 0.32, v * 0.9, 'sine', 38);
+                this.tone(210, t, 0.09, v * 0.4, 'triangle', 90);
+                this.paper(t, 0.14, v * 0.7, 420, 0.7);
+                this.paper(t, 0.035, v * 0.5, 3000, 1.2);
+                return;
+            case 'fx_hammer': {
+                // Iron on the anvil: a dull blow, then a ringing that lasts
+                const f = 830 + Math.random() * 40;
+                this.tone(150, t, 0.12, v * 0.7, 'sine', 60);
+                this.paper(t, 0.03, v * 0.8, 5200, 0.8);
+                [[1, 0.5, 0.9], [2.41, 0.42, 0.65], [3.94, 0.3, 0.45], [5.83, 0.2, 0.28], [8.1, 0.12, 0.15]].forEach(([r, a, d]) => {
+                    this.tone(f * r, t, d, v * a * 0.5, 'sine');
+                });
+                // Sparks falling
+                for (let i = 0; i < 6; i++) this.paper(t + 0.08 + Math.random() * 0.35, 0.02, v * 0.1, 6500, 3);
+                return;
+            }
+            case 'fx_spell':
+                // Something bad gathers: a rising, uneasy chord
+                [110, 116.5, 164.8].forEach(f => this.tone(f, t, 0.75, v * 0.3, 'sawtooth', f * 2.02, 900));
+                this.paper(t, 0.6, v * 0.4, 300, 1.2, 2400);
+                for (let i = 0; i < 5; i++) this.tone(1300 + Math.random() * 1500, t + i * 0.08, 0.25, v * 0.07, 'sine', 700);
+                return;
+            case 'fx_orb':
+                this.paper(t, 0.5, v * 0.55, 700, 1.4, 3000);
+                this.tone(330, t, 0.5, v * 0.25, 'triangle', 990);
+                return;
+            case 'fx_orb_hit':
+                this.tone(170, t, 0.4, v * 0.8, 'sine', 40);
+                this.paper(t, 0.3, v * 0.6, 1800, 0.7, 250);
+                this.tone(622, t, 0.7, v * 0.2, 'triangle', 294, 1500);
+                this.tone(659, t, 0.7, v * 0.16, 'triangle', 311, 1500);
+                return;
+            case 'fx_gold_hit':
+                this.tone(95, t, 0.6, v * 0.9, 'sine', 32);
+                this.paper(t, 0.5, v * 0.35, 5000, 0.6, 1500);
+                for (let i = 0; i < 12; i++) this.coin(t + 0.05 + i * 0.055 + Math.random() * 0.03, v * (0.5 - i * 0.03));
                 return;
             case 'error':
             case 'warning':

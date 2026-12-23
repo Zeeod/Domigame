@@ -205,3 +205,50 @@
     15%, 70% { opacity: 1; transform: translate(-50%, 0) scale(1); }
     100% { opacity: 0; transform: translate(-50%, -12px); }
 }
+
+/* --- Signature cards (client/fx): particles, then the card held in front of them --- */
+.fx-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9001;
+}
+.fx-hero-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 9002;
+}
+.fx-hero {
+    position: absolute;
+    left: 0;
+    top: 0;
+    perspective: 900px;
+    will-change: transform;
+}
+.fx-hero-turn {
+    position: absolute;
+    inset: 0;
+    border-radius: 10px;
+    box-shadow: 0 26px 40px rgba(0, 0, 0, 0.6), 0 0 26px 4px var(--glow);
+}
+.fx-hero-turn > * {
+    width: 100% !important;
+    height: 100% !important;
+}
+/* The real card, until the big one lands on it */
+[data-fx-waiting] {
+    opacity: 0 !important;
+}
+.fx-quake {
+    animation: fx-quake 0.42s linear;
+}
+@keyframes fx-quake {
+    0%, 100% { translate: 0 0; }
+    12% { translate: 0 var(--quake); }
+    28% { translate: calc(var(--quake) * -0.6) calc(var(--quake) * -0.5); }
+    46% { translate: calc(var(--quake) * 0.4) calc(var(--quake) * 0.35); }
+    66% { translate: calc(var(--quake) * -0.2) calc(var(--quake) * -0.2); }
+    84% { translate: 0 calc(var(--quake) * 0.1); }
+}

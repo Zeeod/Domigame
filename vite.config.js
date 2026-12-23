@@ -15,6 +15,8 @@ export default defineConfig({
             output: {
                 // Libraries / game engine and cards / interface: the browser keeps the parts an update doesn't touch
                 manualChunks(id) {
+                    // The effects engine stays with client/fx/stage.ts, loaded after the board
+                    if (/node_modules[\\/](pixi\.js|@pixi)[\\/]/.test(id)) return undefined;
                     if (id.includes('node_modules')) return 'vendor';
                     // The rules themselves are only needed by the tutorial: they come with it, when it is opened
                     if (/[\\/]shared[\\/]cards[\\/]/.test(id)) return 'engine';

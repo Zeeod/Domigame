@@ -9,6 +9,7 @@
  *  - "+2 💰", "+1 Action"… float up from the counters;
  *  - a banner announces each turn; attacks flash red and shake the targets;
  *  - a Province / Colony gives a golden burst; a pile running out shakes.
+ *  - signature cards (client/fx/recipes.ts) are lifted big, slammed on the table, with their own effects.
  * Everything is short and never blocks a click. Options: full / reduced / off.
  */
 import { isPhone } from '../utils/device';
@@ -20,6 +21,9 @@ import { CardRegistry } from '../../shared/cards';
 import { soundManager } from '../managers/SoundManager';
 import { getPreferences } from '../utils/preferences';
 import { gainRecipients } from './gainRecipients';
+import { HeroCard, type Hero } from '../fx/HeroCard';
+import { loadFx } from '../fx/fx';
+import { currentPace, recipeFor, schedule, slamDust, type Recipe } from '../fx/recipes';
 import './animations.css';
 
 type Level = 'full' | 'reduced' | 'off';
@@ -110,13 +114,106 @@ function cardBox(el: HTMLElement | null, scale = 1): DOMRect | null {
     return new DOMRect(c.x - w / 2, c.y - h / 2, w, h);
 }
 
+/**
+ * Where a card of the play area is once its own animation is over. It may be sliding there from the hand
+ * right now, so its place comes from the layout; the phone board is drawn at another scale.
+ */
+function restRect(el: HTMLElement, zone: HTMLElement): DOMRect | null {
+    let slot = el;
+    while (slot.parentElement && slot.parentElement !== zone) slot = slot.parentElement;
+    const now = rectOf(el), slotNow = rectOf(slot);
+    if (slot.parentElement !== zone || slot.offsetParent !== zone || !now || !slotNow) return now;
+    const z = zone.getBoundingClientRect();
+    const k = z.width / zone.offsetWidth;
+    return new DOMRect(
+        z.left + (zone.clientLeft + slot.offsetLeft - zone.scrollLeft) * k,
+        z.top + (zone.clientTop + slot.offsetTop - zone.scrollTop) * k,
+        slot.offsetWidth * k * (now.width / slotNow.width),
+        slot.offsetHeight * k * (now.height / slotNow.height));
+}
+
+/** Is a choice window open there? Its buttons must stay in sight: the card then keeps its plain animation */
+function windowOver(r: DOMRect): boolean {
+    return [...document.querySelectorAll('.smart-overlay-window, .choice-modal, .picker-modal')].some(w => {
+        const b = w.getBoundingClientRect();
+        return b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top;
+    });
+}
+
+function quake(el: HTMLElement | null, px: number) {
+    if (!el) return;
+    el.style.setProperty('--quake', `${px}px`);
+    pulse(el, 'fx-quake', 450);
+}
+
 export const AnimationDirector: React.FC<{ gameState: any; playerId: string | null }> = ({ gameState, playerId }) => {
     const [flights, setFlights] = useState<Flight[]>([]);
     const [floats, setFloats] = useState<Float[]>([]);
     const [bursts, setBursts] = useState<Burst[]>([]);
     const [banner, setBanner] = useState<Banner | null>(null);
     const [vignette, setVignette] = useState<string | null>(null);
+    const [heroes, setHeroes] = useState<Hero[]>([]);
     const prev = useRef<Snapshot | null>(null);
+    const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
+    /** The card of my hand last pressed: it is already gone when the game says it was played */
+    const pressed = useRef<{ cardId: string; rect: DOMRect } | null>(null);
+
+    useEffect(() => {
+        if (animationLevel() === 'full') loadFx();
+        const onDown = (e: PointerEvent) => {
+            const el = (e.target as HTMLElement | null)?.closest?.('.zone-14-hand [data-card-id]') as HTMLElement | null;
+            if (el) pressed.current = { cardId: el.dataset.cardId || '', rect: el.getBoundingClientRect() };
+        };
+        window.addEventListener('pointerdown', onDown, { capture: true, passive: true });
+        const running = timers.current;
+        return () => {
+            window.removeEventListener('pointerdown', onDown, { capture: true });
+            running.forEach(clearTimeout);
+            running.clear();
+        };
+    }, []);
+
+    const later = (ms: number, run: () => void) => {
+        const t = setTimeout(() => { timers.current.delete(t); run(); }, ms);
+        timers.current.add(t);
+    };
+
+    /** Shows a signature card; returns when it lands and when its targets are hit (ms) */
+    const showHero = (
+        cardId: string, recipe: Recipe, from: DOMRect, to: DOMRect,
+        opts: { waiting?: HTMLElement | null; targets?: { at: { x: number; y: number }; onHit: () => void }[]; delay?: number } = {},
+    ) => {
+        const pace = currentPace(true);
+        const s = schedule(recipe, pace);
+        const start = opts.delay ?? 0;
+        const landing = center(to);
+        const play = recipe.on === 'play';
+        const w = play
+            ? Math.min(to.width * 1.9, 240, (window.innerHeight * 0.5) / 1.4)
+            : Math.min(270, (window.innerHeight * 0.5) / 1.4);
+        const h = w * (to.height / to.width);
+        const mid = play ? { x: landing.x, y: landing.y - to.height * 0.35 } : { x: window.innerWidth / 2, y: window.innerHeight * 0.44 };
+        const show = new DOMRect(
+            Math.max(8, Math.min(window.innerWidth - w - 8, mid.x - w / 2)),
+            Math.max(8, Math.min(window.innerHeight - h - 8, mid.y - h / 2)), w, h);
+        const id = nextId();
+        // An attribute, not a class or a style: React and framer-motion leave it alone
+        opts.waiting?.setAttribute('data-fx-waiting', '');
+        later(start, () => {
+            setHeroes(list => [...list.slice(-3), { id, cardId, from, show, to, glow: recipe.glow, lift: s.lift, hold: s.hold, slam: s.slam }]);
+            soundManager.play('fx_whoosh', 0.4);
+        });
+        later(start + s.lift * 0.6, () => recipe.onHold?.(center(show), w, s.lift * 0.4 + s.hold + s.slam * 0.5));
+        later(start + s.impact, () => {
+            opts.waiting?.removeAttribute('data-fx-waiting');
+            soundManager.play('fx_slam', 0.55);
+            slamDust(landing, to.width, Number(recipe.glow.replace('#', '0x')));
+            quake(anchors.playArea(), recipe.shake * pace);
+            recipe.onImpact({ at: landing, width: to.width, targets: opts.targets ?? [], pace, later });
+        });
+        later(start + s.impact + 40, () => setHeroes(list => list.filter(x => x.id !== id)));
+        return { impact: start + s.impact, hit: start + s.hit };
+    };
 
     const addFlight = (f: Omit<Flight, 'id'>) => {
         const id = nextId();
@@ -169,6 +266,38 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
             }
         }
 
+        // --- Signature cards just played ---
+        const shown = new Set<string>();
+        let spellHit = 0;
+        for (const [pid, p] of Object.entries(now.players)) {
+            const b = before.players[pid];
+            const zone = anchors.playArea();
+            if (!b || !full || !zone || document.hidden || pid !== currentId) continue;
+            const inPlay: any[] = nameOf(pid)?.playArea || [];
+            const isNew = (c: any) => !b.play.includes(c.instanceId || c.id);
+            const card = inPlay.find(c => isNew(c) && recipeFor(c.id, 'play'));
+            const recipe = card && recipeFor(card.id, 'play');
+            if (!recipe) continue;
+            const el = [...zone.querySelectorAll<HTMLElement>(`[data-card-id="${esc(card.id)}"]`)].pop() ?? null;
+            const to = el && restRect(el, zone);
+            const mine = pid === playerId;
+            const from = mine
+                ? (pressed.current?.cardId === card.id ? pressed.current!.rect : cardBox(anchors.myHand()))
+                : cardBox(anchors.oppHand(pid), 0.7) || cardBox(anchors.opponent(pid), 0.7);
+            if (!el || !to || !from || windowOver(to)) continue;
+            const attack = CardRegistry.get(card.id)?.types?.includes('ATTACK');
+            const targets = !attack ? [] : pub.players.filter((o: any) => o.id !== pid).flatMap((o: any) => {
+                const box = o.id === playerId ? anchors.myHand() : anchors.opponent(o.id);
+                const r = rectOf(box);
+                return r ? [{ at: center(r), onHit: () => { pulse(box, 'anim-shake', 600); if (o.id === playerId) setVignette(nextId()); } }] : [];
+            });
+            // Copies already on the table stay visible
+            const alone = !inPlay.some(c => c.id === card.id && !isNew(c));
+            const at = showHero(card.id, recipe, from, to, { waiting: alone ? el : null, targets });
+            shown.add(card.instanceId || card.id);
+            if (attack) spellHit = Math.max(spellHit, at.hit);
+        }
+
         // --- Cards that left the Supply: who got them? ---
         const sideTargets: { cardId: string; to: HTMLElement | null; who?: string }[] = [];
         for (const [pileId, pile] of Object.entries(now.supply)) {
@@ -199,7 +328,14 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
             const to = cardBox(t.to, 0.8);
             const big = t.cardId === 'province' || t.cardId === 'colony';
             const curse = t.cardId === 'curse';
-            const d = step();
+            // The Curses given by a spell leave when it hits
+            const d = step() + (curse ? spellHit : 0);
+            const recipe = full && !document.hidden ? recipeFor(t.cardId, 'gain') : undefined;
+            const middle = new DOMRect(window.innerWidth / 2, window.innerHeight / 2, 1, 1);
+            if (recipe && from && to && !windowOver(middle)) {
+                showHero(t.cardId, recipe, from, to, { delay: d });
+                continue;
+            }
             if (full && from && to) addFlight({ cardId: t.cardId, from, to, delay: d, glow: big ? '#ffd54a' : curse ? '#a855f7' : undefined });
             if (big) {
                 addBurst(t.to, '#ffd54a', d + 420);
@@ -219,7 +355,7 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
             if (!b) continue;
             const added = p.play.filter(id => !b.play.includes(id));
             if (!added.length) continue;
-            const cards = (pub.players.find((x: any) => x.id === pid)?.playArea || []).filter((c: any) => added.includes(c.instanceId || c.id));
+            const cards = (pub.players.find((x: any) => x.id === pid)?.playArea || []).filter((c: any) => added.includes(c.instanceId || c.id) && !shown.has(c.instanceId || c.id));
             if (pid !== playerId && full) {
                 const from = cardBox(anchors.oppHand(pid), 0.7);
                 const to = cardBox(anchors.playArea(), 1);
@@ -259,7 +395,7 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
         }
     }, [gameState, playerId]);
 
-    return createPortal(
+    return createPortal(<>
         <div className="anim-layer" aria-hidden="true">
             {/* Turn banner */}
             <AnimatePresence>
@@ -341,7 +477,11 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
                     ))}
                 </div>
             ))}
-        </div>,
+        </div>
+        <div className="fx-hero-layer" aria-hidden="true">
+            {heroes.map(h => <HeroCard key={h.id} hero={h} />)}
+        </div>
+        </>,
         document.body
     );
 };

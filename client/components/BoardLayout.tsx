@@ -21,6 +21,7 @@ import { useSound } from '../hooks/useSound';
 import { soundManager } from '../managers/SoundManager';
 import { ParticleOverlay } from './ParticleOverlay';
 import { AnimationDirector } from '../animations/AnimationDirector';
+import { currentPace, recipeFor, schedule } from '../fx/recipes';
 import { PlayerDurationZone } from './PlayerDurationZone';
 import { SetAsideZone } from './SetAsideZone';
 import { SideSupplyBar } from './SideSupplyBar';
@@ -322,7 +323,11 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
         if (newCards.length > 0 && deckRef.current) {
             const deckRect = deckRef.current.getBoundingClientRect();
             // A card just played leaves the hand first; then the drawn cards come one by one
-            const first = shuffleDelay + (missingCards.length > 0 && newCards.length < 5 ? 220 : 0);
+            // (a signature card is slammed on the table before that)
+            const hero = missingCards.length === 1 && getPreferences().animations === 'full' && !document.hidden
+                ? recipeFor(missingCards[0].id, 'play') : undefined;
+            const wait = hero ? schedule(hero, currentPace()).impact : 220;
+            const first = shuffleDelay + (missingCards.length > 0 && newCards.length < 5 ? wait : 0);
             const gap = newCards.length >= 5 ? 70 : 160;
             newCards.forEach((c, i) => {
                 playGainAnimation(c.id, c.instanceId, deckRect, 'hand', first + i * gap);
