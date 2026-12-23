@@ -6,6 +6,9 @@ import { GameState } from '../hooks/useSocket';
 import { CardRegistry } from '../../shared/cards/index';
 import { CardStrip } from './CardFrame';
 import { soundManager } from '../managers/SoundManager';
+import { getPreferences } from '../utils/preferences';
+import { vibrate } from '../utils/vibrate';
+import { KeepKingdom } from './Souvenirs';
 
 interface GameOverScreenProps {
     gameState: GameState;
@@ -14,6 +17,7 @@ interface GameOverScreenProps {
     onRematch?: () => void;
     /** The player looking at the screen (to say "Victoire !" to the winner) */
     myPlayerId?: string | null;
+    onKeepKingdom?: (name: string) => Promise<{ success: boolean; error?: string }>;
 }
 
 // ============================================================================
@@ -47,12 +51,36 @@ const ConfettiCanvas: React.FC<{ colors?: string[] }> = ({ colors }) => {
                 life: 1,
             };
         });
+        // Then fireworks above the scores
+        const sparks: { x: number; y: number; vx: number; vy: number; life: number; color: string }[] = [];
+        const firework = () => {
+            const x = canvas.width * (0.12 + Math.random() * 0.76), y = canvas.height * (0.1 + Math.random() * 0.35);
+            const color = palette[Math.floor(Math.random() * palette.length)];
+            for (let i = 0; i < 64; i++) {
+                const a = (i / 64) * Math.PI * 2, v = (i % 2 ? 3 : 5.4) + Math.random() * 0.8;
+                sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, color: i % 5 ? color : '#ffffff' });
+            }
+        };
         let frame = 0;
         let raf = 0;
         const draw = () => {
             frame++;
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             let alive = 0;
+            if (frame < 460 && frame % 46 === 20) firework();
+            ctx.globalCompositeOperation = 'lighter';
+            for (let i = sparks.length - 1; i >= 0; i--) {
+                const s = sparks[i];
+                s.vx *= 0.965; s.vy = s.vy * 0.965 + 0.045;
+                s.x += s.vx; s.y += s.vy; s.life -= 0.014;
+                if (s.life <= 0) { sparks.splice(i, 1); continue; }
+                ctx.globalAlpha = s.life;
+                ctx.strokeStyle = s.color;
+                ctx.lineWidth = 2.2;
+                ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x - s.vx * 3.5, s.y - s.vy * 3.5); ctx.stroke();
+            }
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.globalAlpha = 1;
             for (const p of pieces) {
                 p.vy += 0.22; p.vx *= 0.99; p.vy = Math.min(p.vy, 4.5);
                 p.x += p.vx; p.y += p.vy; p.rot += p.vr;
@@ -67,7 +95,7 @@ const ConfettiCanvas: React.FC<{ colors?: string[] }> = ({ colors }) => {
                 ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.rot * 2)));
                 ctx.restore();
             }
-            if (alive > 0) raf = requestAnimationFrame(draw);
+            if (alive > 0 || sparks.length || frame < 460) raf = requestAnimationFrame(draw);
         };
         raf = requestAnimationFrame(draw);
         return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', resize); };
@@ -169,12 +197,15 @@ const REVEAL_STEP = 0.75; // seconds between two players in the reveal
 
 type Tab = 'summary' | 'points' | 'decks';
 
-export const GameOverScreen: React.FC<GameOverScreenProps> = ({ gameState, onReturnToMenu, onRematch, myPlayerId }) => {
+export const GameOverScreen: React.FC<GameOverScreenProps> = ({ gameState, onReturnToMenu, onRematch, myPlayerId, onKeepKingdom }) => {
     const { players, gameResults, winnerId, supply } = gameState.public as any;
     const scoreHistory: Record<string, number>[] | undefined = (gameState.public as any).scoreHistory;
     const [tab, setTab] = useState<Tab>('summary');
     const [revealed, setRevealed] = useState(0);
     const [showWinner, setShowWinner] = useState(false);
+    // "Fin de la partie", alone on the screen, before the scores
+    const [curtain, setCurtain] = useState(() => getPreferences().animations === 'full');
+    const opening = useRef(curtain ? 2.2 : 0).current;
 
     type Result = NonNullable<typeof gameResults>[number];
     const results: Result[] = gameResults?.length ? gameResults : players.map((p: any) => ({
@@ -198,16 +229,21 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({ gameState, onRet
     // Reveal from the last place to the first, then the winner
     useEffect(() => {
         const timers: number[] = [];
+        if (opening) {
+            soundManager.playNamed('finale', 0.55);
+            vibrate(200);
+            timers.push(window.setTimeout(() => setCurtain(false), opening * 1000));
+        }
         for (let i = 0; i < n; i++) {
             timers.push(window.setTimeout(() => {
                 setRevealed(i + 1);
                 soundManager.play(i === n - 1 ? 'success' : 'reveal', 0.45);
-            }, (0.6 + i * REVEAL_STEP) * 1000));
+            }, (opening + 0.6 + i * REVEAL_STEP) * 1000));
         }
         timers.push(window.setTimeout(() => {
             setShowWinner(true);
             soundManager.play(iWon || !myPlayerId ? 'victory' : 'defeat', 0.55);
-        }, (0.6 + n * REVEAL_STEP + 0.2) * 1000));
+        }, (opening + 0.6 + n * REVEAL_STEP + 0.2) * 1000));
         return () => timers.forEach(clearTimeout);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
@@ -215,6 +251,7 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({ gameState, onRet
     // Clicking the screen during the reveal shows everything at once
     const skip = useCallback(() => {
         if (showWinner) return;
+        setCurtain(false);
         setRevealed(n);
         setShowWinner(true);
     }, [n, showWinner]);
@@ -251,11 +288,19 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({ gameState, onRet
     return (
         <div className="game-over-screen" onClick={skip}>
             {showWinner && <ConfettiCanvas colors={winners.map(w => w.color)} />}
+            <AnimatePresence>
+                {curtain && (
+                    <motion.div className="go-curtain" exit={{ opacity: 0, scale: 1.25 }} transition={{ duration: 0.45 }}>
+                        <motion.h1 initial={{ opacity: 0, scale: 2.4, filter: 'blur(12px)' }} animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }} transition={{ duration: 0.5, ease: [0.2, 0.9, 0.3, 1] }}>Fin de la partie</motion.h1>
+                        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 }}>{reason}</motion.p>
+                    </motion.div>
+                )}
+            </AnimatePresence>
 
             <motion.div
                 className="game-over-modal"
                 initial={{ opacity: 0, scale: 0.94, y: 30 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
+                animate={curtain ? { opacity: 0, scale: 0.94, y: 30 } : { opacity: 1, scale: 1, y: 0 }}
                 transition={{ type: 'spring', stiffness: 220, damping: 26 }}
             >
                 <div className="game-over-header">
@@ -419,6 +464,7 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({ gameState, onRet
                         whileHover={{ scale: 1.05, y: -2 }} whileTap={{ scale: 0.97 }}>
                         Quitter la salle
                     </motion.button>
+                    {onKeepKingdom && <KeepKingdom keep={onKeepKingdom} />}
                     <button className="bug-link" onClick={openBugReport}>Signaler un bug</button>
                 </motion.div>
                 {!showWinner && <div className="go-skip-hint">Cliquez pour tout afficher</div>}

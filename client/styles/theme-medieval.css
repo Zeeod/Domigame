@@ -1051,3 +1051,20 @@
     background: var(--m-grain), linear-gradient(180deg, rgba(74, 48, 25, 0.75), rgba(40, 25, 12, 0.85));
     border-color: rgba(201, 162, 74, 0.35);
 }
+
+/* --- Décor de la table : le tapis laisse deviner le lieu --- */
+:root[data-theme="medieval"] .has-scene .zone-12-play-area {
+    background:
+        repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.07) 0 2px, transparent 2px 5px),
+        radial-gradient(ellipse at center, rgba(74, 28, 23, 0.5) 0%, rgba(51, 19, 15, 0.7) 75%, rgba(38, 13, 10, 0.88) 100%);
+}
+
+:root[data-theme="medieval"] .options-row.options-volume span {
+    color: var(--m-ink-soft);
+}
+
+:root[data-theme="medieval"] .options-select {
+    background: #f3e4c1;
+    color: #3b2614;
+    border-color: rgba(90, 65, 40, 0.55);
+}

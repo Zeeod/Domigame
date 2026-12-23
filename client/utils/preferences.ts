@@ -14,6 +14,10 @@ export interface Preferences {
     animations: 'full' | 'reduced' | 'off';
     /** Look of the interface: the plain default one, or the medieval one (wood, parchment, iron) */
     theme: 'classic' | 'medieval';
+    /** Scenery behind the table: from the expansions of the game, always the same one (fx/scenes.ts), or plain */
+    table: 'auto' | 'none' | 'taverne' | 'port' | 'chateau' | 'foret' | 'crypte' | 'jardin';
+    /** Phones: a short vibration when it is one's turn, or under attack */
+    vibration: boolean;
 }
 
 const DEFAULTS: Preferences = {
@@ -21,6 +25,8 @@ const DEFAULTS: Preferences = {
     autoForcedChoices: true,
     animations: typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full',
     theme: 'classic',
+    table: 'auto',
+    vibration: true,
 };
 
 const KEY = 'dominion_preferences';

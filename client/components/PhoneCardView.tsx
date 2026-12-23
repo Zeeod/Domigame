@@ -24,7 +24,7 @@ export const PhoneCardView: React.FC<{ reportImage?: SendImageReport }> = ({ rep
     return ReactDOM.createPortal(
         <div className="phone-card-view" onClick={clearZoomed} onContextMenu={e => e.preventDefault()}>
             <FitToBox className="phone-card-main" maxScale={3.4} key={zoomedCardId}>
-                <div onClick={e => e.stopPropagation()}><CardFrame cardId={zoomedCardId} variant="full" showCost fitText /></div>
+                <div onClick={e => e.stopPropagation()}><CardFrame cardId={zoomedCardId} variant="full" showCost fitText alive /></div>
             </FitToBox>
             <div className="phone-card-side">
                 {def && <div className="phone-card-set">{EXPANSION_LABELS[getCardExpansion(def)]}</div>}

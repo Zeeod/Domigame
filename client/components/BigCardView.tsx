@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import ReactDOM from 'react-dom';
 import { useCardInspect } from '../context/CardInspectContext';
 import { CardFrame } from './CardFrame';
+import { TiltBox } from './LivingArt';
 import { PhoneCardView } from './PhoneCardView';
 import { ImageReport, SendImageReport } from './ImageReport';
 import { useDevice } from '../utils/device';
@@ -310,12 +311,15 @@ const DesktopCardView: React.FC<{ reportImage?: SendImageReport }> = ({ reportIm
                             animation: 'cardPopIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.15)',
                         }}
                     >
-                        <CardFrame
-                            cardId={zoomedCardId}
-                            variant="full"
-                            showCost={true}
-                            fitText={true}
-                        />
+                        <TiltBox>
+                            <CardFrame
+                                cardId={zoomedCardId}
+                                variant="full"
+                                showCost={true}
+                                fitText={true}
+                                alive
+                            />
+                        </TiltBox>
                     </div>
 
                     {/* Discreet Expansion Badge on main card hover/area */}

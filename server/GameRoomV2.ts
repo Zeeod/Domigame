@@ -39,6 +39,9 @@ import { applyKingdomRules, applyKingdomSetup } from '../shared/engine/KingdomRu
 import { actingPlayerFor } from '../shared/engine/Possession.js';
 import { autoPayload, forcedPayload } from '../shared/bot/AutoDecision.js';
 import { database } from './Database.js';
+import { ExploitWatcher } from './Exploits.js';
+import { Souvenirs, kingdomOf } from './Souvenirs.js';
+import { reactionById } from '../shared/reactions.js';
 
 // ============================================================================
 // Room Types
@@ -144,6 +147,8 @@ export const GameEvents = {
     // Chat (both directions)
     CHAT_SEND: 'chat_send',
     CHAT_MESSAGE: 'chat_message',
+    REACTION: 'reaction',
+    EXPLOIT: 'exploit',
     CHAT_HISTORY: 'chat_history',
     SET_PREFERENCES: 'set_preferences',
 } as const;
@@ -1606,6 +1611,51 @@ export class GameRoomV2 {
         }, GameRoomV2.AWAY_NOTICE_MS);
     }
     private static readonly AWAY_NOTICE_MS = 2500;
+    private reactionTimes = new Map<string, number[]>();
+    private readonly exploits = new ExploitWatcher();
+
+    /** A quick reaction (shared/reactions.ts), seen by everyone and not kept */
+    react(socketId: string, id: unknown): { success: boolean; error?: string } {
+        const player = this.players.find(p => p.id === this.getPlayerIdBySocket(socketId));
+        const reaction = reactionById(id);
+        if (!player || !reaction || player.isSpectator) return { success: false };
+        // At most 3 in 6 seconds
+        const now = Date.now();
+        const recent = (this.reactionTimes.get(player.id) || []).filter(t => now - t < 6000);
+        if (recent.length >= 3) return { success: false, error: 'Doucement : trop de réactions à la suite.' };
+        recent.push(now);
+        this.reactionTimes.set(player.id, recent);
+        this.io?.to(this.id).emit(GameEvents.REACTION, { playerId: player.id, id: reaction.id });
+        return { success: true };
+    }
+
+    /** Keeps the Kingdom of this game for all the friends */
+    keepKingdom(socketId: string, name: unknown): { success: boolean; error?: string } {
+        const player = this.players.find(p => p.id === this.getPlayerIdBySocket(socketId));
+        if (!player || !this.gameState) return { success: false, error: "Vous n'êtes pas dans cette partie." };
+        try {
+            return new Souvenirs(database.getDb()).keep(player.id, player.name, name, kingdomOf(this.gameState));
+        } catch (e) {
+            this.logger.warn('DB', `Failed to keep a kingdom: ${e}`);
+            return { success: false, error: 'Le royaume n’a pas pu être gardé.' };
+        }
+    }
+
+    /** Tells everyone about the small feats just done */
+    private announceExploits(): void {
+        if (!this.gameState || !this.isStarted) return;
+        try {
+            for (const feat of this.exploits.observe(this.gameState)) {
+                const player = this.players.find(p => p.id === feat.playerId);
+                if (!player) continue;
+                const first = !player.isBot && new Souvenirs(database.getDb()).done(player.id, player.name, feat.id);
+                this.io?.to(this.id).emit(GameEvents.EXPLOIT, { ...feat, name: player.name, color: player.color, first, end: this.gameState.phase === 'GAME_OVER' });
+            }
+        } catch (e) {
+            this.logger.warn('EXPLOITS', `${e}`);
+        }
+    }
+
     private chatTimes = new Map<string, number[]>();
     private static readonly CHAT_KEEP = 200;
     private static readonly CHAT_MAX_LENGTH = 300;
@@ -1912,6 +1962,7 @@ export class GameRoomV2 {
 
     broadcastGameState(): void {
         if (!this.gameState) return;
+        this.announceExploits();
 
         // Send personalized state to each player
         for (const player of this.players) {

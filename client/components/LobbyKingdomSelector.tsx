@@ -1,6 +1,7 @@
 import { isPhone } from '../utils/device';
 import React, { useEffect, useState } from 'react';
 import { RecommendedSetsModal, BannedCardsModal } from './KingdomExtras';
+import { KeptKingdomsModal, type KeptKingdom } from './Souvenirs';
 import type { RecommendedSet } from '../../shared/cards/recommendedSets';
 import { safeStorage } from '../utils/safeStorage';
 import { FitToBox } from './FitToBox';
@@ -56,6 +57,7 @@ export const LobbyKingdomSelector: React.FC<LobbyKingdomSelectorProps> = ({
 }) => {
     const [showRecommended, setShowRecommended] = useState(false);
     const [showBanned, setShowBanned] = useState(false);
+    const [showKept, setShowKept] = useState(false);
 
     // The host's ban list is kept in their browser and sent to each new room
     const BAN_KEY = 'dominion_banned_cards';
@@ -73,7 +75,7 @@ export const LobbyKingdomSelector: React.FC<LobbyKingdomSelectorProps> = ({
     };
 
     // A recommended Kingdom: its 10 cards, its landscapes, and the setup it fixes
-    const chooseRecommended = (set: RecommendedSet) => {
+    const chooseRecommended = (set: Omit<RecommendedSet, 'name' | 'rulebook'>) => {
         onSelectionChange([...set.cards]);
         const lands = [...(set.landscapes || [])];
         while (lands.length < MAX_LANDSCAPES) lands.push('empty');
@@ -85,6 +87,7 @@ export const LobbyKingdomSelector: React.FC<LobbyKingdomSelectorProps> = ({
             },
         });
         setShowRecommended(false);
+        setShowKept(false);
     };
     // --- State ---
     const [activeSlot, setActiveSlot] = useState<number | null>(null); // Index of kingdom slot being edited
@@ -553,6 +556,9 @@ export const LobbyKingdomSelector: React.FC<LobbyKingdomSelectorProps> = ({
                     <button className="lobby-extra-btn" onClick={() => setShowRecommended(true)} title="Les royaumes proposés dans les livrets de règles">
                         📖 Recommandés
                     </button>
+                    <button className="lobby-extra-btn" onClick={() => setShowKept(true)} title="Les royaumes gardés à la fin des parties, par vous et vos amis">
+                        ❤ Nos royaumes
+                    </button>
                     <button className="lobby-extra-btn" onClick={() => setShowBanned(true)} title="Cartes qui ne sortent jamais au tirage aléatoire">
                         🚫 Bannies{bannedCards.length ? ` (${bannedCards.length})` : ''}
                     </button>
@@ -569,6 +575,7 @@ export const LobbyKingdomSelector: React.FC<LobbyKingdomSelectorProps> = ({
 
 
             {showRecommended && <RecommendedSetsModal readOnly={readOnly} onChoose={chooseRecommended} onClose={() => setShowRecommended(false)} />}
+            {showKept && <KeptKingdomsModal readOnly={readOnly} onChoose={(k: KeptKingdom) => chooseRecommended(k as any)} onClose={() => setShowKept(false)} />}
             {showBanned && <BannedCardsModal banned={bannedCards} readOnly={readOnly} onChange={changeBanned} onClose={() => setShowBanned(false)} />}
 
             {/* Modal Picker */}

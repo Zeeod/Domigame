@@ -8,6 +8,7 @@ import fs from 'fs';
 import path from 'path';
 import express, { Request, Response } from 'express';
 import { Member, Members, RETURN_LINK_MS } from './Members.js';
+import type { Souvenirs } from './Souvenirs.js';
 
 export const COOKIE = 'dominion_appareil';
 /** Browsers keep a cookie 400 days at most; each visit starts them again */
@@ -45,13 +46,15 @@ export function ownerKey(file: string): string {
 export interface ApiOptions {
     members: Members;
     ownerKey: string;
+    /** Kept Kingdoms and small feats */
+    souvenirs?: Souvenirs;
     /** The member was removed: their games are disconnected */
     onRemoved?: (id: string) => void;
     /** Requests that change something, per address and per minute */
     perMinute?: number;
 }
 
-export function createApi({ members, ownerKey: key, onRemoved, perMinute = 40 }: ApiOptions) {
+export function createApi({ members, ownerKey: key, souvenirs, onRemoved, perMinute = 40 }: ApiOptions) {
     const api = express.Router();
     api.use(express.json({ limit: '10kb' }));
     api.use((_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
@@ -124,6 +127,15 @@ export function createApi({ members, ownerKey: key, onRemoved, perMinute = 40 }:
         members.makeOwner(me.id);
         res.json({ member: members.byId(me.id) });
     }));
+
+    if (souvenirs) {
+        api.get('/kingdoms', asMember((_req, res, me) => { res.json({ kingdoms: souvenirs.kingdoms(me.id) }); }));
+        api.post('/kingdoms/forget', asMember((req, res, me) => {
+            souvenirs.forget(req.body?.id, me.id, me.owner);
+            res.json({ kingdoms: souvenirs.kingdoms(me.id) });
+        }));
+        api.get('/exploits', asMember((_req, res, me) => { res.json({ exploits: souvenirs.exploits(me.id) }); }));
+    }
 
     api.get('/members', asOwner((_req, res) => { res.json({ members: members.list() }); }));
     api.post('/members/return-link', asOwner((req, res) => {

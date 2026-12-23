@@ -43,7 +43,7 @@ export const HeroCard: React.FC<{ hero: Hero }> = ({ hero }) => {
                 animate={{ rotateX: [24, 6, 0, 0], rotateY: [-28 * side, 8 * side, -5 * side, 0], rotateZ: [-5 * side, 2 * side, 0, 0] }}
                 transition={{ duration: total / 1000, times, ease }}
             >
-                <CardFrame cardId={hero.cardId} variant="full" showCost={false} />
+                <CardFrame cardId={hero.cardId} variant="full" showCost={false} alive />
             </motion.div>
         </motion.div>
     );

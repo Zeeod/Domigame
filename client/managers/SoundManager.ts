@@ -62,8 +62,10 @@ class SoundManager {
     private variants: Record<string, number> = {};
     private buffers = new Map<string, AudioBuffer | null>();
     private lastVariant: Record<string, number> = {};
-    private music: { source: AudioBufferSourceNode; track: string } | null = null;
+    private music: { source: AudioBufferSourceNode; track: string; fade: GainNode } | null = null;
     private musicWanted = false;
+    /** Track of the place where the game is played */
+    private ambience = 'music_taverne';
     private worldsWanted = new Set<string>();
     private lastWorld = { id: '', at: -Infinity };
     /** Last time each sound started: the same sound many times in a row is played once */
@@ -196,6 +198,26 @@ class SoundManager {
         this.playRecorded(id, since < 1200 ? volume * 0.65 : volume);
     }
 
+    /** A recorded sound by its name in the manifest (reactions, feats…); silent when it does not exist */
+    public async playNamed(id: string, volume = 0.45) {
+        if (this.isMuted || !this.ctx || this.ctx.state !== 'running' || !this.variants[id]) return;
+        await Promise.all(Array.from({ length: this.variants[id] }, (_, i) => this.ready(`${id}_${i + 1}`)));
+        this.playRecorded(id, volume);
+    }
+
+    private waiting = new Map<string, Promise<AudioBuffer | null>>();
+    private ready(name: string): Promise<AudioBuffer | null> {
+        const known = this.buffers.get(name);
+        if (known) return Promise.resolve(known);
+        let p = this.waiting.get(name);
+        if (!p) {
+            this.buffers.delete(name);
+            p = this.load(name).finally(() => this.waiting.delete(name));
+            this.waiting.set(name, p);
+        }
+        return p;
+    }
+
     private async load(name: string): Promise<AudioBuffer | null> {
         if (this.buffers.has(name)) return this.buffers.get(name) ?? null;
         this.buffers.set(name, null);
@@ -248,23 +270,42 @@ class SoundManager {
         if (this.music || !this.ctx || !this.musicGain || this.musicVolume <= 0 || this.isMuted) return;
         const tracks = this.musicTracks();
         if (!tracks.length) return;
-        const track = tracks[Math.floor(Math.random() * tracks.length)];
-        const buf = await this.load(`${track}_1`);
+        const track = tracks.includes(this.ambience) ? this.ambience : tracks[0];
+        const buf = await this.ready(`${track}_1`);
         if (!buf || this.music || !this.musicWanted) return;
+        // The place changed while it was loading
+        if (track !== this.ambience && tracks.includes(this.ambience)) { this.startMusic(); return; }
         const src = this.ctx.createBufferSource();
         src.buffer = buf;
         src.loop = true;
-        src.connect(this.musicGain);
+        const fade = this.ctx.createGain();
+        fade.gain.setValueAtTime(0.0001, this.ctx.currentTime);
+        fade.gain.linearRampToValueAtTime(1, this.ctx.currentTime + 2);
+        src.connect(fade);
+        fade.connect(this.musicGain);
         src.start();
-        this.music = { source: src, track };
+        this.music = { source: src, track, fade };
     }
 
-    public stopMusic() {
+    /** The sounds of the place (client/fx/scenes.ts): the former ones fade away */
+    public setAmbience(scene: string) {
+        this.ambience = `music_${scene}`;
+        if (!this.music || this.music.track === this.ambience || !this.variants[this.ambience]) return;
+        const wanted = this.musicWanted;
+        this.stopMusic(1.5);
+        if (wanted) this.startMusic();
+    }
+
+    public stopMusic(seconds = 0.05) {
         this.musicWanted = false;
         if (!this.music || !this.ctx || !this.musicGain) return;
-        const { source } = this.music;
+        const { source, fade } = this.music;
         this.music = null;
-        try { source.stop(this.ctx.currentTime + 0.05); } catch { /* already stopped */ }
+        const t = this.ctx.currentTime;
+        fade.gain.cancelScheduledValues(t);
+        fade.gain.setValueAtTime(fade.gain.value, t);
+        fade.gain.linearRampToValueAtTime(0.0001, t + seconds);
+        try { source.stop(t + seconds); } catch { /* already stopped */ }
     }
 
     /** Music steps back while a fanfare plays */

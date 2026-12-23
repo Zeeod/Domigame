@@ -1,5 +1,5 @@
 ﻿import { openBugReport } from '../utils/bugReport';
-import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
+import React, { useMemo, useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { GameState, ChatMessage } from '../hooks/useSocket';
 import { SupplyGrid } from './SupplyGrid';
 import { LogView } from './LogView';
@@ -26,6 +26,11 @@ import { PlayerDurationZone } from './PlayerDurationZone';
 import { SetAsideZone } from './SetAsideZone';
 import { SideSupplyBar } from './SideSupplyBar';
 import { RoomChat } from './RoomChat';
+import { isFinale } from '../animations/moments';
+import { ReactionButton } from './Reactions';
+import { TableScene } from './TableScene';
+import { SCENES, sceneFor, type Scene } from '../fx/scenes';
+import { canVibrate, vibrate } from '../utils/vibrate';
 import { PhoneHeader } from './PhoneHeader';
 import { keepScreenOn, useDevice } from '../utils/device';
 import { usePromptInteraction, pickInStack } from '../hooks/usePromptInteraction';
@@ -68,6 +73,8 @@ interface BoardLayoutProps {
     /** Chat, under the log */
     chatMessages?: ChatMessage[];
     onSendChat?: (text: string) => void;
+    onReact?: (id: string) => void;
+    onKeepKingdom?: (name: string) => Promise<{ success: boolean; error?: string }>;
 }
 
 interface SelectedCard {
@@ -103,7 +110,7 @@ function canPlayInPhase(cardId: string, phase: string): boolean {
 export const BoardLayout: React.FC<BoardLayoutProps> = (props) => {
     // Check if Game Over
     if (props.gameState.public.phase === 'GAME_OVER') {
-        return <GameOverScreen gameState={props.gameState} onReturnToMenu={props.onLeaveGame} onRematch={props.onReturnToLobby} myPlayerId={props.playerId} />;
+        return <GameOverScreen gameState={props.gameState} onReturnToMenu={props.onLeaveGame} onRematch={props.onReturnToLobby} myPlayerId={props.playerId} onKeepKingdom={props.onKeepKingdom} />;
     }
 
     return (
@@ -134,7 +141,8 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
     roomState,
     onConfigureSpectator,
     chatMessages,
-    onSendChat
+    onSendChat,
+    onReact
 }) => {
     const { registerTarget, playGainAnimation, playShuffleAnimation, hiddenIds, freshIds } = useGameAnimations();
     const { playSound, isMuted, toggleMute, volumes, setVolumes, hasMusic } = useSound();
@@ -143,6 +151,13 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
         soundManager.startMusic();
         return () => soundManager.stopMusic();
     }, []);
+    // The place where the game is played, seen and heard
+    const table = usePreference('table');
+    const vibration = usePreference('vibration');
+    const sceneCards = [...Object.keys(gameState.public.supply || {}), ...(gameState.public.landscapes || [])].join(',');
+    const autoScene = useMemo(() => sceneFor(sceneCards.split(',')), [sceneCards]);
+    const scene: Scene | null = table === 'none' ? null : table === 'auto' ? autoScene : table;
+    useEffect(() => { soundManager.setAmbience(scene ?? autoScene); }, [scene, autoScene]);
     const [showQuitConfirm, setShowQuitConfirm] = useState(false);
 
     // Rewind Selection State
@@ -426,6 +441,13 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
     // const myPlayer = pub.players.find(p => p.id === playerId); // Already defined above
     const currentPlayer = pub.players[pub.currentPlayerIndex];
     const isMyTurn = playerId === currentPlayer?.id || controlling;
+    // Phone: felt when it is my turn, or when the others wait for my choice
+    const awaited = pub.isGameOver ? '' : isMyTurn ? 'turn' : isMyChoice ? `choice ${pendingDecision?.id}` : '';
+    const wasAwaited = useRef(awaited);
+    useEffect(() => {
+        if (awaited && awaited !== wasAwaited.current) vibrate(awaited === 'turn' ? 120 : [40, 60, 40]);
+        wasAwaited.current = awaited;
+    }, [awaited]);
 
     // HAND SELECTION
     const toggleHandSelection = (instanceId: string, _cardId: string) => {
@@ -663,7 +685,8 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
     const isSpectator = roomPlayer?.isSpectator || false;
 
     return (
-        <div className="board-layout">
+        <div className={`board-layout ${scene ? 'has-scene' : ''} ${isFinale(pub.supply) ? 'is-finale' : ''}`}>
+            {scene && <TableScene scene={scene} />}
             {isSpectator && roomState && onConfigureSpectator && (
                 <SpectatorBar
                     gameState={gameState}
@@ -717,6 +740,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                             <VpTokens player={myPlayer} />
                             {(pub as any).hideScores ? <span className="opponent-vp-score hidden-score" title="Scores cachés jusqu'à la fin de la partie">? PV</span> : <span className="opponent-vp-score">{myPlayer?.score} PV</span>}
                             <span className="stats-toggle-icon">{isDeckStatsVisible ? '📊' : '📈'}</span>
+                            {onReact && !isSpectator && <ReactionButton onReact={onReact} />}
                         </div>
                     </div>
 
@@ -1274,6 +1298,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                                     variant="full"
                                     showCount={group.instances.length > 1}
                                     count={group.instances.length}
+                                    alive={!phone && i < 6}
                                 />
                             ));
                         })()}
@@ -1710,6 +1735,20 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                                 ))}
                             </div>
                         </div>
+                        <label className="options-row options-anim">
+                            <span>Décor de la table<small>Automatique : selon les extensions de la partie, avec l'ambiance sonore du lieu.</small></span>
+                            <select className="options-select" value={table} onChange={e => setPreference('table', e.target.value as any)}>
+                                <option value="auto">Automatique ({SCENES[autoScene].name})</option>
+                                {Object.entries(SCENES).map(([id, s]) => <option key={id} value={id}>{s.name}</option>)}
+                                <option value="none">Sans décor</option>
+                            </select>
+                        </label>
+                        {canVibrate() && (
+                            <label className="options-row">
+                                <input type="checkbox" checked={vibration} onChange={e => { setPreference('vibration', e.target.checked); vibrate(60); }} />
+                                <span>Vibrer<small>Quand c'est votre tour, qu'on vous attaque ou qu'un choix vous attend.</small></span>
+                            </label>
+                        )}
                         <div className="options-hint">Ces options sont gardées dans ce navigateur.</div>
                     </div>
                 )}

@@ -1497,3 +1497,13 @@ html:not(.phone) .player-duration-pill .pill-count {
     height: 22px;
     font-size: 0.9rem;
 }
+
+.options-select {
+    max-width: 170px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    border: 1px solid rgba(201, 162, 74, 0.5);
+    background: #1d1a15;
+    color: #f0e2c0;
+    font-size: 13px;
+}

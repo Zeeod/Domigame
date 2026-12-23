@@ -28,6 +28,8 @@ import { motion } from 'framer-motion';
 import { useCardInspect } from '../context/CardInspectContext';
 import { useSound } from '../hooks/useSound';
 import { cardImageUrl, versionedImage } from '../utils/cardImage';
+import { getPreferences } from '../utils/preferences';
+import { LivingArt } from './LivingArt';
 import { CardRegistry } from '../../shared/cards/index';
 import { getCardExpansion } from '../../shared/cards/expansions';
 import './CardFrame.css';
@@ -64,6 +66,8 @@ export interface CardFrameProps {
     tokens?: Record<string, number>;
     /** Tokens of players placed on this pile (Adventures: +1 Carte, −2 💰 de coût…) */
     markers?: { label: string; color: string; title?: string }[];
+    /** The picture moves (fire, water, smoke…). Full cards also do when the mouse is on them */
+    alive?: boolean;
 }
 
 // ============================================================================
@@ -429,7 +433,8 @@ export const CardFrame: React.FC<CardFrameProps> = ({
     tooltip,
     children,
     selectionIndex,
-    owners
+    owners,
+    alive = false
 }) => {
     const { hoveredCardId, setHovered, clearHovered, setZoomed } = useCardInspect();
     const { playSound } = useSound();
@@ -501,6 +506,8 @@ export const CardFrame: React.FC<CardFrameProps> = ({
 
     // Image loading state
     const [imageError, setImageError] = useState(false);
+    const [pointed, setPointed] = useState(false);
+    const lives = (alive || pointed) && !imageError && getPreferences().animations === 'full';
     const [extension, setExtension] = useState('jpg');
 
     useEffect(() => {
@@ -532,6 +539,7 @@ export const CardFrame: React.FC<CardFrameProps> = ({
             playSound('hover', 0.05);
         }
         setHovered(cardId, e.clientX, e.clientY, instanceId);
+        if (variant === 'full' && !isPhone()) setPointed(true);
     };
 
     const handleMouseMove = (e: React.MouseEvent) => {
@@ -540,6 +548,7 @@ export const CardFrame: React.FC<CardFrameProps> = ({
 
     const handleMouseLeave = () => {
         clearHovered();
+        setPointed(false);
     };
 
     const handleContextMenu = (e: React.MouseEvent) => {
@@ -675,7 +684,10 @@ export const CardFrame: React.FC<CardFrameProps> = ({
             >
                 <div className="ls-art">
                     {!imageError ? (
-                        <img draggable={false} src={imagePath} alt={data.name} onError={() => setImageError(true)} />
+                        <>
+                            <img draggable={false} src={imagePath} alt={data.name} onError={() => setImageError(true)} />
+                            {lives && <LivingArt cardId={cardId} follow />}
+                        </>
                     ) : (
                         <div className="ls-art-placeholder">📜</div>
                     )}
@@ -768,7 +780,8 @@ export const CardFrame: React.FC<CardFrameProps> = ({
                                 {/* Image or Placeholder - Only show if NOT a card back */}
                                 {!isCardBack ? (
                                     <div className="card-illustration-container" style={{ position: 'relative', height: '100%', width: '100%' }}>
-                                        {!imageError ? (
+                                        
+                                        {!imageError ? (<>
                                             <img
                                                 draggable={false}
                                                 src={imagePath}
@@ -777,6 +790,8 @@ export const CardFrame: React.FC<CardFrameProps> = ({
                                                 onError={() => setImageError(true)}
                                                 style={(variant === 'mini' || variant === 'micro') ? { objectFit: 'cover', height: '100%' } : undefined}
                                             />
+                                            {lives && <LivingArt cardId={cardId} follow={!alive || showCost} />}
+                                        </>
                                         ) : (
                                             <div className="card-image-placeholder">
                                                 <span className="placeholder-icon">

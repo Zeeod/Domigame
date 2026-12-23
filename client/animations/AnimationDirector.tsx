@@ -29,6 +29,8 @@ import { HeroCard, type Hero } from '../fx/HeroCard';
 import { loadFx } from '../fx/fx';
 import { currentPace, recipeFor, schedule, slamDust, type Recipe } from '../fx/recipes';
 import { burn, gainGlint, themeEffect } from '../fx/effects';
+import { vibrate } from '../utils/vibrate';
+import { endMoment } from './moments';
 import { soundFor, themeFor } from '../fx/themes';
 import './animations.css';
 
@@ -335,6 +337,15 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
             }
         }
 
+        // --- The end is near ---
+        const moment = endMoment(before.supply, now.supply);
+        if (moment && pub.phase !== 'GAME_OVER') {
+            later(newTurn ? 1500 : 900, () => {
+                setBanner({ id: nextId(), text: moment, color: '#ff6038', mine: false });
+                soundManager.playNamed('tension', 0.5);
+            });
+        }
+
         // --- Signature cards just played ---
         const shown = new Set<string>();
         let spellHit = 0;
@@ -476,6 +487,7 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
             // Attacks: red flash, the others shake
             if (cards.some((c: any) => CardRegistry.get(c.id)?.types?.includes('ATTACK'))) {
                 setVignette(nextId());
+                if (pid !== playerId) vibrate([60, 50, 60]);
                 soundManager.play('attack', 0.45);
                 for (const other of Object.keys(now.players)) {
                     if (other === pid) continue;

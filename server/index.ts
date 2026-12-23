@@ -7,6 +7,7 @@ import { fileURLToPath } from 'url';
 import { setupSocketHandlers } from "./SocketHandler.js";
 import { journal } from './ConnectionJournal.js';
 import { database } from './Database.js';
+import { Souvenirs } from './Souvenirs.js';
 import { Members } from './Members.js';
 import { createApi, ownerKey, tokenFromCookies } from './Api.js';
 
@@ -43,6 +44,7 @@ const members = new Members(database.getDb());
 const saveGames = setupSocketHandlers(io, socket => members.byToken(tokenFromCookies(socket.handshake.headers.cookie)));
 app.use('/api', createApi({
     members,
+    souvenirs: new Souvenirs(database.getDb()),
     ownerKey: ownerKey(path.join(__dirname, '../data/cle-proprietaire.txt')),
     onRemoved: id => io.in(`member:${id}`).disconnectSockets(true),
 }));

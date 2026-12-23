@@ -1,0 +1,57 @@
+/* Behind everything on the board (the board is its own stacking context) */
+.table-scene {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    animation: table-scene-in 1.6s ease-out;
+}
+.table-scene img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+/* Darkened towards the edges, so that cards and texts stay easy to read */
+.table-scene::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse at 50% 45%, rgba(10, 9, 12, 0.5) 0%, rgba(8, 7, 10, 0.78) 80%);
+}
+@keyframes table-scene-in {
+    from { opacity: 0; }
+}
+
+/* The side columns let a little of the place through */
+.board-layout.has-scene .layout-col-left,
+.board-layout.has-scene .layout-col-right {
+    background-color: rgba(13, 14, 18, 0.88);
+}
+
+/* A picture that lives, over the still one */
+.living-art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity 0.35s;
+    pointer-events: none;
+}
+
+/* The end is near: the pile everyone looks at glows */
+.board-layout.is-finale .zone-6-7-supply [data-card-id="province"],
+.board-layout.is-finale .zone-6-7-supply [data-card-id="colony"] {
+    animation: finale-glow 1.8s ease-in-out infinite;
+}
+@keyframes finale-glow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255, 96, 56, 0); }
+    50% { box-shadow: 0 0 16px 5px rgba(255, 96, 56, 0.75); }
+}
+:root[data-motion="off"] .table-scene,
+:root[data-motion="off"] .board-layout.is-finale [data-card-id] {
+    animation: none !important;
+}

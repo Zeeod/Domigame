@@ -1,0 +1,104 @@
+.reaction-button {
+    border: 1px solid rgba(201, 162, 74, 0.45);
+    background: rgba(201, 162, 74, 0.12);
+    border-radius: 999px;
+    font-size: 15px;
+    line-height: 1;
+    padding: 4px 8px;
+    cursor: pointer;
+}
+.reaction-button:hover,
+.reaction-button[aria-expanded="true"] {
+    background: rgba(201, 162, 74, 0.32);
+}
+.reaction-menu {
+    position: fixed;
+    z-index: 9500;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    width: 292px;
+    padding: 8px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #3b2a18, #21170d);
+    border: 1px solid rgba(201, 162, 74, 0.6);
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6);
+}
+.reaction-menu button {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 40px;
+    padding: 4px 9px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: rgba(255, 240, 210, 0.07);
+    color: #f3e6c8;
+    font: 600 13px/1.15 var(--font-heading, Georgia), Georgia, serif;
+    text-align: left;
+    cursor: pointer;
+}
+.reaction-menu button:hover {
+    background: rgba(201, 162, 74, 0.28);
+    border-color: rgba(201, 162, 74, 0.6);
+}
+.reaction-menu span {
+    font-size: 19px;
+}
+.reaction-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 9400;
+    pointer-events: none;
+}
+.reaction-bubble {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 13px;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #fdf3d9, #ead6a6);
+    border: 2px solid #8a6522;
+    color: #33220f;
+    font: 700 15px/1.2 Georgia, serif;
+    white-space: nowrap;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+}
+.reaction-bubble span {
+    font-size: 20px;
+}
+.reaction-bubble::after {
+    content: '';
+    position: absolute;
+    left: calc(50% - 6px);
+    width: 10px;
+    height: 10px;
+    background: #ead6a6;
+    border: solid #8a6522;
+    border-width: 0 2px 2px 0;
+}
+.reaction-bubble.up::after {
+    bottom: -7px;
+    transform: rotate(45deg);
+}
+.reaction-bubble.down::after {
+    top: -7px;
+    background: #fdf3d9;
+    transform: rotate(225deg);
+}
+/* Phone: the row of my name is too short, the button goes to the free corner above the action bar */
+html.phone .reaction-button {
+    position: absolute;
+    left: 6px;
+    top: 246px; /* the board is drawn 560px high, then scaled */
+    z-index: 5;
+    min-width: 58px;
+    min-height: 46px;
+    font-size: 22px;
+    background: rgba(30, 22, 12, 0.85);
+}
+html.phone .reaction-menu {
+    max-height: calc(100dvh - 16px);
+    overflow-y: auto;
+}

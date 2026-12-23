@@ -10,7 +10,7 @@ const nameOf = (id: string) => CardRegistry.get(id)?.name ?? id;
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 /** A card name that shows the card on right-click */
-const CardChip: React.FC<{ id: string; kind?: 'card' | 'landscape' | 'extra'; title?: string }> = ({ id, kind = 'card', title }) => {
+export const CardChip: React.FC<{ id: string; kind?: 'card' | 'landscape' | 'extra'; title?: string }> = ({ id, kind = 'card', title }) => {
     const { setZoomed } = useCardInspect();
     return (
         <span

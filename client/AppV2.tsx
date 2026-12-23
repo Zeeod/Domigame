@@ -17,6 +17,8 @@ import { canFullscreen, playFullscreen, useDevice } from './utils/device';
 import './AppV2.css';
 import { useMember } from './hooks/useMember';
 import { FriendsWindow, Welcome } from './components/Friends';
+import { ReactionBubbles } from './components/Reactions';
+import { ExploitToast, ExploitsModal } from './components/Souvenirs';
 
 /** Loaded only when asked: it brings the rules of the game with it */
 const Tutorial = lazy(() => import('./tutorial/Tutorial'));
@@ -56,6 +58,11 @@ export const AppV2: React.FC = () => {
         requestRewind,
         chatMessages,
         sendChat,
+        lastReaction,
+        react,
+        exploits,
+        exploitShown,
+        keepKingdom,
         reportBug,
         reportImage,
         voteRewind,
@@ -73,6 +80,7 @@ export const AppV2: React.FC = () => {
     } = useSocket(memberState === 'member', refresh);
 
     const [showFriends, setShowFriends] = useState(false);
+    const [showExploits, setShowExploits] = useState(false);
     const [showLibrary, setShowLibrary] = useState(false);
     const [showTutorial, setShowTutorial] = useState(false);
 
@@ -134,6 +142,7 @@ export const AppV2: React.FC = () => {
                                     <button onClick={() => setShowFriends(true)} title="Inviter des amis, relier un appareil, changer de nom">👥 Amis</button>
                                 </div>
                                 <button className="join-primary" onClick={createRoom}>Créer une salle</button>
+                                <button className="secondary-btn" onClick={() => setShowExploits(true)}>🏅 Exploits</button>
                                 {learn}
                             </div>
 
@@ -180,6 +189,7 @@ export const AppV2: React.FC = () => {
                         {showLibrary && (
                             <CardLibrary onClose={() => setShowLibrary(false)} />
                         )}
+                        {showExploits && <ExploitsModal onClose={() => setShowExploits(false)} />}
                         {showFriends && member && <FriendsWindow me={member} onRename={rename} onClose={() => setShowFriends(false)} />}
                         {error && (
                             <div className="error-message" onClick={clearError}>
@@ -255,6 +265,8 @@ export const AppV2: React.FC = () => {
                                 onRequestRewind={requestRewind}
                                 chatMessages={chatMessages}
                                 onSendChat={sendChat}
+                                onReact={react}
+                                onKeepKingdom={keepKingdom}
                                 roomState={roomState}
                                 onConfigureSpectator={configureSpectator}
                             />
@@ -289,6 +301,8 @@ export const AppV2: React.FC = () => {
 
                 {roomState && <BugReport gameState={gameState} send={reportBug} />}
 
+                {roomState && isGameStarted && <ReactionBubbles last={lastReaction} myPlayerId={playerId} />}
+                <ExploitToast queue={exploits} onDone={exploitShown} />
                 <CardTooltip gameState={gameState} />
                 <BigCardView reportImage={reportImage} />
             </div>

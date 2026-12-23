@@ -4,6 +4,8 @@
 
 import { noteError } from '../utils/bugReport';
 import { useEffect, useState, useCallback, useRef } from 'react';
+import type { ReactionSeen } from '../components/Reactions';
+import type { ExploitSeen } from '../components/Souvenirs';
 import { io, Socket } from 'socket.io-client';
 import { SerializedState, PublicGameState, PrivatePlayerState } from '../../shared/types';
 import { getPreferences, onPreferencesChange } from '../utils/preferences';
@@ -123,6 +125,12 @@ export interface UseSocketReturn {
     requestRewind: (targetLogId: string) => void;
     chatMessages: ChatMessage[];
     sendChat: (text: string) => void;
+    /** Quick reactions, small feats, kept Kingdoms */
+    lastReaction: ReactionSeen | null;
+    react: (id: string) => void;
+    exploits: ExploitSeen[];
+    exploitShown: (key: number) => void;
+    keepKingdom: (name: string) => Promise<{ success: boolean; error?: string }>;
     reportBug: (data: { comment: string; client: unknown }) => Promise<{ success: boolean; error?: string }>;
     reportImage: (data: { cardId: string; problem: string; comment: string }) => Promise<{ success: boolean; error?: string }>;
     voteRewind: (approved: boolean) => void;
@@ -164,6 +172,9 @@ export function useSocket(enabled: boolean, onRefused: () => void, serverUrl: st
     const [gameState, setGameState] = useState<GameState | null>(null);
     const [savedGames, setSavedGames] = useState<SavedGameConfig[]>([]);
     const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
+    const [lastReaction, setLastReaction] = useState<ReactionSeen | null>(null);
+    const [exploits, setExploits] = useState<ExploitSeen[]>([]);
+    const seenKey = useRef(0);
     const [publicRooms, setPublicRooms] = useState<PublicRoom[]>([]);
     const [error, setError] = useState<string | null>(null);
 
@@ -251,6 +262,12 @@ export function useSocket(enabled: boolean, onRefused: () => void, serverUrl: st
 
         socket.on('chat_message', (msg: ChatMessage) => {
             setChatMessages(prev => prev.some(m => m.id === msg.id) ? prev : [...prev, msg].slice(-200));
+        });
+
+        socket.on('reaction', (r: { playerId: string; id: string }) => setLastReaction({ ...r, key: ++seenKey.current }));
+        socket.on('exploit', (e: Omit<ExploitSeen, 'key'> & { end?: boolean }) => {
+            // At the end of the game, they wait for the scores: they would tell who has won
+            window.setTimeout(() => setExploits(list => [...list, { ...e, key: ++seenKey.current }].slice(-5)), e.end ? 8500 : 0);
         });
 
         socket.on('room_state', (state: RoomState) => {
@@ -416,6 +433,15 @@ export function useSocket(enabled: boolean, onRefused: () => void, serverUrl: st
         if (t) socketRef.current?.emit('chat_send', { text: t });
     }, []);
 
+    const react = useCallback((id: string) => { socketRef.current?.emit('react', { id }); }, []);
+    const exploitShown = useCallback((key: number) => setExploits(list => list.filter(e => e.key !== key)), []);
+    const keepKingdom = useCallback((name: string) => new Promise<{ success: boolean; error?: string }>(resolve => {
+        const socket = socketRef.current;
+        if (!socket?.connected) { resolve({ success: false, error: 'Pas de connexion au serveur.' }); return; }
+        socket.timeout(8000).emit('keep_kingdom', { name }, (err: Error | null, r?: { success: boolean; error?: string }) =>
+            resolve(err ? { success: false, error: 'Le serveur ne répond pas.' } : r ?? { success: false }));
+    }), []);
+
     const reportBug = useCallback((data: { comment: string; client: unknown }) => new Promise<{ success: boolean; error?: string }>(resolve => {
         const socket = socketRef.current;
         if (!socket?.connected) { resolve({ success: false, error: 'Pas de connexion au serveur.' }); return; }
@@ -493,6 +519,11 @@ export function useSocket(enabled: boolean, onRefused: () => void, serverUrl: st
         voteRewind,
         chatMessages,
         sendChat,
+        lastReaction,
+        react,
+        exploits,
+        exploitShown,
+        keepKingdom,
         reportBug,
         reportImage,
         forceEndGame,

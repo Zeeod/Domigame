@@ -1,0 +1,101 @@
+.exploit-toast {
+    position: fixed;
+    top: 14px;
+    left: 50%;
+    z-index: 10050;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    max-width: min(480px, 92vw);
+    padding: 10px 22px 10px 14px;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #4a3417, #271a0b);
+    border: 2px solid #d9b45a;
+    box-shadow: 0 14px 44px rgba(0, 0, 0, 0.6), 0 0 26px rgba(217, 180, 90, 0.45);
+    color: #f7e9c6;
+    font-family: Georgia, serif;
+    pointer-events: none;
+}
+.exploit-toast b {
+    display: block;
+    font-size: 1.08rem;
+    color: #ffdf8a;
+}
+.exploit-toast small {
+    font-size: 0.82rem;
+}
+.exploit-toast i {
+    font-style: normal;
+    font-weight: 700;
+}
+.exploit-icon {
+    font-size: 30px;
+    line-height: 1;
+}
+.exploit-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 10px;
+    padding: 6px 4px 12px;
+    overflow-y: auto;
+}
+.exploit-cell {
+    display: flex;
+    gap: 12px;
+    padding: 11px 13px;
+    border-radius: 12px;
+    background: rgba(255, 240, 210, 0.05);
+    border: 1px solid rgba(255, 240, 210, 0.12);
+}
+.exploit-cell .exploit-icon {
+    filter: grayscale(1);
+    opacity: 0.55;
+}
+.exploit-cell.mine {
+    background: rgba(217, 180, 90, 0.16);
+    border-color: rgba(217, 180, 90, 0.7);
+}
+.exploit-cell.mine .exploit-icon {
+    filter: none;
+    opacity: 1;
+}
+.exploit-cell p {
+    margin: 2px 0 0;
+    font-size: 0.85rem;
+    opacity: 0.85;
+}
+.exploit-cell small {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.78rem;
+    color: #e0bf72;
+}
+.kept-forget {
+    margin-left: auto;
+    padding: 4px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 8px;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+}
+.kept-forget + .kx-choose {
+    margin-left: 0;
+}
+.keep-form {
+    display: flex;
+    gap: 8px;
+}
+.keep-form input {
+    width: 190px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(201, 162, 74, 0.6);
+    background: rgba(0, 0, 0, 0.35);
+    color: #fff;
+    font-size: 16px;
+}
+.keep-said {
+    align-self: center;
+    color: #ffdf8a;
+}

@@ -149,6 +149,17 @@ export function setupSocketHandlers(io: Server, identify: (socket: Socket) => Me
             if (!result.success && result.error) socket.emit(GameEvents.ACTION_ERROR, { error: result.error });
         });
 
+        on('react', (data: { id: string }) => {
+            const result = currentRoomId ? roomManager.getRoom(currentRoomId)?.react(socket.id, data?.id) : undefined;
+            if (result?.error) socket.emit(GameEvents.ACTION_ERROR, { error: result.error });
+        });
+
+        on('keep_kingdom', (data: { name: string }, ack?: (r: { success: boolean; error?: string }) => void) => {
+            const r = (currentRoomId ? roomManager.getRoom(currentRoomId)?.keepKingdom(socket.id, data?.name) : undefined)
+                ?? { success: false, error: "Vous n'êtes pas dans une salle." };
+            if (typeof ack === 'function') ack(r);
+        });
+
         // "Signaler un bug": saved in data/bug-reports, the answer says whether it worked
         on('report_bug', (data: any, ack?: (r: { success: boolean; error?: string }) => void) => {
             const room = currentRoomId ? roomManager.getRoom(currentRoomId) : undefined;
