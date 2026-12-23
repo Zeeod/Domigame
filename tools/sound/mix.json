@@ -1,0 +1,387 @@
+{
+ "card_play": {
+  "title": "Carte jouée",
+  "when": "Chaque carte posée sur la table",
+  "level": -17,
+  "versions": [
+   {
+    "name": "Claquée, nette",
+    "layers": [
+     { "file": "kenney/kenney_casino-audio/Audio/card-place-1.ogg", "at": 0, "gain": 0, "pitch": 1 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/bookPlace1.ogg", "at": 0, "gain": -12, "pitch": 0.8 }
+    ]
+   },
+   {
+    "name": "Glissée puis posée",
+    "layers": [
+     { "file": "kenney/kenney_casino-audio/Audio/card-slide-3.ogg", "at": 0, "gain": -7, "pitch": 1 },
+     { "file": "kenney/kenney_casino-audio/Audio/card-place-3.ogg", "at": 0.09, "gain": 0, "pitch": 1 }
+    ]
+   },
+   {
+    "name": "Lourde",
+    "layers": [
+     { "file": "kenney/kenney_casino-audio/Audio/card-place-2.ogg", "at": 0, "gain": 0, "pitch": 1 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/dropLeather.ogg", "at": 0, "gain": -5, "pitch": 0.7 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/bookPlace2.ogg", "at": 0, "gain": -7, "pitch": 0.65 }
+    ]
+   }
+  ]
+ },
+ "card_draw": {
+  "title": "Carte piochée",
+  "when": "Chaque carte qui arrive en main",
+  "level": -22,
+  "versions": [
+   {
+    "name": "Glissée courte",
+    "layers": [
+     { "file": "kenney/kenney_casino-audio/Audio/card-slide-1.ogg", "at": 0, "gain": 0, "pitch": 1 }
+    ]
+   },
+   {
+    "name": "Glissée douce",
+    "layers": [
+     { "file": "kenney/kenney_casino-audio/Audio/card-slide-6.ogg", "at": 0, "gain": 0, "pitch": 0.9 }
+    ]
+   },
+   {
+    "name": "Sortie du paquet",
+    "layers": [
+     { "file": "kenney/kenney_casino-audio/Audio/card-shove-2.ogg", "at": 0, "gain": 0, "pitch": 1 }
+    ]
+   }
+  ]
+ },
+ "shuffle": {
+  "title": "Mélange",
+  "when": "La défausse redevient la pioche",
+  "level": -18,
+  "versions": [
+   {
+    "name": "Mélange simple",
+    "layers": [
+     { "file": "kenney/kenney_casino-audio/Audio/card-shuffle.ogg", "at": 0, "gain": 0, "pitch": 1 }
+    ]
+   },
+   {
+    "name": "Éventail puis tassement",
+    "layers": [
+     { "file": "kenney/kenney_casino-audio/Audio/card-fan-1.ogg", "at": 0, "gain": 0, "pitch": 1 },
+     { "file": "kenney/kenney_casino-audio/Audio/card-fan-2.ogg", "at": 0.32, "gain": 0, "pitch": 1 },
+     { "file": "kenney/kenney_casino-audio/Audio/card-place-4.ogg", "at": 0.8, "gain": 0, "pitch": 1 }
+    ]
+   },
+   {
+    "name": "Mélange long",
+    "layers": [
+     { "file": "kenney/kenney_casino-audio/Audio/card-shuffle.ogg", "at": 0, "gain": 0, "pitch": 1 },
+     { "file": "kenney/kenney_casino-audio/Audio/card-fan-2.ogg", "at": 0.55, "gain": -5, "pitch": 1 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/bookPlace3.ogg", "at": 1.05, "gain": -6, "pitch": 1 }
+    ]
+   }
+  ]
+ },
+ "coins": {
+  "title": "Quelques pièces",
+  "when": "+1 ou +2 pièces",
+  "level": -20,
+  "versions": [
+   {
+    "name": "Pièces en main",
+    "layers": [
+     { "file": "kenney/RPGsounds_Kenney/OGG/handleCoins.ogg", "at": 0, "gain": 0, "pitch": 1 }
+    ]
+   },
+   {
+    "name": "Deuxième poignée",
+    "layers": [
+     { "file": "kenney/RPGsounds_Kenney/OGG/handleCoins2.ogg", "at": 0, "gain": 0, "pitch": 1 }
+    ]
+   },
+   {
+    "name": "Plus graves",
+    "layers": [
+     { "file": "kenney/RPGsounds_Kenney/OGG/handleCoins2.ogg", "at": 0, "gain": 0, "pitch": 0.82 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/metalClick.ogg", "at": 0.03, "gain": -14, "pitch": 1.1 }
+    ]
+   }
+  ]
+ },
+ "coins_big": {
+  "title": "Beaucoup de pièces",
+  "when": "+3 pièces ou plus",
+  "level": -18,
+  "versions": [
+   {
+    "name": "Bourse renversée",
+    "layers": [
+     { "file": "kenney/RPGsounds_Kenney/OGG/handleCoins.ogg", "at": 0, "gain": 0, "pitch": 0.9 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/handleCoins2.ogg", "at": 0.13, "gain": 0, "pitch": 1 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/handleCoins.ogg", "at": 0.3, "gain": -4, "pitch": 1.06 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/dropLeather.ogg", "at": 0, "gain": -6, "pitch": 0.8 }
+    ]
+   },
+   {
+    "name": "Cascade",
+    "layers": [
+     { "file": "kenney/RPGsounds_Kenney/OGG/handleCoins2.ogg", "at": 0, "gain": 0, "pitch": 1 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/handleCoins.ogg", "at": 0.1, "gain": -2, "pitch": 0.85 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/handleCoins2.ogg", "at": 0.22, "gain": -3, "pitch": 1.12 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/handleCoins.ogg", "at": 0.38, "gain": -5, "pitch": 0.95 },
+     { "file": "kenney/kenney_casino-audio/Audio/chips-handle-3.ogg", "at": 0.1, "gain": -14, "pitch": 1 }
+    ]
+   },
+   {
+    "name": "Coffre",
+    "layers": [
+     { "file": "kenney/RPGsounds_Kenney/OGG/metalLatch.ogg", "at": 0, "gain": -5, "pitch": 0.8 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/creak1.ogg", "at": 0.05, "gain": -10, "pitch": 0.8 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/handleCoins.ogg", "at": 0.3, "gain": 0, "pitch": 0.85 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/handleCoins2.ogg", "at": 0.42, "gain": 0, "pitch": 1 }
+    ],
+    "room": [
+     0.2,
+     0.6
+    ]
+   }
+  ]
+ },
+ "fx_whoosh": {
+  "title": "Grande carte soulevée",
+  "when": "Début du Forgeron, de la Sorcière, de la Province",
+  "level": -22,
+  "versions": [
+   {
+    "name": "Étoffe",
+    "layers": [
+     { "file": "kenney/RPGsounds_Kenney/OGG/cloth2.ogg", "at": 0, "gain": 0, "pitch": 0.8 }
+    ]
+   },
+   {
+    "name": "Coup de vent",
+    "layers": [
+     { "file": "kenney/RPGsounds_Kenney/OGG/cloth4.ogg", "at": 0, "gain": 0, "pitch": 0.62 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/knifeSlice.ogg", "at": 0.05, "gain": -10, "pitch": 0.5, "high": 2500 }
+    ]
+   },
+   {
+    "name": "Carte et cape",
+    "layers": [
+     { "file": "kenney/kenney_casino-audio/Audio/card-slide-5.ogg", "at": 0, "gain": -5, "pitch": 1 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/cloth1.ogg", "at": 0.02, "gain": 0, "pitch": 0.75 }
+    ]
+   }
+  ]
+ },
+ "fx_slam": {
+  "title": "Grande carte abattue",
+  "when": "Le choc sur la table",
+  "level": -12,
+  "versions": [
+   {
+    "name": "Table en bois",
+    "layers": [
+     { "file": "kenney/RPGsounds_Kenney/OGG/bookPlace1.ogg", "at": 0, "gain": 0, "pitch": 0.6 },
+     { "file": "kenney/kenney_casino-audio/Audio/card-place-2.ogg", "at": 0, "gain": -4, "pitch": 1 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/doorClose_3.ogg", "at": 0, "gain": -6, "pitch": 0.55, "high": 900 }
+    ],
+    "room": [
+     0.2,
+     0.5
+    ]
+   },
+   {
+    "name": "Très lourd",
+    "layers": [
+     { "file": "kenney/RPGsounds_Kenney/OGG/doorClose_1.ogg", "at": 0, "gain": 0, "pitch": 0.42, "high": 700 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/bookPlace3.ogg", "at": 0, "gain": -2, "pitch": 0.55 },
+     { "file": "kenney/kenney_casino-audio/Audio/card-place-1.ogg", "at": 0, "gain": -6, "pitch": 1 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/dropLeather.ogg", "at": 0, "gain": -4, "pitch": 0.5 }
+    ],
+    "room": [
+     0.25,
+     0.8
+    ]
+   },
+   {
+    "name": "Sec",
+    "layers": [
+     { "file": "kenney/RPGsounds_Kenney/OGG/bookClose.ogg", "at": 0, "gain": 0, "pitch": 0.7 },
+     { "file": "kenney/kenney_casino-audio/Audio/card-place-4.ogg", "at": 0, "gain": -3, "pitch": 1 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/chop.ogg", "at": 0, "gain": -8, "pitch": 0.6 }
+    ],
+    "room": [
+     0.12,
+     0.3
+    ]
+   }
+  ]
+ },
+ "fx_hammer": {
+  "title": "Marteau du Forgeron",
+  "when": "Deux coups par Forgeron",
+  "level": -14,
+  "versions": [
+   {
+    "name": "Enclume grave",
+    "layers": [
+     { "file": "kenney/RPGsounds_Kenney/OGG/metalPot1.ogg", "at": 0, "gain": 0, "pitch": 0.72 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/metalLatch.ogg", "at": 0, "gain": -6, "pitch": 0.7 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/chop.ogg", "at": 0, "gain": -6, "pitch": 0.6 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/metalPot3.ogg", "at": 0.01, "gain": -8, "pitch": 1.3 }
+    ],
+    "room": [
+     0.3,
+     1
+    ]
+   },
+   {
+    "name": "Fer clair",
+    "layers": [
+     { "file": "kenney/RPGsounds_Kenney/OGG/metalPot2.ogg", "at": 0, "gain": 0, "pitch": 1.15 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/metalClick.ogg", "at": 0, "gain": -3, "pitch": 0.8 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/chop.ogg", "at": 0, "gain": -8, "pitch": 0.7 }
+    ],
+    "room": [
+     0.28,
+     0.9
+    ]
+   },
+   {
+    "name": "Forge massive",
+    "layers": [
+     { "file": "kenney/RPGsounds_Kenney/OGG/metalPot3.ogg", "at": 0, "gain": 0, "pitch": 0.55 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/metalPot1.ogg", "at": 0, "gain": -5, "pitch": 1.05 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/doorClose_2.ogg", "at": 0, "gain": -5, "pitch": 0.5, "high": 600 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/metalLatch.ogg", "at": 0, "gain": -8, "pitch": 1 }
+    ],
+    "room": [
+     0.35,
+     1.3
+    ]
+   }
+  ]
+ },
+ "fx_gold_hit": {
+  "title": "Province gagnée",
+  "when": "La carte tombe dans une pluie d'or",
+  "level": -12,
+  "versions": [
+   {
+    "name": "Choc et pluie d'or",
+    "layers": [
+     { "file": "kenney/RPGsounds_Kenney/OGG/doorClose_1.ogg", "at": 0, "gain": 0, "pitch": 0.45, "high": 800 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/bookPlace1.ogg", "at": 0, "gain": -4, "pitch": 0.6 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/handleCoins2.ogg", "at": 0.12, "gain": -3, "pitch": 1 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/handleCoins.ogg", "at": 0.26, "gain": -4, "pitch": 1.05 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/handleCoins2.ogg", "at": 0.45, "gain": -7, "pitch": 1.12 }
+    ],
+    "room": [
+     0.3,
+     1.3
+    ]
+   },
+   {
+    "name": "Avec timbales",
+    "layers": [
+     { "file": "kenney/RPGsounds_Kenney/OGG/doorClose_4.ogg", "at": 0, "gain": 0, "pitch": 0.38, "high": 500 },
+     { "file": "kenney/jingleSounds_Kenney/OGG/jingles_STEEL/jingles_STEEL10.ogg", "at": 0.02, "gain": -7, "pitch": 1 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/handleCoins.ogg", "at": 0.15, "gain": -5, "pitch": 1 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/handleCoins2.ogg", "at": 0.33, "gain": -6, "pitch": 0.95 }
+    ],
+    "room": [
+     0.3,
+     1.5
+    ]
+   },
+   {
+    "name": "Trésor royal",
+    "layers": [
+     { "file": "kenney/RPGsounds_Kenney/OGG/metalLatch.ogg", "at": 0, "gain": -7, "pitch": 0.6 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/bookPlace3.ogg", "at": 0, "gain": 0, "pitch": 0.5 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/handleCoins.ogg", "at": 0.08, "gain": -1, "pitch": 0.85 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/handleCoins2.ogg", "at": 0.2, "gain": -2, "pitch": 1 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/handleCoins.ogg", "at": 0.36, "gain": -4, "pitch": 1.1 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/handleCoins2.ogg", "at": 0.55, "gain": -7, "pitch": 1.2 }
+    ],
+    "room": [
+     0.35,
+     1.6
+    ]
+   }
+  ]
+ },
+ "trash": {
+  "title": "Carte écartée",
+  "when": "La carte part à l'Écart",
+  "level": -18,
+  "versions": [
+   {
+    "name": "Papier froissé, jeté",
+    "layers": [
+     { "file": "kenney/RPGsounds_Kenney/OGG/bookFlip2.ogg", "at": 0, "gain": 0, "pitch": 0.85 },
+     { "file": "kenney/kenney_interfaceSounds/Audio/scratch_003.ogg", "at": 0.05, "gain": -14, "pitch": 1 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/dropLeather.ogg", "at": 0.28, "gain": -3, "pitch": 0.8 }
+    ]
+   },
+   {
+    "name": "Coup de hache",
+    "layers": [
+     { "file": "kenney/RPGsounds_Kenney/OGG/chop.ogg", "at": 0, "gain": 0, "pitch": 0.85 },
+     { "file": "kenney/kenney_casino-audio/Audio/card-shove-3.ogg", "at": 0.08, "gain": -7, "pitch": 1 }
+    ]
+   },
+   {
+    "name": "Livre refermé",
+    "layers": [
+     { "file": "kenney/RPGsounds_Kenney/OGG/bookFlip3.ogg", "at": 0, "gain": 0, "pitch": 1 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/bookClose.ogg", "at": 0.22, "gain": -2, "pitch": 0.8 }
+    ]
+   }
+  ]
+ },
+ "attack": {
+  "title": "Attaque",
+  "when": "Milice, Voleur et les autres attaques",
+  "level": -15,
+  "versions": [
+   {
+    "name": "Épée tirée, coup",
+    "layers": [
+     { "file": "kenney/RPGsounds_Kenney/OGG/drawKnife2.ogg", "at": 0, "gain": -3, "pitch": 0.85 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/knifeSlice.ogg", "at": 0.3, "gain": 0, "pitch": 0.75 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/chop.ogg", "at": 0.34, "gain": -4, "pitch": 0.6 }
+    ],
+    "room": [
+     0.25,
+     0.8
+    ]
+   },
+   {
+    "name": "Coup rapide",
+    "layers": [
+     { "file": "kenney/RPGsounds_Kenney/OGG/knifeSlice2.ogg", "at": 0, "gain": 0, "pitch": 0.7 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/metalPot1.ogg", "at": 0.06, "gain": -9, "pitch": 1.4 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/chop.ogg", "at": 0.05, "gain": -5, "pitch": 0.6 }
+    ],
+    "room": [
+     0.2,
+     0.6
+    ]
+   },
+   {
+    "name": "Armes et cuir",
+    "layers": [
+     { "file": "kenney/RPGsounds_Kenney/OGG/beltHandle1.ogg", "at": 0, "gain": -6, "pitch": 1 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/drawKnife3.ogg", "at": 0.08, "gain": 0, "pitch": 0.8 },
+     { "file": "kenney/RPGsounds_Kenney/OGG/metalLatch.ogg", "at": 0.35, "gain": -5, "pitch": 0.7 }
+    ],
+    "room": [
+     0.25,
+     0.8
+    ]
+   }
+  ]
+ }
+}
