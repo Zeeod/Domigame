@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useRef, useCallback } from 
 import { motion, AnimatePresence } from 'framer-motion';
 import { CardFrame } from '../components/CardFrame';
 import { getPreferences } from '../utils/preferences';
+import { DRAW, SHUFFLE } from '../../shared/rythme';
 
 interface FlyingCard {
     id: string; // Unique animation ID
@@ -21,8 +22,7 @@ interface GameAnimationsContextType {
     freshIds: Set<string>;
 }
 
-/** A card drawn: slow enough to be read on its way */
-const DRAW_MS = 620;
+const DRAW_MS = DRAW.flight;
 
 const GameAnimationsContext = createContext<GameAnimationsContextType | null>(null);
 
@@ -85,7 +85,7 @@ export const GameAnimationsProvider: React.FC<{ children: React.ReactNode }> = (
     const playShuffleAnimation = useCallback((startRect: DOMRect) => {
         // Trigger a burst of cards flying from Discard to Deck
         if (getPreferences().animations === 'off') return;
-        const count = 5;
+        const count = SHUFFLE.cards;
         for (let i = 0; i < count; i++) {
             setTimeout(() => {
                 const id = `shuffle-${Date.now()}-${i}`;
@@ -99,8 +99,8 @@ export const GameAnimationsProvider: React.FC<{ children: React.ReactNode }> = (
                 // Remove after animation
                 setTimeout(() => {
                     setFlyingCards(prev => prev.filter(c => c.id !== id));
-                }, 520);
-            }, i * 70);
+                }, SHUFFLE.flight + 30);
+            }, i * SHUFFLE.gap);
         }
     }, []);
 
@@ -169,7 +169,7 @@ const FlyingCardsLayer: React.FC<{ cards: FlyingCard[]; targets: Record<string, 
                                 rotateY: 0
                             }}
                             transition={{
-                                duration: 0.45,
+                                duration: (card.target === 'deck' ? SHUFFLE.flight : 450) / 1000,
                                 ease: "easeInOut",
                                 times: [0, 1] // Corresponding to the keyframes. For 3-point top, framer handles it.
                                 // Actually for 3 points top: [0, 0.5, 1] is default

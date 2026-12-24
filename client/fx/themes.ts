@@ -106,10 +106,4 @@ export function themeFor(cardId: string): Theme {
 const VOICE: Record<string, string> = { sheepdog: 'dog', faithful_hound: 'dog', guard_dog: 'dog', hunting_party: 'dog', swamp_hag: 'frog', witchs_hut: 'frog' };
 export const soundFor = (cardId: string): string => (Object.hasOwn(VOICE, cardId) ? VOICE[cardId] : themeFor(cardId));
 
-/** Shown big before being slammed on the table: attacks and the most expensive cards, not the plain Treasures */
-export function isBigPlay(cardId: string): boolean {
-    const def = CardRegistry.get(cardId);
-    if (!def) return false;
-    const types: string[] = def.types ?? [];
-    return types.includes('ATTACK') || (def.cost >= 6 && !['gold', 'platinum'].includes(cardId));
-}
+export { isBigPlay } from '../../shared/rythme';

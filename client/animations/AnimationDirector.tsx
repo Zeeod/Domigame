@@ -16,11 +16,12 @@
  * Everything is short and never blocks a click. Options: full / reduced / off.
  */
 import { isPhone } from '../utils/device';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CardFrame } from '../components/CardFrame';
-import { FlightCard, FLIGHT_MS, type Flight } from './FlightCard';
+import { FlightCard, type Flight } from './FlightCard';
+import { BANNER_MS, FLIGHT_MS, PLAY_GAP_MS } from '../../shared/rythme';
 import { CardRegistry } from '../../shared/cards';
 import { soundManager } from '../managers/SoundManager';
 import { getPreferences } from '../utils/preferences';
@@ -201,6 +202,12 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
         timers.current.add(t);
     };
 
+    const showBanner = (b: Omit<Banner, 'id'>, ms: number) => {
+        const id = nextId();
+        setBanner({ ...b, id });
+        later(ms - 180, () => setBanner(x => (x?.id === id ? null : x)));
+    };
+
     /** Shows a signature card; returns when it lands and when its targets are hit (ms) */
     const showHero = (
         cardId: string, recipe: Recipe, from: DOMRect, to: DOMRect,
@@ -300,7 +307,8 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
         }, delay);
     };
 
-    useEffect(() => {
+    // Before the screen is drawn: a card about to fly is never seen on the table first
+    useLayoutEffect(() => {
         if (!gameState?.public) return;
         const now = snapshotOf(gameState, playerId);
         const before = prev.current;
@@ -311,7 +319,10 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
         later(450, () => { if (prev.current === now) remember(now); });
         const level = animationLevel();
         if (!before) soundManager.preloadWorlds(new Set(['gold', ...Object.values(now.supply).map(p => soundFor(p.top))]));
-        if (!before || level === 'off' || gameState.public.isGameOver) return;
+        if (!before || gameState.public.isGameOver) return;
+        const coins = now.res.coins - before.res.coins;
+        const coinSound = () => { if (coins > 0) soundManager.play(coins >= 3 ? 'coins_big' : 'coins', 0.4); };
+        if (level === 'off') { coinSound(); return; }
         // Back in time (rewind) or another game: no animation
         if (now.turn < before.turn) return;
 
@@ -327,29 +338,11 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
         const lands = (pid: string, ms: number) => landing.set(pid, Math.min(ms, landing.get(pid) ?? Infinity));
         const step = () => { const d = delay; delay = Math.min(delay + 90, 450); return d; };
 
-        // --- New turn: a banner ---
-        if (newTurn) {
-            const p = nameOf(currentId || '');
-            if (p) {
-                const mine = p.id === playerId;
-                setBanner({ id: nextId(), text: mine ? 'À vous de jouer !' : `Tour de ${p.name}`, color: p.color, mine });
-                soundManager.play(mine ? 'turn_start' : 'turn_other', 0.4);
-                pulse(mine ? anchors.myHand() : anchors.opponent(p.id), 'anim-turn-glow', 1200);
-            }
-        }
-
-        // --- The end is near ---
-        const moment = endMoment(before.supply, now.supply);
-        if (moment && pub.phase !== 'GAME_OVER') {
-            later(newTurn ? 1500 : 900, () => {
-                setBanner({ id: nextId(), text: moment, color: '#ff6038', mine: false });
-                soundManager.playNamed('tension', 0.5);
-            });
-        }
-
         // --- Signature cards just played ---
         const shown = new Set<string>();
         let spellHit = 0;
+        /** When the last card played lands, and when the last one gained does */
+        let landed = 0, gained = 0;
         for (const [pid, p] of Object.entries(now.players)) {
             const b = before.players[pid];
             const zone = anchors.playArea();
@@ -376,6 +369,7 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
             const alone = !inPlay.some(c => c.id === card.id && !isNew(c));
             const at = showHero(card.id, recipe, from, to, { waiting: alone ? el : null, targets });
             shown.add(card.instanceId || card.id);
+            landed = Math.max(landed, at.impact);
             if (attack) spellHit = Math.max(spellHit, at.hit);
         }
 
@@ -420,14 +414,15 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
             const recipe = full && !document.hidden ? recipeFor(t.cardId, 'gain') : undefined;
             const middle = new DOMRect(window.innerWidth / 2, window.innerHeight / 2, 1, 1);
             if (recipe && from && to && !windowOver(middle)) {
-                showHero(t.cardId, recipe, from, to, { delay: d });
+                gained = Math.max(gained, showHero(t.cardId, recipe, from, to, { delay: d }).impact + 450);
                 continue;
             }
             const owner = nameOf(t.who || '');
             let end = d + 420;
             if (visible && from && to) {
                 const color = curse ? '#a855f7' : big ? '#ffd54a' : owner?.color || '#ffd54a';
-                end = addFlight({ kind: 'gain', cardId: t.cardId, from, to, delay: d, glow: color, trail: tint(color) });
+                end = addFlight({ kind: curse ? 'curse' : 'gain', cardId: t.cardId, from, to, delay: d, glow: color, trail: tint(color) });
+                gained = Math.max(gained, end);
                 later(d, () => pulse(pileEl, 'fx-leave', 520));
                 if (t.who && (t.to === anchors.myDiscard() || t.to === anchors.oppDiscard(t.who))) lands(t.who, end);
                 later(end - 20, () => {
@@ -468,7 +463,7 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
                 const to = el && restRect(el, zone!);
                 if (!el || !to) return;
                 const from = mine ? was.hand.get(cardId) ?? (pressed.current?.cardId === cardId ? pressed.current.rect : null) : hand;
-                const d = i * 90;
+                const d = i * PLAY_GAP_MS;
                 let land = d + 240;
                 if (from) {
                     if (!inPlay.some(c => c.id === cardId && !added.includes(c.instanceId || c.id))) {
@@ -477,6 +472,7 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
                     }
                     land = addFlight({ kind: 'play', cardId, from, to, delay: d });
                 }
+                landed = Math.max(landed, land);
                 later(land, () => {
                     pulse(el, 'fx-land', 380);
                     if (!windowOver(to)) themeEffect(themeFor(cardId), center(to), to.width);
@@ -487,13 +483,15 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
             if (cards.length && !landings.length) soundManager.play('card_play', 0.35);
             // Attacks: red flash, the others shake
             if (cards.some((c: any) => CardRegistry.get(c.id)?.types?.includes('ATTACK'))) {
-                setVignette(nextId());
-                if (pid !== playerId) vibrate([60, 50, 60]);
-                soundManager.play('attack', 0.45);
-                for (const other of Object.keys(now.players)) {
-                    if (other === pid) continue;
-                    pulse(other === playerId ? anchors.myHand() : anchors.opponent(other), 'anim-shake', 600);
-                }
+                later(landings.length ? landed : 0, () => {
+                    setVignette(nextId());
+                    if (pid !== playerId) vibrate([60, 50, 60]);
+                    soundManager.play('attack', 0.45);
+                    for (const other of Object.keys(now.players)) {
+                        if (other === pid) continue;
+                        pulse(other === playerId ? anchors.myHand() : anchors.opponent(other), 'anim-shake', 600);
+                    }
+                });
             }
         }
 
@@ -510,9 +508,9 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
                     || cardBox(fromEl, 0.9);
                 if (visible && from && to) addFlight({ kind: 'trash', cardId, from, to, delay: step(), glow: '#ef4444' });
             });
-            setTimeout(() => pulse(anchors.trash(), 'anim-trash-hit', 600), 500);
-            if (full && to) later(520, () => burn(center(to), to.width));
-            later(full ? 400 : 0, () => soundManager.play('trash', 0.45));
+            later(FLIGHT_MS.trash - 40, () => pulse(anchors.trash(), 'anim-trash-hit', 600));
+            if (full && to) later(FLIGHT_MS.trash - 40, () => burn(center(to), to.width));
+            later(full ? FLIGHT_MS.trash - 100 : 0, () => soundManager.play('trash', 0.45));
         }
 
         // --- Cards put in a discard pile: swept there at the end of a turn, or discarded from the hand ---
@@ -560,12 +558,38 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
             for (const [pid, ms] of landing) if (before.players[pid]) coverPile(pid, before.players[pid], ms);
         }
 
-        // --- My counters: "+2 💰" floating up ---
+        // --- My counters: "+2 💰" floating up, when the card that gives them lands ---
         const r = now.res, br = before.res;
+        const floating: [string, string, string][] = [];
         if (now.current === before.current) {
-            if (r.coins > br.coins) addFloat(`+${r.coins - br.coins} 💰`, anchors.res('coins'), '#ffd54a');
-            if (r.actions > br.actions && pub.phase === 'ACTION') addFloat(`+${r.actions - br.actions} Action${r.actions - br.actions > 1 ? 's' : ''}`, anchors.res('actions'), '#86efac');
-            if (r.buys > br.buys) addFloat(`+${r.buys - br.buys} Achat${r.buys - br.buys > 1 ? 's' : ''}`, anchors.res('buys'), '#93c5fd');
+            if (r.coins > br.coins) floating.push([`+${r.coins - br.coins} 💰`, 'coins', '#ffd54a']);
+            if (r.actions > br.actions && pub.phase === 'ACTION') floating.push([`+${r.actions - br.actions} Action${r.actions - br.actions > 1 ? 's' : ''}`, 'actions', '#86efac']);
+            if (r.buys > br.buys) floating.push([`+${r.buys - br.buys} Achat${r.buys - br.buys > 1 ? 's' : ''}`, 'buys', '#93c5fd']);
+        }
+        const count = () => { coinSound(); floating.forEach(([text, kind, color]) => addFloat(text, anchors.res(kind), color)); };
+        if (landed) later(landed + 30, count); else count();
+
+        // --- New turn: a banner, once the last buy of the former turn has been seen ---
+        const bannerAt = newTurn && gained ? Math.min(1700, gained - 150) : 0;
+        if (newTurn) {
+            const announce = () => {
+                const p = nameOf(currentId || '');
+                if (!p || prev.current?.current !== now.current || prev.current.turn !== now.turn) return;
+                const mine = p.id === playerId;
+                showBanner({ text: mine ? 'À vous de jouer !' : `Tour de ${p.name}`, color: p.color, mine }, mine ? BANNER_MS.mine : BANNER_MS.other);
+                soundManager.play(mine ? 'turn_start' : 'turn_other', 0.4);
+                pulse(mine ? anchors.myHand() : anchors.opponent(p.id), 'anim-turn-glow', 1200);
+            };
+            if (bannerAt) later(bannerAt, announce); else announce();
+        }
+
+        // --- The end is near ---
+        const moment = endMoment(before.supply, now.supply);
+        if (moment && pub.phase !== 'GAME_OVER') {
+            later(newTurn ? bannerAt + BANNER_MS.mine : gained + 100, () => {
+                showBanner({ text: moment, color: '#ff6038', mine: false }, BANNER_MS.moment);
+                soundManager.playNamed('tension', 0.5);
+            });
         }
     }, [gameState, playerId]);
 
@@ -580,9 +604,8 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
                         style={{ ['--player-color' as any]: banner.color }}
                         initial={{ opacity: 0, y: -24, scale: 0.96 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: -16 }}
-                        transition={{ duration: 0.28, ease: 'easeOut' }}
-                        onAnimationComplete={() => setTimeout(() => setBanner(b => (b?.id === banner.id ? null : b)), animationLevel() === 'full' ? 900 : 500)}
+                        exit={{ opacity: 0, y: -16, transition: { duration: 0.18 } }}
+                        transition={{ duration: 0.22, ease: 'easeOut' }}
                     >
                         {banner.text}
                     </motion.div>

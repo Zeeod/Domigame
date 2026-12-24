@@ -37,6 +37,7 @@ import { Logger } from '../shared/engine/Logger.js';
 import { HISTORICAL_PERSONAS } from '../shared/data/historicalPersonas.js';
 import { applyKingdomRules, applyKingdomSetup } from '../shared/engine/KingdomRules.js';
 import { actingPlayerFor } from '../shared/engine/Possession.js';
+import { longTurnPace, readingTime, seenOf, type Seen } from '../shared/rythme.js';
 import { autoPayload, forcedPayload } from '../shared/bot/AutoDecision.js';
 import { database } from './Database.js';
 import { ExploitWatcher } from './Exploits.js';
@@ -775,6 +776,7 @@ export class GameRoomV2 {
         this.resetTurnTimer();
         this.broadcastRoomState();
         this.broadcastGameState();
+        this.readChange();
         this.scheduleBotTurnIfNeeded();
         this.autoSaveIfNeeded();
         // The game is over: results kept once (and the save no longer offered to be resumed)
@@ -1767,10 +1769,31 @@ export class GameRoomV2 {
         }
     }
 
+    private botTimer: ReturnType<typeof setTimeout> | undefined;
+    private lastSeen: Seen | null = null;
+    /** How long the last change of the game takes to be seen, and the changes since the turn began */
+    private toRead = 0;
+    private steps = 0;
+
+    /** Called at each change of the game: how long the others need to see it (shared/rythme.ts) */
+    private readChange(): void {
+        if (!this.gameState) return;
+        const now = seenOf(this.gameState);
+        this.steps = this.lastSeen?.turn === now.turn ? this.steps + 1 : 0;
+        this.toRead = readingTime(this.lastSeen, now);
+        this.lastSeen = now;
+    }
+
+    /** Pause before a bot moves: long after an attack or a Province, short when nothing was to be seen */
+    private botDelay(atLeast = 0): number {
+        return Math.max(atLeast, this.toRead * longTurnPace(this.steps)) * (0.9 + Math.random() * 0.2);
+    }
+
     /**
-     * Schedule bot turn with delay for realism
+     * Schedule the next move of a bot (one at a time)
      */
     protected scheduleBotTurnIfNeeded(): void {
+        clearTimeout(this.botTimer);
         if (!this.gameState || this.gameState.isGameOver) return;
 
         // 1. A pending decision (reaction, discard…) for a bot, or for a player who is away
@@ -1786,8 +1809,8 @@ export class GameRoomV2 {
                 return; // otherwise wait for the player
             }
 
-            const delay = Math.random() * 400 + 800;
-            setTimeout(() => {
+            const delay = this.botDelay(500);
+            this.botTimer = setTimeout(() => {
                 // Re-check: the decision may be answered, or the player back
                 if (this.gameState?.pendingDecision?.id !== decisionId) return;
                 if (!bot && !this.isAutoPiloted(this.players.find(p => p.id === deciderId))) return;
@@ -1808,8 +1831,8 @@ export class GameRoomV2 {
         if (!bot && !this.isAutoPiloted(roomPlayer)) return;
 
         const turn = this.gameState.turnNumber;
-        const delay = Math.random() * 400 + 1000; // 1 - 1.4 seconds: the others can follow what the bot does
-        setTimeout(() => {
+        const delay = this.botDelay();
+        this.botTimer = setTimeout(() => {
             // Re-check game state in case it changed while waiting
             const currentPlayerAfterDelay = this.gameState.players[this.gameState.currentPlayerIndex];
             if (!currentPlayerAfterDelay || currentPlayerAfterDelay.id !== currentPlayer.id || this.gameState.turnNumber !== turn) return;
@@ -1862,7 +1885,7 @@ export class GameRoomV2 {
     }
 
     /** Pause before answering a forced decision (tests set it to 0) */
-    forcedDecisionDelayMs = 600;
+    forcedDecisionDelayMs = 450;
 
     changeKingdomCards(socketId: string, cards: (string | null)[] | null): void {
         const player = this.getPlayerBySocket(socketId);

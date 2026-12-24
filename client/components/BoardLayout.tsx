@@ -22,6 +22,7 @@ import { soundManager } from '../managers/SoundManager';
 import { ParticleOverlay } from './ParticleOverlay';
 import { AnimationDirector } from '../animations/AnimationDirector';
 import { currentPace, recipeFor, schedule } from '../fx/recipes';
+import { DRAW, FLIGHT_MS } from '../../shared/rythme';
 import { PlayerDurationZone } from './PlayerDurationZone';
 import { SetAsideZone } from './SetAsideZone';
 import { SideSupplyBar } from './SideSupplyBar';
@@ -278,7 +279,6 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
     const prevDiscardCountRef = useRef(0);
     const prevDeckCountRef = useRef(0);
     const prevPhaseRef = useRef<string>('');
-    const prevCoinsRef = useRef(0);
     const deckRef = useRef<HTMLDivElement | null>(null); // Local ref for Deck to get Rect
     const discardRef = useRef<HTMLDivElement | null>(null); // Local ref for Discard
     const hasMountedRef = useRef(false); // Skip animation on initial mount
@@ -291,12 +291,6 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
 
         // Turn start, cards, attacks…: sounds played by AnimationDirector
         prevPhaseRef.current = gameState.public.phase;
-
-        // Coins sound (the floating "+2 💰" and the other effects: AnimationDirector)
-        const myPlayer = gameState.public.players.find(p => p.id === playerId);
-        const currentCoins = myPlayer?.coins ?? 0;
-        if (myPlayer && currentCoins > prevCoinsRef.current) playSound(currentCoins - prevCoinsRef.current >= 3 ? 'coins_big' : 'coins', 0.4);
-        prevCoinsRef.current = currentCoins;
 
     }, [gameState.public.phase, gameState.public.currentPlayerIndex, gameState.public.players, gameState.public.logs, playerId, playSound]);
 
@@ -330,7 +324,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
         // --- SHUFFLE DETECTION ---
         const newInHand = currentHand.filter(c => !prevHand.some(p => p.instanceId === c.instanceId)).length;
         // A new hand: the old one and the played cards are first swept to the discard pile (AnimationDirector)
-        const sweep = newInHand >= 5 && getPreferences().animations === 'full' && !document.hidden ? 420 : 0;
+        const sweep = newInHand >= 5 && getPreferences().animations === 'full' && !document.hidden ? DRAW.afterSweep : 0;
         let shuffleDelay = sweep;
         // If discard went to 0 (from >0) AND deck increased -> Implicit Shuffle
         if (prevDiscardCountRef.current > 0 && currentDiscardCount === 0 && currentDeckCount > prevDeckCountRef.current) {
@@ -338,7 +332,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                 const startRect = discardRef.current.getBoundingClientRect();
                 const targetRect = deckRef.current.getBoundingClientRect();
                 setTimeout(() => { playShuffleAnimation(startRect, targetRect); playSound('shuffle'); }, sweep);
-                shuffleDelay = sweep + 550; // Wait for shuffle to finish before drawing
+                shuffleDelay = sweep + DRAW.afterShuffle; // Wait for shuffle to finish before drawing
             }
         }
 
@@ -354,9 +348,9 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
             // (a signature card is slammed on the table before that)
             const hero = missingCards.length === 1 && getPreferences().animations === 'full' && !document.hidden
                 ? recipeFor(missingCards[0].id, 'play') : undefined;
-            const wait = hero ? schedule(hero, currentPace()).impact : 220;
+            const wait = (hero ? schedule(hero, currentPace()).impact : FLIGHT_MS.play) + DRAW.afterLanding;
             const first = shuffleDelay + (missingCards.length > 0 && newCards.length < 5 ? wait : 0);
-            const gap = newCards.length >= 5 ? 70 : 160;
+            const gap = newCards.length >= 5 ? DRAW.handGap : DRAW.gap;
             newCards.forEach((c, i) => {
                 playGainAnimation(c.id, c.instanceId, deckRect, 'hand', first + i * gap);
                 setTimeout(() => playSound('card_draw', 0.3), first + i * gap);

@@ -7,11 +7,8 @@ import React, { useRef } from 'react';
 import { motion } from 'framer-motion';
 import { CardFrame } from '../components/CardFrame';
 import { fx, rand } from '../fx/fx';
+import { FLIGHT_MS, type FlightKind } from '../../shared/rythme';
 
-export type FlightKind = 'gain' | 'play' | 'sweep' | 'discard' | 'trash';
-
-/** How long each trip takes, in ms */
-export const FLIGHT_MS: Record<FlightKind, number> = { gain: 950, play: 300, sweep: 430, discard: 520, trash: 600 };
 
 export interface Flight {
     id: string;
@@ -28,6 +25,8 @@ export interface Flight {
 const PATHS: Record<FlightKind, { times: number[]; ease: any; at: number[]; grow: number[]; turn: number[]; opacity: number[] }> = {
     // Out of the pile, held a moment, then away
     gain: { times: [0, 0.2, 0.34, 0.68, 1], ease: ['easeOut', 'linear', 'easeIn', 'easeOut'], at: [0, 0, 0.02, 0.55, 1], grow: [1, 1.3, 1.32, 1.12, 1], turn: [0, -3, -3, 5, 0], opacity: [1, 1, 1, 1, 1] },
+    // Thrown by a spell: no pause, and faster and faster
+    curse: { times: [0, 0.3, 1], ease: ['easeOut', 'easeIn'], at: [0, 0.05, 1], grow: [1, 1.25, 1], turn: [0, -6, 4], opacity: [1, 1, 1] },
     play: { times: [0, 0.5, 1], ease: ['easeOut', 'easeIn'], at: [0, 0.6, 1], grow: [1, 1.08, 1], turn: [0, 2, 0], opacity: [1, 1, 1] },
     sweep: { times: [0, 0.5, 1], ease: ['easeIn', 'easeOut'], at: [0, 0.42, 1], grow: [1, 1, 0.95], turn: [0, -7, -2], opacity: [1, 1, 0.9] },
     discard: { times: [0, 0.35, 1], ease: ['easeOut', 'easeInOut'], at: [0, 0.12, 1], grow: [1, 1.08, 1], turn: [0, -4, 0], opacity: [1, 1, 1] },
@@ -43,14 +42,15 @@ export const FlightCard: React.FC<{ flight: Flight }> = ({ flight: f }) => {
     const width = Math.max(100, f.from.width, f.to.width), height0 = width * 1.5;
     const start = f.from.width / width, end = f.to.width / width;
     // On a phone the piles are tiny: a gained card is shown bigger on the way
-    const held = f.kind === 'gain' ? Math.max(1, 84 / (f.from.width * 1.3)) : 1;
-    const arc = f.kind === 'gain' ? Math.min(90, Math.abs(dx) * 0.16 + 24) : f.kind === 'play' ? 14 : Math.min(50, Math.abs(dx) * 0.1);
+    const gained = f.kind === 'gain' || f.kind === 'curse';
+    const held = gained ? Math.max(1, 84 / (f.from.width * 1.3)) : 1;
+    const arc = gained ? Math.min(90, Math.abs(dx) * 0.16 + 24) : f.kind === 'play' ? 14 : Math.min(50, Math.abs(dx) * 0.1);
     // Highest in the middle of the trip; a gained card first rises above its pile
     const height = (k: number, i: number) => 4 * arc * k * (1 - k) + (f.kind === 'gain' && (i === 1 || i === 2) ? 16 : 0);
     const size = (k: number) => start + (end - start) * k;
     return (
         <motion.div
-            className={`anim-flight is-${f.kind}`}
+            className={`anim-flight is-${gained ? 'gain' : f.kind}`}
             style={{ left: f.from.left + (f.from.width - width) / 2, top: f.from.top + (f.from.height - height0) / 2, width, height: height0, ['--glow' as any]: f.glow || 'transparent' }}
             initial={{ x: 0, y: 0, scale: start, opacity: 0, rotate: 0 }}
             animate={{

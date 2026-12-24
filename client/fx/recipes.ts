@@ -8,6 +8,7 @@ import { fx, rand } from './fx';
 import { dust, flash, hitEffect, projectile, sparks, themeEffect, type Point } from './effects';
 import { isBigPlay, soundFor, themeFor, THEME_COLOR, type Theme } from './themes';
 import { CardRegistry } from '../../shared/cards';
+import { THROW, WITCH } from '../../shared/rythme';
 
 export interface Timing { lift: number; hold: number; slam: number }
 
@@ -77,8 +78,8 @@ function hammerStrikes({ at, width, pace, later }: ImpactContext) {
     }));
 }
 
-const ORB_MS = 520;
-const CHARGE_MS = 330;
+const ORB_MS = WITCH.orb;
+const CHARGE_MS = WITCH.charge;
 
 /** Sorcière: violet smoke gathers over the card, then a spell flies to each opponent */
 function witchSpell({ at, width, pace, targets, later }: ImpactContext) {
@@ -173,8 +174,8 @@ function provinceImpact({ at, width }: ImpactContext) {
 
 // ------------------------------------------------------------------------------------ the other big cards
 
-const THROW_AFTER = 120;
-const THROW_MS = 380;
+const THROW_AFTER = THROW.after;
+const THROW_MS = THROW.flight;
 /** Worlds whose attacks are spells; the others strike with a weapon */
 const SPELLS = new Set<Theme>(['magic', 'dark', 'ghost', 'holy', 'brew', 'ice', 'fire']);
 
@@ -186,7 +187,7 @@ function bigPlay(cardId: string): Recipe {
     return {
         on: 'play',
         glow: `#${THEME_COLOR[theme].toString(16).padStart(6, '0')}`,
-        timing: { lift: 260, hold: 110, slam: 130 },
+        timing: { lift: 230, hold: 110, slam: 120 },
         hitAfter: attack ? THROW_AFTER + THROW_MS : 0,
         shake: attack || theme === 'siege' ? 5 : 3,
         onImpact({ at, width, targets, pace, later }) {
@@ -207,8 +208,8 @@ function bigPlay(cardId: string): Recipe {
 
 /** The cards with a staging of their own */
 export const RECIPES: Record<string, Recipe> = {
-    smithy: { on: 'play', glow: '#ff9a3d', timing: { lift: 280, hold: 90, slam: 130 }, onImpact: hammerStrikes, shake: 5 },
-    witch: { on: 'play', glow: '#a855f7', timing: { lift: 300, hold: 110, slam: 130 }, onImpact: witchSpell, hitAfter: CHARGE_MS + ORB_MS, shake: 5 },
+    smithy: { on: 'play', glow: '#ff9a3d', timing: { lift: 240, hold: 100, slam: 120 }, onImpact: hammerStrikes, shake: 5 },
+    witch: { on: 'play', glow: '#a855f7', timing: { lift: 250, hold: 120, slam: 120 }, onImpact: witchSpell, hitAfter: CHARGE_MS + ORB_MS, shake: 5 },
     province: { on: 'gain', glow: '#ffd54a', timing: { lift: 430, hold: 620, slam: 190 }, onHold: provinceRays, onImpact: provinceImpact, shake: 8 },
     colony: { on: 'gain', glow: '#ffd54a', timing: { lift: 430, hold: 620, slam: 190 }, onHold: provinceRays, onImpact: provinceImpact, shake: 8 },
 };
@@ -223,12 +224,14 @@ export function paceFor(sinceLastMs: number): number {
     return sinceLastMs < 900 ? 0.5 : sinceLastMs < 2200 ? 0.75 : 1;
 }
 
-let lastHeroAt = -Infinity;
+let lastHeroAt = -Infinity, lastPace = 1;
 /** The pace for a card shown now; `start` counts it as the last one shown */
 export function currentPace(start = false): number {
     const now = performance.now();
+    // Asked again for the card that has just started (the cards it draws wait for its landing)
+    if (!start && now - lastHeroAt < 60) return lastPace;
     const pace = paceFor(now - lastHeroAt);
-    if (start) lastHeroAt = now;
+    if (start) { lastHeroAt = now; lastPace = pace; }
     return pace;
 }
 
