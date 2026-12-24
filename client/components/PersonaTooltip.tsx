@@ -3,11 +3,13 @@
  * is over the bot's name: who they were, when, and a few "Did you know?" facts to read while
  * the others play. Placed next to the name, always inside the screen.
  */
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react';
 import ReactDOM from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { HistoricalPersona, HISTORICAL_PERSONAS } from '../../shared/data/historicalPersonas';
 import './PersonaTooltip.css';
+
+const PersonaSheet = lazy(() => import('./PersonaSheet'));
 
 /** The historical figure behind a bot's name (undefined for a human player) */
 export function personaFor(name: string | undefined): HistoricalPersona | undefined {
@@ -28,7 +30,8 @@ const GAP = 12;
 export const PersonaTooltip: React.FC<PersonaTooltipProps> = ({ persona, children, color }) => {
     const [anchor, setAnchor] = useState<DOMRect | null>(null);
     const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
-    const triggerRef = useRef<HTMLSpanElement>(null);
+    const [open, setOpen] = useState(false);
+    const triggerRef = useRef<HTMLButtonElement>(null);
     const cardRef = useRef<HTMLDivElement>(null);
 
     // Next to the name (right, or left when there is no room), kept inside the screen
@@ -47,15 +50,19 @@ export const PersonaTooltip: React.FC<PersonaTooltipProps> = ({ persona, childre
 
     return (
         <>
-            <span
+            <button
+                type="button"
                 ref={triggerRef}
-                className="persona-trigger"
+                className="persona-trigger persona-open"
+                aria-label={`${persona.name} : qui était-ce ?`}
+                onClick={e => { e.stopPropagation(); setAnchor(null); setOpen(true); }}
                 onMouseEnter={() => { setPos(null); setAnchor(triggerRef.current?.getBoundingClientRect() ?? null); }}
                 onMouseLeave={() => { setAnchor(null); setPos(null); }}
             >
                 {children}
                 <span className="persona-hint" aria-hidden="true">ⓘ</span>
-            </span>
+            </button>
+            {open && <Suspense fallback={null}><PersonaSheet persona={persona} onClose={() => setOpen(false)} /></Suspense>}
 
             {ReactDOM.createPortal(
                 <AnimatePresence>
@@ -82,7 +89,7 @@ export const PersonaTooltip: React.FC<PersonaTooltipProps> = ({ persona, childre
                                     </ul>
                                 </div>
                             )}
-                            <div className="persona-foot">Ce bot porte le nom de ce personnage historique.</div>
+                            <div className="persona-foot">Cliquez sur le nom pour lire toute son histoire.</div>
                         </motion.div>
                     )}
                 </AnimatePresence>,

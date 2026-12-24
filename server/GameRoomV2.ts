@@ -40,6 +40,7 @@ import { actingPlayerFor } from '../shared/engine/Possession.js';
 import { autoPayload, forcedPayload } from '../shared/bot/AutoDecision.js';
 import { database } from './Database.js';
 import { ExploitWatcher } from './Exploits.js';
+import { Stats } from './Stats.js';
 import { Souvenirs, kingdomOf } from './Souvenirs.js';
 import { reactionById } from '../shared/reactions.js';
 
@@ -835,6 +836,9 @@ export class GameRoomV2 {
             });
             database.markGameCompleted(this.gameState.id);
             const started = Number(String(this.gameState.id).match(/_(\d{12,})$/)?.[1]);
+            // A game taken up again another day has no meaningful length
+            const minutes = started ? Math.round((Date.now() - started) / 60000) : 0;
+            new Stats(database.getDb()).complete(this.gameState, minutes > 0 && minutes < 360 ? minutes : null);
             journal.game({
                 salle: this.id,
                 debut: started ? new Date(started).toISOString() : null,

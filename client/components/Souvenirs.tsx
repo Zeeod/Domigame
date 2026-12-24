@@ -33,13 +33,20 @@ export const ExploitToast: React.FC<{ queue: ExploitSeen[]; onDone: (key: number
         </AnimatePresence>, document.body);
 };
 
-const Modal: React.FC<{ title: string; onClose: () => void; children: React.ReactNode }> = ({ title, onClose, children }) => createPortal(
-    <div className="picker-overlay" onClick={onClose}>
-        <div className="picker-modal kx-modal" onClick={e => e.stopPropagation()}>
-            <div className="picker-header"><h3>{title}</h3><button className="close-btn" onClick={onClose} aria-label="Fermer">✕</button></div>
-            {children}
-        </div>
-    </div>, document.body);
+export const Modal: React.FC<{ title: string; onClose: () => void; children: React.ReactNode }> = ({ title, onClose, children }) => {
+    useEffect(() => {
+        const key = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+        window.addEventListener('keydown', key);
+        return () => window.removeEventListener('keydown', key);
+    }, [onClose]);
+    return createPortal(
+        <div className="picker-overlay" onClick={onClose}>
+            <div className="picker-modal kx-modal" role="dialog" aria-label={title} onClick={e => e.stopPropagation()}>
+                <div className="picker-header"><h3>{title}</h3><button className="close-btn" onClick={onClose} aria-label="Fermer">✕</button></div>
+                {children}
+            </div>
+        </div>, document.body);
+};
 
 export const ExploitsModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     const [done, setDone] = useState<Record<string, { names: string[]; mine: number }> | null>(null);

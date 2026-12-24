@@ -1,0 +1,173 @@
+.stat-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 18px;
+    padding: 12px 18px;
+}
+.stat-bar label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+.stat-tabs,
+.stat-who {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.stat-tabs button,
+.stat-who button {
+    padding: 8px 15px;
+    border-radius: 9px;
+    border: 1px solid rgba(217, 180, 90, 0.35);
+    background: rgba(255, 240, 210, 0.05);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+.stat-tabs [aria-selected="true"],
+.stat-who [aria-pressed="true"] {
+    background: #d9b45a;
+    color: #22170a;
+    font-weight: 700;
+}
+.stat-body {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 0 18px 18px;
+}
+.stat-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+}
+.stat-table th {
+    padding: 8px 10px;
+    text-align: right;
+    font-size: 0.8rem;
+    opacity: 0.75;
+}
+.stat-table td {
+    padding: 11px 10px;
+    text-align: right;
+    border-top: 1px solid rgba(255, 240, 210, 0.1);
+}
+.stat-table th:nth-child(-n + 2),
+.stat-table td:nth-child(-n + 2) {
+    text-align: left;
+}
+.stat-table tbody tr {
+    cursor: pointer;
+}
+.stat-table tbody tr:hover {
+    background: rgba(255, 240, 210, 0.06);
+}
+.stat-table .me {
+    background: rgba(217, 180, 90, 0.14);
+}
+.stat-table td button {
+    padding: 0;
+    border: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+.stat-rate {
+    display: inline-block;
+    width: 70px;
+    height: 7px;
+    margin-right: 9px;
+    border-radius: 4px;
+    background: rgba(255, 240, 210, 0.14);
+    overflow: hidden;
+    vertical-align: middle;
+}
+.stat-rate i {
+    display: block;
+    height: 100%;
+    background: #d9b45a;
+}
+.stat-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+    gap: 9px;
+    margin: 13px 0;
+}
+.stat-tiles div {
+    padding: 11px;
+    border-radius: 11px;
+    text-align: center;
+    background: rgba(255, 240, 210, 0.06);
+}
+.stat-tiles b {
+    display: block;
+    font-size: 1.2rem;
+    color: #ffdf8a;
+}
+.stat-tiles span {
+    font-size: 0.8rem;
+    opacity: 0.8;
+}
+.stat-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 8px 28px;
+}
+.stat-sheet h4 {
+    margin: 12px 0 7px;
+    color: #e0bf72;
+}
+.stat-versus,
+.stat-game {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+    padding: 6px 0;
+    border-top: 1px solid rgba(255, 240, 210, 0.1);
+    font-size: 0.92rem;
+}
+.stat-duel,
+.stat-game small {
+    margin-left: auto;
+    white-space: nowrap;
+}
+.stat-duel i {
+    font-style: normal;
+}
+.stat-duel .won {
+    color: #a9d88a;
+}
+.stat-duel .lost {
+    color: #f0a08c;
+}
+.stat-game > span:first-child {
+    width: 20px;
+    text-align: center;
+}
+.stat-game b {
+    white-space: nowrap;
+}
+.stat-game small {
+    opacity: 0.7;
+}
+.stat-card {
+    padding: 5px 11px;
+    border-radius: 8px;
+    background: rgba(217, 180, 90, 0.18);
+}
+.home-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+@media (max-width: 640px) {
+    .stat-rate { display: none; }
+    .stat-table th, .stat-table td { padding: 9px 5px; }
+}

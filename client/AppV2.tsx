@@ -19,6 +19,7 @@ import { useMember } from './hooks/useMember';
 import { FriendsWindow, Welcome } from './components/Friends';
 import { ReactionBubbles } from './components/Reactions';
 import { ExploitToast, ExploitsModal } from './components/Souvenirs';
+import { StatsModal } from './components/Stats';
 
 /** Loaded only when asked: it brings the rules of the game with it */
 const Tutorial = lazy(() => import('./tutorial/Tutorial'));
@@ -81,6 +82,7 @@ export const AppV2: React.FC = () => {
 
     const [showFriends, setShowFriends] = useState(false);
     const [showExploits, setShowExploits] = useState(false);
+    const [showStats, setShowStats] = useState(false);
     const [showLibrary, setShowLibrary] = useState(false);
     const [showTutorial, setShowTutorial] = useState(false);
 
@@ -142,7 +144,10 @@ export const AppV2: React.FC = () => {
                                     <button onClick={() => setShowFriends(true)} title="Inviter des amis, relier un appareil, changer de nom">👥 Amis</button>
                                 </div>
                                 <button className="join-primary" onClick={createRoom}>Créer une salle</button>
-                                <button className="secondary-btn" onClick={() => setShowExploits(true)}>🏅 Exploits</button>
+                                <div className="home-pair">
+                                    <button className="secondary-btn" onClick={() => setShowStats(true)}>📊 Stats</button>
+                                    <button className="secondary-btn" onClick={() => setShowExploits(true)}>🏅 Exploits</button>
+                                </div>
                                 {learn}
                             </div>
 
@@ -189,6 +194,7 @@ export const AppV2: React.FC = () => {
                         {showLibrary && (
                             <CardLibrary onClose={() => setShowLibrary(false)} />
                         )}
+                        {showStats && <StatsModal onClose={() => setShowStats(false)} />}
                         {showExploits && <ExploitsModal onClose={() => setShowExploits(false)} />}
                         {showFriends && member && <FriendsWindow me={member} onRename={rename} onClose={() => setShowFriends(false)} />}
                         {error && (

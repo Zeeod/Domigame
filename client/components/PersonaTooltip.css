@@ -95,3 +95,71 @@
     font-style: italic;
     color: rgba(236, 230, 216, 0.45);
 }
+
+/* The whole card, opened with a click */
+.persona-open {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    min-width: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.persona-sheet {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 14px 22px 22px;
+    line-height: 1.5;
+    text-align: left;
+}
+.persona-sheet .persona-desc {
+    margin: 8px 0 4px;
+    font-size: 1.02rem;
+}
+.persona-sheet-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap: 6px 34px;
+}
+.persona-sheet h4 {
+    margin: 14px 0 8px;
+    color: #f3d27a;
+}
+.persona-sheet dl {
+    margin: 0;
+    border-left: 2px solid rgba(243, 210, 122, 0.45);
+}
+.persona-sheet dl div {
+    position: relative;
+    padding: 0 0 11px 17px;
+}
+.persona-sheet dl div::before {
+    content: '';
+    position: absolute;
+    left: -6px;
+    top: 7px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #d9b45a;
+}
+.persona-sheet dt {
+    font-weight: 700;
+    color: #ffdf8a;
+}
+.persona-sheet dd {
+    margin: 0;
+}
+.persona-sheet ul {
+    margin: 0;
+    padding-left: 18px;
+}
+.persona-sheet li {
+    margin-bottom: 9px;
+}
