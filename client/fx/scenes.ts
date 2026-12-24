@@ -47,6 +47,13 @@ export const SCENES = Object.fromEntries((Object.entries(PLACES) as [Scene, Plac
         ...p, image: file(`${id}.jpg`)!, fire: file('feu.mp4'),
     }])) as Record<Scene, Place & SceneSource>;
 
+/** The castle of the home page */
+export const HOME: SceneSource = {
+    image: file('accueil.jpg')!,
+    life: { mist: 0.2, rays: 0.25 },
+    water: [[0, 0.62, 0.15, 0.625, 0.155, 0.655, 0.295, 0.662, 0.42, 0.662, 0.563, 0.685, 0.775, 0.697, 0.853, 0.712, 1, 0.724, 1, 1, 0.115, 1, 0.1, 0.84, 0.06, 0.79, 0, 0.8]],
+};
+
 const OF_EXPANSION: Record<string, Scene> = {
     base: 'taverne', intrigue: 'taverne', guilds: 'taverne', promos: 'taverne',
     seaside: 'port', plunder: 'port', adventures: 'port',

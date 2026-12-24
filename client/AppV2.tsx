@@ -26,6 +26,8 @@ import { api } from './hooks/useMember';
 import type { Blason } from '../shared/blason';
 import { Icone } from './components/Icone';
 import { AppearanceModal } from './components/Appearance';
+import { HomeScene } from './components/HomeScene';
+import { usePreference } from './utils/preferences';
 
 /** Loaded only when asked: it brings the rules of the game with it */
 const Tutorial = lazy(() => import('./tutorial/Tutorial'));
@@ -43,6 +45,7 @@ const RotatePhone: React.FC = () => (
 
 export const AppV2: React.FC = () => {
     const device = useDevice();
+    const medieval = usePreference('theme') === 'medieval';
     const { state: memberState, member, link, setLink, look, enter, rename, refresh } = useMember();
     const {
         isConnected,
@@ -145,7 +148,8 @@ export const AppV2: React.FC = () => {
             <div className="app-container">
                 {/* Join screen */}
                 {!roomState && !showTutorial && (
-                    <div className="join-screen">
+                    <div className={`join-screen${medieval ? ' has-scene' : ''}${medieval && !showLibrary ? ' is-home' : ''}`}>
+                        {medieval && <HomeScene />}
                         <h1>Dominion</h1>
                         {!showLibrary && <p className="join-tagline">Bâtissez votre royaume, entre amis</p>}
                         {!showLibrary && (memberState === 'loading' || memberState === 'offline' || (memberState === 'member' && !isConnected && !welcoming)) && <p className="connecting">Connexion...</p>}

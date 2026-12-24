@@ -28,6 +28,7 @@ SCENES = {
     "remparts": "View from stone castle ramparts over a wide valley, burning iron brazier on the wall, banners in the wind, river, distant snowy mountains, golden hour sky",
     "campement": "Medieval army camp at night in a pine forest, large campfire in the center, canvas tents glowing from inside, banners, shields leaning on logs, starry sky",
     "foret": "Ancient enchanted forest, huge mossy oak in the center, small stream with clear water, ferns, old stone shrine with lit candles, morning mist, soft sunbeams",
+    "accueil": "Fairytale medieval stone castle on a rocky island on the right side of a calm lake, warm sunlight, bright blue and gold sky, snowy mountains far away, green meadows on the left, reflections on the water",
     "jardin": "Feudal Japanese garden at dusk, red arched wooden bridge over a koi pond, lit stone lanterns, cherry blossoms, pagoda, misty mountains",
 }
 # Real materials for the interface (client/styles/theme-medieval.css)
