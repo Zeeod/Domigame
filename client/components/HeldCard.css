@@ -1,0 +1,19 @@
+/* Above everything: windows, banners, effects */
+.held-card {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 2147483000;
+    pointer-events: none;
+    will-change: transform;
+}
+.held-card-lift {
+    animation: held-card-lift 0.14s ease-out both;
+    filter: drop-shadow(0 20px 22px rgba(0, 0, 0, 0.55));
+}
+@keyframes held-card-lift {
+    to { transform: scale(1.07) rotate(-2deg); }
+}
+/* Its place, while it is held */
+.is-held-away { opacity: 0.22; }
+.can-drag { touch-action: none; user-select: none; }

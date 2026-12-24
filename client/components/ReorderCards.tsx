@@ -8,6 +8,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { CardFrame } from './CardFrame';
+import { useHeldCard } from './HeldCard';
 import './ReorderCards.css';
 
 interface Item { id: string; instanceId: string }
@@ -20,17 +21,13 @@ interface ReorderCardsProps {
 
 const ORDINAL = (i: number) => (i === 0 ? '1ʳᵉ piochée' : `${i + 1}ᵉ`);
 
-/** The board is scaled to fit the screen: screen pixels → board pixels */
-const boardScale = () => !document.querySelector('.board-layout') ? 1 : parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--layout-scale')) || 1;
-
 export const ReorderCards: React.FC<ReorderCardsProps> = ({ cards, onConfirm }) => {
     const [items, setItems] = useState<Item[]>(cards);
     useEffect(() => { setItems(cards); }, [cards.map(c => c.instanceId).join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
 
-    // Drag state: the card held, where its slots are, how far the mouse moved
-    const [held, setHeld] = useState<string | null>(null);
-    const [dx, setDx] = useState(0);
-    const drag = useRef<{ id: string; startX: number; slots: number[]; startIndex: number } | null>(null);
+    // Drag state: the card held (drawn above everything: HeldCard) and where its slots are
+    const { heldKey, lift, moveBy, release, node: heldCard } = useHeldCard();
+    const drag = useRef<{ id: string; startX: number; startY: number; slots: number[]; startIndex: number; target: number; top: number; width: number } | null>(null);
     const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
     const move = (from: number, to: number) => {
@@ -44,36 +41,36 @@ export const ReorderCards: React.FC<ReorderCardsProps> = ({ cards, onConfirm }) 
     const onPointerDown = (e: React.PointerEvent, id: string) => {
         if (e.button !== 0) return;
         try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* no capture: moves still reach the card */ }
-        const k = boardScale();
-        // Centres of the slots, in board pixels, as laid out now
+        // Centres of the slots, on the screen, as laid out now
         const slots = items.map(it => {
             const r = cardRefs.current[it.instanceId]?.getBoundingClientRect();
-            return r ? (r.left + r.width / 2) / k : 0;
+            return r ? r.left + r.width / 2 : 0;
         });
-        drag.current = { id, startX: e.clientX / k, slots, startIndex: items.findIndex(i => i.instanceId === id) };
-        setHeld(id);
-        setDx(0);
+        const el = cardRefs.current[id], startIndex = items.findIndex(i => i.instanceId === id);
+        if (!el) return;
+        const box = el.getBoundingClientRect();
+        drag.current = { id, startX: e.clientX, startY: e.clientY, slots, startIndex, target: startIndex, top: box.top, width: box.width };
+        lift(id, items[startIndex].id, el);
     };
 
     const onPointerMove = (e: React.PointerEvent) => {
         const d = drag.current;
         if (!d) return;
-        const k = boardScale();
-        const pointer = e.clientX / k;
-        const centre = d.slots[d.startIndex] + (pointer - d.startX);
+        const centre = d.slots[d.startIndex] + (e.clientX - d.startX);
         // The slot whose centre is nearest to the card's centre
         let target = 0;
         d.slots.forEach((s, i) => { if (Math.abs(s - centre) < Math.abs(d.slots[target] - centre)) target = i; });
         const current = items.findIndex(i => i.instanceId === d.id);
         if (target !== current) move(current, target);
-        // The held card stays under the mouse, measured from its (new) slot
-        setDx(centre - d.slots[target]);
+        d.target = target;
+        moveBy(e.clientX - d.startX, e.clientY - d.startY);
     };
 
     const endDrag = () => {
+        const d = drag.current;
+        if (!d) return;
         drag.current = null;
-        setHeld(null);
-        setDx(0);
+        release(true, { x: d.slots[d.target] - d.width / 2, y: d.top });
     };
 
     // Many cards: they overlap a little so the row stays inside the window
@@ -81,6 +78,7 @@ export const ReorderCards: React.FC<ReorderCardsProps> = ({ cards, onConfirm }) 
 
     return (
         <div className="reorder-cards">
+            {heldCard}
             <div className="reorder-axis">
                 <span className="reorder-axis-top">▲ Dessus de la pioche</span>
                 <span className="reorder-axis-line" />
@@ -89,7 +87,7 @@ export const ReorderCards: React.FC<ReorderCardsProps> = ({ cards, onConfirm }) 
 
             <div className="reorder-row" style={{ gap }}>
                 {items.map((item, i) => {
-                    const isHeld = held === item.instanceId;
+                    const isHeld = heldKey === item.instanceId;
                     return (
                         <motion.div
                             key={item.instanceId}
@@ -100,8 +98,7 @@ export const ReorderCards: React.FC<ReorderCardsProps> = ({ cards, onConfirm }) 
                         >
                             <div
                                 ref={el => { cardRefs.current[item.instanceId] = el; }}
-                                className="reorder-card-face"
-                                style={{ transform: isHeld ? `translateX(${dx}px) translateY(-10px) scale(1.07) rotate(-2deg)` : undefined }}
+                                className={`reorder-card-face ${isHeld ? 'is-held-away' : ''}`}
                                 onPointerDown={e => onPointerDown(e, item.instanceId)}
                                 onPointerMove={onPointerMove}
                                 onPointerUp={endDrag}

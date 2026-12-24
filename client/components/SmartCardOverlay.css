@@ -302,3 +302,8 @@ html:not(.phone) .side-zone-container {
 html:not(.phone) .side-zone-container .side-zone {
     flex: 1 1 auto;
 }
+/* The zone where the held card would fall */
+.smart-zone.is-over {
+    border-color: #f3e0b8 !important;
+    box-shadow: 0 0 0 1px #f3e0b8, inset 0 0 26px rgba(243, 224, 184, 0.16);
+}

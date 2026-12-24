@@ -5,6 +5,7 @@ import { CardInstance } from '../../shared/engine/CardInstance';
 import { Prompt, PromptType } from '../../shared/engine/prompts/Prompt';
 import { PublicGameView } from '../../shared/view/PublicGameView';
 import { CardFrame } from './CardFrame';
+import { useHeldCard } from './HeldCard';
 import './SmartCardOverlay.css';
 import { Icone } from './Icone';
 
@@ -185,23 +186,40 @@ export const SmartCardOverlay: React.FC<SmartOverlayProps> = ({
         });
     };
 
-    const handleDragEnd = (card: CardInstance, fromZoneId: string, info: PanInfo) => {
-        const point = info.point;
-        let targetZoneId = fromZoneId;
+    // The card held is drawn above everything (HeldCard); the zone under it lights up
+    const { heldKey, lift, moveBy, release, node: heldCard } = useHeldCard();
+    const [overZone, setOverZone] = useState<string | null>(null);
+    const panned = useRef(false);
+    const grabbed = useRef<HTMLElement | null>(null);
+    const zoneAt = (info: PanInfo) => Object.keys(zoneRefs.current).find(id => isOverZone(info.point, zoneRefs.current[id])) ?? null;
 
-        for (const zoneId in zoneRefs.current) {
-            if (isOverZone(point, zoneRefs.current[zoneId])) {
-                targetZoneId = zoneId;
-                break;
-            }
-        }
+    const dragProps = (card: CardInstance, zoneId: string) => ({
+        onPointerDown: (e: React.PointerEvent<HTMLElement>) => { panned.current = false; grabbed.current = e.currentTarget; },
+        // Phone: a tap sends the card to the next zone (dragging works too)
+        onTap: (e: MouseEvent | TouchEvent | PointerEvent) => {
+            if (!panned.current && !(e.target as HTMLElement).closest('button')) nextZone(card, zoneId);
+        },
+        ...(interactionType === 'DRAG_SORT' ? {
+            onPanStart: () => {
+                panned.current = true;
+                if (grabbed.current) lift(card.instanceId, card.id, grabbed.current);
+            },
+            onPan: (_: PointerEvent, info: PanInfo) => {
+                moveBy(info.offset.x, info.offset.y);
+                setOverZone(zoneAt(info));
+            },
+            onPanEnd: (_: PointerEvent, info: PanInfo) => {
+                const target = zoneAt(info);
+                const moved = !!target && target !== zoneId;
+                setOverZone(null);
+                release(!moved);
+                if (moved) moveCardToZone(card, zoneId, target);
+            },
+        } : {}),
+    });
+    const cardClass = (card: CardInstance) => `draggable-card can-drag ${heldKey === card.instanceId ? 'is-held-away' : ''}`;
+    const zoneClass = (id: string) => (heldKey && overZone === id ? 'is-over' : '');
 
-        if (targetZoneId !== fromZoneId) {
-            moveCardToZone(card, fromZoneId, targetZoneId);
-        }
-    };
-
-    // Phone: a tap sends the card to the next zone (dragging works too)
     const nextZone = (card: CardInstance, fromZoneId: string) => {
         if (!isPhone()) return;
         const order = ['center', ...buckets.map((b: CompositeBucketDefinition) => b.id)];
@@ -218,12 +236,8 @@ export const SmartCardOverlay: React.FC<SmartOverlayProps> = ({
             }}
         >
             <motion.div
-                drag={interactionType === 'DRAG_SORT'}
-                onDragEnd={(_: any, info: PanInfo) => handleDragEnd(card, zoneId, info)}
-                onTap={e => { if (!(e.target as HTMLElement).closest('button')) nextZone(card, zoneId); }}
-                dragSnapToOrigin
-                whileDrag={{ scale: 1.1, zIndex: 1000 }}
-                className="draggable-card"
+                {...dragProps(card, zoneId)}
+                className={cardClass(card)}
             >
                 <CardFrame cardId={card.id} />
                 {isReorderable && (
@@ -241,6 +255,7 @@ export const SmartCardOverlay: React.FC<SmartOverlayProps> = ({
 
     return (
         <div className="smart-overlay-window unified-mode">
+            {heldCard}
             <div className="smart-header">
                 <h2 className="smart-title">{sourceName}</h2>
                 <div className="validation-bar">
@@ -260,7 +275,7 @@ export const SmartCardOverlay: React.FC<SmartOverlayProps> = ({
                         <div
                             key={bucket.id}
                             ref={zoneRefs.current[bucket.id]}
-                            className={`smart-zone side-zone ${bucket.id}-zone`}
+                            className={`smart-zone side-zone ${bucket.id}-zone ${zoneClass(bucket.id)}`}
                         >
                             <label className="zone-label">{bucket.label}</label>
                             <div className="zone-stack">
@@ -279,7 +294,7 @@ export const SmartCardOverlay: React.FC<SmartOverlayProps> = ({
 
                 {/* CENTER AREA */}
                 <div
-                    className="smart-zone center-zone"
+                    className={`smart-zone center-zone ${zoneClass('center')}`}
                     ref={zoneRefs.current['center']}
                 >
                     <label className="zone-label">{centerLabel || 'Choix disponibles'}</label>
@@ -287,12 +302,8 @@ export const SmartCardOverlay: React.FC<SmartOverlayProps> = ({
                         {centerCards.map((card, idx) => (
                             <motion.div
                                 key={card.instanceId}
-                                drag={interactionType === 'DRAG_SORT'}
-                                onDragEnd={(_: any, info: PanInfo) => handleDragEnd(card, 'center', info)}
-                                onTap={e => { if (!(e.target as HTMLElement).closest('button')) nextZone(card, 'center'); }}
-                                dragSnapToOrigin
-                                whileDrag={{ scale: 1.1, zIndex: 1000 }}
-                                className="draggable-card"
+                                {...dragProps(card, 'center')}
+                                className={cardClass(card)}
                             >
                                 <CardFrame cardId={card.id} />
                                 {centerReorderable && (
@@ -315,7 +326,7 @@ export const SmartCardOverlay: React.FC<SmartOverlayProps> = ({
                         <div
                             key={bucket.id}
                             ref={zoneRefs.current[bucket.id]}
-                            className={`smart-zone side-zone ${bucket.id}-zone`}
+                            className={`smart-zone side-zone ${bucket.id}-zone ${zoneClass(bucket.id)}`}
                         >
                             <label className="zone-label">{bucket.label}</label>
                             <div className="zone-stack">
