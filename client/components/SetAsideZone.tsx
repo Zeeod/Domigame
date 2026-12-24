@@ -26,7 +26,7 @@ export const SetAsideZone: React.FC<SetAsideZoneProps> = ({
             <div className="pill-content">
                 <span className="pill-label">{label}</span>
                 <span className="pill-count">{cards.length}</span>
-                <span className="pill-icon"><Icone name="coffre" /></span>
+                <span className="pill-icon"><Icone name="coffre" simple="📦" /></span>
             </div>
         </div>
     );

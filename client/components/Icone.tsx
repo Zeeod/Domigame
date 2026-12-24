@@ -1,5 +1,6 @@
 import React from 'react';
 import piece from '../theme/piece.webp?url';
+import { usePreference } from '../utils/preferences';
 import './Icone.css';
 
 /** Painted objects of the interface (client/theme/icones, made by tools/art) and the struck coin */
@@ -11,11 +12,30 @@ export type IconeName =
     | 'livre' | 'couronne' | 'ecu' | 'sablier' | 'coffre' | 'parchemin' | 'potion' | 'des' | 'coeur' | 'cartes'
     | 'medaille' | 'lettre' | 'chope' | 'crane' | 'boussole' | 'lanterne' | 'cadenas' | 'etendard' | 'piece';
 
+/** The plain symbol of each object (option "Icônes : simples"), unless the place asks for another one with `simple` */
+const SIMPLE: Record<IconeName, string> = {
+    bourse: '🛒', epees: '⚔️', sceau: '💎', brasero: '🗑️', engrenage: '⚙️', chateau: '🏰', cor: '🔊', scarabee: '🐞', porte: '🚪', plume: '✏️',
+    livre: '📖', couronne: '👑', ecu: '🛡️', sablier: '⏳', coffre: '💰', parchemin: '📜', potion: '⚗️', des: '🎲', coeur: '❤️', cartes: '🃏',
+    medaille: '🏅', lettre: '✉️', chope: '🍻', crane: '💀', boussole: '🧭', lanterne: '👁️', cadenas: '🔒', etendard: '👥', piece: '💰',
+};
+
 /** Sized by the text around it (1.35em) unless `size` is given */
-export const Icone: React.FC<{ name: IconeName; size?: number; className?: string; title?: string }> = ({ name, size, className = '', title }) => (
-    <img className={`icone ${className}`} src={URLS[name]} alt={title ?? ''} title={title} draggable={false}
-        style={size ? { width: size, height: size } : undefined} />
-);
+export const Icone: React.FC<{ name: IconeName; simple?: string; size?: number; className?: string; title?: string }> = ({ name, simple, size, className = '', title }) => {
+    const plain = usePreference('icons') === 'simple';
+    const style = size ? { width: size, height: size } : undefined;
+    // The symbol is drawn in a square that takes the size of the painted object, wherever it is shown
+    if (plain) return (
+        <svg className={`icone ${className}`} viewBox="0 0 100 100" style={style} role={title ? 'img' : undefined} aria-hidden={title ? undefined : true}>
+            {title && <title>{title}</title>}
+            <text x="50" y="52" fontSize="72" textAnchor="middle" dominantBaseline="central" fill="currentColor">{simple ?? SIMPLE[name]}</text>
+        </svg>
+    );
+    return <img className={`icone ${className}`} src={URLS[name]} alt={title ?? ''} title={title} draggable={false} style={style} />;
+};
+
+/** First, second, third: a struck piece, or the plain medal */
+const Rang: React.FC<{ medal: string }> = ({ medal }) =>
+    usePreference('icons') === 'simple' ? <>{medal}</> : <b className={`rang rang-${MEDALS[medal]}`}>{MEDALS[medal]}</b>;
 
 /** The object painted for a symbol written in a text (game messages, tables of icons) */
 const SYMBOLS: Record<string, IconeName> = {
@@ -34,7 +54,7 @@ const SPLIT = new RegExp(`(${[...Object.keys(SYMBOLS), ...Object.keys(MEDALS)].s
 export function withIcons(text: React.ReactNode): React.ReactNode {
     if (typeof text !== 'string' || !SPLIT.test(text)) return text;
     return text.split(SPLIT).filter(Boolean).map((part, i) =>
-        SYMBOLS[part] ? <Icone key={i} name={SYMBOLS[part]} />
-            : MEDALS[part] ? <b key={i} className={`rang rang-${MEDALS[part]}`}>{MEDALS[part]}</b>
+        SYMBOLS[part] ? <Icone key={i} name={SYMBOLS[part]} simple={part} />
+            : MEDALS[part] ? <Rang key={i} medal={part} />
                 : part);
 }

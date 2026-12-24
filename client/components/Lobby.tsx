@@ -195,7 +195,7 @@ export const Lobby: React.FC<LobbyProps> = ({
                                 <span className="player-name">
                                     {player.isBot ? <PersonaTooltip persona={personaFor(player.name)} color={player.color}>{player.name}</PersonaTooltip> : player.name}
                                     {player.isHost && <span className="host-badge"><Icone name="couronne" /></span>}
-                                    {player.isBot && <span className="bot-badge"><Icone name="engrenage" /></span>}
+                                    {player.isBot && <span className="bot-badge"><Icone name="engrenage" simple="🤖" /></span>}
                                 </span>
                                 <div className="player-actions">
                                     <span className={`ready-status ${player.isReady || player.isHost ? 'ready' : 'not-ready'}`}>
@@ -223,7 +223,7 @@ export const Lobby: React.FC<LobbyProps> = ({
 
                     {/* Turn timer (host chooses, everyone sees it) */}
                     <div className="lobby-timer-row">
-                        <span className="lobby-timer-label" title="Passé ce délai, le jeu joue à la place du joueur"><Icone name="sablier" /> Minuteur par tour</span>
+                        <span className="lobby-timer-label" title="Passé ce délai, le jeu joue à la place du joueur"><Icone name="sablier" simple="⏱️" /> Minuteur par tour</span>
                         <div className="lobby-timer-options">
                             {TIMER_OPTIONS.map(opt => (
                                 <button
@@ -240,7 +240,7 @@ export const Lobby: React.FC<LobbyProps> = ({
 
                     {/* Scores visible during the game, or hidden until the end (suspense) */}
                     <div className="lobby-timer-row">
-                        <span className="lobby-timer-label" title="Cachés : personne ne voit les points avant la fin de la partie"><Icone name="couronne" /> Scores pendant la partie</span>
+                        <span className="lobby-timer-label" title="Cachés : personne ne voit les points avant la fin de la partie"><Icone name="couronne" simple="🏆" /> Scores pendant la partie</span>
                         <div className="lobby-timer-options">
                             {([[false, 'Visibles'], [true, 'Cachés']] as const).map(([hide, label]) => (
                                 <button
@@ -257,7 +257,7 @@ export const Lobby: React.FC<LobbyProps> = ({
 
                     {/* Listed on the home page or not (visible by default) */}
                     <div className="lobby-timer-row">
-                        <span className="lobby-timer-label" title="Visible : la salle apparaît sur l'accueil et vos amis la rejoignent en un clic. Privée : il faut le lien de la salle."><Icone name="chateau" /> Salle sur l'accueil</span>
+                        <span className="lobby-timer-label" title="Visible : la salle apparaît sur l'accueil et vos amis la rejoignent en un clic. Privée : il faut le lien de la salle."><Icone name="chateau" simple="👁️" /> Salle sur l'accueil</span>
                         <div className="lobby-timer-options">
                             {([[true, 'Visible'], [false, 'Privée']] as const).map(([pub, label]) => (
                                 <button
@@ -274,7 +274,7 @@ export const Lobby: React.FC<LobbyProps> = ({
 
                     {/* Those who watch: the hands are hidden unless the host chose so */}
                     <div className="lobby-timer-row">
-                        <span className="lobby-timer-label" title="Cachées : ceux qui regardent la partie ne voient pas les mains. Visibles : ils voient toutes les mains."><Icone name="lanterne" /> Mains (spectateurs)</span>
+                        <span className="lobby-timer-label" title="Cachées : ceux qui regardent la partie ne voient pas les mains. Visibles : ils voient toutes les mains."><Icone name="lanterne" simple="👀" /> Mains (spectateurs)</span>
                         <div className="lobby-timer-options">
                             {([[false, 'Cachées'], [true, 'Visibles']] as const).map(([see, label]) => (
                                 <button
@@ -298,7 +298,7 @@ export const Lobby: React.FC<LobbyProps> = ({
                             borderRadius: '12px',
                             border: '1px solid rgba(255,255,255,0.05)'
                         }}>
-                            <h3 style={{ margin: '0 0 12px 0', fontSize: '1.1rem', color: '#f39c12' }}><Icone name="livre" /> Parties Sauvegardées</h3>
+                            <h3 style={{ margin: '0 0 12px 0', fontSize: '1.1rem', color: '#f39c12' }}><Icone name="livre" simple="💾" /> Parties Sauvegardées</h3>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '200px', overflowY: 'auto' }}>
                                 {savedGames.map(game => (
                                     <div key={game.id} style={{

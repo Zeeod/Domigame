@@ -167,7 +167,7 @@ export const SentryOverlay: React.FC<SentryOverlayProps> = ({ cards, onComplete 
                                                 />
                                                 <div className="quick-actions-bar">
                                                     <button className="mini-action-btn trash" onClick={() => assignToZone(card, 'TRASH')}><Icone name="brasero" /></button>
-                                                    <button className="mini-action-btn discard" onClick={() => assignToZone(card, 'DISCARD')}><Icone name="cartes" /></button>
+                                                    <button className="mini-action-btn discard" onClick={() => assignToZone(card, 'DISCARD')}><Icone name="cartes" simple="📥" /></button>
                                                 </div>
                                             </div>
                                         </motion.div>
@@ -207,7 +207,7 @@ export const SentryOverlay: React.FC<SentryOverlayProps> = ({ cards, onComplete 
                                         </motion.div>
                                     ))}
                                 </AnimatePresence>
-                                {discarded.length === 0 && <div className="zone-placeholder"><Icone name="cartes" /></div>}
+                                {discarded.length === 0 && <div className="zone-placeholder"><Icone name="cartes" simple="📥" /></div>}
                             </div>
                         </div>
                     </div>

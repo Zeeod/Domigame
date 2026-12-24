@@ -46,6 +46,7 @@ import { PlayerInventory } from './PlayerInventory';
 import { getPreferences, usePreference, setPreference } from '../utils/preferences';
 import { FitToBox } from './FitToBox';
 import { Icone } from './Icone';
+import { AppearanceSettings } from './Appearance';
 import { SpectatorBar } from './SpectatorBar';
 import { DeckStatsPanel } from './DeckStatsPanel';
 import { RoomState } from '../hooks/useSocket';
@@ -420,7 +421,6 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
     const confirmEndPhase = usePreference('confirmEndPhase');
     const autoForcedChoices = usePreference('autoForcedChoices');
     const animations = usePreference('animations');
-    const theme = usePreference('theme');
     const [showOptions, setShowOptions] = useState(false);
     /** Grouped reveal (attack) closed by this player */
     const [dismissedReveal, setDismissedReveal] = useState<string | null>(null);
@@ -751,7 +751,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                             <span className="player-name-tag" data-seat={myPlayer ? pub.players.indexOf(myPlayer) : 0} style={{ color: myPlayer?.color }}>{myPlayer?.name}</span>
                             <VpTokens player={myPlayer} />
                             {(pub as any).hideScores ? <span className="opponent-vp-score hidden-score" title="Scores cachés jusqu'à la fin de la partie">? PV</span> : <span className="opponent-vp-score">{myPlayer?.score} PV</span>}
-                            <span className="stats-toggle-icon"><Icone name="livre" /></span>
+                            <span className="stats-toggle-icon"><Icone name="livre" simple="📈" /></span>
                             {onReact && !isSpectator && <ReactionButton onReact={onReact} />}
                         </div>
                     </div>
@@ -1690,7 +1690,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                         onClick={toggleMute}
                         title={isMuted ? "Activer le son" : "Couper le son"}
                     >
-                        <Icone name="cor" />
+                        <Icone name="cor" simple={isMuted ? '🔇' : '🔊'} />
                     </button>
                     <button
                         className="volume-btn"
@@ -1747,14 +1747,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                                 ))}
                             </div>
                         </div>
-                        <div className="options-row options-anim options-theme">
-                            <span>Apparence<small>Habillage de l'interface, modifiable à tout moment.</small></span>
-                            <div className="options-segmented">
-                                {([['classic', 'Classique'], ['medieval', 'Médiévale']] as const).map(([v, label]) => (
-                                    <button key={v} className={theme === v ? 'active' : ''} onClick={() => setPreference('theme', v)}>{label}</button>
-                                ))}
-                            </div>
-                        </div>
+                        <AppearanceSettings />
                         <label className="options-row options-anim">
                             <span>Décor de la table<small>Au hasard : un autre lieu à chaque partie, le même pour toute la table. Touchez les flammes et l'eau !</small></span>
                             <select className="options-select" value={table} onChange={e => setPreference('table', e.target.value as any)}>

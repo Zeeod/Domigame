@@ -89,7 +89,7 @@ export const RewindVoteOverlay: React.FC<RewindVoteOverlayProps> = ({
                     animate={{ scale: 1, y: 0 }}
                 >
                     <div className="rewind-header">
-                        <span className="rewind-icon"><Icone name="sablier" /></span>
+                        <span className="rewind-icon"><Icone name="sablier" simple="⏪" /></span>
                         <h3>Retour en arrière</h3>
                     </div>
 

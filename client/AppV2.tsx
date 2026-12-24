@@ -25,6 +25,7 @@ import { ChallengeModal } from './components/Challenge';
 import { api } from './hooks/useMember';
 import type { Blason } from '../shared/blason';
 import { Icone } from './components/Icone';
+import { AppearanceModal } from './components/Appearance';
 
 /** Loaded only when asked: it brings the rules of the game with it */
 const Tutorial = lazy(() => import('./tutorial/Tutorial'));
@@ -96,6 +97,7 @@ export const AppV2: React.FC = () => {
     const roomPlayers = roomState?.players;
     const arms = useMemo(() => Object.fromEntries((roomPlayers ?? []).map(p => [p.id, p.blason])), [roomPlayers]);
     const [showLibrary, setShowLibrary] = useState(false);
+    const [showStyle, setShowStyle] = useState(false);
     const [showTutorial, setShowTutorial] = useState(false);
 
     // Home page: the open rooms, refreshed every few seconds
@@ -118,10 +120,15 @@ export const AppV2: React.FC = () => {
     }, [isConnected, link, !!roomState, isGameStarted]);
 
     const learn = (
-        <div className="join-learn">
-            <button className="secondary-btn" onClick={() => setShowTutorial(true)}>Comment jouer</button>
-            <button className="secondary-btn" onClick={() => setShowLibrary(true)}>Les cartes</button>
-        </div>
+        <>
+            <div className="join-learn">
+                <button className="secondary-btn" onClick={() => setShowTutorial(true)}>Comment jouer</button>
+                <button className="secondary-btn" onClick={() => setShowLibrary(true)}>Les cartes</button>
+            </div>
+            <div className="join-learn">
+                <button className="secondary-btn" onClick={() => setShowStyle(true)} title="Apparence classique ou médiévale, icônes simples ou peintes"><Icone name="plume" simple="🎨" /> Style du jeu</button>
+            </div>
+        </>
     );
     /** A new device link is followed, or the device is nobody's */
     const welcoming = memberState === 'guest' || (memberState === 'member' && !!link.appareil);
@@ -160,7 +167,7 @@ export const AppV2: React.FC = () => {
                                 <button className="join-primary" onClick={createRoom}>Créer une salle</button>
                                 <button className="secondary-btn" onClick={() => setShowChallenge(true)}><Icone name="epees" /> Le défi de la semaine</button>
                                 <div className="home-pair">
-                                    <button className="secondary-btn" onClick={() => setShowStats(true)}><Icone name="livre" /> Stats</button>
+                                    <button className="secondary-btn" onClick={() => setShowStats(true)}><Icone name="livre" simple="📊" /> Stats</button>
                                     <button className="secondary-btn" onClick={() => setShowExploits(true)}><Icone name="medaille" /> Exploits</button>
                                 </div>
                                 {learn}
@@ -209,6 +216,7 @@ export const AppV2: React.FC = () => {
                         {showLibrary && (
                             <CardLibrary onClose={() => setShowLibrary(false)} />
                         )}
+                        {showStyle && <AppearanceModal onClose={() => setShowStyle(false)} />}
                         {showStats && <StatsModal onClose={() => setShowStats(false)} />}
                         {showChallenge && <ChallengeModal onStart={() => { setShowChallenge(false); startChallenge(); }} onClose={() => setShowChallenge(false)} />}
                         {showBlason && member && <BlasonWorkshop name={member.name} onSaved={setMyArms} onClose={() => setShowBlason(false)} />}

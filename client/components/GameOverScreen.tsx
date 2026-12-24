@@ -326,7 +326,7 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({ gameState, onRet
                                     animate={{ opacity: 1, scale: 1, letterSpacing: '0.04em' }}
                                     transition={{ type: 'spring', stiffness: 260, damping: 18 }}
                                 >
-                                    <Icone name="couronne" /> {winnerText}
+                                    <Icone name="couronne" simple="🏆" /> {winnerText}
                                 </motion.h1>
                             ) : (
                                 <motion.h1 key="wait" className="go-winner pending" exit={{ opacity: 0 }}>Décompte des points…</motion.h1>
@@ -463,7 +463,7 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({ gameState, onRet
                     transition={{ delay: 0.5, duration: 0.35 }}
                     onClick={e => e.stopPropagation()}
                 >
-                    {!!highlights?.length && <button className="go-film" onClick={() => setFilm(true)}><Icone name="livre" /> Le film de la partie</button>}
+                    {!!highlights?.length && <button className="go-film" onClick={() => setFilm(true)}><Icone name="livre" simple="🎬" /> Le film de la partie</button>}
                     {onRematch && (
                         <motion.button className="btn-premium" onClick={onRematch} whileHover={{ scale: 1.05, y: -2 }} whileTap={{ scale: 0.97 }}
                             title={challenge ? 'Une nouvelle partie du défi de la semaine' : 'Retour au salon avec les mêmes joueurs et le même royaume'}>

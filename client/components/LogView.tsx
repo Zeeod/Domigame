@@ -116,7 +116,7 @@ export const LogView: React.FC<LogViewProps> = ({ logs, history, players, canRew
                                         onClick={() => { onRequestRewind?.(entry.id!); setSelectedLogId(null); }}
                                         title="Les autres joueurs devront accepter"
                                     >
-                                        <Icone name="sablier" /> Revenir avant ce coup
+                                        <Icone name="sablier" simple="⏪" /> Revenir avant ce coup
                                     </button>
                                     <button className="log-rewind-cancel" onClick={() => setSelectedLogId(null)}>Annuler</button>
                                 </div>

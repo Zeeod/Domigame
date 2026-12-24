@@ -29,7 +29,7 @@ export const ReactionButton: React.FC<{ onReact: (id: string) => void }> = ({ on
         setAt(a => (a ? null : { left: Math.max(8, Math.min(r.left - 20, window.innerWidth - 300)), bottom: window.innerHeight - r.top + 8 }));
     };
     const button = (
-        <button ref={ref} className="reaction-button" onClick={toggle} title="Réagir" aria-label="Réagir" aria-expanded={!!at}><Icone name="plume" /></button>
+        <button ref={ref} className="reaction-button" onClick={toggle} title="Réagir" aria-label="Réagir" aria-expanded={!!at}><Icone name="plume" simple="💬" /></button>
     );
     return <>
         {phone ? board && createPortal(button, board) : button}

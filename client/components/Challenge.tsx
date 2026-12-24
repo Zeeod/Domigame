@@ -38,7 +38,7 @@ export const ChallengeModal: React.FC<{ onStart: () => void; onClose: () => void
                                     <tr key={r.name} className={r.me ? 'me' : ''}><td>{withIcons(r.won ? ['🥇', '🥈', '🥉'][i] ?? i + 1 : i + 1)}</td><td><PlayerArms name={r.name} arms={r.blason} size={22} /> {r.name}</td>
                                         <td className={r.won ? 'ch-won' : 'ch-lost'}>{r.margin > 0 ? '+' : ''}{r.margin}</td><td>{r.score}</td><td>{r.turns}</td><td>{r.tries}</td></tr>))}</tbody></table>
                         ) : <p>Personne ne l’a encore relevé. À vous l’honneur !</p>}
-                        {view.lastWinner && <p className="ch-last"><Icone name="couronne" /> La semaine dernière : <b>{view.lastWinner}</b></p>}
+                        {view.lastWinner && <p className="ch-last"><Icone name="couronne" simple="🏆" /> La semaine dernière : <b>{view.lastWinner}</b></p>}
                         <button className="ch-start" onClick={onStart}>Relever le défi</button>
                     </section>
                 </div>

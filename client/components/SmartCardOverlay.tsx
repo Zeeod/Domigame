@@ -269,7 +269,7 @@ export const SmartCardOverlay: React.FC<SmartOverlayProps> = ({
                                 )}
                                 {(bucketStates[bucket.id] || []).length === 0 && (
                                     <div className="zone-placeholder">
-                                        {<Icone name={bucket.id === 'trash' ? 'brasero' : 'cartes'} />}
+                                        {<Icone name={bucket.id === 'trash' ? 'brasero' : 'cartes'} simple={bucket.id === 'trash' ? '💀' : bucket.id === 'discard' ? '🗑️' : '📥'} />}
                                     </div>
                                 )}
                             </div>
@@ -323,7 +323,7 @@ export const SmartCardOverlay: React.FC<SmartOverlayProps> = ({
                                     renderCardInZone(card, bucket.id, idx, !!bucket.reorder)
                                 )}
                                 {(bucketStates[bucket.id] || []).length === 0 && (
-                                    <div className="zone-placeholder"><Icone name="cartes" /></div>
+                                    <div className="zone-placeholder"><Icone name="cartes" simple="📥" /></div>
                                 )}
                             </div>
                         </div>

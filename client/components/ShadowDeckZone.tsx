@@ -22,7 +22,7 @@ export const ShadowDeckZone: React.FC<ShadowDeckZoneProps> = ({ cards, canPlay, 
     return (
         <div className="zone-container expansion-mat shadow-deck-mat" title="Les Ombres se jouent depuis votre pioche comme si elles étaient dans votre main">
             <div className="zone-header">
-                <span className="zone-icon"><Icone name="lanterne" /></span>
+                <span className="zone-icon"><Icone name="lanterne" simple="🌑" /></span>
                 <span className="zone-name">Ombres dans la pioche</span>
                 <span className="zone-count">({cards.length})</span>
             </div>

@@ -169,7 +169,7 @@ export const BannedCardsModal: React.FC<BannedProps> = ({ banned: fromRoom, read
                             disabled={readOnly}
                             title={bannedSet.has(c.id) ? 'Bannie : cliquer pour la remettre' : 'Cliquer pour bannir'}
                         >
-                            {bannedSet.has(c.id) && <><Icone name="cadenas" /> </>}{c.name}
+                            {bannedSet.has(c.id) && <><Icone name="cadenas" simple="🚫" /> </>}{c.name}
                         </button>
                     ))}
                 </div>

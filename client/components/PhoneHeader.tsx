@@ -61,9 +61,9 @@ export const PhoneHeader: React.FC<PhoneHeaderProps> = p => {
                             <div className="phone-chip-name"><PlayerArms id={pl.id} name={pl.name} size={18} /><PersonaTooltip persona={pl.isBot !== false ? personaFor(pl.name) : undefined} color={pl.color}>{pl.name}</PersonaTooltip>{p.isAway(pl.id) && <span className="phone-chip-away">déconnecté(e)</span>}</div>
                             <div className="phone-chip-info">
                                 <span className="phone-vp">{score(pl)} PV</span>
-                                <span className="opponent-hand-visual" title="Cartes en main"><Icone name="cartes" />{pl.handCount}</span>
+                                <span className="opponent-hand-visual" title="Cartes en main"><Icone name="cartes" simple="✋" />{pl.handCount}</span>
                                 <span className="phone-deck" title="Pioche">🂠{pl.deckCount}</span>
-                                <span className="opponent-mini-pile discard" title="Défausse"><Icone name="parchemin" />{pl.discardCount}</span>
+                                <span className="opponent-mini-pile discard" title="Défausse"><Icone name="parchemin" simple="♻️" />{pl.discardCount}</span>
                                 {durations > 0 && <button className="phone-duration" onClick={() => p.onDurations(pl.id)}><Icone name="sablier" />{durations}</button>}
                                 <PlayerInventory player={pl} gameCardIds={p.gameCardIds} />
                             </div>

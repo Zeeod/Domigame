@@ -486,8 +486,8 @@ export const LobbyKingdomSelector: React.FC<LobbyKingdomSelectorProps> = ({
                             title="Standard: Province & Or"
                         >
                             <div className="mode-visual">
-                                <CardFrame cardId="province" variant="micro" />
-                                <CardFrame cardId="gold" variant="micro" />
+                                <CardFrame cardId="province" variant="mini" />
+                                <CardFrame cardId="gold" variant="mini" />
                             </div>
                             <div className="mode-label">Standard</div>
                         </div>
@@ -498,8 +498,8 @@ export const LobbyKingdomSelector: React.FC<LobbyKingdomSelectorProps> = ({
                             title="Prospérité: Colonie & Platine"
                         >
                             <div className="mode-visual">
-                                <CardFrame cardId="colony" variant="micro" />
-                                <CardFrame cardId="platinum" variant="micro" />
+                                <CardFrame cardId="colony" variant="mini" />
+                                <CardFrame cardId="platinum" variant="mini" />
                             </div>
                             <div className="mode-label">Prospérité</div>
                         </div>
@@ -525,7 +525,7 @@ export const LobbyKingdomSelector: React.FC<LobbyKingdomSelectorProps> = ({
                             title="Standard: Domaines"
                         >
                             <div className="mode-visual">
-                                <CardFrame cardId="estate" variant="micro" />
+                                <CardFrame cardId="estate" variant="mini" />
                             </div>
                             <div className="mode-label">Standard</div>
                         </div>
@@ -536,8 +536,9 @@ export const LobbyKingdomSelector: React.FC<LobbyKingdomSelectorProps> = ({
                             title="Refuges: Cabane, Nécropole, Domaine Luxuriant"
                         >
                             <div className="mode-visual">
-                                <CardFrame cardId="hovel" variant="micro" />
-                                <CardFrame cardId="necropolis" variant="micro" />
+                                <CardFrame cardId="hovel" variant="mini" />
+                                <CardFrame cardId="necropolis" variant="mini" />
+                                <CardFrame cardId="overgrown_estate" variant="mini" />
                             </div>
                             <div className="mode-label">Refuges</div>
                         </div>
@@ -561,7 +562,7 @@ export const LobbyKingdomSelector: React.FC<LobbyKingdomSelectorProps> = ({
                         <Icone name="coeur" /> Nos royaumes
                     </button>
                     <button className="lobby-extra-btn" onClick={() => setShowBanned(true)} title="Cartes qui ne sortent jamais au tirage aléatoire">
-                        <Icone name="cadenas" /> Bannies{bannedCards.length ? ` (${bannedCards.length})` : ''}
+                        <Icone name="cadenas" simple="🚫" /> Bannies{bannedCards.length ? ` (${bannedCards.length})` : ''}
                     </button>
                     <button
                         className="fill-random-btn"

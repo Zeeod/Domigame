@@ -47,4 +47,10 @@ describe('Thème de l’interface', () => {
         expect(document.documentElement.dataset.theme).toBe('medieval');
         stop();
     });
+
+    it('garde les icônes peintes par défaut, et retient les simples', () => {
+        expect(getPreferences().icons).toBe('painted');
+        setPreference('icons', 'simple');
+        expect(getPreferences().icons).toBe('simple');
+    });
 });

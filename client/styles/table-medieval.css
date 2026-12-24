@@ -170,7 +170,7 @@
 :root[data-theme="medieval"]:not(.phone) {
     --sidebar-right-width: 292px;
     --hand-h: 196px;
-    --bar-h: 78px;
+    --bar-h: 90px;
     --play-h: 152px;
     --hand-zoom: 1;
     --play-zoom: 0.74;
@@ -344,8 +344,8 @@
         --sidebar-left-width: 312px;
         --sidebar-right-width: 360px;
         --hand-h: 254px;
-        --bar-h: 88px;
-        --play-h: 184px;
+        --bar-h: 104px;
+        --play-h: 180px;
         --hand-zoom: 1.32;
         --play-zoom: 0.9;
         .sidebar-col .card-frame.mini { zoom: 1.12; }

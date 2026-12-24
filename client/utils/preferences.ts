@@ -14,6 +14,8 @@ export interface Preferences {
     animations: 'full' | 'reduced' | 'off';
     /** Look of the interface: the plain default one, or the medieval one (wood, parchment, iron) */
     theme: 'classic' | 'medieval';
+    /** Small pictures of the interface: painted objects, or the plain symbols of the first versions */
+    icons: 'painted' | 'simple';
     /** Scenery behind the table (fx/scenes.ts): drawn by lot for each game, from its expansions, always the same one, or plain */
     table: 'auto' | 'expansions' | 'none' | import('../fx/scenes').Scene;
     /** The little Kingdom that grows behind the played cards */
@@ -29,6 +31,7 @@ const DEFAULTS: Preferences = {
     autoForcedChoices: true,
     animations: typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full',
     theme: 'classic',
+    icons: 'painted',
     table: 'auto',
     village: false,
     timePasses: true,

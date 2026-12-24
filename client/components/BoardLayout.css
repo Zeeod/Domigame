@@ -1207,6 +1207,22 @@ body {
     flex-shrink: 0;
 }
 
+/* The same panel, opened from the home screen */
+.appearance-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10040;
+    display: grid;
+    place-items: center;
+    background: rgba(0, 0, 0, 0.45);
+}
+.appearance-overlay > .options-panel {
+    position: static;
+    width: min(340px, 92vw);
+    max-height: 92vh;
+    box-sizing: border-box;
+}
+
 /* Options: animation level */
 .options-row.options-anim {
     flex-direction: column;

@@ -31,7 +31,7 @@ export const DeckStatsPanel: React.FC<DeckStatsPanelProps> = ({ stats, isVisible
                     <div className="stats-header">
                         <h3>ANALYSE DU DECK</h3>
                         <div className="stat-badge total-vp">
-                            <span className="icon"><Icone name="couronne" /></span>
+                            <span className="icon"><Icone name="couronne" simple="🏆" /></span>
                             <span className="value">{stats.score}</span>
                         </div>
                     </div>

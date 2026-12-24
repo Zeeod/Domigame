@@ -162,7 +162,7 @@ export const ActionBar: React.FC<ActionBarProps> = ({
             {/* LEFT: Resources */}
             <div className="ab-section resources">
                 <div data-res="actions" className={`res-group ${actionsChanged ? 'res-pulse' : ''}`} title="Actions restantes">
-                    <span className="res-icon"><Icone name="epees" /></span>
+                    <span className="res-icon"><Icone name="epees" simple="⚡" /></span>
                     <motion.span
                         key={`a-${actions}`}
                         className="res-value"
