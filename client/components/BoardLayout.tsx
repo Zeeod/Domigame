@@ -29,6 +29,9 @@ import { RoomChat } from './RoomChat';
 import { isFinale } from '../animations/moments';
 import { ReactionButton } from './Reactions';
 import { TableScene } from './TableScene';
+import { VillageScene } from './VillageScene';
+import { PlayerArms } from './Blason';
+import { dayProgress, hourName, weatherOf } from '../fx/day';
 import { SCENES, sceneFor, type Scene } from '../fx/scenes';
 import { canVibrate, vibrate } from '../utils/vibrate';
 import { PhoneHeader } from './PhoneHeader';
@@ -154,10 +157,15 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
     // The place where the game is played, seen and heard
     const table = usePreference('table');
     const vibration = usePreference('vibration');
+    const village = usePreference('village');
+    const timePasses = usePreference('timePasses');
     const sceneCards = [...Object.keys(gameState.public.supply || {}), ...(gameState.public.landscapes || [])].join(',');
     const autoScene = useMemo(() => sceneFor(sceneCards.split(',')), [sceneCards]);
     const scene: Scene | null = table === 'none' ? null : table === 'auto' ? autoScene : table;
     useEffect(() => { soundManager.setAmbience(scene ?? autoScene); }, [scene, autoScene]);
+    const seats = gameState.public.players;
+    const day = timePasses ? dayProgress(gameState.public.supply || {}, Math.max(1, ...seats.map(p => p.turnNumber || 0)), seats.length) : 0.3;
+    const weather = timePasses ? weatherOf(sceneCards + seats.map(p => p.id).join()) : 'clair';
     const [showQuitConfirm, setShowQuitConfirm] = useState(false);
 
     // Rewind Selection State
@@ -686,7 +694,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
 
     return (
         <div className={`board-layout ${scene ? 'has-scene' : ''} ${isFinale(pub.supply) ? 'is-finale' : ''}`}>
-            {scene && <TableScene scene={scene} />}
+            {scene && <TableScene scene={scene} day={timePasses ? day : undefined} weather={weather} />}
             {isSpectator && roomState && onConfigureSpectator && (
                 <SpectatorBar
                     gameState={gameState}
@@ -705,6 +713,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                         const persona = (p as any).isBot !== false ? personaFor(p.name) : undefined;
                         return (
                             <div key={p.id} className="opponent-score-item">
+                                <PlayerArms id={p.id} name={p.name} size={20} />
                                 <PersonaTooltip persona={persona} color={p.color}>
                                     <span className="player-name-tag" data-seat={pub.players.indexOf(p)} style={{ color: p.color }}>
                                         {p.name}
@@ -736,6 +745,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                 <div className="zone-8-profile-area">
                     <div className="opponent-score-item my-profile-item">
                         <div className="profile-main-info" onClick={() => setIsDeckStatsVisible(!isDeckStatsVisible)} style={{ cursor: 'pointer' }}>
+                            {myPlayer && <PlayerArms id={myPlayer.id} name={myPlayer.name} size={26} />}
                             <span className="player-name-tag" data-seat={myPlayer ? pub.players.indexOf(myPlayer) : 0} style={{ color: myPlayer?.color }}>{myPlayer?.name}</span>
                             <VpTokens player={myPlayer} />
                             {(pub as any).hideScores ? <span className="opponent-vp-score hidden-score" title="Scores cachés jusqu'à la fin de la partie">? PV</span> : <span className="opponent-vp-score">{myPlayer?.score} PV</span>}
@@ -794,7 +804,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                     <div className="opponents-hands-header">
                         {pub.players.filter(p => p.id !== playerId).map(p => (
                             <div key={p.id} data-player-id={p.id} className={`opponent-game-state ${pub.players[pub.currentPlayerIndex]?.id === p.id ? 'is-current' : ''}`} style={{ ['--pc' as any]: p.color }}>
-                                <div className="opponent-name-tag"><PersonaTooltip persona={personaFor(p.name)} color={p.color}>{p.name}</PersonaTooltip>{isAway(p.id) && <span className="away-badge">déconnecté(e)</span>}</div>
+                                <div className="opponent-name-tag"><PlayerArms id={p.id} name={p.name} size={22} /><PersonaTooltip persona={personaFor(p.name)} color={p.color}>{p.name}</PersonaTooltip>{isAway(p.id) && <span className="away-badge">déconnecté(e)</span>}</div>
                                 {/* Deck & Discard to the left */}
                                 <div className="opponent-piles">
                                     <div className="opponent-mini-pile deck" title={`${p.name}: ${p.deckCount} cartes en pioche`}>
@@ -1259,6 +1269,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                 </div>
 
                 <div className="zone-12-play-area">
+                    {village && (priv as any)?.owned && !isSpectator && <VillageScene owned={(priv as any).owned} day={day} weather={weather} colour={myPlayer?.color ?? '#b3202c'} />}
                     <TurnSummary logs={pub.logs as any} players={pub.players as any} myPlayerId={playerId} />
                     {pub.players[pub.currentPlayerIndex] && pub.phase !== 'PREGAME' && (
                         <div className="play-area-owner" style={{ color: pub.players[pub.currentPlayerIndex].color }}>
@@ -1747,6 +1758,14 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                                 {Object.entries(SCENES).map(([id, s]) => <option key={id} value={id}>{s.name}</option>)}
                                 <option value="none">Sans décor</option>
                             </select>
+                        </label>
+                        <label className="options-row">
+                            <input type="checkbox" checked={village} onChange={e => setPreference('village', e.target.checked)} />
+                            <span>Royaume en construction<small>Un village grandit derrière les cartes jouées, selon celles que vous possédez.</small></span>
+                        </label>
+                        <label className="options-row">
+                            <input type="checkbox" checked={timePasses} onChange={e => setPreference('timePasses', e.target.checked)} />
+                            <span>Le temps qui passe<small>Du matin à la nuit pendant la partie, avec parfois de la pluie ou de la neige. En ce moment : {hourName(day)}.</small></span>
                         </label>
                         {canVibrate() && (
                             <label className="options-row">

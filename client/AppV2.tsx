@@ -2,7 +2,7 @@
  * AppV2 - Main application component (new multiplayer version)
  */
 
-import React, { Suspense, lazy, useState, useEffect } from 'react';
+import React, { Suspense, lazy, useMemo, useState, useEffect } from 'react';
 import { CardRegistry } from '../shared/cards/index';
 import { useSocket } from './hooks/useSocket';
 import { Lobby } from './components/Lobby';
@@ -20,6 +20,10 @@ import { FriendsWindow, Welcome } from './components/Friends';
 import { ReactionBubbles } from './components/Reactions';
 import { ExploitToast, ExploitsModal } from './components/Souvenirs';
 import { StatsModal } from './components/Stats';
+import { ArmsContext, BlasonWorkshop, PlayerArms } from './components/Blason';
+import { ChallengeModal } from './components/Challenge';
+import { api } from './hooks/useMember';
+import type { Blason } from '../shared/blason';
 
 /** Loaded only when asked: it brings the rules of the game with it */
 const Tutorial = lazy(() => import('./tutorial/Tutorial'));
@@ -77,12 +81,19 @@ export const AppV2: React.FC = () => {
         configureSpectator,
         publicRooms,
         refreshRooms,
-        createRoom
+        createRoom,
+        startChallenge
     } = useSocket(memberState === 'member', refresh);
 
     const [showFriends, setShowFriends] = useState(false);
     const [showExploits, setShowExploits] = useState(false);
     const [showStats, setShowStats] = useState(false);
+    const [showBlason, setShowBlason] = useState(false);
+    const [showChallenge, setShowChallenge] = useState(false);
+    const [myArms, setMyArms] = useState<Blason | undefined>();
+    useEffect(() => { if (memberState === 'member') api('/blason').then(r => setMyArms(r.blason ?? undefined)).catch(() => undefined); }, [memberState]);
+    const roomPlayers = roomState?.players;
+    const arms = useMemo(() => Object.fromEntries((roomPlayers ?? []).map(p => [p.id, p.blason])), [roomPlayers]);
     const [showLibrary, setShowLibrary] = useState(false);
     const [showTutorial, setShowTutorial] = useState(false);
 
@@ -121,6 +132,7 @@ export const AppV2: React.FC = () => {
 
     // Unified layout with inspection provider at root
     return (
+        <ArmsContext.Provider value={arms}>
         <CardInspectProvider>
             <div className="app-container">
                 {/* Join screen */}
@@ -140,10 +152,12 @@ export const AppV2: React.FC = () => {
                             <div className="home-columns">
                             <div className="join-form">
                                 <div className="join-me">
+                                    <button className="join-arms" onClick={() => setShowBlason(true)} title="Changer votre blason" aria-label="Changer votre blason"><PlayerArms name={member.name} arms={myArms} size={44} /></button>
                                     <div><span className="join-label">Vous jouez en tant que</span><b>{member.name}</b></div>
                                     <button onClick={() => setShowFriends(true)} title="Inviter des amis, relier un appareil, changer de nom">👥 Amis</button>
                                 </div>
                                 <button className="join-primary" onClick={createRoom}>Créer une salle</button>
+                                <button className="secondary-btn" onClick={() => setShowChallenge(true)}>⚔️ Le défi de la semaine</button>
                                 <div className="home-pair">
                                     <button className="secondary-btn" onClick={() => setShowStats(true)}>📊 Stats</button>
                                     <button className="secondary-btn" onClick={() => setShowExploits(true)}>🏅 Exploits</button>
@@ -195,6 +209,8 @@ export const AppV2: React.FC = () => {
                             <CardLibrary onClose={() => setShowLibrary(false)} />
                         )}
                         {showStats && <StatsModal onClose={() => setShowStats(false)} />}
+                        {showChallenge && <ChallengeModal onStart={() => { setShowChallenge(false); startChallenge(); }} onClose={() => setShowChallenge(false)} />}
+                        {showBlason && member && <BlasonWorkshop name={member.name} onSaved={setMyArms} onClose={() => setShowBlason(false)} />}
                         {showExploits && <ExploitsModal onClose={() => setShowExploits(false)} />}
                         {showFriends && member && <FriendsWindow me={member} onRename={rename} onClose={() => setShowFriends(false)} />}
                         {error && (
@@ -313,5 +329,6 @@ export const AppV2: React.FC = () => {
                 <BigCardView reportImage={reportImage} />
             </div>
         </CardInspectProvider>
+        </ArmsContext.Provider>
     );
 };

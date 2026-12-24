@@ -4,6 +4,7 @@
 
 import { openBugReport } from '../utils/bugReport';
 import React, { useState, useEffect } from 'react';
+import { PlayerArms } from './Blason';
 import { PersonaTooltip, personaFor } from './PersonaTooltip';
 import { RoomState, ChatMessage } from '../hooks/useSocket';
 import { RoomLinks } from './Friends';
@@ -189,6 +190,7 @@ export const Lobby: React.FC<LobbyProps> = ({
                                     )}
                                 </div>
 
+                                <PlayerArms id={player.id} name={player.name} size={26} />
                                 <span className="player-name">
                                     {player.isBot ? <PersonaTooltip persona={personaFor(player.name)} color={player.color}>{player.name}</PersonaTooltip> : player.name}
                                     {player.isHost && <span className="host-badge">👑</span>}

@@ -1,5 +1,9 @@
+import type { Blason } from './blason.js';
+
 /** Figures of the players, worked out from the finished games. The server sends the games, the page counts */
 export interface StatPlayer {
+    /** The coat of arms chosen (shared/blason.ts) */
+    blason?: Blason;
     /** Same key for the same player in every game (never the real identifier) */
     key: string; name: string; score: number; won: boolean; bot: boolean;
     stats?: { bought: number; actions: number; attacks: number; bestTurnVp: number; favorite?: { cardId: string; count: number } };
@@ -7,7 +11,7 @@ export interface StatPlayer {
 export interface StatGame { at: number; turns?: number; minutes?: number; players: StatPlayer[] }
 
 export interface PlayerFigures {
-    key: string; name: string; games: number; wins: number; rate: number; average: number; best: number; bestTurn: number;
+    key: string; name: string; blason?: Blason; games: number; wins: number; rate: number; average: number; best: number; bestTurn: number;
     /** Wins in a row: now, and the longest */
     streak: number; bestStreak: number;
     actions: number; attacks: number; minutes: number;
@@ -29,6 +33,7 @@ export function figures(games: StatGame[]): PlayerFigures[] {
             let f = all.get(p.key);
             if (!f) all.set(p.key, f = { key: p.key, name: p.name, games: 0, wins: 0, rate: 0, average: 0, best: -Infinity, bestTurn: 0, streak: 0, bestStreak: 0, actions: 0, attacks: 0, minutes: 0, cards: [], versus: [], last: [], total: 0 });
             f.name = p.name;
+            f.blason = p.blason;
             f.games++;
             f.total += p.score;
             f.best = Math.max(f.best, p.score);

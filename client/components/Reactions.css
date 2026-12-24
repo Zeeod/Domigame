@@ -102,3 +102,15 @@ html.phone .reaction-menu {
     max-height: calc(100dvh - 16px);
     overflow-y: auto;
 }
+/* A bot speaks: a sentence, on several lines if need be */
+.reaction-bubble.said {
+    max-width: 280px;
+    width: max-content;
+    white-space: normal;
+    font-style: italic;
+}
+html.phone .reaction-bubble.said {
+    max-width: 230px;
+    padding: 5px 10px;
+    font-size: 13px;
+}

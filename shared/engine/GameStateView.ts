@@ -2,6 +2,7 @@
 import { GameState, PlayerState, CardInstance } from './GameState.js';
 import { produce } from 'immer';
 import { StatsCalculator } from './StatsCalculator.js';
+import { VictoryChecker } from './VictoryChecker.js';
 import { isShadow } from './Shadows.js';
 import { possessionOf } from './Possession.js';
 
@@ -78,6 +79,8 @@ export class GameStateView {
 
             // Calculate deck stats for viewer
             sanitized.deckStats = StatsCalculator.calculate(state, player.id);
+            // What they own, for the little Kingdom drawn behind the table
+            (sanitized as any).owned = Object.fromEntries(VictoryChecker.deckList(player).map(d => [d.cardId, d.count]));
         }
 
         // Mask private mats

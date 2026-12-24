@@ -148,7 +148,10 @@ def main():
     with ProcessPoolExecutor(4) as pool:
         for line in pool.map(job, jobs):
             print(line)
-    (OUT / "manifest.json").write_text(json.dumps({k: len(s["versions"]) for k, s in specs.items()}), encoding="utf-8")
+    # The tunes are made by musiques.py
+    known = json.loads((OUT / "manifest.json").read_text("utf-8")) if (OUT / "manifest.json").exists() else {}
+    tunes = {k: n for k, n in known.items() if k.startswith("tune_")}
+    (OUT / "manifest.json").write_text(json.dumps({**{k: len(s["versions"]) for k, s in specs.items()}, **tunes}), encoding="utf-8")
     page(specs)
 
 

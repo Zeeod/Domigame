@@ -91,6 +91,8 @@ export class StateSerializerV2 {
             winnerId: state.winnerId,
             gameResults: state.gameResults,
             scoreHistory: state.isGameOver ? state.scoreHistory : undefined,
+            highlights: state.isGameOver ? state.highlights : undefined,
+            challenge: state.challenge,
 
             supply: Object.fromEntries(
                 Object.entries(state.supply).map(([id, pile]) => [
@@ -480,6 +482,7 @@ export class StateSerializerV2 {
         return {
             hand: player.hand.map(c => this.serializeCard(c)),
             limbo: player.limbo.map(c => this.serializeCard(c)),
+            owned: (player as any).owned,
             deckStats: {
                 score: DeckEvaluator.evaluateDeck(state, player),
                 wealthDensity: DeckEvaluator.calculateWealth(DeckEvaluator.getAllCards(player), DeckEvaluator.calculateActionEfficiency(DeckEvaluator.getAllCards(player))),

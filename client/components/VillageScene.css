@@ -1,0 +1,56 @@
+/* Behind the played cards, fading into the table on every side */
+.zone-12-play-area {
+    position: relative;
+    isolation: isolate;
+}
+.village-scene {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    border-radius: inherit;
+    opacity: 0.72;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(180deg, transparent, #000 30%, #000 82%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(180deg, transparent, #000 30%, #000 82%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+}
+.village-scene svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+.weather {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+.vs-stop { transition: stop-color 5s; }
+.vs-shade { transition: fill 5s; }
+.vs-orbit { transition: cx 5s, cy 5s, opacity 3s, fill 5s; }
+.vs-stars { transition: opacity 5s; }
+.vs-window { fill: #39424e; }
+.vs-lights { opacity: var(--lamps); transition: opacity 4s; }
+.vs-lights .vs-window { fill: #ffd267; }
+.vs-fire { fill: #ff8a2b; }
+.vs-smoke { fill: #cfcac4; opacity: 0; animation: vs-smoke 4s linear infinite; }
+.vs-orb { fill: #b98bff; animation: vs-glow 2.4s ease-in-out infinite; }
+.vs-sails { animation: vs-turn 14s linear infinite; }
+.vs-boat { animation: vs-boat 4s ease-in-out infinite; }
+.village-scene.still * { animation: none !important; transition: none !important; }
+@keyframes vs-smoke { 0% { opacity: 0.55; transform: translate(0, 0); } 100% { opacity: 0; transform: translate(12px, -34px); } }
+@keyframes vs-glow { 50% { opacity: 0.45; } }
+@keyframes vs-turn { to { transform: rotate(360deg); } }
+@keyframes vs-boat { 50% { transform: translateY(-2.5px) rotate(2deg); } }
+
+/* The hour over the scenery (TableScene) */
+.scene-hour {
+    position: absolute;
+    inset: 0;
+    transition: background-color 6s;
+}
+.scene-hour.inside { opacity: 0.6; }

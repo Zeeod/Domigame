@@ -2,6 +2,8 @@
 import type { DatabaseSync } from 'node:sqlite';
 import type { GameState } from '../shared/engine/GameState.js';
 import type { StatGame, StatPlayer } from '../shared/stats.js';
+import { Blasons } from './Blasons.js';
+import type { Blason } from '../shared/blason.js';
 
 const MAX_GAMES = 1000;
 /** Results kept before `finished` existed: nobody had really played under this score */
@@ -34,6 +36,8 @@ export class Stats {
         const rows = this.db.prepare(`SELECT r.*, m.name AS member_name FROM game_results r LEFT JOIN members m ON m.id = r.player_token
             WHERE r.game_id IN (SELECT game_id FROM game_results GROUP BY game_id ORDER BY MAX(id) DESC LIMIT ${MAX_GAMES}) ORDER BY r.id`).all() as any[];
         const keys = new Map<string, string>();
+        const blasons = new Blasons(this.db), arms = new Map<string, Blason | undefined>();
+        const armsOf = (id: string) => { if (!arms.has(id)) arms.set(id, blasons.of(id)); return arms.get(id); };
         const byGame = new Map<string, any[]>();
         for (const r of rows) (byGame.get(r.game_id) ?? byGame.set(r.game_id, []).get(r.game_id)!).push(r);
         const games: StatGame[] = [];
@@ -48,7 +52,7 @@ export class Stats {
                     return {
                         key: keys.get(r.player_token)!, name: r.member_name || r.player_name, score: r.vp,
                         won: r.won === null ? r.rank === 1 : !!r.won, bot: r.bot === null ? r.player_token.startsWith('bot') : !!r.bot,
-                        ...(r.stats && { stats: JSON.parse(r.stats) }),
+                        ...(r.stats && { stats: JSON.parse(r.stats) }), ...(armsOf(r.player_token) && { blason: armsOf(r.player_token) }),
                     };
                 }),
             });

@@ -40,6 +40,10 @@ import { actingPlayerFor } from '../shared/engine/Possession.js';
 import { autoPayload, forcedPayload } from '../shared/bot/AutoDecision.js';
 import { database } from './Database.js';
 import { ExploitWatcher } from './Exploits.js';
+import { BotTalk } from './BotTalk.js';
+import { Blasons } from './Blasons.js';
+import { Challenge } from './Challenge.js';
+import type { Blason } from '../shared/blason.js';
 import { Stats } from './Stats.js';
 import { Souvenirs, kingdomOf } from './Souvenirs.js';
 import { reactionById } from '../shared/reactions.js';
@@ -73,6 +77,8 @@ export interface RoomPlayer {
     spectatorFollowId?: string;
     spectatorRevealAll?: boolean;
     hasSurrendered?: boolean;
+    /** Chosen by the player; the others get one from their name (shared/blason.ts) */
+    blason?: Blason;
     /** When the player lost their connection (cleared when they come back) */
     disconnectedAt?: number;
 }
@@ -382,6 +388,7 @@ export class GameRoomV2 {
                 isBot: false,
                 isSpectator
             };
+            try { player.blason = new Blasons(database.getDb()).of(playerToken); } catch { /* the one of their name */ }
 
             if (isSpectator) {
                 this.players.push(player);
@@ -839,6 +846,7 @@ export class GameRoomV2 {
             // A game taken up again another day has no meaningful length
             const minutes = started ? Math.round((Date.now() - started) / 60000) : 0;
             new Stats(database.getDb()).complete(this.gameState, minutes > 0 && minutes < 360 ? minutes : null);
+            if (this.gameState.challenge) new Challenge(database.getDb()).record(this.gameState);
             journal.game({
                 salle: this.id,
                 debut: started ? new Date(started).toISOString() : null,
@@ -973,7 +981,26 @@ export class GameRoomV2 {
         );
     }
 
-    public startGame(kingdomCards?: (string | null)[] | null): void {
+    /** The challenge of the week: its Kingdom, against one bot, the player first. Started again from the end of a former try too */
+    startChallenge(): void {
+        const human = this.players.find(p => !p.isBot && !p.isSpectator);
+        if (this.isStarted || !human) return;
+        const challenge = new Challenge(database.getDb());
+        const week = challenge.week(), { cards, landscapes } = challenge.kingdom(week);
+        for (const b of this.players.filter(p => p.isBot)) this.bots.delete(b.id);
+        this.players = this.players.filter(p => !p.isBot);
+        human.isHost = true;
+        Object.assign(this.config, {
+            isPublic: false, prosperityMode: 'never', sheltersMode: 'never', bannedCards: [], hideScores: false, turnTimeoutMs: 0,
+            landscapeInstructions: landscapes.length ? landscapes : ['empty'], setupOverrides: null,
+        });
+        this.kingdomCards = [...cards];
+        this.addBot('greedy');
+        this.players.sort((a, b) => Number(a.isBot) - Number(b.isBot));
+        this.startGame(null, week);
+    }
+
+    public startGame(kingdomCards?: (string | null)[] | null, challenge?: string): void {
         let finalSelection = kingdomCards || this.kingdomCards;
 
         this.logger.info('GAME', 'Starting game initialization...');
@@ -1030,6 +1057,7 @@ export class GameRoomV2 {
         this.isStarted = true;
         this.gameState = this.createInitialGameState();
         if (this.config.hideScores) this.gameState = produce(this.gameState, d => { d.hideScores = true; });
+        if (challenge) this.gameState = produce(this.gameState, d => { d.challenge = challenge; });
 
         // Calculate initial scores (Estates) using produce to avoid mutating frozen state
         const initialScores = VictoryChecker.getCurrentScores(this.gameState);
@@ -1456,6 +1484,7 @@ export class GameRoomV2 {
         const playerId = this.getPlayerIdBySocket(socketId);
         if (!playerId || !this.isStarted || !this.gameState) return { success: false, error: "Retour en arrière impossible." };
         if (this.gameState.isGameOver) return { success: false, error: "La partie est terminée." };
+        if (this.gameState.challenge) return { success: false, error: "Pas de retour en arrière pendant le défi de la semaine." };
         if (this.activeRewindRequest) return { success: false, error: "Une demande de retour en arrière est déjà en cours." };
         if (this.players.find(p => p.id === playerId)?.isSpectator) return { success: false, error: "Les spectateurs ne peuvent pas revenir en arrière." };
 
@@ -1617,6 +1646,7 @@ export class GameRoomV2 {
     private static readonly AWAY_NOTICE_MS = 2500;
     private reactionTimes = new Map<string, number[]>();
     private readonly exploits = new ExploitWatcher();
+    private readonly talk = new BotTalk();
 
     /** A quick reaction (shared/reactions.ts), seen by everyone and not kept */
     react(socketId: string, id: unknown): { success: boolean; error?: string } {
@@ -1655,6 +1685,8 @@ export class GameRoomV2 {
                 const first = !player.isBot && new Souvenirs(database.getDb()).done(player.id, player.name, feat.id);
                 this.io?.to(this.id).emit(GameEvents.EXPLOIT, { ...feat, name: player.name, color: player.color, first, end: this.gameState.phase === 'GAME_OVER' });
             }
+            const said = this.talk.observe(this.gameState);
+            if (said) this.io?.to(this.id).emit(GameEvents.REACTION, said);
         } catch (e) {
             this.logger.warn('EXPLOITS', `${e}`);
         }
@@ -1934,7 +1966,8 @@ export class GameRoomV2 {
                     isReady: p.isReady,
                     isConnected: p.isConnected,
                     isBot: p.isBot,
-                    isSpectator: p.isSpectator
+                    isSpectator: p.isSpectator,
+                    blason: p.blason
                 })),
                 isStarted: this.isStarted,
                 canStart: this.canStart(),
@@ -2030,6 +2063,7 @@ export class GameRoomV2 {
         this.isStarted = false;
         for (const p of this.players) p.isReady = !!p.isBot;
         this.broadcastRoomState();
+        if (this.gameState.challenge) this.startChallenge();
         return { success: true };
     }
 

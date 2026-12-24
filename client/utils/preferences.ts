@@ -16,6 +16,10 @@ export interface Preferences {
     theme: 'classic' | 'medieval';
     /** Scenery behind the table: from the expansions of the game, always the same one (fx/scenes.ts), or plain */
     table: 'auto' | 'none' | 'taverne' | 'port' | 'chateau' | 'foret' | 'crypte' | 'jardin';
+    /** The little Kingdom that grows behind the played cards */
+    village: boolean;
+    /** The light goes from morning to night, with some rain or snow */
+    timePasses: boolean;
     /** Phones: a short vibration when it is one's turn, or under attack */
     vibration: boolean;
 }
@@ -26,6 +30,8 @@ const DEFAULTS: Preferences = {
     animations: typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full',
     theme: 'classic',
     table: 'auto',
+    village: true,
+    timePasses: true,
     vibration: true,
 };
 

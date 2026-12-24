@@ -9,6 +9,8 @@ import { journal } from './ConnectionJournal.js';
 import { database } from './Database.js';
 import { Souvenirs } from './Souvenirs.js';
 import { Stats } from './Stats.js';
+import { Blasons } from './Blasons.js';
+import { Challenge } from './Challenge.js';
 import { Members } from './Members.js';
 import { createApi, ownerKey, tokenFromCookies } from './Api.js';
 
@@ -47,6 +49,8 @@ app.use('/api', createApi({
     members,
     souvenirs: new Souvenirs(database.getDb()),
     stats: new Stats(database.getDb()),
+    blasons: new Blasons(database.getDb()),
+    challenge: new Challenge(database.getDb()),
     ownerKey: ownerKey(path.join(__dirname, '../data/cle-proprietaire.txt')),
     onRemoved: id => io.in(`member:${id}`).disconnectSockets(true),
 }));

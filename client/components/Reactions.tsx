@@ -7,7 +7,7 @@ import { useDevice } from '../utils/device';
 import { soundManager } from '../managers/SoundManager';
 import './Reactions.css';
 
-export interface ReactionSeen { key: number; playerId: string; id: string }
+export interface ReactionSeen { key: number; playerId: string; id?: string; /** What a bot says (server/BotTalk.ts) */ text?: string }
 
 export const ReactionButton: React.FC<{ onReact: (id: string) => void }> = ({ onReact }) => {
     const [at, setAt] = useState<{ left: number; bottom: number } | null>(null);
@@ -53,10 +53,10 @@ export const ReactionBubbles: React.FC<{ last: ReactionSeen | null; myPlayerId: 
         const up = r.top > window.innerHeight / 2;
         // One bubble per player: the new one replaces the former
         setBubbles(list => [...list.filter(b => b.playerId !== last.playerId), {
-            ...last, up, x: Math.max(80, Math.min(window.innerWidth - 80, r.left + Math.min(r.width / 2, 90))), y: up ? r.top - 6 : r.bottom + 6,
+            ...last, up, x: Math.max(last.text ? 150 : 80, Math.min(window.innerWidth - (last.text ? 150 : 80), r.left + Math.min(r.width / 2, 90))), y: up ? r.top - 6 : r.bottom + 6,
         }]);
-        soundManager.playNamed(`react_${last.id}`, 0.45);
-        const t = setTimeout(() => setBubbles(list => list.filter(b => b.key !== last.key)), 2800);
+        if (last.id) soundManager.playNamed(`react_${last.id}`, 0.45);
+        const t = setTimeout(() => setBubbles(list => list.filter(b => b.key !== last.key)), last.text ? 5200 : 2800);
         return () => { if (!document.body.contains(el)) clearTimeout(t); };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [last?.key]);
@@ -64,14 +64,14 @@ export const ReactionBubbles: React.FC<{ last: ReactionSeen | null; myPlayerId: 
         <div className="reaction-layer" aria-live="polite">
             <AnimatePresence>
                 {bubbles.map(b => {
-                    const r = reactionById(b.id);
+                    const r = b.text ? { emoji: '', text: b.text } : reactionById(b.id);
                     return r && (
-                        <motion.div key={b.key} className={`reaction-bubble ${b.up ? 'up' : 'down'}`} style={{ left: b.x, top: b.y }}
+                        <motion.div key={b.key} className={`reaction-bubble ${b.up ? 'up' : 'down'}${b.text ? ' said' : ''}`} style={{ left: b.x, top: b.y }}
                             initial={{ opacity: 0, scale: 0.4, x: '-50%', y: b.up ? '-80%' : '-20%' }}
                             animate={{ opacity: 1, scale: 1, x: '-50%', y: b.up ? '-100%' : '0%' }}
                             exit={{ opacity: 0, scale: 0.7, transition: { duration: 0.18 } }}
                             transition={{ type: 'spring', stiffness: 420, damping: 18 }}>
-                            <span>{r.emoji}</span>{r.text}
+                            {r.emoji && <span>{r.emoji}</span>}{r.text}
                         </motion.div>
                     );
                 })}

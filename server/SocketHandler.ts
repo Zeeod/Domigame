@@ -87,6 +87,14 @@ export function setupSocketHandlers(io: Server, identify: (socket: Socket) => Me
             enter(room.id);
         });
 
+        /** The challenge of the week: a room of its own, started at once */
+        on('start_challenge', () => {
+            const room = roomManager.createRoom();
+            if (!room) { socket.emit('join_error', { error: 'Il y a trop de salles ouvertes en ce moment.' }); return; }
+            room.hide();
+            if (enter(room.id)) room.startChallenge();
+        });
+
         /** back: after a network cut or a server restart. The room may be gone: it is opened again (the saved game is resumed there) */
         on(GameEvents.JOIN_ROOM, (data: { roomId: string; back?: boolean; hidden?: boolean }) => {
             const roomId = String(data?.roomId ?? '');

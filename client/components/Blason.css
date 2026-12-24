@@ -1,0 +1,103 @@
+.blason {
+    flex: none;
+    overflow: visible;
+    vertical-align: middle;
+}
+.bl-workshop {
+    display: flex;
+    gap: 26px;
+    padding: 8px 6px 14px;
+    overflow-y: auto;
+}
+.bl-preview {
+    flex: none;
+    width: 230px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    text-align: center;
+}
+.bl-preview small {
+    opacity: 0.85;
+}
+.bl-preview .join-primary {
+    padding: 11px 18px;
+    border-radius: 10px;
+    border: none;
+    background: linear-gradient(135deg, #ffd700, #ffab00);
+    color: #1a1a2e;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+}
+.bl-choices {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+.bl-row {
+    display: flex;
+    gap: 12px;
+}
+.bl-row > span {
+    flex: none;
+    width: 118px;
+    padding-top: 6px;
+    font-weight: 600;
+    font-size: 0.92rem;
+}
+.bl-row > span small {
+    display: block;
+    font-weight: 400;
+    opacity: 0.75;
+}
+.bl-row > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.bl-row button {
+    border: 2px solid rgba(255, 240, 210, 0.18);
+    border-radius: 9px;
+    background: rgba(255, 240, 210, 0.06);
+    color: inherit;
+    cursor: pointer;
+}
+.bl-row button[aria-pressed="true"] {
+    border-color: #ffd36b;
+    box-shadow: 0 0 0 2px rgba(255, 211, 107, 0.35);
+}
+.bl-colour {
+    width: 38px;
+    height: 38px;
+}
+.bl-tile {
+    padding: 0;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+}
+.bl-ornament {
+    padding: 8px 12px;
+    min-height: 40px;
+}
+.bl-ornament small {
+    margin-left: 6px;
+}
+.bl-ornament:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+.blason.decorated {
+    margin: 0 0.35em;
+}
+.opponent-score-item > .blason {
+    margin-right: 6px;
+}
+.opponent-score-item > .blason + * {
+    margin-right: auto;
+}

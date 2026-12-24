@@ -9,6 +9,9 @@ import { soundManager } from '../managers/SoundManager';
 import { getPreferences } from '../utils/preferences';
 import { vibrate } from '../utils/vibrate';
 import { KeepKingdom } from './Souvenirs';
+import { GameFilm } from './GameFilm';
+import { PlayerArms } from './Blason';
+import { lineOf } from '../../shared/data/personaVoices';
 
 interface GameOverScreenProps {
     gameState: GameState;
@@ -203,6 +206,9 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({ gameState, onRet
     const [tab, setTab] = useState<Tab>('summary');
     const [revealed, setRevealed] = useState(0);
     const [showWinner, setShowWinner] = useState(false);
+    const [film, setFilm] = useState(false);
+    const { highlights, challenge } = gameState.public;
+    const isBot = (id: string) => !!players.find((p: any) => p.id === id)?.isBot;
     // "Fin de la partie", alone on the screen, before the scores
     const [curtain, setCurtain] = useState(() => getPreferences().animations === 'full');
     const opening = useRef(curtain ? 2.2 : 0).current;
@@ -297,6 +303,7 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({ gameState, onRet
                 )}
             </AnimatePresence>
 
+            {film && highlights && <GameFilm moments={highlights} onClose={() => setFilm(false)} players={ranked.map(r => ({ id: r.playerId, name: r.name, color: r.color, score: r.score, isWinner: r.isWinner }))} />}
             <motion.div
                 className="game-over-modal"
                 initial={{ opacity: 0, scale: 0.94, y: 30 }}
@@ -342,7 +349,7 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({ gameState, onRet
                                 transition={{ type: 'spring', stiffness: 260, damping: 22 }}
                             >
                                 <div className="go-rank">{MEDALS[rankOf(r.score) - 1] ?? `#${rankOf(r.score)}`}</div>
-                                <div className="go-name">{r.name}</div>
+                                <div className="go-name"><PlayerArms id={r.playerId} name={r.name} size={24} />{r.name}</div>
                                 <div className="go-score">
                                     {shown ? <CountUp to={r.score} start={shown} /> : '?'}
                                     <span>PV</span>
@@ -357,6 +364,7 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({ gameState, onRet
                                         </motion.div>
                                     )}
                                 </AnimatePresence>
+                                {showWinner && isBot(r.playerId) && lineOf(r.name, r.isWinner ? 'gagne' : 'perd') && <div className="go-quote">« {lineOf(r.name, r.isWinner ? 'gagne' : 'perd')} »</div>}
                             </motion.div>
                         );
                     })}
@@ -454,10 +462,11 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({ gameState, onRet
                     transition={{ delay: 0.5, duration: 0.35 }}
                     onClick={e => e.stopPropagation()}
                 >
+                    {!!highlights?.length && <button className="go-film" onClick={() => setFilm(true)}>🎬 Le film de la partie</button>}
                     {onRematch && (
                         <motion.button className="btn-premium" onClick={onRematch} whileHover={{ scale: 1.05, y: -2 }} whileTap={{ scale: 0.97 }}
-                            title="Retour au salon avec les mêmes joueurs et le même royaume">
-                            Revanche
+                            title={challenge ? 'Une nouvelle partie du défi de la semaine' : 'Retour au salon avec les mêmes joueurs et le même royaume'}>
+                            {challenge ? 'Retenter le défi' : 'Revanche'}
                         </motion.button>
                     )}
                     <motion.button className={onRematch ? 'btn-premium btn-secondary-premium' : 'btn-premium'} onClick={onReturnToMenu}

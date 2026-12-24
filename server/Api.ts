@@ -10,6 +10,8 @@ import express, { Request, Response } from 'express';
 import { Member, Members, RETURN_LINK_MS } from './Members.js';
 import type { Souvenirs } from './Souvenirs.js';
 import type { Stats } from './Stats.js';
+import type { Blasons } from './Blasons.js';
+import type { Challenge } from './Challenge.js';
 
 export const COOKIE = 'dominion_appareil';
 /** Browsers keep a cookie 400 days at most; each visit starts them again */
@@ -50,13 +52,15 @@ export interface ApiOptions {
     /** Kept Kingdoms and small feats */
     souvenirs?: Souvenirs;
     stats?: Stats;
+    blasons?: Blasons;
+    challenge?: Challenge;
     /** The member was removed: their games are disconnected */
     onRemoved?: (id: string) => void;
     /** Requests that change something, per address and per minute */
     perMinute?: number;
 }
 
-export function createApi({ members, ownerKey: key, souvenirs, stats, onRemoved, perMinute = 40 }: ApiOptions) {
+export function createApi({ members, ownerKey: key, souvenirs, stats, blasons, challenge, onRemoved, perMinute = 40 }: ApiOptions) {
     const api = express.Router();
     api.use(express.json({ limit: '10kb' }));
     api.use((_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
@@ -131,6 +135,15 @@ export function createApi({ members, ownerKey: key, souvenirs, stats, onRemoved,
     }));
 
     if (stats) api.get('/stats', asMember((_req, res, me) => { res.json(stats.games(me.id)); }));
+    if (challenge) api.get('/challenge', asMember((_req, res, me) => { res.json(challenge.view(me.id)); }));
+    if (blasons) {
+        api.get('/blason', asMember((_req, res, me) => { res.json({ blason: blasons.of(me.id) ?? null, feats: blasons.feats(me.id) }); }));
+        api.post('/blason', asMember((req, res, me) => {
+            const blason = blasons.choose(me.id, req.body?.blason);
+            if (blason) res.json({ blason });
+            else res.status(400).json({ error: 'Ce blason n’est pas possible.' });
+        }));
+    }
     if (souvenirs) {
         api.get('/kingdoms', asMember((_req, res, me) => { res.json({ kingdoms: souvenirs.kingdoms(me.id) }); }));
         api.post('/kingdoms/forget', asMember((req, res, me) => {

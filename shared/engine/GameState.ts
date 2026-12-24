@@ -263,6 +263,10 @@ export interface GameState {
     hideScores?: boolean;
     /** Everyone's score after each turn (for the chart at the end of the game) */
     scoreHistory?: Record<string, number>[];
+    /** The moments that decided the game, once it is over (Highlights.ts) */
+    highlights?: import('./Highlights.js').Highlight[];
+    /** The week of the challenge this game is played for (server/Challenge.ts) */
+    challenge?: string;
     rng: {
         seed: string;
         state?: number;

@@ -159,6 +159,10 @@ export interface PublicGameState {
     hideScores?: boolean;
     /** Everyone's score after each turn (sent at the end of the game) */
     scoreHistory?: Record<string, number>[];
+    /** The moments that decided the game (sent at the end) */
+    highlights?: import('../engine/Highlights.js').Highlight[];
+    /** A game of the challenge of the week */
+    challenge?: string;
 
     revealedCards?: {
         cards: SerializedCard[];
@@ -178,6 +182,8 @@ export interface PrivatePlayerState {
         vpDensity: number;
         cyclingCapacity: number;
     };
+    /** How many of each card the player owns, wherever they are */
+    owned?: Record<string, number>;
 }
 
 export interface SerializedState {

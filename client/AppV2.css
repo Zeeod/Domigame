@@ -512,3 +512,9 @@ textarea {
     letter-spacing: 0;
     white-space: nowrap;
 }
+.join-form .join-me .join-arms {
+    padding: 2px 4px;
+    background: none;
+    border: none;
+    line-height: 0;
+}

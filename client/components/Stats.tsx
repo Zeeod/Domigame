@@ -4,6 +4,7 @@ import { CardRegistry } from '../../shared/cards';
 import { amongFriends, figures, records, type PlayerFigures, type StatGame } from '../../shared/stats';
 import { api } from '../hooks/useMember';
 import { Modal } from './Souvenirs';
+import { PlayerArms } from './Blason';
 import './Stats.css';
 
 const day = (at: number) => new Date(at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -74,7 +75,7 @@ export const StatsModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                             {list.map((f, i) => (
                                 <tr key={f.key} className={f.key === data?.me ? 'me' : ''} onClick={() => { setWho(f.key); setTab('joueur'); }}>
                                     <td>{MEDALS[i] ?? i + 1}</td>
-                                    <td><button>{f.name}</button>{f.streak > 1 && <span title="Victoires d’affilée"> 🔥{f.streak}</span>}</td>
+                                    <td><PlayerArms name={f.name} arms={f.blason} size={22} /> <button>{f.name}</button>{f.streak > 1 && <span title="Victoires d’affilée"> 🔥{f.streak}</span>}</td>
                                     <td>{f.games}</td><td>{f.wins}</td>
                                     <td><span className="stat-rate"><i style={{ width: `${f.rate}%` }} /></span>{f.rate} %</td>
                                     <td>{f.average}</td><td>{f.best}</td>
@@ -84,7 +85,7 @@ export const StatsModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                     </table>
                 )}
                 {tab === 'joueur' && shown && <>
-                    <div className="stat-who">{list.map(f => <button key={f.key} aria-pressed={f === shown} onClick={() => setWho(f.key)}>{f.name}</button>)}</div>
+                    <div className="stat-who">{list.map(f => <button key={f.key} aria-pressed={f === shown} onClick={() => setWho(f.key)}><PlayerArms name={f.name} arms={f.blason} size={18} /> {f.name}</button>)}</div>
                     <Sheet f={shown} />
                 </>}
                 {tab === 'records' && (

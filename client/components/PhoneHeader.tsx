@@ -6,6 +6,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import type { ChatMessage } from '../hooks/useSocket';
 import { canFullscreen, playFullscreen } from '../utils/device';
 import { PersonaTooltip, personaFor } from './PersonaTooltip';
+import { PlayerArms } from './Blason';
 import { PlayerInventory } from './PlayerInventory';
 
 interface PhoneHeaderProps {
@@ -56,7 +57,7 @@ export const PhoneHeader: React.FC<PhoneHeaderProps> = p => {
                     const durations = p.durationCount(pl);
                     return (
                         <div key={pl.id} data-player-id={pl.id} data-seat={p.players.indexOf(pl)} className={`phone-chip ${pl.id === p.currentPlayerId ? 'is-current' : ''} ${p.isAway(pl.id) ? 'is-away' : ''}`} style={{ ['--pc' as any]: pl.color }}>
-                            <div className="phone-chip-name"><PersonaTooltip persona={pl.isBot !== false ? personaFor(pl.name) : undefined} color={pl.color}>{pl.name}</PersonaTooltip>{p.isAway(pl.id) && <span className="phone-chip-away">déconnecté(e)</span>}</div>
+                            <div className="phone-chip-name"><PlayerArms id={pl.id} name={pl.name} size={18} /><PersonaTooltip persona={pl.isBot !== false ? personaFor(pl.name) : undefined} color={pl.color}>{pl.name}</PersonaTooltip>{p.isAway(pl.id) && <span className="phone-chip-away">déconnecté(e)</span>}</div>
                             <div className="phone-chip-info">
                                 <span className="phone-vp">{score(pl)} PV</span>
                                 <span className="opponent-hand-visual" title="Cartes en main">✋{pl.handCount}</span>

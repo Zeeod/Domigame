@@ -14,6 +14,7 @@ import { endPossessionTurn } from '../Possession.js';
 import { EventBus } from '../EventBus.js';
 import { getMat, peekMat } from '../Mats.js';
 import { GameLogStore } from '../GameLogStore.js';
+import { highlights } from '../Highlights.js';
 
 /** Everyone's score once a turn is over (the chart at the end of the game) */
 function recordScores(state: GameState, scores?: Record<string, number>): void {
@@ -403,6 +404,8 @@ export class CleanupEffectHandler {
                 stats: gameStats(state, player.id),
             };
         });
+
+        state.highlights = highlights(state, GameLogStore.getLogs(state.id));
 
         if (winnerIds.length > 1) {
             const names = winnerIds.map(id => state.players.find(p => p.id === id)?.name).join(' et ');

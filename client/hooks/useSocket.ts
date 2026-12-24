@@ -30,6 +30,7 @@ export interface RoomState {
         isSpectator?: boolean;
         spectatorFollowId?: string;
         spectatorRevealAll?: boolean;
+        blason?: import('../../shared/blason').Blason;
     }[];
     isStarted: boolean;
     canStart: boolean;
@@ -143,6 +144,7 @@ export interface UseSocketReturn {
     publicRooms: PublicRoom[];
     refreshRooms: () => void;
     createRoom: () => void;
+    startChallenge: () => void;
 }
 
 export interface PublicRoom {
@@ -264,7 +266,7 @@ export function useSocket(enabled: boolean, onRefused: () => void, serverUrl: st
             setChatMessages(prev => prev.some(m => m.id === msg.id) ? prev : [...prev, msg].slice(-200));
         });
 
-        socket.on('reaction', (r: { playerId: string; id: string }) => setLastReaction({ ...r, key: ++seenKey.current }));
+        socket.on('reaction', (r: { playerId: string; id?: string; text?: string }) => setLastReaction({ ...r, key: ++seenKey.current }));
         socket.on('exploit', (e: Omit<ExploitSeen, 'key'> & { end?: boolean }) => {
             // At the end of the game, they wait for the scores: they would tell who has won
             window.setTimeout(() => setExploits(list => [...list, { ...e, key: ++seenKey.current }].slice(-5)), e.end ? 8500 : 0);
@@ -349,6 +351,11 @@ export function useSocket(enabled: boolean, onRefused: () => void, serverUrl: st
     const createRoom = useCallback(() => {
         isLeavingRef.current = false;
         socketRef.current?.emit('create_room');
+    }, []);
+
+    const startChallenge = useCallback(() => {
+        isLeavingRef.current = false;
+        socketRef.current?.emit('start_challenge');
     }, []);
 
     // Auto-rejoin on connect/mount
@@ -506,6 +513,7 @@ export function useSocket(enabled: boolean, onRefused: () => void, serverUrl: st
         error,
         clearError,
         joinRoom,
+        startChallenge,
         leaveRoom,
         toggleReady,
         startGame,
