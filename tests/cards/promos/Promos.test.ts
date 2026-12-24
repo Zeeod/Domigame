@@ -39,6 +39,9 @@ describe('Marché Noir (Black Market)', () => {
         let d = state.pendingDecision as any;
         expect(d.context.specialAction).toBe('BLACK_MARKET_TREASURES');
         expect(d.message).toContain('Or');
+        // Kept in sight while choosing, instead of a window that closes by itself
+        expect(d.context.shown).toEqual(['gold', 'village', 'smithy']);
+        expect(state.revealedCards!.visibleTo).not.toContain(d.playerId);
         state = choose(state, { type: 'CARDS', cardInstanceIds: d.context.candidates });
         expect(player(state).coins).toBe(6);
         d = state.pendingDecision as any;

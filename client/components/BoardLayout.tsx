@@ -1304,7 +1304,12 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                         })()}
                     </AnimatePresence>
 
-                    {/* Choice Overlay removed - now in Action Bar */}
+                    {/* Cards the choice is about, in sight until it is made (Black Market) */}
+                    {isMyChoice && Array.isArray(pendingDecision?.context?.shown) && (
+                        <aside className="shown-cards">
+                            {pendingDecision.context.shown.map((id: string, i: number) => <div key={i}><CardFrame cardId={id} variant="full" /></div>)}
+                        </aside>
+                    )}
 
                 </div>
 

@@ -19,7 +19,8 @@ from pathlib import Path
 import lameenc
 import numpy as np
 import soundfile as sf
-from scipy.signal import butter, fftconvolve, resample_poly, sosfilt
+from scipy.ndimage import uniform_filter
+from scipy.signal import istft, stft, butter, fftconvolve, resample_poly, sosfilt
 
 HERE = Path(__file__).resolve().parent
 LIB = Path(os.environ.get("DOMINION_SONS", HERE.parent.parent.parent / "DomigameArt" / "sons"))
@@ -52,12 +53,27 @@ def read(pattern, start, end):
     return a[max(0, loud[0] - 60):loud[-1] + 200]
 
 
+def clean(a, keep):
+    """Removes what never stops (wind, hiss, rain): each frequency only passes when it rises above its usual level"""
+    size, hop = 2048, 512
+    f, t, z = stft(a.T, SR, nperseg=size, noverlap=size - hop)
+    power = uniform_filter(np.abs(z).mean(axis=0), (5, 5))
+    usual = np.percentile(power, 60, axis=1, keepdims=True) + 1e-12
+    mask = np.clip((power / usual - keep) / keep, 0, 1)
+    mask = uniform_filter(mask, (3, 7))
+    _, out = istft(z * mask, SR, nperseg=size, noverlap=size - hop)
+    out = out.T[:len(a)]
+    return np.pad(out, ((0, len(a) - len(out)), (0, 0)))
+
+
 def layer(spec, sources):
     src, at, gain, pitch, start, end, o = (list(spec) + [0, 0, 1, 0, None, {}][len(spec) - 1:])[:7]
     a = read(sources[src], start, end)
     if pitch != 1:
         x = np.arange(0, len(a) - 1, pitch)
         a = np.stack([np.interp(x, np.arange(len(a)), a[:, c]) for c in (0, 1)], axis=1)
+    if "clean" in o:
+        a = clean(a, o["clean"])
     for key, kind in (("low", "highpass"), ("high", "lowpass")):
         if key in o:
             a = sosfilt(butter(2, o[key], kind, fs=SR, output="sos"), a, axis=0)

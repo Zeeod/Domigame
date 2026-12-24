@@ -579,32 +579,34 @@
    ["pub",0,-10,1,42,94,{"high":600,"fade":0.1}],
    ["camp",0,-13,1,40,92,{"fade":0.1}]]}]},
  "music_port": {"title":"Ambiance : le port","when":"En fond, selon les extensions de la partie (réglage « Ambiance »)","level":-24,"room":[0,0.1],"loop":45, "versions": [
-  {"name": "Vagues et cordages", "layers": [
-   ["soft",0,0,1,20,72,{"fade":0.1}],
-   ["lap",0,-6,1,36,88,{"fade":0.1}],
-   ["farbell",9,-20,1.1,12,17,{"in":0.1,"fade":2.5}],
-   ["woodtap",20,-24,0.7,0,1.2,{"high":900}],
-   ["woodhit",33,-26,0.7,2.2,3.4,{"high":600}]]}]},
+  {"name": "Vaguelettes et cordages", "layers": [
+   ["lap",0,0,1,29,81,{"clean":1.6,"high":2600,"fade":0.1}],
+   ["soft",0,-15,1,20,72,{"high":500,"fade":0.1}],
+   ["farbell",9,-16,1.1,12,17,{"in":0.1,"fade":2.5}],
+   ["woodtap",20,-19,0.7,0,1.2,{"high":900}],
+   ["woodhit",33,-20,0.7,2.2,3.4,{"high":600}]]}]},
  "music_chateau": {"title":"Ambiance : le château","when":"En fond, selon les extensions de la partie (réglage « Ambiance »)","level":-24,"room":[0.35,1.4],"loop":45, "versions": [
   {"name": "Grande salle", "layers": [
    ["camp",0,-4,1,40,92,{"fade":0.1}],
    ["adults",0,-13,1,8,60,{"high":900,"fade":0.1}],
-   ["farbell",14,-14,0.9,12,18,{"in":0.1,"fade":3}],
-   ["orage2",0,-12,0.8,40,92,{"high":500,"fade":0.1}]]}]},
+   ["farbell",14,-14,0.9,12,18,{"in":0.1,"fade":3}]]}]},
  "music_foret": {"title":"Ambiance : la forêt","when":"En fond, selon les extensions de la partie (réglage « Ambiance »)","level":-24,"room":[0,0.1],"loop":45, "versions": [
-  {"name": "Oiseaux et ruisseau", "layers": [
-   ["birds",0,0,1,5,57,{"low":700,"fade":0.1}],
-   ["rock",0,-9,1,30,82,{"fade":0.1}]]}]},
+  {"name": "Oiseaux et feu de camp", "layers": [
+   ["camp",0,-9,1,40,92,{"fade":0.1}],
+   ["birds",0,0,1,5,57,{"low":900,"clean":2.2,"fade":0.1}],
+   ["rock",0,-10,1,30,82,{"clean":1.6,"high":2600,"fade":0.1}]]}]},
  "music_crypte": {"title":"Ambiance : la crypte","when":"En fond, selon les extensions de la partie (réglage « Ambiance »)","level":-24,"room":[0.3,1.6],"loop":45, "versions": [
-  {"name": "Orage au loin", "layers": [
-   ["orage",0,0,1,60,112,{"high":1800,"fade":0.1}],
-   ["fantomes",0,-10,0.8,60,102,{"high":1500,"in":2,"fade":2}],
-   ["cauldron",0,-15,1,20,72,{"fade":0.1}]]}]},
+  {"name": "Feu et présences", "layers": [
+   ["fantomes",0,-3,0.8,60,102,{"high":1500,"in":2,"fade":2}],
+   ["cauldron",0,-9,1,20,72,{"fade":0.1}],
+   ["orage",0,-6,1,60,112,{"clean":1.8,"high":1200,"fade":0.1}],
+   ["farbell",21,-13,0.6,12,16,{"in":0.1,"fade":2.5}]]}]},
  "music_jardin": {"title":"Ambiance : le jardin","when":"En fond, selon les extensions de la partie (réglage « Ambiance »)","level":-24,"room":[0.1,0.8],"loop":45, "versions": [
   {"name": "Étang au matin", "layers": [
-   ["rock",0,0,1,32,84,{"fade":0.1}],
-   ["birds",0,-4,1,20,72,{"low":900,"fade":0.1}],
-   ["farbell",18,-17,1.4,12,18,{"in":0.05,"fade":3.5}]]}]},
+   ["rock",0,-5,1,32,84,{"clean":1.6,"high":2600,"fade":0.1}],
+   ["birds",0,-5,1,20,72,{"low":900,"clean":2.2,"fade":0.1}],
+   ["farbell",8,-13,1.4,12,18,{"in":0.05,"fade":3.5}],
+   ["farbell",29,-16,1.7,12,18,{"in":0.05,"fade":3}]]}]},
  "tension": {"title":"La fin approche","when":"Il reste peu de Provinces, ou deux piles vides","level":-17,"room":[0.25,0.9], "versions": [
   {"name": "Tambours et cloche", "layers": [
    ["boom1",0,0,0.8,0.2,1.6],

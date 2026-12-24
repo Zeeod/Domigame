@@ -169,10 +169,11 @@ export const PromoModule: ExpansionModule = {
                     return { state, needsChoice: false };
                 }
                 state.blackMarketRevealed = revealed;
-                EffectUtils.revealCards(state, revealed, 'ALL', 'Marché noir');
                 Logger.log(state, `Marché noir : ${revealed.map(c => CardRegistry.get(c.id)?.name || c.id).join(', ')}.`, player.id);
 
                 const treasures = player.hand.filter(c => CardRegistry.get(c.id)?.types.includes('TREASURE'));
+                // The player keeps them in sight while choosing: only the others get the window that closes by itself
+                EffectUtils.revealCards(state, revealed, treasures.length ? state.players.filter(p => p.id !== player.id).map(p => p.id) : 'ALL', 'Marché noir');
                 if (!treasures.length) {
                     state.effectStack.push({ type: 'EFFECT', playerId: player.id, effect: { type: 'BLACK_MARKET_BUY' } as any, context: {} });
                     return { state, needsChoice: false };
@@ -181,9 +182,9 @@ export const PromoModule: ExpansionModule = {
                     id: `black_market_treasures_${Date.now()}`,
                     playerId: player.id,
                     type: 'CHOOSE_CARDS' as any,
-                    message: `Marché noir (${revealed.map(c => CardRegistry.get(c.id)?.name || c.id).join(', ')}) : jouez des Trésors avant d'acheter ?`,
+                    message: `Marché noir (${revealed.map(c => CardRegistry.get(c.id)?.name || c.id).join(', ')}) : quels Trésors jouer pour en acheter une ?`,
                     constraints: { min: 0, max: treasures.length, sourceZone: 'hand' },
-                    context: { specialAction: 'BLACK_MARKET_TREASURES', candidates: treasures.map(c => c.instanceId) }
+                    context: { specialAction: 'BLACK_MARKET_TREASURES', shown: revealed.map(c => c.id), candidates: treasures.map(c => c.instanceId) }
                 } as any;
                 return { state, needsChoice: true };
             }

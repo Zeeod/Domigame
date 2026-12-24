@@ -1507,3 +1507,19 @@ html:not(.phone) .player-duration-pill .pill-count {
     color: #f0e2c0;
     font-size: 13px;
 }
+
+/* Cards a choice is about, over the cards in play until it is made (Black Market) */
+.shown-cards {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    border-radius: inherit;
+    background: rgba(8, 7, 10, 0.88);
+}
+.shown-cards > div {
+    flex: 0 0 auto;
+}

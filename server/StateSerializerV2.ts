@@ -231,6 +231,8 @@ export class StateSerializerV2 {
 
                         // The cards that may be chosen, when the decision lists them
                         if (Array.isArray(decision.context.candidates)) safeContext.candidates = decision.context.candidates.map((id: any) => String(id));
+                        // Cards the choice is about, kept in sight until it is made (Black Market)
+                        if (Array.isArray(decision.context.shown)) safeContext.shown = decision.context.shown.map((id: any) => String(id));
 
                         // Serialize context.cards (for SENTRY_INTERACTION, COMPOSITE_FILTER, etc.)
                         if (decision.context.cards && Array.isArray(decision.context.cards)) {
