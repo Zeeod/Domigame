@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { CardInstance } from '../../shared/engine/CardInstance';
 import { AnimatedCard } from './AnimatedCard';
 import './SentryOverlay.css';
+import { Icone } from './Icone';
 
 interface SentryOverlayProps {
     cards: CardInstance[];
@@ -136,7 +137,7 @@ export const SentryOverlay: React.FC<SentryOverlayProps> = ({ cards, onComplete 
                                         </motion.div>
                                     ))}
                                 </AnimatePresence>
-                                {trashed.length === 0 && <div className="zone-placeholder">🗑️</div>}
+                                {trashed.length === 0 && <div className="zone-placeholder"><Icone name="brasero" /></div>}
                             </div>
                         </div>
 
@@ -165,8 +166,8 @@ export const SentryOverlay: React.FC<SentryOverlayProps> = ({ cards, onComplete 
                                                     disableLayout
                                                 />
                                                 <div className="quick-actions-bar">
-                                                    <button className="mini-action-btn trash" onClick={() => assignToZone(card, 'TRASH')}>🗑️</button>
-                                                    <button className="mini-action-btn discard" onClick={() => assignToZone(card, 'DISCARD')}>📥</button>
+                                                    <button className="mini-action-btn trash" onClick={() => assignToZone(card, 'TRASH')}><Icone name="brasero" /></button>
+                                                    <button className="mini-action-btn discard" onClick={() => assignToZone(card, 'DISCARD')}><Icone name="cartes" /></button>
                                                 </div>
                                             </div>
                                         </motion.div>
@@ -206,7 +207,7 @@ export const SentryOverlay: React.FC<SentryOverlayProps> = ({ cards, onComplete 
                                         </motion.div>
                                     ))}
                                 </AnimatePresence>
-                                {discarded.length === 0 && <div className="zone-placeholder">📥</div>}
+                                {discarded.length === 0 && <div className="zone-placeholder"><Icone name="cartes" /></div>}
                             </div>
                         </div>
                     </div>

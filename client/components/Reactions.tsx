@@ -6,6 +6,7 @@ import { REACTIONS, reactionById } from '../../shared/reactions';
 import { useDevice } from '../utils/device';
 import { soundManager } from '../managers/SoundManager';
 import './Reactions.css';
+import { Icone } from './Icone';
 
 export interface ReactionSeen { key: number; playerId: string; id?: string; /** What a bot says (server/BotTalk.ts) */ text?: string }
 
@@ -28,7 +29,7 @@ export const ReactionButton: React.FC<{ onReact: (id: string) => void }> = ({ on
         setAt(a => (a ? null : { left: Math.max(8, Math.min(r.left - 20, window.innerWidth - 300)), bottom: window.innerHeight - r.top + 8 }));
     };
     const button = (
-        <button ref={ref} className="reaction-button" onClick={toggle} title="Réagir" aria-label="Réagir" aria-expanded={!!at}>💬</button>
+        <button ref={ref} className="reaction-button" onClick={toggle} title="Réagir" aria-label="Réagir" aria-expanded={!!at}><Icone name="plume" /></button>
     );
     return <>
         {phone ? board && createPortal(button, board) : button}

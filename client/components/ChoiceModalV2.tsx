@@ -7,6 +7,7 @@ import { CardFrame } from './CardFrame';
 import { CardRegistry } from '../../shared/cards/index';
 import { SentryOverlay } from './SentryOverlay';
 import './ChoiceModal.css';
+import { withIcons } from './Icone';
 
 // Reuse existing interfaces or define new ones compatible with GameState
 interface CardData {
@@ -174,20 +175,20 @@ export const ChoiceModalV2: React.FC<ChoiceModalProps> = ({
             <div className="choice-modal-overlay">
                 <div className="choice-modal yes-no-modal">
                     <div className="choice-header">
-                        <h2>{choice.message}</h2>
+                        <h2>{withIcons(choice.message)}</h2>
                     </div>
                     <div className="choice-options-list yes-no-options">
                         <button
                             className="option-button medieval yes-btn"
                             onClick={() => onChoose(choice.id, { type: 'YES_NO', value: true })}
                         >
-                            ✅ Oui
+                            Oui
                         </button>
                         <button
                             className="option-button medieval no-btn"
                             onClick={() => onChoose(choice.id, { type: 'YES_NO', value: false })}
                         >
-                            ❌ Non
+                            Non
                         </button>
                     </div>
                 </div>
@@ -201,14 +202,14 @@ export const ChoiceModalV2: React.FC<ChoiceModalProps> = ({
             <div className="choice-modal-overlay">
                 <div className="choice-modal confirm-modal">
                     <div className="choice-header">
-                        <h2>{choice.message}</h2>
+                        <h2>{withIcons(choice.message)}</h2>
                     </div>
                     <div className="choice-options-list">
                         <button
                             className="option-button medieval"
                             onClick={() => onChoose(choice.id, { type: 'CONFIRM' })}
                         >
-                            ✅ OK
+                            OK
                         </button>
                     </div>
                 </div>
@@ -256,7 +257,7 @@ export const ChoiceModalV2: React.FC<ChoiceModalProps> = ({
             <div className="choice-modal-overlay">
                 <div className="choice-modal option-selection-modal">
                     <div className="choice-header">
-                        <h2>{choice.message}</h2>
+                        <h2>{withIcons(choice.message)}</h2>
                     </div>
                     <div className="choice-options-list">
                         {(choice.options || []).map((opt: any, idx: number) => {
@@ -273,8 +274,8 @@ export const ChoiceModalV2: React.FC<ChoiceModalProps> = ({
                                         />
                                     ) : (
                                         <button className={`option-tile ${picked.includes(idx) ? 'picked' : ''}`}>
-                                            <span className="option-tile-icon" aria-hidden="true">{optionIcon(label)}</span>
-                                            <span className="option-tile-label">{label}</span>
+                                            <span className="option-tile-icon" aria-hidden="true">{withIcons(optionIcon(label))}</span>
+                                            <span className="option-tile-label">{withIcons(label)}</span>
                                             {picked.includes(idx) && <span className="option-tile-check">{optMax > 1 ? picked.indexOf(idx) + 1 : '✓'}</span>}
                                         </button>
                                     )}
@@ -304,7 +305,7 @@ export const ChoiceModalV2: React.FC<ChoiceModalProps> = ({
             <div className="choice-modal-overlay">
                 <div className="choice-modal supply-selection-modal">
                     <div className="choice-header">
-                        <h2>{choice.message}</h2>
+                        <h2>{withIcons(choice.message)}</h2>
                     </div>
                     <div className="choice-supply-grid">
                         {Object.entries(supply)
@@ -379,7 +380,7 @@ const NameCardModal: React.FC<{ choice: any; known: string[]; onChoose: (id: str
         <div className="choice-modal-overlay">
             <div className="choice-modal name-card-modal">
                 <div className="choice-header">
-                    <h2>{choice.message || 'Nommez une carte'}</h2>
+                    <h2>{withIcons(choice.message || 'Nommez une carte')}</h2>
                 </div>
                 <div className="name-card-input-area">
                     <input

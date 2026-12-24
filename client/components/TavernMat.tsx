@@ -2,6 +2,7 @@ import React from 'react';
 import { CardFrame } from './CardFrame';
 import { CardRegistry } from '../../shared/cards/index';
 import './ZoneContainer.css'; // Reuse basic styles or add new ones
+import { Icone } from './Icone';
 
 interface TavernMatProps {
     cards: { id: string; instanceId: string; name: string }[];
@@ -18,7 +19,7 @@ export const TavernMat: React.FC<TavernMatProps> = ({ cards, callableNames, onCa
     return (
         <div className="zone-container expansion-mat tavern-mat">
             <div className="zone-header">
-                <span className="zone-icon">🍻</span>
+                <span className="zone-icon"><Icone name="chope" /></span>
                 <span className="zone-name">Taverne</span>
                 <span className="zone-count">({cards.length})</span>
             </div>

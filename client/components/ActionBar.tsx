@@ -1,6 +1,7 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useSound } from '../hooks/useSound';
+import { Icone, withIcons } from './Icone';
 import './ActionBar.css';
 
 export interface ActionBarProps {
@@ -124,6 +125,10 @@ export const ActionBar: React.FC<ActionBarProps> = ({
     const coinsChanged = prevCoins.current !== coins;
     const actionsChanged = prevActions.current !== actions;
     const buysChanged = prevBuys.current !== buys;
+    // Kept until the next change: the action bar is drawn again often, the pieces must finish falling
+    const rain = useRef({ coins, falling: 0 });
+    if (rain.current.coins !== coins) rain.current = { coins, falling: Math.max(0, Math.min(6, coins - rain.current.coins)) };
+    const falling = rain.current.falling;
 
     useEffect(() => {
         prevCoins.current = coins;
@@ -157,6 +162,7 @@ export const ActionBar: React.FC<ActionBarProps> = ({
             {/* LEFT: Resources */}
             <div className="ab-section resources">
                 <div data-res="actions" className={`res-group ${actionsChanged ? 'res-pulse' : ''}`} title="Actions restantes">
+                    <span className="res-icon"><Icone name="epees" /></span>
                     <motion.span
                         key={`a-${actions}`}
                         className="res-value"
@@ -167,6 +173,7 @@ export const ActionBar: React.FC<ActionBarProps> = ({
                     <span className="res-label">{actions > 1 ? 'actions' : 'action'}</span>
                 </div>
                 <div data-res="buys" className={`res-group ${buysChanged ? 'res-pulse' : ''}`} title="Achats restants">
+                    <span className="res-icon"><Icone name="bourse" /></span>
                     <motion.span
                         key={`b-${buys}`}
                         className="res-value"
@@ -177,6 +184,9 @@ export const ActionBar: React.FC<ActionBarProps> = ({
                     <span className="res-label">{buys > 1 ? 'achats' : 'achat'}</span>
                 </div>
                 <div data-res="coins" className={`res-group coins ${coinsChanged ? 'res-pulse-gold' : ''}`} title="Pièces disponibles">
+                    <span className="res-icon"><Icone name="coffre" /></span>
+                    {/* Pieces falling into the chest, as many as were gained (six at most) */}
+                    {falling > 0 && <span key={coins} className="coin-rain" aria-hidden="true">{Array.from({ length: falling }, (_, i) => <i key={i} style={{ ['--k' as any]: i }} />)}</span>}
                     <motion.span
                         key={`c-${coins}`}
                         className="res-value"
@@ -184,12 +194,12 @@ export const ActionBar: React.FC<ActionBarProps> = ({
                         animate={{ scale: 1, color: '#ffd700' }}
                         transition={{ type: 'spring', stiffness: 300, damping: 15 }}
                     >{coins}</motion.span>
-                    <span className="res-label">💰</span>
+                    <span className="res-label">{coins > 1 ? 'pièces' : 'pièce'}</span>
                 </div>
                 {potions > 0 && (
                     <div className="res-group potions" title="Potions disponibles">
                         <span className="res-value">{potions}</span>
-                        <span className="res-label">⚗️</span>
+                        <span className="res-label"><Icone name="potion" /></span>
                     </div>
                 )}
                 {/* Tokens (Generic) */}
@@ -218,7 +228,7 @@ export const ActionBar: React.FC<ActionBarProps> = ({
             {/* CENTER: Instructions & Core Buttons */}
             <div className="ab-section center-module">
                 <div className="instruction-zone">
-                    <span className="instruction-text">{hasPendingDecision && optional && <span className="optional-tag">Facultatif</span>}{instruction || "Attente..."}</span>
+                    <span className="instruction-text">{hasPendingDecision && optional && <span className="optional-tag">Facultatif</span>}{withIcons(instruction || "Attente...")}</span>
                 </div>
 
                 <div className="buttons-zone">
@@ -258,7 +268,7 @@ export const ActionBar: React.FC<ActionBarProps> = ({
                     ) : hasPendingDecision ? (
                         <div className="decision-row">
                             {canPass && onPass && (
-                                <motion.button className="indicator-btn btn-secondary" onClick={() => { playSound('click', 0.3); onPass(); }} variants={btnVariants} whileHover="hover" whileTap="tap">{passText}</motion.button>
+                                <motion.button className="indicator-btn btn-secondary" onClick={() => { playSound('click', 0.3); onPass(); }} variants={btnVariants} whileHover="hover" whileTap="tap">{withIcons(passText)}</motion.button>
                             )}
                             {onConfirm && showConfirm && !(canPass && emptySelection) && (
                                 <motion.button
@@ -269,7 +279,7 @@ export const ActionBar: React.FC<ActionBarProps> = ({
                                     whileHover="hover"
                                     whileTap="tap"
                                 >
-                                    {confirmText}
+                                    {withIcons(confirmText)}
                                 </motion.button>
                             )}
                             {!onConfirm && !canPass && (
@@ -290,21 +300,21 @@ export const ActionBar: React.FC<ActionBarProps> = ({
                                     whileHover="hover"
                                     whileTap="tap"
                                 >
-                                    💸 REMBOURSER ({Math.min(coins, debt)})
+                                    REMBOURSER ({Math.min(coins, debt)})
                                 </motion.button>
                             )}
                             {isMyTurn && !isWaiting && phase === 'ACTION' && villagers > 0 && onSpendVillagers && (
                                 <motion.button className="indicator-btn btn-villager" title="Dépenser un Villageois : +1 Action" onClick={() => { playSound('click', 0.4); onSpendVillagers(1); }} variants={btnVariants} whileHover="hover" whileTap="tap">
-                                    👤 VILLAGEOIS ({villagers}) : +1 ACTION
+                                    VILLAGEOIS ({villagers}) : +1 ACTION
                                 </motion.button>
                             )}
                             {isMyTurn && !isWaiting && phase === 'BUY' && coffers > 0 && onSpendCoffers && (
-                                <motion.button className="indicator-btn btn-coffers" title="Dépenser un Coffre : +1 💰" onClick={() => { playSound('coins', 0.4); onSpendCoffers(1); }} variants={btnVariants} whileHover="hover" whileTap="tap">
-                                    ⛃ COFFRES ({coffers}) : +1 💰
+                                <motion.button className="indicator-btn btn-coffers" title="Dépenser un Coffre : +1 pièce" onClick={() => { playSound('coins', 0.4); onSpendCoffers(1); }} variants={btnVariants} whileHover="hover" whileTap="tap">
+                                    COFFRES ({coffers}) : +1 <Icone name="piece" />
                                 </motion.button>
                             )}
                             {isMyTurn && !isWaiting && phase === 'BUY' && onPlayTreasures && (
-                                <motion.button className="indicator-btn btn-treasure" onClick={() => { onPlayTreasures(); }} variants={btnVariants} whileHover="hover" whileTap="tap">💰 TOUT JOUER</motion.button>
+                                <motion.button className="indicator-btn btn-treasure" onClick={() => { onPlayTreasures(); }} variants={btnVariants} whileHover="hover" whileTap="tap"><Icone name="piece" /> TOUT JOUER</motion.button>
                             )}
                             {isMyTurn && !isWaiting && (
                                 <span className="phase-end-wrap">
@@ -312,7 +322,7 @@ export const ActionBar: React.FC<ActionBarProps> = ({
                                         <span className="phase-end-warning" role="alert">{endPhaseWarning}</span>
                                     )}
                                     <motion.button className={`indicator-btn btn-phase-end ${endArmed ? 'armed' : ''}`} onClick={handleEndPhaseClick} title={endPhaseWarning} variants={btnVariants} whileHover="hover" whileTap="tap">
-                                        {endArmed ? '⚠ CONFIRMER ?' : phase === 'ACTION' ? '🛒 ACHETER' : 'FIN DU TOUR'}
+                                        {endArmed ? 'CONFIRMER ?' : phase === 'ACTION' ? 'PASSER AUX ACHATS' : 'FIN DU TOUR'}
                                     </motion.button>
                                 </span>
                             )}

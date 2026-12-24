@@ -6,6 +6,7 @@ import { Modal } from './Souvenirs';
 import { CardChip } from './KingdomExtras';
 import { api } from '../hooks/useMember';
 import './Challenge.css';
+import { Icone, withIcons } from './Icone';
 
 interface Row { name: string; me: boolean; won: boolean; margin: number; score: number; turns: number; tries: number; blason?: any }
 interface View { week: string; endsAt: number; cards: string[]; landscapes: string[]; ranking: Row[]; lastWinner?: string }
@@ -34,10 +35,10 @@ export const ChallengeModal: React.FC<{ onStart: () => void; onClose: () => void
                         {view.ranking.length ? (
                             <table className="stat-table"><thead><tr><th /><th>Joueur</th><th>Écart</th><th>Score</th><th>Tours</th><th>Essais</th></tr></thead>
                                 <tbody>{view.ranking.map((r, i) => (
-                                    <tr key={r.name} className={r.me ? 'me' : ''}><td>{r.won ? ['🥇', '🥈', '🥉'][i] ?? i + 1 : i + 1}</td><td><PlayerArms name={r.name} arms={r.blason} size={22} /> {r.name}</td>
+                                    <tr key={r.name} className={r.me ? 'me' : ''}><td>{withIcons(r.won ? ['🥇', '🥈', '🥉'][i] ?? i + 1 : i + 1)}</td><td><PlayerArms name={r.name} arms={r.blason} size={22} /> {r.name}</td>
                                         <td className={r.won ? 'ch-won' : 'ch-lost'}>{r.margin > 0 ? '+' : ''}{r.margin}</td><td>{r.score}</td><td>{r.turns}</td><td>{r.tries}</td></tr>))}</tbody></table>
                         ) : <p>Personne ne l’a encore relevé. À vous l’honneur !</p>}
-                        {view.lastWinner && <p className="ch-last">🏆 La semaine dernière : <b>{view.lastWinner}</b></p>}
+                        {view.lastWinner && <p className="ch-last"><Icone name="couronne" /> La semaine dernière : <b>{view.lastWinner}</b></p>}
                         <button className="ch-start" onClick={onStart}>Relever le défi</button>
                     </section>
                 </div>

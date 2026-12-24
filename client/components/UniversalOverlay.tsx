@@ -10,6 +10,7 @@ import { ReorderCards } from './ReorderCards';
 import { InsertCard } from './InsertCard';
 import { CardType } from '../../shared/types/CardDefinition';
 import './UniversalOverlay.css';
+import { Icone } from './Icone';
 
 export type OverlayMode = 'GRID' | 'REORDER' | 'INSERT' | 'REVEAL';
 
@@ -206,7 +207,7 @@ export const UniversalOverlay: React.FC<UniversalOverlayProps> = ({
                                                 boxShadow: '0 2px 4px rgba(0,0,0,0.5)',
                                                 zIndex: 10
                                             }}>
-                                                {group.instances[0].durationTurns} ⏳
+                                                {group.instances[0].durationTurns} <Icone name="sablier" />
                                             </div>
                                         )}
                                     </AnimatedCard>

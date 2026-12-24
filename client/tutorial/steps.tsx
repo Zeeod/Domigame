@@ -4,6 +4,7 @@
 import React from 'react';
 import { CardFrame } from '../components/CardFrame';
 import { Move, RIVAL } from './TutorialGame';
+import { Icone } from '../components/Icone';
 
 export interface Step {
     chapter: string;
@@ -75,7 +76,7 @@ export const STEPS: Step[] = [
     {
         chapter: BOARD, title: 'Votre adversaire', light: ['.center-header .opponents-hands-header | .phone-chip'],
         text: <>Alix joue contre vous. Vous voyez le nombre de ses cartes, pas lesquelles. L’<b>Écart</b>, tout près, reçoit les cartes retirées du jeu pour de bon.</>,
-        phoneText: <>Alix joue contre vous : ses points, puis le nombre de cartes en main, en pioche et en défausse. À droite, l’<b>Écart</b> 🗑 reçoit les cartes retirées pour de bon.</>,
+        phoneText: <>Alix joue contre vous : ses points, puis le nombre de cartes en main, en pioche et en défausse. À droite, l’<b>Écart</b> <Icone name="brasero" /> reçoit les cartes retirées pour de bon.</>,
     },
     {
         chapter: GOAL, title: 'Le but du jeu', light: [pile('province')],

@@ -33,6 +33,7 @@ import { LivingArt } from './LivingArt';
 import { CardRegistry } from '../../shared/cards/index';
 import { getCardExpansion } from '../../shared/cards/expansions';
 import './CardFrame.css';
+import { Icone, withIcons } from './Icone';
 
 // ============================================================================
 // Types
@@ -689,7 +690,7 @@ export const CardFrame: React.FC<CardFrameProps> = ({
                             {lives && <LivingArt cardId={cardId} follow />}
                         </>
                     ) : (
-                        <div className="ls-art-placeholder">📜</div>
+                        <div className="ls-art-placeholder"><Icone name="parchemin" /></div>
                     )}
                     {isProphecy && tokens && (tokens['sun'] ?? 0) > 0 && (
                         <div className="ls-sun"><SunSymbol value={tokens['sun']} size="lg" /></div>
@@ -700,7 +701,7 @@ export const CardFrame: React.FC<CardFrameProps> = ({
                         </div>
                     )}
                     {!isProphecy && tokens && (tokens['vp'] ?? 0) > 0 && (
-                        <div className="ls-vp" title={`${tokens['vp']} jeton${tokens['vp'] > 1 ? 's' : ''} PV sur cette carte`}>🏅{tokens['vp']}</div>
+                        <div className="ls-vp" title={`${tokens['vp']} jeton${tokens['vp'] > 1 ? 's' : ''} PV sur cette carte`}><Icone name="medaille" />{tokens['vp']}</div>
                     )}
                 </div>
                 <div className="ls-header">
@@ -744,7 +745,7 @@ export const CardFrame: React.FC<CardFrameProps> = ({
                 // Standard Card Banner
                 <div className={`card-banner top-banner ${isNight ? 'night-banner' : ''} ${isLightBanner ? 'light-banner' : ''} ${isDarkBanner ? 'dark-banner' : ''}`} style={{ ...bannerStyle, ...(isLandscape ? { width: 'auto', alignSelf: 'center', borderRadius: '0 0 4px 4px', marginTop: 0 } : {}) }}>
                     {showCount && count !== undefined && (
-                        <div className={`card-count-badge ${isEmpty ? 'empty' : ''}`}>
+                        <div key={count} className={`card-count-badge ${isEmpty ? 'empty' : ''}`}>
                             {count}
                         </div>
                     )}
@@ -795,15 +796,15 @@ export const CardFrame: React.FC<CardFrameProps> = ({
                                         ) : (
                                             <div className="card-image-placeholder">
                                                 <span className="placeholder-icon">
-                                                    {data.type === 'action' && '⚡'}
-                                                    {data.type === 'treasure' && '💰'}
-                                                    {data.type === 'victory' && '🏰'}
-                                                    {data.type === 'reaction' && '🛡️'}
-                                                    {data.type === 'duration' && '⏳'}
-                                                    {data.type === 'attack' && '⚔️'}
-                                                    {data.type === 'curse' && '💀'}
-                                                    {isProphecy && '☀️'}
-                                                    {['event', 'project', 'landmark', 'way'].includes(data.type) && '📜'}
+                                                    {data.type === 'action' && withIcons('⚡')}
+                                                    {data.type === 'treasure' && withIcons('💰')}
+                                                    {data.type === 'victory' && withIcons('🏰')}
+                                                    {data.type === 'reaction' && withIcons('🛡️')}
+                                                    {data.type === 'duration' && withIcons('⏳')}
+                                                    {data.type === 'attack' && withIcons('⚔️')}
+                                                    {data.type === 'curse' && withIcons('💀')}
+                                                    {isProphecy && withIcons('☀️')}
+                                                    {['event', 'project', 'landmark', 'way'].includes(data.type) && withIcons('📜')}
                                                 </span>
                                                 <span className="placeholder-text">{data.name}</span>
                                             </div>
@@ -821,14 +822,14 @@ export const CardFrame: React.FC<CardFrameProps> = ({
                                             <div className="pile-marker-badges">
                                                 {(tokens?.['debt'] ?? 0) > 0 && <span className="pile-marker debt" title={`${tokens!['debt']} Dette${(tokens!['debt']) > 1 ? 's' : ''} sur cette pile`}>▽{tokens!['debt']}</span>}
                                                 {(tokens?.['embargo'] ?? 0) > 0 && <span className="pile-marker embargo" title={`${tokens!['embargo']} jeton${(tokens!['embargo']) > 1 ? 's' : ''} Embargo : une Malédiction par jeton à l'achat`}>☠{tokens!['embargo']}</span>}
-                                                {(markers || []).map((m, i) => <span key={i} className="pile-marker" style={{ borderColor: m.color }} title={m.title || m.label}>{m.label}</span>)}
+                                                {(markers || []).map((m, i) => <span key={i} className="pile-marker" style={{ borderColor: m.color }} title={m.title || m.label}>{withIcons(m.label)}</span>)}
                                             </div>
                                         )}
 
                                         {/* VP Token Badge on Supply Piles (e.g. Farmer's Market) */}
                                         {!isProphecy && tokens && (tokens['vp'] ?? 0) > 0 && (
                                             <div className="pile-vp-token-badge" title={`${tokens['vp']} jeton${(tokens['vp']) > 1 ? 's' : ''} PV sur cette pile`}>
-                                                🏅{tokens['vp']}
+                                                <Icone name="medaille" />{tokens['vp']}
                                             </div>
                                         )}
                                     </div>
@@ -861,7 +862,7 @@ export const CardFrame: React.FC<CardFrameProps> = ({
                     {/* Expansion Icon */}
                     {variant === 'full' && data.set && (
                         <span className="expansion-icon" title={data.set}>
-                            {getExpansionIcon(data.set)}
+                            {withIcons(getExpansionIcon(data.set))}
                         </span>
                     )}
                     {(isPurchasable || isSelectable) && (
@@ -890,6 +891,9 @@ export const CardFrame: React.FC<CardFrameProps> = ({
                 </div>
             )}
 
+
+            {/* The gilded rim, over everything but the badges (medieval look only) */}
+            {!isEmptyPile && <span className="card-rim" aria-hidden="true" />}
 
             {/* Selection Indicator */}
             {selected && (

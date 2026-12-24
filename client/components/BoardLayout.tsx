@@ -45,6 +45,7 @@ import { VpTokens } from './VpTokens';
 import { PlayerInventory } from './PlayerInventory';
 import { getPreferences, usePreference, setPreference } from '../utils/preferences';
 import { FitToBox } from './FitToBox';
+import { Icone } from './Icone';
 import { SpectatorBar } from './SpectatorBar';
 import { DeckStatsPanel } from './DeckStatsPanel';
 import { RoomState } from '../hooks/useSocket';
@@ -750,7 +751,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                             <span className="player-name-tag" data-seat={myPlayer ? pub.players.indexOf(myPlayer) : 0} style={{ color: myPlayer?.color }}>{myPlayer?.name}</span>
                             <VpTokens player={myPlayer} />
                             {(pub as any).hideScores ? <span className="opponent-vp-score hidden-score" title="Scores cachés jusqu'à la fin de la partie">? PV</span> : <span className="opponent-vp-score">{myPlayer?.score} PV</span>}
-                            <span className="stats-toggle-icon">{isDeckStatsVisible ? '📊' : '📈'}</span>
+                            <span className="stats-toggle-icon"><Icone name="livre" /></span>
                             {onReact && !isSpectator && <ReactionButton onReact={onReact} />}
                         </div>
                     </div>
@@ -847,7 +848,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                                                 onClick={() => setActiveOverlay({ type: 'DURATION', playerId: p.id })}
                                                 title={`${oppDurations.length} carte${oppDurations.length > 1 ? 's' : ''} Durée en jeu : ${oppDurations.map((c: any) => CardRegistry.get(c.id)?.name ?? c.id).join(', ')}`}
                                             >
-                                                <span className="badge-icon">⏳</span>
+                                                <span className="badge-icon"><Icone name="sablier" /></span>
                                                 <span className="badge-count">{oppDurations.length}</span>
                                             </div>
                                         );
@@ -896,7 +897,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                             </div>
                         ))}
                     </div>
-                    <div className="zone-5-trash" onClick={() => setActiveOverlay(prev => prev?.type === 'TRASH' ? null : { type: 'TRASH' })}>ÉCART ({pub.trash.length})</div>
+                    <div className="zone-5-trash" onClick={() => setActiveOverlay(prev => prev?.type === 'TRASH' ? null : { type: 'TRASH' })}><Icone name="brasero" /><span>Écart <b>{pub.trash.length}</b></span></div>
                 </div>}
 
                 <div className="zone-11-kingdom" style={{ position: 'relative' }}>
@@ -1274,7 +1275,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                     <TurnSummary logs={pub.logs as any} players={pub.players as any} myPlayerId={playerId} />
                     {pub.players[pub.currentPlayerIndex] && pub.phase !== 'PREGAME' && (
                         <div className="play-area-owner" style={{ color: pub.players[pub.currentPlayerIndex].color }}>
-                            {pub.players[pub.currentPlayerIndex].id === playerId ? 'Vos cartes jouées' : `Cartes jouées par ${pub.players[pub.currentPlayerIndex].name}`}
+                            <span key={`${pub.turnNumber}-${pub.currentPlayerIndex}`}>{pub.players[pub.currentPlayerIndex].id === playerId ? 'À vous de jouer' : `Tour de ${pub.players[pub.currentPlayerIndex].name}`} · Tour {pub.players[pub.currentPlayerIndex].turnNumber ?? 1}</span>
                         </div>
                     )}
                     {pub.phase === 'PREGAME' && !myPlayer?.isReady && (
@@ -1341,7 +1342,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                             } else if (pub.phase === 'BUY' && currentPlayer.buys > 0 && !(currentPlayer as any).boughtThisTurn && (currentPlayer.coins > 0 || hasTreasures)) {
                                 endPhaseWarning = hasTreasures && currentPlayer.coins === 0
                                     ? 'Vous n\x27avez joué aucun Trésor ni rien acheté.'
-                                    : `Vous n\x27avez rien acheté avec vos ${currentPlayer.coins} 💰.`;
+                                    : `Vous n\x27avez rien acheté avec vos ${currentPlayer.coins} pièce${currentPlayer.coins > 1 ? 's' : ''}.`;
                             }
                         }
 
@@ -1457,7 +1458,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                             });
 
                             // A card still flying keeps its place (invisible), so that it lands exactly there
-                            return handGroups.map((group, i) => {
+                            return handGroups.map((group, i, all) => {
                                 const filter = pendingDecision?.constraints?.filter;
                                 const instances = group.instances; // Use ALL instances for logic
                                 const visibleInstances = group.visibleInstances; // Use visible for display
@@ -1542,6 +1543,8 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                                         cardId={group.id}
                                         index={i}
                                         variant="full"
+                                        // Place in the fan, from -1 (left) to 1 (right)
+                                        style={{ ['--fan' as any]: all.length > 1 ? (2 * i) / (all.length - 1) - 1 : 0, ['--fan-n' as any]: all.length }}
                                         className={`${visibleInstances.length === 0 ? 'is-arriving' : ''} ${instances.some(inst => freshIds.has(inst.instanceId)) ? 'just-drawn' : ''} ${!phone && cardWays.length ? 'has-ways' : ''}`}
                                         showCount={visibleInstances.length > 1}
                                         count={visibleInstances.length}
@@ -1673,35 +1676,35 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                         onClick={() => setShowOptions(o => !o)}
                         title="Options"
                     >
-                        ⚙️
+                        <Icone name="engrenage" />
                     </button>
                     <button
                         className="kingdom-menu-btn"
                         onClick={() => setShowKingdomModal(true)}
                         title="Voir tout le royaume"
                     >
-                        🏰
+                        <Icone name="chateau" />
                     </button>
                     <button
-                        className="volume-btn"
+                        className={`volume-btn ${isMuted ? 'is-muted' : ''}`}
                         onClick={toggleMute}
                         title={isMuted ? "Activer le son" : "Couper le son"}
                     >
-                        {isMuted ? '🔇' : '🔊'}
+                        <Icone name="cor" />
                     </button>
                     <button
                         className="volume-btn"
                         onClick={openBugReport}
                         title="Signaler un bug"
                     >
-                        🐞
+                        <Icone name="scarabee" />
                     </button>
                     <button
                         className="quit-btn"
                         onClick={() => setShowQuitConfirm(true)}
                         title="Quitter"
                     >
-                        QUITTER
+                        <Icone name="porte" /><span className="quit-word">Quitter</span>
                     </button>
                 </div>
 
@@ -1810,7 +1813,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                     <div className="custom-modal-overlay" style={{ zIndex: 10000 }}>
                         <div className="custom-modal-content medieval">
                             <h2 style={{ color: '#e74c3c', marginTop: 0 }}>
-                                {isHost ? "⚠️ ARRÊTER LA PARTIE ?" : "QUITTER LA PARTIE ?"}
+                                {isHost ? "ARRÊTER LA PARTIE ?" : "QUITTER LA PARTIE ?"}
                             </h2>
                             <p style={{ margin: '20px 0', fontSize: '1.1rem', lineHeight: '1.6' }}>
                                 {isHost

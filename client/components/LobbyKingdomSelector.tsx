@@ -10,6 +10,7 @@ import { getCardExpansion } from '../../shared/cards/expansions';
 import { isUnfinishedCard } from '../../shared/cards/unfinished';
 import { CardFrame } from './CardFrame';
 import './LobbyKingdomSelector.css';
+import { Icone, withIcons } from './Icone';
 
 interface LobbyKingdomSelectorProps {
     onSelectionChange: (cards: (string | null)[] | null) => void;
@@ -311,7 +312,7 @@ export const LobbyKingdomSelector: React.FC<LobbyKingdomSelectorProps> = ({
                                         {cardId ? (
                                             isRandom ? (
                                                 <div className="slot-random-content">
-                                                    <span className="slot-icon">🎲</span>
+                                                    <span className="slot-icon"><Icone name="des" /></span>
                                                     <span className="slot-sub">{cardId.split(':')[1] || 'Tout'}</span>
                                                     {!readOnly && (
                                                         <button
@@ -402,7 +403,7 @@ export const LobbyKingdomSelector: React.FC<LobbyKingdomSelectorProps> = ({
                                                                         handleToggleLandscapeType(index, type.id);
                                                                     }}
                                                                 >
-                                                                    <span className="type-icon">{type.icon}</span>
+                                                                    <span className="type-icon">{withIcons(type.icon)}</span>
                                                                     <span className="type-label">{type.label}</span>
                                                                 </div>
                                                             ))}
@@ -415,7 +416,7 @@ export const LobbyKingdomSelector: React.FC<LobbyKingdomSelectorProps> = ({
                                                                     }}
                                                                     title="Personnaliser"
                                                                 >
-                                                                    <span className="type-icon">✏️</span>
+                                                                    <span className="type-icon"><Icone name="plume" /></span>
                                                                     <span className="type-label">Personnaliser...</span>
                                                                 </div>
                                                             )}
@@ -467,7 +468,7 @@ export const LobbyKingdomSelector: React.FC<LobbyKingdomSelectorProps> = ({
                             }}
                             title={getDisplayName(exp)}
                         >
-                            {getExpansionIcon(exp)} {getDisplayName(exp)}
+                            {withIcons(getExpansionIcon(exp))} {getDisplayName(exp)}
                         </button>
                     ))}
                 </div>
@@ -508,7 +509,7 @@ export const LobbyKingdomSelector: React.FC<LobbyKingdomSelectorProps> = ({
                             onClick={() => !readOnly && onSetupChange?.({ prosperityMode: 'random' })}
                             title="Aléatoire"
                         >
-                            <div className="mode-visual dice">🎲</div>
+                            <div className="mode-visual dice"><Icone name="des" /></div>
                             <div className="mode-label">Aléatoire</div>
                         </div>
                     </div>
@@ -546,7 +547,7 @@ export const LobbyKingdomSelector: React.FC<LobbyKingdomSelectorProps> = ({
                             onClick={() => !readOnly && onSetupChange?.({ sheltersMode: 'random' })}
                             title="Aléatoire"
                         >
-                            <div className="mode-visual dice">🎲</div>
+                            <div className="mode-visual dice"><Icone name="des" /></div>
                             <div className="mode-label">Aléatoire</div>
                         </div>
                     </div>
@@ -554,13 +555,13 @@ export const LobbyKingdomSelector: React.FC<LobbyKingdomSelectorProps> = ({
 
                 <div className="fill-random-container">
                     <button className="lobby-extra-btn" onClick={() => setShowRecommended(true)} title="Les royaumes proposés dans les livrets de règles">
-                        📖 Recommandés
+                        <Icone name="livre" /> Recommandés
                     </button>
                     <button className="lobby-extra-btn" onClick={() => setShowKept(true)} title="Les royaumes gardés à la fin des parties, par vous et vos amis">
-                        ❤ Nos royaumes
+                        <Icone name="coeur" /> Nos royaumes
                     </button>
                     <button className="lobby-extra-btn" onClick={() => setShowBanned(true)} title="Cartes qui ne sortent jamais au tirage aléatoire">
-                        🚫 Bannies{bannedCards.length ? ` (${bannedCards.length})` : ''}
+                        <Icone name="cadenas" /> Bannies{bannedCards.length ? ` (${bannedCards.length})` : ''}
                     </button>
                     <button
                         className="fill-random-btn"
@@ -568,7 +569,7 @@ export const LobbyKingdomSelector: React.FC<LobbyKingdomSelectorProps> = ({
                         title="Remplir les emplacements vides avec des cartes aléatoires"
                         disabled={readOnly}
                     >
-                        🎲 Remplir
+                        <Icone name="des" /> Remplir
                     </button>
                 </div>
             </div>
@@ -634,7 +635,7 @@ export const LobbyKingdomSelector: React.FC<LobbyKingdomSelectorProps> = ({
                                                         style={{ background: `linear-gradient(135deg, ${type.color}88, ${type.color}44)` }}
                                                         onClick={() => handleCardSelect(`random:${type.id}`)}
                                                     >
-                                                        <div className="card-placeholder-visual">{type.icon}</div>
+                                                        <div className="card-placeholder-visual">{withIcons(type.icon)}</div>
                                                         <div className="card-name-visual">{type.label} Aléatoire</div>
                                                     </div>
                                                 ))}
@@ -642,7 +643,7 @@ export const LobbyKingdomSelector: React.FC<LobbyKingdomSelectorProps> = ({
                                                     className="picker-card-option random-choice"
                                                     onClick={() => handleCardSelect(`random:any`)}
                                                 >
-                                                    <div className="card-placeholder-visual">🎲</div>
+                                                    <div className="card-placeholder-visual"><Icone name="des" /></div>
                                                     <div className="card-name-visual">Tout Aléatoire</div>
                                                 </div>
                                             </>
@@ -656,7 +657,7 @@ export const LobbyKingdomSelector: React.FC<LobbyKingdomSelectorProps> = ({
                                                         style={{ background: `linear-gradient(135deg, ${type.color}88, ${type.color}44)` }}
                                                         onClick={() => handleCardSelect(`random:${type.id}`)}
                                                     >
-                                                        <div className="card-placeholder-visual">{type.icon}</div>
+                                                        <div className="card-placeholder-visual">{withIcons(type.icon)}</div>
                                                         <div className="card-name-visual">{type.label} Aléatoire</div>
                                                     </div>
                                                 );
@@ -671,7 +672,7 @@ export const LobbyKingdomSelector: React.FC<LobbyKingdomSelectorProps> = ({
                                         className="picker-card-option random-choice"
                                         onClick={() => handleCardSelect(`random:${expansionFilter || 'any'}`)}
                                     >
-                                        <div className="card-placeholder-visual">🎲</div>
+                                        <div className="card-placeholder-visual"><Icone name="des" /></div>
                                         <div className="card-name-visual">Aléatoire</div>
                                     </div>
                                 )}

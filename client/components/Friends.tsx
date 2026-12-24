@@ -6,6 +6,7 @@ import { api, LinkLook, Member, MemberInfo } from '../hooks/useMember';
 import { copyText, Link, linkUrl } from '../utils/links';
 import { safeStorage } from '../utils/safeStorage';
 import './Friends.css';
+import { Icone } from './Icone';
 
 // ---------------------------------------------------------------------------- Coming in
 
@@ -111,8 +112,8 @@ export const RoomLinks: React.FC<{ roomId: string }> = ({ roomId }) => {
     };
     return (
         <div className="room-links">
-            <button onClick={() => give('room')} title="Pour un ami qui joue déjà : il arrive directement dans cette salle">{done === 'room' ? '✓ Lien copié' : '🔗 Lien de la salle'}</button>
-            <button onClick={() => give('invite')} title="Pour quelqu’un qui n’a jamais joué : il choisit son nom, puis arrive dans cette salle">{done === 'invite' ? '✓ Lien copié' : '✉️ Nouvel ami'}</button>
+            <button onClick={() => give('room')} title="Pour un ami qui joue déjà : il arrive directement dans cette salle">{done === 'room' ? '✓ Lien copié' : 'Lien de la salle'}</button>
+            <button onClick={() => give('invite')} title="Pour quelqu’un qui n’a jamais joué : il choisit son nom, puis arrive dans cette salle">{done === 'invite' ? '✓ Lien copié' : 'Nouvel ami'}</button>
             {manual && <input readOnly value={manual} onFocus={e => e.target.select()} aria-label="Lien" />}
         </div>
     );
@@ -140,7 +141,7 @@ const Players: React.FC<{ me: Member }> = ({ me }) => {
             {(list || []).map(p => (
                 <div key={p.id} className="friend-row">
                     <div className="friend-name">
-                        <b>{p.owner ? '👑 ' : ''}{p.name}</b>
+                        <b>{p.owner && <><Icone name="couronne" /> </>}{p.name}</b>
                         <small>vu {when(p.lastSeen)}{p.invitedBy ? ` · invité par ${p.invitedBy}` : ''} · {p.devices} appareil{p.devices > 1 ? 's' : ''}</small>
                         {links[p.id] && <input readOnly value={links[p.id]} onFocus={e => e.target.select()} aria-label={`Lien pour ${p.name}`} />}
                     </div>

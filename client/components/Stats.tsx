@@ -6,6 +6,7 @@ import { api } from '../hooks/useMember';
 import { Modal } from './Souvenirs';
 import { PlayerArms } from './Blason';
 import './Stats.css';
+import { Icone, withIcons } from './Icone';
 
 const day = (at: number) => new Date(at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
 const MEDALS = ['🥇', '🥈', '🥉'];
@@ -36,7 +37,7 @@ const Sheet: React.FC<{ f: PlayerFigures }> = ({ f }) => {
                     <h4>Dernières parties</h4>
                     {f.last.map((g, i) => (
                         <div key={i} className={`stat-game ${g.won ? 'won' : ''}`}>
-                            <span title={g.won ? 'Gagnée' : 'Perdue'}>{g.won ? '🏆' : '·'}</span><b>{g.score} PV</b><span>contre {g.against.join(', ')}</span><small>{day(g.at)}</small>
+                            <span title={g.won ? 'Gagnée' : 'Perdue'}>{withIcons(g.won ? '🏆' : '·')}</span><b>{g.score} PV</b><span>contre {g.against.join(', ')}</span><small>{day(g.at)}</small>
                         </div>
                     ))}
                 </section>
@@ -74,8 +75,8 @@ export const StatsModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                         <tbody>
                             {list.map((f, i) => (
                                 <tr key={f.key} className={f.key === data?.me ? 'me' : ''} onClick={() => { setWho(f.key); setTab('joueur'); }}>
-                                    <td>{MEDALS[i] ?? i + 1}</td>
-                                    <td><PlayerArms name={f.name} arms={f.blason} size={22} /> <button>{f.name}</button>{f.streak > 1 && <span title="Victoires d’affilée"> 🔥{f.streak}</span>}</td>
+                                    <td>{withIcons(MEDALS[i] ?? i + 1)}</td>
+                                    <td><PlayerArms name={f.name} arms={f.blason} size={22} /> <button>{f.name}</button>{f.streak > 1 && <span title="Victoires d’affilée"> <Icone name="brasero" />{f.streak}</span>}</td>
                                     <td>{f.games}</td><td>{f.wins}</td>
                                     <td><span className="stat-rate"><i style={{ width: `${f.rate}%` }} /></span>{f.rate} %</td>
                                     <td>{f.average}</td><td>{f.best}</td>
@@ -91,7 +92,7 @@ export const StatsModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                 {tab === 'records' && (
                     <div className="exploit-grid">
                         {records(games).map(r => (
-                            <div key={r.title} className="exploit-cell mine"><span className="exploit-icon">{r.icon}</span><div><b>{r.title}</b><p>{r.value}</p><small>{r.who}, {day(r.at)}</small></div></div>
+                            <div key={r.title} className="exploit-cell mine"><span className="exploit-icon">{withIcons(r.icon)}</span><div><b>{r.title}</b><p>{r.value}</p><small>{r.who}, {day(r.at)}</small></div></div>
                         ))}
                     </div>
                 )}

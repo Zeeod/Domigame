@@ -8,6 +8,7 @@ import { canFullscreen, playFullscreen } from '../utils/device';
 import { PersonaTooltip, personaFor } from './PersonaTooltip';
 import { PlayerArms } from './Blason';
 import { PlayerInventory } from './PlayerInventory';
+import { Icone } from './Icone';
 
 interface PhoneHeaderProps {
     players: any[];
@@ -60,10 +61,10 @@ export const PhoneHeader: React.FC<PhoneHeaderProps> = p => {
                             <div className="phone-chip-name"><PlayerArms id={pl.id} name={pl.name} size={18} /><PersonaTooltip persona={pl.isBot !== false ? personaFor(pl.name) : undefined} color={pl.color}>{pl.name}</PersonaTooltip>{p.isAway(pl.id) && <span className="phone-chip-away">déconnecté(e)</span>}</div>
                             <div className="phone-chip-info">
                                 <span className="phone-vp">{score(pl)} PV</span>
-                                <span className="opponent-hand-visual" title="Cartes en main">✋{pl.handCount}</span>
+                                <span className="opponent-hand-visual" title="Cartes en main"><Icone name="cartes" />{pl.handCount}</span>
                                 <span className="phone-deck" title="Pioche">🂠{pl.deckCount}</span>
-                                <span className="opponent-mini-pile discard" title="Défausse">♻{pl.discardCount}</span>
-                                {durations > 0 && <button className="phone-duration" onClick={() => p.onDurations(pl.id)}>⏳{durations}</button>}
+                                <span className="opponent-mini-pile discard" title="Défausse"><Icone name="parchemin" />{pl.discardCount}</span>
+                                {durations > 0 && <button className="phone-duration" onClick={() => p.onDurations(pl.id)}><Icone name="sablier" />{durations}</button>}
                                 <PlayerInventory player={pl} gameCardIds={p.gameCardIds} />
                             </div>
                         </div>
@@ -71,8 +72,8 @@ export const PhoneHeader: React.FC<PhoneHeaderProps> = p => {
                 })}
             </div>
             <div className="phone-tools">
-            <button className="phone-tool" data-anchor="trash" onClick={p.onTrash} aria-label="Écart">🗑<small>{p.trashCount}</small></button>
-            <button className="phone-tool" onClick={p.onKingdom} aria-label="Cartes de la partie">🏰</button>
+            <button className="phone-tool" data-anchor="trash" onClick={p.onTrash} aria-label="Écart"><Icone name="brasero" /><small>{p.trashCount}</small></button>
+            <button className="phone-tool" onClick={p.onKingdom} aria-label="Cartes de la partie"><Icone name="chateau" /></button>
             <button className="phone-tool" onClick={p.onMenu} aria-label="Menu">☰{unread > 0 && <small className="unread">{unread}</small>}</button>
             {canFullscreen() && !full && <button className="phone-tool" onClick={() => playFullscreen()} aria-label="Plein écran">⛶</button>}
             </div>

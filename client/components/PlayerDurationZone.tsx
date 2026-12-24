@@ -1,5 +1,6 @@
 import React from 'react';
 import { SerializedCard } from '../../shared/types';
+import { Icone } from './Icone';
 
 
 interface PlayerDurationZoneProps {
@@ -26,7 +27,7 @@ export const PlayerDurationZone: React.FC<PlayerDurationZoneProps> = ({
             <div className="pill-content">
                 <span className="pill-label">{label}</span>
                 <span className="pill-count">{cards.length}</span>
-                <span className="pill-icon">⏳</span>
+                <span className="pill-icon"><Icone name="sablier" /></span>
             </div>
             {/* Optional: Preview the top card? Or just the pill as requested */}
             {/* The user asked for "Like a small rectangle" */}

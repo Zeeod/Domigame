@@ -5,6 +5,7 @@ import { useCardInspect } from '../context/CardInspectContext';
 import { cardImageUrl } from '../utils/cardImage';
 
 import { motion } from 'framer-motion';
+import { Icone, withIcons } from './Icone';
 
 interface RichLogEntryProps {
     entry: LogEntry;
@@ -89,7 +90,7 @@ export const RichLogEntry: React.FC<RichLogEntryProps> = ({ entry, players, isRe
                 return (
                     <>
                         joue {(payload as any).count > 1 && <span className="log-count">{(payload as any).count} ×</span>} {payload.cardId && renderCard(payload.cardId)}
-                        {(payload as any).coins > 0 && <span className="log-coins"> (+{(payload as any).coins} 💰)</span>}
+                        {(payload as any).coins > 0 && <span className="log-coins"> (+{(payload as any).coins} <Icone name="piece" />)</span>}
                         {payload.wayId && <> en tant que {renderCard(payload.wayId)}</>}
                     </>
                 );
@@ -132,7 +133,7 @@ export const RichLogEntry: React.FC<RichLogEntryProps> = ({ entry, players, isRe
                 let text: string = payload.text || (entry as any).message || '';
                 // The player's name is already shown in front of the line
                 if (player && text.startsWith(player.name + ' ')) text = text.slice(player.name.length + 1);
-                return <span>{text}</span>;
+                return <span>{withIcons(text)}</span>;
             }
         }
     };
@@ -154,7 +155,7 @@ export const RichLogEntry: React.FC<RichLogEntryProps> = ({ entry, players, isRe
             title={isRewindable && !isSelected ? 'Cliquer pour proposer de revenir avant ce coup' : undefined}
         >
             <span className="entry-content">
-                {icon && <span className="log-icon" aria-hidden="true">{icon}</span>}
+                {icon && <span className="log-icon" aria-hidden="true">{withIcons(icon)}</span>}
                 {!isHeader && player && <span className="player-name" style={{ color: color, marginRight: '4px', fontWeight: 'bold' }}>{player.name}</span>}
                 {renderPayload(entry.payload || { text: (entry as any).message })}
             </span>

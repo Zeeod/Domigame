@@ -391,3 +391,9 @@
     background: linear-gradient(135deg, #e67e22, #d35400) !important;
     border-color: #f39c12 !important;
 }
+
+/* Painted object of each resource */
+.res-icon {
+    display: inline-flex;
+}
+.coin-rain { display: none; }

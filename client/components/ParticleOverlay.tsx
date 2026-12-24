@@ -1,6 +1,7 @@
 import { useState, useImperativeHandle, forwardRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { vfxManager } from '../managers/VFXManager';
+import { withIcons } from './Icone';
 
 export interface Particle {
     id: string;
@@ -130,7 +131,7 @@ export const ParticleOverlay = forwardRef<ParticleOverlayRef, {}>((_, ref) => {
                             justifyContent: 'center'
                         }}
                     >
-                        {p.text}
+                        {withIcons(p.text)}
                     </motion.div>
                 ))}
             </AnimatePresence>

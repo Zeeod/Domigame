@@ -325,7 +325,6 @@ const DesktopCardView: React.FC<{ reportImage?: SendImageReport }> = ({ reportIm
                     {/* Discreet Expansion Badge on main card hover/area */}
                     {cardDef && (
                         <div className="inspect-expansion-badge">
-                            <span>📦</span>
                             <span className="inspect-expansion-name">
                                 {EXPANSION_LABELS[getCardExpansion(cardDef)]}
                             </span>

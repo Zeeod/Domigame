@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import './DeckStatsPanel.css';
+import { Icone, withIcons } from './Icone';
 
 export interface DeckStats {
     score: number;
@@ -30,7 +31,7 @@ export const DeckStatsPanel: React.FC<DeckStatsPanelProps> = ({ stats, isVisible
                     <div className="stats-header">
                         <h3>ANALYSE DU DECK</h3>
                         <div className="stat-badge total-vp">
-                            <span className="icon">🏆</span>
+                            <span className="icon"><Icone name="couronne" /></span>
                             <span className="value">{stats.score}</span>
                         </div>
                     </div>
@@ -86,7 +87,7 @@ const StatItem: React.FC<StatItemProps> = ({ label, value, icon, color, descript
     return (
         <div className="stat-item">
             <div className="stat-info">
-                <span className="stat-icon" style={{ color }}>{icon}</span>
+                <span className="stat-icon" style={{ color }}>{withIcons(icon)}</span>
                 <div className="stat-text">
                     <span className="stat-label">{label}</span>
                     <span className="stat-value">{value}</span>

@@ -1,6 +1,7 @@
 import React from 'react';
 import { GameState, RoomState } from '../hooks/useSocket';
 import './SpectatorBar.css';
+import { Icone } from './Icone';
 
 interface SpectatorBarProps {
     gameState: GameState;
@@ -23,7 +24,7 @@ export const SpectatorBar: React.FC<SpectatorBarProps> = ({
     return (
         <div className="spectator-bar">
             <div className="spectator-badge">
-                👁️ Mode Spectateur
+                <Icone name="lanterne" /> Mode Spectateur
             </div>
 
             {!roomState.spectatorsSeeHands ? (

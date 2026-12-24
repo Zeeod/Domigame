@@ -8,6 +8,7 @@ import { api } from '../hooks/useMember';
 import { soundManager } from '../managers/SoundManager';
 import { CardChip } from './KingdomExtras';
 import './Souvenirs.css';
+import { Icone, withIcons } from './Icone';
 
 export interface ExploitSeen { key: number; playerId: string; id: string; name: string; color: string; first: boolean }
 
@@ -26,7 +27,7 @@ export const ExploitToast: React.FC<{ queue: ExploitSeen[]; onDone: (key: number
             {now && e && (
                 <motion.div key={now.key} className="exploit-toast" role="status" initial={{ opacity: 0, x: '-50%', y: -70 }} animate={{ opacity: 1, x: '-50%', y: 0 }}
                     exit={{ opacity: 0, x: '-50%', y: -50 }} transition={{ type: 'spring', stiffness: 260, damping: 22 }}>
-                    <span className="exploit-icon">{e.icon}</span>
+                    <span className="exploit-icon">{withIcons(e.icon)}</span>
                     <span><b>{e.name}</b><small><i style={{ color: now.color }}>{now.name}</i> · {e.how}{now.first ? ' · première fois !' : ''}</small></span>
                 </motion.div>
             )}
@@ -60,7 +61,7 @@ export const ExploitsModal: React.FC<{ onClose: () => void }> = ({ onClose }) =>
                     const d = done?.[e.id];
                     return (
                         <div key={e.id} className={`exploit-cell ${d?.mine ? 'mine' : ''}`}>
-                            <span className="exploit-icon">{e.icon}</span>
+                            <span className="exploit-icon">{withIcons(e.icon)}</span>
                             <div><b>{e.name}{d && d.mine > 1 ? ` ×${d.mine}` : ''}</b><p>{e.how}</p>{!!d?.names.length && <small>Réussi par {d.names.join(', ')}</small>}</div>
                         </div>
                     );
@@ -115,13 +116,13 @@ export const KeepKingdom: React.FC<{ keep: (name: string) => Promise<{ success: 
     const [said, setSaid] = useState('');
     const [busy, setBusy] = useState(false);
     if (said) return <span className="keep-said" role="status">{said}</span>;
-    if (name === null) return <button className="btn-premium btn-secondary-premium" onClick={() => setName('')}>❤ Garder ce royaume</button>;
+    if (name === null) return <button className="btn-premium btn-secondary-premium" onClick={() => setName('')}><Icone name="coeur" /> Garder ce royaume</button>;
     return (
         <form className="keep-form" onSubmit={async e => {
             e.preventDefault();
             setBusy(true);
             const r = await keep(name);
-            setSaid(r.success ? '❤ Royaume gardé : il est dans « Nos royaumes »' : r.error || 'Le royaume n’a pas pu être gardé.');
+            setSaid(r.success ? 'Royaume gardé : il est dans « Nos royaumes »' : r.error || 'Le royaume n’a pas pu être gardé.');
         }}>
             <input value={name} onChange={e => setName(e.target.value)} maxLength={40} placeholder="Nom du royaume" aria-label="Nom du royaume" autoFocus />
             <button className="btn-premium" disabled={busy}>Garder</button>

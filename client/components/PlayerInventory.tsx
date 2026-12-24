@@ -3,6 +3,7 @@ import { CardRegistry } from '../../shared/cards/index';
 import { CardStrip } from './CardFrame';
 import { matLabel } from './ZoneContainer';
 import './PlayerInventory.css';
+import { withIcons } from './Icone';
 
 /**
  * Everything a player has outside their deck, gathered behind one badge: tokens (Coffers, Villagers,
@@ -162,7 +163,7 @@ export const PlayerInventory: React.FC<PlayerInventoryProps> = ({ player, isMe =
             >
                 {summary.map(s => (
                     <span key={s.key} className="inventory-chip" title={s.title}>
-                        <span className="inventory-chip-icon">{s.icon}</span>
+                        <span className="inventory-chip-icon">{withIcons(s.icon)}</span>
                         {s.value !== undefined && <span className="inventory-chip-value">{s.value}</span>}
                     </span>
                 ))}
@@ -179,10 +180,10 @@ export const PlayerInventory: React.FC<PlayerInventoryProps> = ({ player, isMe =
                             <h4>Jetons</h4>
                             {inv.numbers.map(n => (
                                 <div key={n.key} className="inventory-line">
-                                    <span className="inventory-line-icon">{n.icon}</span>
-                                    <span className="inventory-line-label">{n.label}</span>
+                                    <span className="inventory-line-icon">{withIcons(n.icon)}</span>
+                                    <span className="inventory-line-label">{withIcons(n.label)}</span>
                                     <span className="inventory-line-count">{n.count}</span>
-                                    {n.text && <span className="inventory-line-text">{n.text}</span>}
+                                    {n.text && <span className="inventory-line-text">{withIcons(n.text)}</span>}
                                 </div>
                             ))}
                         </section>
@@ -193,9 +194,9 @@ export const PlayerInventory: React.FC<PlayerInventoryProps> = ({ player, isMe =
                             <h4>Autres jetons</h4>
                             {inv.notes.map(n => (
                                 <div key={n.key} className="inventory-line">
-                                    <span className="inventory-line-icon">{n.icon}</span>
-                                    <span className="inventory-line-label">{n.label}</span>
-                                    <span className="inventory-line-text">{n.text}</span>
+                                    <span className="inventory-line-icon">{withIcons(n.icon)}</span>
+                                    <span className="inventory-line-label">{withIcons(n.label)}</span>
+                                    <span className="inventory-line-text">{withIcons(n.text)}</span>
                                 </div>
                             ))}
                         </section>

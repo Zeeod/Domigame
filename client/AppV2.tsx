@@ -24,6 +24,7 @@ import { ArmsContext, BlasonWorkshop, PlayerArms } from './components/Blason';
 import { ChallengeModal } from './components/Challenge';
 import { api } from './hooks/useMember';
 import type { Blason } from '../shared/blason';
+import { Icone } from './components/Icone';
 
 /** Loaded only when asked: it brings the rules of the game with it */
 const Tutorial = lazy(() => import('./tutorial/Tutorial'));
@@ -154,13 +155,13 @@ export const AppV2: React.FC = () => {
                                 <div className="join-me">
                                     <button className="join-arms" onClick={() => setShowBlason(true)} title="Changer votre blason" aria-label="Changer votre blason"><PlayerArms name={member.name} arms={myArms} size={44} /></button>
                                     <div><span className="join-label">Vous jouez en tant que</span><b>{member.name}</b></div>
-                                    <button onClick={() => setShowFriends(true)} title="Inviter des amis, relier un appareil, changer de nom">👥 Amis</button>
+                                    <button onClick={() => setShowFriends(true)} title="Inviter des amis, relier un appareil, changer de nom"><Icone name="etendard" /> Amis</button>
                                 </div>
                                 <button className="join-primary" onClick={createRoom}>Créer une salle</button>
-                                <button className="secondary-btn" onClick={() => setShowChallenge(true)}>⚔️ Le défi de la semaine</button>
+                                <button className="secondary-btn" onClick={() => setShowChallenge(true)}><Icone name="epees" /> Le défi de la semaine</button>
                                 <div className="home-pair">
-                                    <button className="secondary-btn" onClick={() => setShowStats(true)}>📊 Stats</button>
-                                    <button className="secondary-btn" onClick={() => setShowExploits(true)}>🏅 Exploits</button>
+                                    <button className="secondary-btn" onClick={() => setShowStats(true)}><Icone name="livre" /> Stats</button>
+                                    <button className="secondary-btn" onClick={() => setShowExploits(true)}><Icone name="medaille" /> Exploits</button>
                                 </div>
                                 {learn}
                             </div>
@@ -181,7 +182,7 @@ export const AppV2: React.FC = () => {
                                                         <div className="open-room-players">
                                                             {humans.map((pl, i) => (
                                                                 <span key={i} style={{ color: pl.color }} className={pl.isConnected ? '' : 'away'}>
-                                                                    {pl.isHost ? '👑 ' : ''}{pl.name}
+                                                                    {pl.isHost && <><Icone name="couronne" /> </>}{pl.name}
                                                                 </span>
                                                             ))}
                                                             {bots > 0 && <span className="open-room-bots">+ {bots} bot{bots > 1 ? 's' : ''}</span>}

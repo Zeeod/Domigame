@@ -33,6 +33,7 @@ import { vibrate } from '../utils/vibrate';
 import { endMoment } from './moments';
 import { soundFor, themeFor } from '../fx/themes';
 import './animations.css';
+import { withIcons } from '../components/Icone';
 
 type Level = 'full' | 'reduced' | 'off';
 export const animationLevel = (): Level => getPreferences().animations;
@@ -622,7 +623,7 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
                     animate={{ opacity: [0, 1, 1, 0], y: f.down ? 30 : -46, scale: 1 }}
                     transition={{ duration: 1.4, ease: 'easeOut', times: [0, 0.15, 0.7, 1] }}
                 >
-                    {f.text}
+                    {withIcons(f.text)}
                 </motion.div>
             ))}
 

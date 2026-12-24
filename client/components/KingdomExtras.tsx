@@ -5,6 +5,7 @@ import { RECOMMENDED_SETS, RecommendedSet } from '../../shared/cards/recommended
 import { getCardExpansion, EXPANSION_LABELS } from '../../shared/cards/expansions';
 import { useCardInspect } from '../context/CardInspectContext';
 import './KingdomExtras.css';
+import { Icone } from './Icone';
 
 const nameOf = (id: string) => CardRegistry.get(id)?.name ?? id;
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -168,7 +169,7 @@ export const BannedCardsModal: React.FC<BannedProps> = ({ banned: fromRoom, read
                             disabled={readOnly}
                             title={bannedSet.has(c.id) ? 'Bannie : cliquer pour la remettre' : 'Cliquer pour bannir'}
                         >
-                            {bannedSet.has(c.id) ? '🚫 ' : ''}{c.name}
+                            {bannedSet.has(c.id) && <><Icone name="cadenas" /> </>}{c.name}
                         </button>
                     ))}
                 </div>

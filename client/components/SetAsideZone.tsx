@@ -1,5 +1,6 @@
 import React from 'react';
 import { SerializedCard } from '../../shared/types';
+import { Icone } from './Icone';
 
 interface SetAsideZoneProps {
     cards: SerializedCard[];
@@ -25,7 +26,7 @@ export const SetAsideZone: React.FC<SetAsideZoneProps> = ({
             <div className="pill-content">
                 <span className="pill-label">{label}</span>
                 <span className="pill-count">{cards.length}</span>
-                <span className="pill-icon">📦</span>
+                <span className="pill-icon"><Icone name="coffre" /></span>
             </div>
         </div>
     );

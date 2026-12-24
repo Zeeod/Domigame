@@ -4,6 +4,7 @@ import { blasonFor, ORNAMENTS, PARTITIONS, SYMBOLS, TINCTURES, type Blason as Ar
 import { api } from '../hooks/useMember';
 import { Modal } from './Souvenirs';
 import './Blason.css';
+import { Icone } from './Icone';
 
 const SHIELD = 'M4 4H96V58C96 88 74 106 50 116C26 106 4 88 4 58Z';
 
@@ -124,7 +125,7 @@ export const BlasonWorkshop: React.FC<{ name: string; onClose: () => void; onSav
                     {colours('metal', 'Couleur du symbole')}
                     <div className="bl-row"><span>Ornement<small>{feats} exploit{feats > 1 ? 's' : ''} réussi{feats > 1 ? 's' : ''}</small></span><div>{Object.entries(ORNAMENTS).map(([id, o]) => (
                         <button key={id} className="bl-ornament" disabled={feats < o.feats} aria-pressed={arms.ornament === id} onClick={() => set('ornament', id)}>
-                            {o.name}{feats < o.feats && <small>🔒 {o.feats} exploit{o.feats > 1 ? 's' : ''}</small>}
+                            {o.name}{feats < o.feats && <small><Icone name="cadenas" /> {o.feats} exploit{o.feats > 1 ? 's' : ''}</small>}
                         </button>))}</div></div>
                 </div>
             </div>}

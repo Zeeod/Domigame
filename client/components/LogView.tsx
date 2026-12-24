@@ -8,6 +8,7 @@ import { PublicPlayerState } from '../../shared/types/SerializedState';
 import { RichLogEntry } from './RichLogEntry';
 import { CardRegistry } from '../../shared/cards';
 import './LogView.css';
+import { Icone } from './Icone';
 
 interface LogViewProps {
     logs: LogEntry[];
@@ -115,7 +116,7 @@ export const LogView: React.FC<LogViewProps> = ({ logs, history, players, canRew
                                         onClick={() => { onRequestRewind?.(entry.id!); setSelectedLogId(null); }}
                                         title="Les autres joueurs devront accepter"
                                     >
-                                        ⏪ Revenir avant ce coup
+                                        <Icone name="sablier" /> Revenir avant ce coup
                                     </button>
                                     <button className="log-rewind-cancel" onClick={() => setSelectedLogId(null)}>Annuler</button>
                                 </div>

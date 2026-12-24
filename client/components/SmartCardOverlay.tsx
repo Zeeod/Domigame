@@ -6,6 +6,7 @@ import { Prompt, PromptType } from '../../shared/engine/prompts/Prompt';
 import { PublicGameView } from '../../shared/view/PublicGameView';
 import { CardFrame } from './CardFrame';
 import './SmartCardOverlay.css';
+import { Icone } from './Icone';
 
 export interface CompositeBucketDefinition {
     id: string;
@@ -244,7 +245,7 @@ export const SmartCardOverlay: React.FC<SmartOverlayProps> = ({
                 <h2 className="smart-title">{sourceName}</h2>
                 <div className="validation-bar">
                     {validationErrors.length > 0 ? (
-                        <span className="validation-msg error">⚠️ {validationErrors[0]}</span>
+                        <span className="validation-msg error">{validationErrors[0]}</span>
                     ) : (
                         <span className="validation-msg success">✓ Prêt à valider</span>
                     )}
@@ -268,7 +269,7 @@ export const SmartCardOverlay: React.FC<SmartOverlayProps> = ({
                                 )}
                                 {(bucketStates[bucket.id] || []).length === 0 && (
                                     <div className="zone-placeholder">
-                                        {bucket.id === 'trash' ? '💀' : bucket.id === 'discard' ? '🗑️' : '📥'}
+                                        {<Icone name={bucket.id === 'trash' ? 'brasero' : 'cartes'} />}
                                     </div>
                                 )}
                             </div>
@@ -322,7 +323,7 @@ export const SmartCardOverlay: React.FC<SmartOverlayProps> = ({
                                     renderCardInZone(card, bucket.id, idx, !!bucket.reorder)
                                 )}
                                 {(bucketStates[bucket.id] || []).length === 0 && (
-                                    <div className="zone-placeholder">📥</div>
+                                    <div className="zone-placeholder"><Icone name="cartes" /></div>
                                 )}
                             </div>
                         </div>

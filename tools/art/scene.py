@@ -5,6 +5,7 @@ voir le fond), avec le même modèle local que les cartes.
   python scene.py essais E:/DomigameArt/scenes tout [graines...]   des essais (ou un seul lieu à la place de tout)
   python scene.py finir  E:/DomigameArt/scenes taverne 3           l'essai retenu, repeint en plus grand
   python scene.py matieres E:/DomigameArt/matieres tout [graines]  les matières de l'interface, sans raccord
+  python scene.py icones E:/DomigameArt/icones tout [graines]  les petits objets de l'interface, sur fond noir
 
 Avec PARTAGE=1, le modèle passe morceau par morceau sur la carte graphique : environ 1,5 Go suffisent, pour
 peindre pendant qu'une autre IA travaille.
@@ -39,6 +40,38 @@ MATERIALS = {
     "or": "aged brushed antique gold metal plate, subtle patina and scratches",
     "velours": "deep burgundy red velvet cloth, subtle woven damask pattern",
 }
+# Small objects for the interface: one gilded family, on black, cut out by icones.py
+ICONS = {
+    "bourse": "small brown leather coin purse overflowing with shiny gold coins",
+    "epees": "two crossed ornate golden swords",
+    "sceau": "single blank round red wax seal, irregular melted edges, smooth empty center, top view",
+    "brasero": "ornate iron brazier with bright orange flames",
+    "engrenage": "ornate golden gear wheel, front view",
+    "chateau": "small ornate golden castle with three towers, front view",
+    "cor": "ornate golden hunting horn",
+    "scarabee": "golden scarab beetle with ruby red wings, top view",
+    "porte": "arched medieval wooden door with golden iron hinges, front view",
+    "plume": "white feather quill standing in a golden inkwell",
+    "livre": "open ancient book with golden page edges and red ribbon",
+    "couronne": "royal golden crown with rubies and sapphires",
+    "ecu": "ornate golden heraldic shield with emerald green enamel",
+    "sablier": "ornate golden hourglass with glowing orange sand",
+    "coffre": "wooden treasure chest open full of gold coins, front view",
+    "parchemin": "rolled parchment scroll with red wax seal",
+    "potion": "round glass potion bottle with glowing blue liquid and cork",
+    "des": "two ivory dice with gold dots",
+    "coeur": "red ruby heart in ornate golden setting",
+    "cartes": "fan of three ornate playing cards with blue and gold backs",
+    "medaille": "round golden medal with red ribbon",
+    "lettre": "folded parchment letter closed with red wax seal",
+    "chope": "wooden tankard of beer with golden rings and foam",
+    "crane": "polished ivory skull with golden crown",
+    "boussole": "ornate golden compass, top view",
+    "lanterne": "ornate golden lantern with glowing warm light",
+    "cadenas": "ornate golden padlock",
+    "etendard": "red medieval banner with golden lion on golden pole",
+}
+ICON = "{0}. Single object centered, isolated on pure black background, bold simple silhouette, polished, studio rim light, game item icon, highly detailed"
 MATERIAL = "{0}. Seamless flat texture, top view, even soft lighting, photograph, macro, highly detailed"
 STYLE = "{0}. Photorealistic cinematic film still, volumetric light, deep shadows, 35mm"
 NEGATIVE = ("people, person, face, text, letters, watermark, signature, frame, cartoon, anime, drawing, sketch, outlines, "
@@ -71,6 +104,18 @@ def main():
                 pipe(MATERIAL.format(MATERIALS[k]), negative_prompt="object, frame, border, text, people, vignette, shadow, cartoon, blurry, plastic",
                      guidance_scale=2.0, width=1024, height=1024, num_inference_steps=8,
                      generator=torch.Generator("cpu").manual_seed(500 + n)).images[0].save(f)
+                print(f.name, f"{time.time() - t:.0f} s", flush=True)
+        return
+    if mode == "icones":
+        for n in map(int, rest or "1"):
+            for k in ICONS if name == "tout" else name.split(","):
+                f = out / f"{k}_{n}.png"
+                if f.exists():
+                    continue
+                t = time.time()
+                pipe(ICON.format(ICONS[k]), negative_prompt="hands, people, text, letters, watermark, multiple objects, table, floor, grey background, white background, blurry, cartoon, cropped",
+                     guidance_scale=2.0, width=768, height=768, num_inference_steps=8,
+                     generator=torch.Generator("cpu").manual_seed(700 + n)).images[0].save(f)
                 print(f.name, f"{time.time() - t:.0f} s", flush=True)
         return
     if mode == "essais":

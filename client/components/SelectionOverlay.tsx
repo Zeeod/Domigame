@@ -4,6 +4,7 @@ import { CardFrame } from './CardFrame';
 import { CardRegistry } from '../../shared/cards/index.js';
 import { DecisionRequest } from '../../shared/engine/prompts/Prompt';
 import { CardInstance } from '../../shared/engine/CardInstance';
+import { withIcons } from './Icone';
 
 interface SelectionOverlayProps {
     decision: DecisionRequest;
@@ -65,7 +66,7 @@ export const SelectionOverlay: React.FC<SelectionOverlayProps> = ({
         GAIN: {
             color: '#2ecc71',
             label: 'Recevoir',
-            icon: '✨',
+            icon: '🎯',
             glow: 'rgba(46, 204, 113, 0.4)'
         },
         TOPDECK: {
@@ -77,7 +78,7 @@ export const SelectionOverlay: React.FC<SelectionOverlayProps> = ({
         GENERIC: {
             color: '#95a5a6',
             label: 'Confirmer',
-            icon: '✅',
+            icon: '✓',
             glow: 'rgba(149, 165, 166, 0.4)'
         }
     };
@@ -157,7 +158,7 @@ export const SelectionOverlay: React.FC<SelectionOverlayProps> = ({
 
                     <div className="selection-actions">
                         <button className="confirm-btn-universal primary" onClick={handleConfirm}>
-                            {currentTheme.icon} Confirmer l'ordre
+                            {withIcons(currentTheme.icon)} Confirmer l'ordre
                         </button>
                     </div>
                 </div>
@@ -204,7 +205,7 @@ export const SelectionOverlay: React.FC<SelectionOverlayProps> = ({
                                     />
                                     {selected && (
                                         <div className="selection-check" style={{ backgroundColor: currentTheme.color }}>
-                                            {currentTheme.icon}
+                                            {withIcons(currentTheme.icon)}
                                         </div>
                                     )}
                                 </div>
@@ -225,7 +226,7 @@ export const SelectionOverlay: React.FC<SelectionOverlayProps> = ({
                         disabled={!isReady}
                         style={{ backgroundColor: isReady ? currentTheme.color : '#444' }}
                     >
-                        {currentTheme.icon} {currentTheme.label} {selectedIds.length > 0 ? `(${selectedIds.length})` : ''}
+                        {withIcons(currentTheme.icon)} {currentTheme.label} {selectedIds.length > 0 ? `(${selectedIds.length})` : ''}
                     </button>
                 </div>
             </div>

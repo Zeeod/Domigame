@@ -18,7 +18,8 @@ export function deviceFor(width: number, height: number): Device {
 export function boardScaleFor(device: Device, width: number, height: number): number {
     if (device === 'phone-landscape') return Math.min(height / PHONE_HEIGHT, width / PHONE_MIN_WIDTH);
     if (device === 'phone-portrait') return 1; // the board is hidden ("turn your phone")
-    return Math.min(width / 1440, height / 900, 1);
+    // Beyond 1920 × 1080 the board grows with the screen
+    return Math.min(width / 1440, height / 900, Math.max(1, Math.min(width / 1920, height / 1080)));
 }
 
 let device: Device = 'desktop';

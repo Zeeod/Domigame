@@ -26,6 +26,7 @@ const TYPE_BG_COLORS: Record<string, string> = {
 
 import { getCardDynamicStatus } from '../utils/CardStatusHelper';
 import { GameState } from '../hooks/useSocket';
+import { Icone } from './Icone';
 
 export const CardTooltip: React.FC<{ gameState?: GameState | null }> = ({ gameState }) => {
     const { hoveredCardId, hoveredInstanceId, hoveredPosition } = useCardInspect();
@@ -133,7 +134,7 @@ export const CardTooltip: React.FC<{ gameState?: GameState | null }> = ({ gameSt
                     fontWeight: 'bold',
                     fontSize: 12
                 }}>
-                    {typeof (card as any).cost === 'object' ? (card as any).cost?.coin ?? 0 : card.cost}💰
+                    {typeof (card as any).cost === 'object' ? (card as any).cost?.coin ?? 0 : card.cost}<Icone name="piece" />
                 </span>
             </div>
 

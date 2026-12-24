@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import './RewindVoteOverlay.css';
+import { Icone } from './Icone';
 
 interface RewindVoteOverlayProps {
     request: {
@@ -88,7 +89,7 @@ export const RewindVoteOverlay: React.FC<RewindVoteOverlayProps> = ({
                     animate={{ scale: 1, y: 0 }}
                 >
                     <div className="rewind-header">
-                        <span className="rewind-icon">⏪</span>
+                        <span className="rewind-icon"><Icone name="sablier" /></span>
                         <h3>Retour en arrière</h3>
                     </div>
 

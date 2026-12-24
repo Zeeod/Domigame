@@ -6,6 +6,7 @@ import { installTheme } from './utils/preferences';
 import './styles/phone.css';
 // Last, so that it wins over the default look when <html data-theme="medieval">
 import './styles/theme-medieval.css';
+import './styles/table-medieval.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Root element not found');

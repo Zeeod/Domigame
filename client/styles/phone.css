@@ -1618,3 +1618,12 @@ html.phone .go-podium:has(.go-place:nth-child(4)) .go-title { margin: 0; font-si
 html.phone .my-profile-item .vp-tokens {
     display: none;
 }
+
+/* A long name is cut at its end, instead of being replaced by "…" as a whole */
+html.phone .phone-chip-name .persona-trigger {
+    display: inline-block;
+    max-width: calc(100% - 22px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: bottom;
+}

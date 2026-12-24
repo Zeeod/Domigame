@@ -5,13 +5,14 @@ en relief (or, fer, émail, cuir, bois, parchemin) éclairée d'en haut à gauch
   python interface.py            tout refaire
   python interface.py planche.png   et une planche pour juger
 """
+import os
 import sys
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
-OUT = Path(__file__).resolve().parents[2] / "client" / "theme"
+OUT = Path(os.environ.get("SORTIE") or Path(__file__).resolve().parents[2] / "client" / "theme")
 S = 2  # pieces are drawn at twice their size on screen
 rng = np.random.default_rng(12)
 
@@ -215,6 +216,49 @@ def rule(name, w=480, h=14):
     return save(name, c, a * (1 - smooth(0.55, 1.0, np.abs(x) / (W / 2))))
 
 
+def card(name, colour, size=72, gloss=0.35):
+    """Frame of a card: gilded edge, band of enamel in the colour of its type, thin gilded line inside"""
+    n = size * S
+    d = rounded(n, 7 * S)
+    gold, rough = worn_gold(n, 90)
+    grain = noise(n, n, 1.0, seed=91)
+    a, b, c_ = 2.4 * S, 7.6 * S, 9.2 * S
+    hg = ridge(d, 0.1 * S, a, 1.5 * S) + ridge(d, b, c_, 0.9 * S) + rough
+    metal = light(hg, gold, metal=1, shine=38, gloss=1.0)
+    y = np.linspace(0, 1, n)[:, None]
+    base = rgb(colour)[None, None] * (1.3 - 0.6 * y)[..., None] * (1 + 0.06 * grain[..., None])
+    enamel = light(ridge(d, a, b, 1.7 * S) + grain * 0.05, base, shine=26, gloss=gloss)
+    is_enamel = smooth(a - 0.5 * S, a + 0.3 * S, d) * (1 - smooth(b - 0.3 * S, b + 0.5 * S, d))
+    c = metal * (1 - is_enamel[..., None]) + enamel * is_enamel[..., None]
+    c = c * (0.35 + 0.65 * smooth(0, 1.0 * S, d))[..., None]
+    solid = smooth(-0.6, 0.6, d) * (1 - smooth(c_ - 0.4 * S, c_ + 0.4 * S, d))
+    shade = 0.6 * (1 - smooth(c_, c_ + 7 * S, d)) * (d > c_)
+    c = c * solid[..., None]
+    return save(name, c, np.maximum(solid, shade))
+
+
+def coin(name, colour="#d9a431", size=56):
+    """A struck coin: beaded rim, plain field for its number"""
+    n = size * S
+    c = np.arange(n) + 0.5 - n / 2
+    x, y = np.meshgrid(c, c)
+    r, th = np.hypot(x, y), np.arctan2(y, x)
+    R = n / 2 - 1.5
+    d = R - r
+    rough = noise(n, n, 1.4, seed=95)
+    beads = 40
+    along = (th / (2 * np.pi) * beads) % 1 - 0.5
+    br = np.hypot(along * 2 * np.pi * (R - 6.2 * S) / beads, d - 6.2 * S)
+    h = ridge(d, 0, 3.6 * S, 2.4 * S) + 1.5 * S * np.sqrt(np.clip(1 - (br / (1.55 * S)) ** 2, 0, 1)) \
+        + ridge(d, 8.6 * S, 10 * S, 0.8 * S) + 2.6 * S * smooth(10 * S, 24 * S, d) * 0.5 + rough * 0.14
+    a = rgb(colour)[None, None] * (1 + 0.10 * rough[..., None]) * (1 - 0.35 * (smooth(3.4 * S, 4.2 * S, d) * (1 - smooth(8 * S, 8.8 * S, d)))[..., None])
+    return save(name, light(h, a, metal=1, shine=34, gloss=0.9) * 1.12, smooth(-0.6, 0.8, d))
+
+
+TYPES = {"action": "#cfc6b4", "tresor": "#d99a16", "victoire": "#2c8a3a", "attaque": "#b8241c", "reaction": "#1f68c4",
+         "duree": "#e0701a", "malediction": "#6d2a9c", "nuit": "#2a2836", "terre": "#8f4526"}
+
+
 def main():
     OUT.mkdir(exist_ok=True)
     made = {
@@ -225,6 +269,9 @@ def main():
         "btn-or": button("btn-or", "#c08a26"), "btn-brun": button("btn-brun", "#4c3320"),
         "btn-fer": button("btn-fer", "#2b2724", rim="iron", radius=6), "btn-gris": button("btn-gris", "#45403a", rim="iron"),
     }
+    made["piece"] = coin("piece")
+    for k, colour in TYPES.items():
+        made[f"carte-{k}"] = card(f"carte-{k}", colour)
     if len(sys.argv) > 1:
         sheet = Image.new("RGB", (1500, 980), (40, 34, 30))
         x = y = tall = 10

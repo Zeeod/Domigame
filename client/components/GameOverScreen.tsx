@@ -12,6 +12,7 @@ import { KeepKingdom } from './Souvenirs';
 import { GameFilm } from './GameFilm';
 import { PlayerArms } from './Blason';
 import { lineOf } from '../../shared/data/personaVoices';
+import { Icone, withIcons } from './Icone';
 
 interface GameOverScreenProps {
     gameState: GameState;
@@ -325,7 +326,7 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({ gameState, onRet
                                     animate={{ opacity: 1, scale: 1, letterSpacing: '0.04em' }}
                                     transition={{ type: 'spring', stiffness: 260, damping: 18 }}
                                 >
-                                    🏆 {winnerText}
+                                    <Icone name="couronne" /> {winnerText}
                                 </motion.h1>
                             ) : (
                                 <motion.h1 key="wait" className="go-winner pending" exit={{ opacity: 0 }}>Décompte des points…</motion.h1>
@@ -348,7 +349,7 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({ gameState, onRet
                                 animate={shown ? { opacity: 1, y: 0 } : { opacity: 0.25, y: 14 }}
                                 transition={{ type: 'spring', stiffness: 260, damping: 22 }}
                             >
-                                <div className="go-rank">{MEDALS[rankOf(r.score) - 1] ?? `#${rankOf(r.score)}`}</div>
+                                <div className="go-rank">{withIcons(MEDALS[rankOf(r.score) - 1] ?? `#${rankOf(r.score)}`)}</div>
                                 <div className="go-name"><PlayerArms id={r.playerId} name={r.name} size={24} />{r.name}</div>
                                 <div className="go-score">
                                     {shown ? <CountUp to={r.score} start={shown} /> : '?'}
@@ -360,7 +361,7 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({ gameState, onRet
                                 <AnimatePresence>
                                     {shown && showWinner && title && (
                                         <motion.div className="go-title" initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }}>
-                                            {title}
+                                            {withIcons(title)}
                                         </motion.div>
                                     )}
                                 </AnimatePresence>
@@ -462,7 +463,7 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({ gameState, onRet
                     transition={{ delay: 0.5, duration: 0.35 }}
                     onClick={e => e.stopPropagation()}
                 >
-                    {!!highlights?.length && <button className="go-film" onClick={() => setFilm(true)}>🎬 Le film de la partie</button>}
+                    {!!highlights?.length && <button className="go-film" onClick={() => setFilm(true)}><Icone name="livre" /> Le film de la partie</button>}
                     {onRematch && (
                         <motion.button className="btn-premium" onClick={onRematch} whileHover={{ scale: 1.05, y: -2 }} whileTap={{ scale: 0.97 }}
                             title={challenge ? 'Une nouvelle partie du défi de la semaine' : 'Retour au salon avec les mêmes joueurs et le même royaume'}>
