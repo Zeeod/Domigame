@@ -1,15 +1,13 @@
 /* ============================================================================
-   LA TABLE, thème médiéval — cartes en relief, tapis de velours, panneau à médaillons,
-   journal en parchemin. Chargé après theme-medieval.css.
+   LA TABLE, thème médiéval — panneaux lisses, filets d'or, boutons de bois et d'émail.
+   Chargé après theme-medieval.css.
 
    Règles communes : or clair #f0cf86, or #d8ae5c, bronze #6d4a17, cuir #3c2616 → #180e08 ;
    titres en Cinzel, texte en Alegreya ; un objet cliquable est serti d'or et s'éclaire au survol.
    ============================================================================ */
 :root[data-theme="medieval"] {
-    --t-gold-ring: 0 0 0 2px #d8ae5c, 0 0 0 4px #5f4015;
-    --t-pill: linear-gradient(rgba(66, 42, 24, 0.95), rgba(24, 14, 8, 0.97));
+    --t-line: rgba(216, 174, 92, 0.55);
     --t-coin: url(../theme/piece.webp) center / 100% 100% no-repeat;
-    --t-seal: url(../theme/icones/sceau.webp) center / 100% 100% no-repeat;
 }
 
 /* ============================================================================
@@ -19,7 +17,7 @@
 
 :root[data-theme="medieval"] .card-frame:not(.ls-card):not(.empty-pile-outline) {
     --rim: url(../theme/carte-action.webp);
-    --rim-w: 11px;
+    --rim-w: 8px;
     border-color: #1a110b;
     border-radius: 8px;
 
@@ -49,7 +47,7 @@
         border-radius: 5px 5px 0 0;
         font-family: var(--m-font-title);
         font-weight: 700;
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 9px 8px -5px rgba(255, 255, 255, 0.28), inset 0 -6px 8px -3px rgba(0, 0, 0, 0.42), 0 1px 0 #e2b964, 0 2px 3px rgba(0, 0, 0, 0.5);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 1px 0 #d8ae5c;
     }
     /* Type : bandeau sombre, filet d'or */
     .bottom-banner {
@@ -77,8 +75,7 @@
         position: absolute;
         inset: 0;
         pointer-events: none;
-        background: linear-gradient(115deg, rgba(255, 255, 255, 0.26), transparent 26%, transparent 72%, rgba(255, 255, 255, 0.07));
-        box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.45);
+        background: linear-gradient(115deg, rgba(255, 255, 255, 0.12), transparent 26%);
     }
     .card-image-area.is-card-back { margin: 0; }
 
@@ -86,11 +83,10 @@
         margin: 0 4px;
         width: auto;
         border-top: 1px solid #b98b3a;
-        background: linear-gradient(rgba(120, 80, 30, 0.14), transparent 22%), url(../theme/parchemin.webp) center / 260px;
+        background: #f3e8cd;
         color: #2b1b0d;
         font-family: var(--m-font-body);
         font-weight: 500;
-        box-shadow: inset 0 0 12px rgba(110, 70, 20, 0.35);
     }
 
     &.mini.has-count .card-name { margin-left: 13px; padding: 0 2px; }
@@ -103,23 +99,22 @@
     .card-cost-container .coin-symbol { width: 31px; height: 31px; }
     &.mini .card-cost-container .coin-symbol { width: 28px; height: 28px; }
 
-    /* Restant dans la pile : un sceau de cire */
+    /* Restant dans la pile : une pastille d'émail */
     .card-count-badge {
-        width: 32px;
-        height: 32px;
-        top: -9px;
-        left: -10px;
+        width: 27px;
+        height: 27px;
+        top: -7px;
+        left: -7px;
         z-index: 80;
-        background: var(--t-seal);
-        border: none;
-        border-radius: 0;
-        box-shadow: none;
-        filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.65));
-        color: #ffe9d6;
-        font: 800 13.5px / 1 var(--m-font-title);
-        text-shadow: 0 1px 2px #4a0505, 0 0 3px #4a0505, 0 0 4px #4a0505;
+        background: #8c2620;
+        border: 1.5px solid #e0b75f;
+        border-radius: 50%;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+        color: #fff4e0;
+        font: 800 13px / 1 var(--m-font-title);
+        text-shadow: none;
     }
-    &.mini .card-count-badge { width: 30px; height: 30px; font-size: 13px; }
+    &.mini .card-count-badge { width: 26px; height: 26px; font-size: 12.5px; }
 
     &.empty { filter: brightness(0.6) saturate(0.5); }
     &.full.has-count::before, &.full.has-count::after { background: #2a1b10; border-color: #a67a30; }
@@ -142,7 +137,7 @@
     box-shadow: inset 0 0 0 2px var(--ls-color), 0 5px 12px rgba(0, 0, 0, 0.55);
     .ls-name { font-family: var(--m-font-title); }
     .ls-text {
-        background: url(../theme/parchemin.webp) center / 260px;
+        background: #f3e8cd;
         border-top: 1px solid #b98b3a;
         color: #2b1b0d;
         font-family: var(--m-font-body);
@@ -154,10 +149,10 @@
 :root[data-theme="medieval"] .card-frame.playable,
 :root[data-theme="medieval"] .card-frame.selectable {
     animation: t-glow 2.4s ease-in-out infinite;
-    box-shadow: 0 0 0 1px #ffe9a0, 0 0 14px 3px rgba(255, 190, 60, 0.8), 0 6px 12px rgba(0, 0, 0, 0.5) !important;
+    box-shadow: 0 0 0 2px #f0cf86, 0 0 10px 1px rgba(255, 200, 90, 0.55) !important;
 }
 @keyframes t-glow {
-    50% { box-shadow: 0 0 0 1px #fff3c4, 0 0 21px 6px rgba(255, 200, 80, 0.95), 0 6px 12px rgba(0, 0, 0, 0.5); }
+    50% { box-shadow: 0 0 0 2px #ffe9a0, 0 0 15px 3px rgba(255, 200, 90, 0.7); }
 }
 :root[data-theme="medieval"] .purchasable-badge {
     background: radial-gradient(circle at 35% 28%, #7fdc74, #2b8a2f 60%, #14521b);
@@ -169,51 +164,51 @@
 
 /* ============================================================================
    LA TABLE — ordinateur seulement (le téléphone garde sa disposition)
+   Une seule matière (--t-panel, lisse) et un seul filet d'or (--t-line) pour tous les panneaux.
+   Le bandeau des actions, achats et pièces reste au-dessus de la main.
    ============================================================================ */
 :root[data-theme="medieval"]:not(.phone) {
-    --sidebar-right-width: 336px;
-    --panel-h: 292px;
-    --hand-h: 214px;
-    --play-h: 158px;
-    --hand-zoom: 1.1;
-    --play-zoom: 0.72;
+    --sidebar-right-width: 292px;
+    --hand-h: 196px;
+    --bar-h: 78px;
+    --play-h: 152px;
+    --hand-zoom: 1;
+    --play-zoom: 0.74;
 
+    /* Le lieu reste visible, mais derrière : rien n'y dispute l'attention aux cartes */
     .table-scene::after {
         background:
-            radial-gradient(ellipse 75% 62% at 46% 44%, rgba(12, 7, 4, 0.1), rgba(10, 6, 4, 0.52) 100%),
-            linear-gradient(transparent 62%, rgba(8, 5, 3, 0.72));
+            radial-gradient(ellipse 70% 60% at 50% 34%, rgba(20, 13, 9, 0.34), rgba(16, 11, 8, 0.74) 100%);
     }
-    .table-scene img, .scene-canvas { filter: brightness(1.1) saturate(1.16); }
 
     .layout-col-left, .layout-col-right {
-        background: none;
+        background: linear-gradient(180deg, rgba(48, 33, 22, 0.94), rgba(32, 22, 15, 0.97));
         border: none;
-        box-shadow: none;
+        box-shadow: 0 0 24px rgba(0, 0, 0, 0.45);
     }
+    .layout-col-left { border-right: 1px solid var(--t-line); }
+    .layout-col-right { border-left: 1px solid var(--t-line); }
+
     .layout-col-center {
         overflow: visible;
-        grid-template-rows: 86px minmax(0, 1fr) var(--play-h) var(--hand-h);
-        grid-template-areas: "opponent-header" "kingdom" "play-area" "player-hand";
+        grid-template-rows: 80px minmax(0, 1fr) var(--play-h) var(--bar-h) var(--hand-h);
         gap: 10px;
-        padding: 12px 8px 0;
+        padding: 10px 12px 6px;
     }
-    .center-header { background: none; border: none; padding: 0 4px; }
-
-    /* Les sceaux et les pièces dépassent des cartes */
+    .center-header { background: none; border: none; padding: 0; }
     .kingdom-fit { overflow: visible; }
-    .zone-11-kingdom { padding-top: 8px; }
-    /* Jetons, plateaux et Durées : au coin du tapis, jamais sur la main */
-    .duration-stack { bottom: calc(var(--hand-h) + 18px) !important; left: 18px !important; padding: 0 !important; }
+    .zone-11-kingdom { padding-top: 6px; }
 
-    /* --- Plaques des joueurs --- */
-    .zone-1-opponents { background: none; border: none; padding: 14px 14px 8px; gap: 6px; }
-    .opponent-game-state, .zone-1-opponents .opponent-score-item, .zone-5-trash {
-        background: var(--t-pill);
-        border: none;
-        border-radius: 30px;
-        box-shadow: var(--t-gold-ring), 0 6px 14px rgba(0, 0, 0, 0.55);
+    /* --- Joueurs --- */
+    .opponent-game-state, .zone-1-opponents .opponent-score-item, .zone-5-trash, .my-profile-item {
+        background: var(--t-panel);
+        border: 1px solid var(--t-line);
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
     }
-    .center-header .opponent-game-state { height: 80px; padding: 21px 14px 4px; border-radius: 14px; position: relative; }
+    .zone-1-opponents { background: none; border: none; padding: 10px; gap: 5px; }
+    .zone-1-opponents .opponent-score-item { padding: 5px 12px; align-items: center; font-family: var(--m-font-title); }
+    .center-header .opponent-game-state { height: 78px; padding: 21px 12px 3px; position: relative; }
     .opponent-name-tag {
         position: absolute;
         z-index: 30;
@@ -225,266 +220,142 @@
         justify-content: center;
         gap: 6px;
         font: 700 13px / 16px var(--m-font-title);
-        text-shadow: 0 1px 2px #000;
     }
-    .opponent-game-state.is-current { box-shadow: 0 0 0 2px #ffe9a0, 0 0 0 4px #8a611f, 0 0 22px 5px rgba(255, 190, 60, 0.65); }
-    .zone-1-opponents .opponent-score-item { padding: 5px 16px; font-family: var(--m-font-title); align-items: center; }
+    .opponent-game-state.is-current { border-color: #f0cf86; box-shadow: 0 0 14px 1px rgba(240, 200, 110, 0.4); }
     .zone-5-trash {
         display: flex;
         align-items: center;
-        gap: 7px;
-        padding: 5px 14px 5px 6px;
-        color: #f6e4bd;
-        font: 700 13px / 1 var(--m-font-title);
+        gap: 6px;
+        padding: 4px 14px 4px 6px;
+        color: var(--m-text);
+        font: 600 14px / 1 var(--m-font-title);
         text-transform: none;
-        .icone { width: 40px; height: 40px; }
-        b { color: #ffb070; font-size: 17px; }
+        .icone { width: 34px; height: 34px; }
+        b { color: #f0cf86; font-size: 16px; }
     }
 
-    /* --- Réserve de base --- */
-    .zone-6-7-supply { padding: 0 6px; }
     /* Dix piles de base (Colonie, Platine, Potion…) : un peu plus petites, elles tiennent toutes */
     .sidebar-split:has(.sidebar-col > :nth-child(5)) .card-frame.mini { zoom: 0.79; }
+    .side-supply-title { color: #f0cf86; font-family: var(--m-font-title); }
 
-    .side-supply-bar { border: none; }
-    .side-supply-title { padding: 3px 10px; border-radius: 9px; background: rgba(20, 11, 6, 0.8); color: #f0cf86; font-family: var(--m-font-title); }
-
-    /* --- Mes cartes : pioche et défausse --- */
-    .zone-8-profile-area { background: none; border: none; padding: 6px 14px 10px; }
+    .zone-8-profile-area { background: none; border-top: 1px solid rgba(201, 162, 74, 0.22); padding: 8px 12px 10px; }
     .my-profile-item {
-        padding: 7px 14px;
-        background: var(--t-pill);
-        border-radius: 30px;
-        box-shadow: var(--t-gold-ring), 0 6px 14px rgba(0, 0, 0, 0.55);
+        padding: 6px 12px;
         font-family: var(--m-font-title);
-        .player-name-tag { font-size: 17px; filter: brightness(1.5) saturate(0.8); text-shadow: 0 1px 2px #000; }
-        .opponent-vp-score { font-size: 18px; font-weight: 900; text-shadow: 0 2px 2px #000; }
-        .stats-toggle-icon .icone { width: 26px; height: 26px; }
+        .player-name-tag { font-size: 16px; }
+        .opponent-vp-score { font-size: 17px; font-weight: 800; }
+        .stats-toggle-icon .icone { width: 24px; height: 24px; }
     }
 
-    /* --- Tapis de velours --- */
+    /* --- Cartes jouées --- */
     .zone-12-play-area {
-        background: radial-gradient(ellipse at center, rgba(150, 28, 32, 0.9), rgba(66, 8, 14, 0.95)) !important;
-        border: none;
-        border-radius: 12px;
-        padding: 20px 14px 8px;
-        overflow: visible;
-        box-shadow: inset 0 0 0 2px rgba(226, 184, 98, 0.9), inset 0 0 0 7px rgba(40, 4, 8, 0.5), inset 0 0 0 8px rgba(226, 184, 98, 0.4), inset 0 0 50px rgba(0, 0, 0, 0.55), 0 10px 26px rgba(0, 0, 0, 0.5);
+        background: linear-gradient(180deg, rgba(98, 30, 32, 0.84), rgba(66, 19, 23, 0.9)) !important;
+        border: 1px solid var(--t-line);
+        border-radius: 10px;
+        box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.28);
+        padding: 24px 14px 8px;
         .card-frame.full { zoom: var(--play-zoom); }
         & > div:not(.turn-summary):not(.play-area-owner) { flex-basis: calc(120px * var(--play-zoom)); }
     }
-    /* Ruban de tour, à cheval sur le bord du tapis */
     .play-area-owner {
-        top: -19px;
-        left: 50%;
-        z-index: 15;
-        translate: -50% 0;
-        padding: 3px 24px 4px;
-        border: 8px solid transparent;
-        border-image: url(../theme/btn-rouge.webp) 26 fill / 15px / 3px;
-        color: #fff2d2 !important;
-        font: 700 17px / 1.1 var(--m-font-title);
-        letter-spacing: 0.06em;
-        opacity: 1;
-        filter: drop-shadow(0 5px 9px rgba(0, 0, 0, 0.6));
-        text-shadow: 0 2px 3px #000;
+        top: 5px;
+        font: 600 13px / 1.2 var(--m-font-title);
+        letter-spacing: 0.04em;
+        opacity: 0.95;
         white-space: nowrap;
-        span { display: inline-block; animation: t-ribbon 0.6s cubic-bezier(0.2, 1.6, 0.4, 1); }
     }
 
-    /* --- Main en éventail --- */
+    /* --- Bandeau : ressources à gauche, consigne et boutons au centre, tour à droite --- */
+    .action-bar-zone { background: none; border: none; }
+    .action-bar-v3 {
+        background: var(--t-panel);
+        border: 1px solid var(--t-line);
+        border-radius: 10px;
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.4);
+        padding: 6px 16px;
+        animation: none;
+        &.active-turn, &.decision-active { border-color: #e0b75f; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.4), 0 0 14px rgba(240, 200, 110, 0.28); }
+        .resources { gap: 8px; }
+        .instruction-text { font: 500 16px / 1.15 var(--m-font-body); letter-spacing: 0; }
+        .indicator-btn { font: 700 14px / 1.1 var(--m-font-title); padding: 8px 16px; }
+        .btn-phase-end:not(.armed) { border-image-source: url(../theme/btn-vert.webp); }
+        .player-badge { background: none; border: none; box-shadow: none; padding: 0; }
+        .player-name { font-family: var(--m-font-title); font-size: 15px; }
+        .turn-meta { color: #cdb88f; font: 600 12px / 1 var(--m-font-title); }
+    }
+    .res-group[data-res] {
+        position: relative;
+        gap: 7px;
+        padding: 4px 12px 4px 6px;
+        background: rgba(0, 0, 0, 0.24);
+        border: 1px solid rgba(201, 162, 74, 0.28);
+        border-radius: 8px;
+        box-shadow: none;
+        .res-icon .icone { width: 36px; height: 36px; }
+        .res-value { font: 800 22px / 1 var(--m-font-title); }
+        .res-label { font: 500 14px / 1 var(--m-font-body); color: #cdb88f; }
+    }
+
+    /* --- Main : droite et nette, la carte survolée se lève --- */
     .zone-14-hand {
-        gap: 2px;
-        padding: 0 10px 22px;
-        align-items: flex-end;
+        gap: 8px;
+        padding-bottom: 4px;
         .card-frame.full { zoom: var(--hand-zoom); }
-        & > * {
-            flex: 0 1 calc(120px * var(--hand-zoom));
-            transform-origin: 50% 100%;
-            rotate: calc(var(--fan, 0) * min(9deg, var(--fan-n, 1) * 1.3deg));
-            translate: 0 calc(var(--fan, 0) * var(--fan, 0) * 10px);
-            transition: rotate 0.2s, translate 0.2s;
-        }
-        & > *:hover { rotate: 0deg; translate: 0 -8px; }
+        & > * { flex: 0 1 calc(120px * var(--hand-zoom)); transition: translate 0.16s; }
+        & > *:hover { translate: 0 -8px; }
         & > *:last-child { flex-shrink: 0; }
     }
 
-    /* --- Panneau de commande --- */
-    .action-bar-zone {
-        position: absolute;
-        right: calc(-1 * var(--sidebar-right-width) + 14px);
-        bottom: 12px;
-        width: calc(var(--sidebar-right-width) - 26px);
-        height: calc(var(--panel-h) - 12px);
-        background: none;
-        border: none;
-    }
-    .action-bar-v3 {
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 8px;
-        padding: 20px 18px 18px;
-        background: linear-gradient(rgba(46, 27, 15, 0.45), rgba(16, 9, 5, 0.72)), url(../theme/cuir.webp) center / 340px;
-        border: none;
-        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
-        position: relative;
-        animation: none;
-        border-radius: 6px;
-        &::before {
-            content: '';
-            position: absolute;
-            inset: -4px;
-            pointer-events: none;
-            border: 20px solid transparent;
-            border-image: url(../theme/cadre.webp) 44 / 20px;
-        }
-        &.active-turn, &.decision-active { box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6), 0 0 26px 3px rgba(255, 190, 60, 0.42); }
-        .player-info { order: -1; height: auto; flex-direction: row; justify-content: center; }
-        .player-badge { display: none; }
-        .turn-meta { color: #f0cf86; font: 700 13px / 1 var(--m-font-title); letter-spacing: 0.08em; }
-        .turn-count { display: none; }
-        .resources { height: auto; justify-content: center; gap: 10px 20px; flex-wrap: wrap; }
-        .center-module { flex: 1; height: auto; min-height: 0; justify-content: space-between; gap: 6px; }
-        .instruction-text { font: 500 16px / 1.15 var(--m-font-body); letter-spacing: 0; -webkit-line-clamp: 3; }
-        .standard-row, .decision-row { flex-direction: column; align-items: stretch; width: 100%; gap: 7px; }
-        .buttons-zone, .phase-end-wrap { width: 100%; }
-        .indicator-btn { width: 100%; font: 700 15px / 1.1 var(--m-font-title); padding: 9px 8px; letter-spacing: 0.03em; }
-        .btn-phase-end:not(.armed) { border-image-source: url(../theme/btn-vert.webp); }
-        .btn-phase-end, .btn-primary { font-size: 18px; padding: 13px 8px; }
-        .phase-end-warning { right: 0; left: 0; width: auto; max-width: none; }
-    }
-    .res-group[data-res] {
-        flex-direction: column;
-        gap: 9px;
-        padding: 0;
-        background: none;
-        border: none;
+    /* --- Colonne de droite --- */
+    .layout-col-right { padding: 10px; gap: 10px; }
+    .zone-15-log, .room-chat {
+        margin: 0;
+        background: rgba(0, 0, 0, 0.22);
+        border: 1px solid rgba(201, 162, 74, 0.28);
+        border-radius: 10px;
         box-shadow: none;
-        position: relative;
-        .res-icon {
-            display: grid;
-            place-items: center;
-            width: 66px;
-            height: 66px;
-            border-radius: 50%;
-            background: radial-gradient(circle at 35% 28%, #6b4529, #1c1009 74%);
-            box-shadow: 0 0 0 2px #f0cf86, 0 0 0 5px #8a611f, 0 0 0 6px #2a1705, inset 0 3px 12px rgba(0, 0, 0, 0.8), 0 6px 12px rgba(0, 0, 0, 0.6);
-            .icone { width: 56px; height: 56px; }
-        }
-        .res-value {
-            position: absolute;
-            top: 40px;
-            right: -9px;
-            display: grid;
-            place-items: center;
-            width: 36px;
-            height: 36px;
-            background: var(--t-coin);
-            color: #4a2804 !important;
-            font: 900 18px / 1 var(--m-font-title);
-            text-shadow: 0 1px 0 #ffe9a8;
-            filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.6));
-        }
-        .res-label { font: 700 12.5px / 1 var(--m-font-title); color: #e9cf9a; text-transform: capitalize; }
     }
-
-    /* --- Colonne de droite : outils, journal, messages --- */
-    .layout-col-right { padding: 14px 14px calc(var(--panel-h) + 8px) 12px; justify-content: flex-start; gap: 10px; }
+    .zone-15-log { padding: 10px; }
+    .log-view { font-size: 15px; }
+    .room-chat { padding: 10px 12px; h3 { font: 600 13px / 1 var(--m-font-title); color: #f0cf86; } }
     .zone-17-menu {
-        order: -1;
         border: none;
-        padding: 4px 6px;
-        gap: 0;
+        padding: 0;
+        gap: 6px;
         justify-content: space-between;
         button {
-            width: 48px;
-            height: 48px;
-            min-width: 0;
+            flex: 1;
+            height: 44px;
             margin: 0;
             padding: 0;
-            border: none;
-            border-radius: 50%;
-            background: radial-gradient(circle at 35% 28%, #6b4529, #170d07 76%);
-            box-shadow: 0 0 0 2px #e4bd6d, 0 0 0 4px #6d4a17, 0 5px 12px rgba(0, 0, 0, 0.6);
-            transition: scale 0.15s, box-shadow 0.15s;
-            .icone { width: 38px; height: 38px; }
+            display: grid;
+            place-items: center;
+            border-image-source: url(../theme/btn-brun.webp) !important;
+            .icone { width: 32px; height: 32px; }
         }
-        button:hover:not(:disabled) { scale: 1.1; box-shadow: 0 0 0 2px #fff0b8, 0 0 0 4px #8a611f, 0 0 18px 4px rgba(255, 190, 60, 0.7); }
         .quit-word { display: none; }
         .is-muted .icone { filter: grayscale(1) brightness(0.55); }
     }
-    .options-panel { top: 82px; bottom: auto; }
-
-    .zone-15-log {
-        margin: 0;
-        padding: 16px 10px 14px 14px;
-        color: #33210f;
-        background: radial-gradient(ellipse at center, transparent 50%, rgba(110, 70, 20, 0.42)), url(../theme/parchemin.webp) center / 420px;
-        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
-        &::after {
-            content: '';
-            position: absolute;
-            inset: -3px;
-            pointer-events: none;
-            border: 18px solid transparent;
-            border-image: url(../theme/cadre.webp) 44 / 18px;
-        }
-    }
-    .log-view {
-        padding: 4px;
-        color: #33210f;
-        font-size: 16px;
-        .log-view-header { margin-bottom: 4px; padding: 0; border: none; justify-content: center; }
-        .log-view-header h3 { color: #6b1a12 !important; text-shadow: none; background: none; padding: 0; font-weight: 700; }
-        .journal-entry, .log-entry { background: none; padding: 2px 6px; margin-bottom: 2px; color: #33210f; font-size: 15px; line-height: 1.25; border-radius: 0; }
-        .journal-entry.rewindable:hover { background: rgba(120, 70, 20, 0.16); }
-        .journal-entry.selected { background: rgba(90, 130, 40, 0.25); }
-        .journal-entry.type-TURN_START { border-block: 1px solid rgba(107, 26, 18, 0.35); padding: 3px; margin: 8px 0 5px; }
-        .journal-entry.type-PHASE_CHANGE { color: rgba(60, 35, 12, 0.7); font-size: 12.5px; }
-        .journal-entry.type-ATTACK, .journal-entry.type-TRASH_CARD { background: rgba(170, 40, 25, 0.1); }
-        .log-turn-header { color: #6b1a12; }
-        .entry-message { color: inherit; }
-        .player-name { filter: brightness(0.62) saturate(1.5); }
-        .log-card-name { color: #6d3a05; text-shadow: none; border-color: rgba(109, 58, 5, 0.5); }
-        .log-card-name.clickable:hover { color: #a5270f; text-shadow: none; }
-        .log-count, .log-coins { color: #7a4a06; }
-        .log-entries { scrollbar-color: rgba(90, 55, 20, 0.5) transparent; }
-    }
-    .room-chat {
-        height: 164px;
-        margin: 0;
-        padding: 10px 12px;
-        border: none;
-        border-radius: 10px;
-        background: linear-gradient(rgba(46, 27, 15, 0.82), rgba(16, 9, 5, 0.92));
-        box-shadow: var(--t-gold-ring), 0 6px 14px rgba(0, 0, 0, 0.5);
-        h3 { font: 700 13px / 1 var(--m-font-title); color: #f0cf86; }
-    }
-}
-@keyframes t-ribbon {
-    from { opacity: 0; transform: scale(0.6); }
 }
 
-/* Grand écran : la main, le tapis et la Réserve prennent la place */
+/* Grand écran : la main, les cartes jouées et la Réserve prennent la place */
 @media (min-width: 1700px) and (min-height: 930px) {
     :root[data-theme="medieval"]:not(.phone) {
         --sidebar-left-width: 312px;
-        --sidebar-right-width: 376px;
-        --panel-h: 324px;
-        --hand-h: 288px;
-        --play-h: 190px;
-        --hand-zoom: 1.42;
-        --play-zoom: 0.86;
+        --sidebar-right-width: 360px;
+        --hand-h: 254px;
+        --bar-h: 88px;
+        --play-h: 184px;
+        --hand-zoom: 1.32;
+        --play-zoom: 0.9;
         .sidebar-col .card-frame.mini { zoom: 1.12; }
-        .sidebar-split:has(.sidebar-col > :nth-child(5)) .card-frame.mini { zoom: 1.04; }
-        .room-chat { height: 190px; }
-        .res-group[data-res] .res-icon { width: 78px; height: 78px; }
-        .res-group[data-res] .res-icon .icone { width: 66px; height: 66px; }
-        .res-group[data-res] .res-value { top: 48px; width: 40px; height: 40px; font-size: 20px; }
-        .action-bar-v3 .resources { gap: 10px 26px; }
-        .action-bar-v3 .instruction-text { font-size: 18px; }
-        .action-bar-v3 .btn-phase-end, .action-bar-v3 .btn-primary { font-size: 21px; }
+        .sidebar-split:has(.sidebar-col > :nth-child(5)) .card-frame.mini { zoom: 1.02; }
+        .res-group[data-res] { padding-right: 16px; }
+        .res-group[data-res] .res-icon .icone { width: 44px; height: 44px; }
+        .res-group[data-res] .res-value { font-size: 26px; }
+        .res-group[data-res] .res-label { font-size: 16px; }
+        .action-bar-v3 .instruction-text { font-size: 19px; }
+        .action-bar-v3 .indicator-btn { font-size: 16px; padding: 10px 20px; }
     }
 }
 
@@ -507,9 +378,9 @@
 }
 
 /* Le sceau est frappé quand la pile change */
-:root[data-theme="medieval"]:not([data-motion="off"]) .card-count-badge { animation: t-stamp 0.34s cubic-bezier(0.3, 1.5, 0.5, 1); }
+:root[data-theme="medieval"]:not([data-motion="off"]) .card-count-badge { animation: t-stamp 0.25s ease-out; }
 @keyframes t-stamp {
-    from { transform: scale(2.1) rotate(-18deg); opacity: 0; }
+    from { transform: scale(1.35); }
 }
 
 /* Médaillon : l'objet bondit et la pièce se retourne */
@@ -568,8 +439,8 @@
    ============================================================================ */
 :root[data-theme="medieval"].phone {
     .zone-12-play-area {
-        background: radial-gradient(ellipse at center, rgba(150, 28, 32, 0.88), rgba(66, 8, 14, 0.94));
-        box-shadow: inset 0 0 0 1px rgba(226, 184, 98, 0.8), inset 0 0 0 4px rgba(40, 4, 8, 0.5), inset 0 0 26px rgba(0, 0, 0, 0.5);
+        background: linear-gradient(180deg, rgba(98, 30, 32, 0.84), rgba(66, 19, 23, 0.9));
+        box-shadow: inset 0 0 0 1px var(--t-line);
     }
     .play-area-owner { left: auto; right: 14px; color: #f6dc9c !important; }
     .btn-phase-end:not(.armed) { border-image-source: url(../theme/btn-vert.webp); }
@@ -588,9 +459,9 @@
 
 /* Résumé du tour d'un adversaire : une étiquette de cuir */
 :root[data-theme="medieval"] .turn-summary {
-    background: linear-gradient(rgba(58, 36, 20, 0.96), rgba(22, 13, 7, 0.97));
-    border: none;
-    box-shadow: 0 0 0 1.5px #d8ae5c, 0 0 0 3px #5f4015, 0 8px 18px rgba(0, 0, 0, 0.6);
+    background: var(--t-panel);
+    border: 1px solid var(--t-line);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
     font-family: var(--m-font-body);
     .turn-summary-title { color: #e9cf9a; font-family: var(--m-font-title); }
 }
@@ -607,11 +478,11 @@
 
 /* Choix proposés par une carte : tuiles de cuir serties d'or */
 :root[data-theme="medieval"] .option-tile {
-    background: radial-gradient(circle at 50% 20%, #6a452a, #26160c 85%) !important;
-    border: none !important;
-    box-shadow: 0 0 0 1.5px #d8ae5c, 0 0 0 3px #5f4015, 0 6px 14px rgba(0, 0, 0, 0.5) !important;
+    background: var(--t-panel) !important;
+    border: 1px solid var(--t-line) !important;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35) !important;
     color: #f8ebcc;
-    &:hover, &.picked { box-shadow: 0 0 0 2px #ffe9a0, 0 0 0 4px #8a611f, 0 0 20px 4px rgba(255, 190, 60, 0.65) !important; }
+    &:hover, &.picked { box-shadow: 0 0 0 1px #f0cf86, 0 0 14px 2px rgba(240, 200, 110, 0.45) !important; }
     .option-tile-icon { width: 62px; height: 62px; background: none; border: none; box-shadow: none; }
     .option-tile-icon .icone { width: 56px; height: 56px; }
 }
@@ -623,3 +494,12 @@
     filter: grayscale(0.75) brightness(0.42) !important;
 }
 :root[data-theme="medieval"] .zone-14-hand > .card-dimmed { opacity: 1 !important; filter: none; }
+
+/* Étiquettes sous le Royaume (Dons du Druide…) : le même panneau que le reste */
+:root[data-theme="medieval"] .card-strip {
+    background: var(--t-panel) !important;
+    border-color: var(--t-line);
+    .card-strip-name, .card-strip-name.dark { color: var(--m-text); text-shadow: none; }
+    .card-strip-label { color: #cdb88f; }
+}
+:root[data-theme="medieval"].phone .action-bar-v3 { background: var(--t-panel); }

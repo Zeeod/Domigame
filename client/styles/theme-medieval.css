@@ -24,10 +24,12 @@
     --m-font-body: 'Alegreya', Georgia, 'Times New Roman', serif;
     --font-flavour: 'Alegreya', Georgia;
 
-    --m-leather: linear-gradient(rgba(16, 10, 6, 0.42), rgba(10, 6, 3, 0.66)), url(../theme/cuir.webp) center / 380px;
-    --m-wood: linear-gradient(90deg, rgba(8, 5, 3, 0.42), rgba(8, 5, 3, 0.12) 45%, rgba(8, 5, 3, 0.42)), url(../theme/cuir.webp) center top / 340px;
-    --m-beam: linear-gradient(rgba(14, 8, 4, 0.3), rgba(8, 5, 2, 0.55)), url(../theme/poutre.webp) center / 420px;
-    --m-parchment-bg: radial-gradient(ellipse at center, transparent 55%, rgba(110, 72, 26, 0.28) 100%), url(../theme/parchemin.webp) center / 460px;
+    /* Matières lisses, sans grain ni taches : un brun chaud pour les panneaux, un crème pour les fenêtres claires */
+    --t-panel: linear-gradient(180deg, rgba(66, 46, 31, 0.96), rgba(44, 30, 20, 0.97));
+    --m-leather: var(--t-panel);
+    --m-wood: var(--t-panel);
+    --m-beam: var(--t-panel);
+    --m-parchment-bg: linear-gradient(180deg, #f8efd8, #efe2c2);
     --m-rule: url(../theme/filet.webp);
     /* Moulure dorée debout, au bord des colonnes */
     --m-rail: linear-gradient(90deg, #120a04 0, #7d5620 18%, #f3d48b 38%, #c2933c 55%, #6b4717 82%, #120a04 100%);
