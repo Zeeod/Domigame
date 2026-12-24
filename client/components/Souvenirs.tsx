@@ -42,7 +42,7 @@ export const Modal: React.FC<{ title: string; onClose: () => void; children: Rea
     }, [onClose]);
     return createPortal(
         <div className="picker-overlay" onClick={onClose}>
-            <div className="picker-modal kx-modal" role="dialog" aria-label={title} onClick={e => e.stopPropagation()}>
+            <div className="picker-modal kx-modal is-fitted" role="dialog" aria-label={title} onClick={e => e.stopPropagation()}>
                 <div className="picker-header"><h3>{title}</h3><button className="close-btn" onClick={onClose} aria-label="Fermer">✕</button></div>
                 {children}
             </div>

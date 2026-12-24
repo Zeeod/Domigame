@@ -4,6 +4,23 @@
     color: #e8e8e8;
 }
 
+/* A window as tall as what it holds */
+.picker-modal.is-fitted {
+    width: min(980px, 92%);
+    height: auto;
+    max-height: 90%;
+}
+.picker-modal.is-fitted > :not(.picker-header) {
+    padding-left: 22px;
+    padding-right: 22px;
+}
+.picker-modal.is-fitted > :last-child {
+    padding-bottom: 22px;
+}
+.kx-modal > .picker-header + .kx-hint {
+    padding-top: 14px;
+}
+
 .kx-count {
     margin-left: 6px;
     padding: 1px 8px;
@@ -137,6 +154,8 @@
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
     gap: 4px;
     align-content: start;
+    /* Without it, the rows shrink to fit the window and the names are cut */
+    grid-auto-rows: max-content;
 }
 
 .kx-toggle {

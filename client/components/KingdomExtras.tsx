@@ -1,5 +1,6 @@
 import { isPhone } from '../utils/device';
 import React, { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { CardRegistry } from '../../shared/cards/index';
 import { RECOMMENDED_SETS, RecommendedSet } from '../../shared/cards/recommendedSets';
 import { getCardExpansion, EXPANSION_LABELS } from '../../shared/cards/expansions';
@@ -49,7 +50,7 @@ export const RecommendedSetsModal: React.FC<RecommendedProps> = ({ readOnly, onC
         });
     }, [search, rulebook]);
 
-    return (
+    return createPortal(
         <div className="picker-overlay" onClick={onClose}>
             <div className="picker-modal kx-modal" onClick={e => e.stopPropagation()}>
                 <div className="picker-header">
@@ -86,8 +87,7 @@ export const RecommendedSetsModal: React.FC<RecommendedProps> = ({ readOnly, onC
                     {shown.length === 0 && <div className="kx-empty">Aucun royaume ne correspond.</div>}
                 </div>
             </div>
-        </div>
-    );
+        </div>, document.body);
 };
 
 // ============================================================================
@@ -130,7 +130,7 @@ export const BannedCardsModal: React.FC<BannedProps> = ({ banned: fromRoom, read
         update(list.includes(id) ? list.filter(x => x !== id) : [...list, id]);
     };
 
-    return (
+    return createPortal(
         <div className="picker-overlay" onClick={onClose}>
             <div className="picker-modal kx-modal" onClick={e => e.stopPropagation()}>
                 <div className="picker-header">
@@ -174,6 +174,5 @@ export const BannedCardsModal: React.FC<BannedProps> = ({ banned: fromRoom, read
                     ))}
                 </div>
             </div>
-        </div>
-    );
+        </div>, document.body);
 };

@@ -10,7 +10,7 @@
     padding: 8px 18px;
     align-items: center;
     color: #e2e8f0;
-    font-family: 'Cinzel', serif;
+    font-family: var(--font-label, 'Cinzel'), serif;
     transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -213,9 +213,10 @@
 
 /* --- BUTTONS --- */
 .indicator-btn {
+    text-transform: uppercase;
     padding: 8px 16px;
     border-radius: 6px;
-    font-family: 'Cinzel', serif;
+    font-family: var(--font-label, 'Cinzel'), serif;
     font-size: 0.85rem;
     font-weight: 800;
     text-transform: uppercase;

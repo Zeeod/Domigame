@@ -24,13 +24,13 @@ export const SpectatorBar: React.FC<SpectatorBarProps> = ({
     return (
         <div className="spectator-bar">
             <div className="spectator-badge">
-                <Icone name="lanterne" /> Mode Spectateur
+                <Icone name="lanterne" /> Mode spectateur
             </div>
 
             {!roomState.spectatorsSeeHands ? (
                 <div className="spectator-controls"><span className="control-label">Les mains sont cachées</span></div>
             ) : <div className="spectator-controls">
-                <span className="control-label">Suivre:</span>
+                <span className="control-label">Suivre :</span>
                 <div className="player-pills">
                     {gameState.public.players.map(p => {
                         // Find the player's color from roomState

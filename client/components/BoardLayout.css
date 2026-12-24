@@ -53,7 +53,7 @@ body {
     transform-origin: top left;
     background: radial-gradient(circle at center, #1a1f26 0%, #0d1117 100%);
     color: #f0f6fc;
-    font-family: 'Cinzel', 'Trajan Pro', serif;
+    font-family: var(--font-label, 'Cinzel'), 'Trajan Pro', serif;
     overflow: hidden;
     position: fixed;
     top: 0;
@@ -529,7 +529,7 @@ body {
     justify-content: center;
     padding: 0 12px;
     border-radius: 4px;
-    font-family: 'Cinzel', serif;
+    font-family: var(--font-label, 'Cinzel'), serif;
     font-size: 0.9rem;
     cursor: pointer;
     transition: all 0.2s ease;
@@ -688,7 +688,7 @@ body {
 
 .waiting-msg-medieval {
     margin-top: 16px;
-    font-family: 'Cinzel', serif;
+    font-family: var(--font-label, 'Cinzel'), serif;
     color: #ffd700;
     font-size: 1rem;
     text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
@@ -785,7 +785,7 @@ body {
     background: linear-gradient(135deg, rgba(30, 41, 59, 0.95) 0%, rgba(15, 23, 42, 0.98) 100%);
     border: 1px solid rgba(255, 215, 0, 0.3);
     color: #e2e8f0;
-    font-family: 'Cinzel', serif;
+    font-family: var(--font-label, 'Cinzel'), serif;
     text-transform: uppercase;
     letter-spacing: 0.5px;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
@@ -849,7 +849,7 @@ body {
     text-align: center;
     color: #f0f6fc;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8), inset 0 0 20px rgba(0, 0, 0, 0.5);
-    font-family: 'Cinzel', serif;
+    font-family: var(--font-label, 'Cinzel'), serif;
     white-space: normal;
 }
 
@@ -872,7 +872,7 @@ body {
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
     backdrop-filter: blur(4px);
     font-size: 0.9rem;
-    font-family: 'Cinzel', serif;
+    font-family: var(--font-label, 'Cinzel'), serif;
     white-space: nowrap;
 }
 
@@ -920,7 +920,7 @@ body {
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
     backdrop-filter: blur(4px);
     font-size: 0.9rem;
-    font-family: 'Cinzel', serif;
+    font-family: var(--font-label, 'Cinzel'), serif;
     white-space: nowrap;
 }
 
@@ -1539,3 +1539,20 @@ html:not(.phone) .player-duration-pill .pill-count {
 .shown-cards > div {
     flex: 0 0 auto;
 }
+
+/* --- Quit confirmation --- */
+.quit-overlay { z-index: 12500; }
+.quit-overlay h2 { margin-top: 0; color: #e74c3c; }
+.quit-overlay p { margin: 20px 0 28px; font-size: 1.1rem; line-height: 1.6; }
+.quit-overlay .modal-actions { display: flex; gap: 20px; justify-content: center; }
+.quit-overlay .modal-actions button {
+    width: auto;
+    height: auto;
+    padding: 12px 30px;
+    border: 1px solid #888;
+    border-radius: 6px;
+    color: #ccc;
+    font-size: 1rem;
+    cursor: pointer;
+}
+.quit-overlay .modal-actions .quit-btn { background: #c0392b; border: none; color: #fff; font-weight: bold; }

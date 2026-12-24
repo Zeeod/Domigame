@@ -50,7 +50,7 @@ export const KingdomOverviewModal: React.FC<KingdomOverviewModalProps> = ({ isOp
                     >
                         <div className="kingdom-modal-header">
                             <div className="header-decoration left" />
-                            <h2 className="kingdom-modal-title">RÉSUMÉ DU ROYAUME</h2>
+                            <h2 className="kingdom-modal-title">Résumé du royaume</h2>
                             <div className="header-decoration right" />
                             <button className="kingdom-modal-close" onClick={onClose} title="Fermer">
                                 &times;
@@ -93,7 +93,7 @@ export const KingdomOverviewModal: React.FC<KingdomOverviewModalProps> = ({ isOp
 
                         <div className="kingdom-modal-footer">
                             <button className="kingdom-footer-close-btn" onClick={onClose}>
-                                RETOUR AU JEU
+                                Retour au jeu
                             </button>
                         </div>
                     </motion.div>

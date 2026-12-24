@@ -125,8 +125,8 @@ export const AppV2: React.FC = () => {
     const learn = (
         <>
             <div className="join-learn">
-                <button className="secondary-btn" onClick={() => setShowTutorial(true)}>Comment jouer</button>
-                <button className="secondary-btn" onClick={() => setShowLibrary(true)}>Les cartes</button>
+                <button className="secondary-btn" onClick={() => setShowTutorial(true)}><Icone name="parchemin" simple="🎓" /> Comment jouer</button>
+                <button className="secondary-btn" onClick={() => setShowLibrary(true)}><Icone name="cartes" /> Les cartes</button>
             </div>
             <div className="join-learn">
                 <button className="secondary-btn" onClick={() => setShowStyle(true)} title="Apparence classique ou médiévale, icônes simples ou peintes"><Icone name="plume" simple="🎨" /> Style du jeu</button>

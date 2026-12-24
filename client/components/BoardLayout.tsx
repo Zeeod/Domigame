@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 ﻿import { openBugReport } from '../utils/bugReport';
 import React, { useMemo, useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { GameState, ChatMessage } from '../hooks/useSocket';
@@ -49,7 +50,7 @@ import { FitToBox } from './FitToBox';
 import { Icone } from './Icone';
 import { AppearanceSettings } from './Appearance';
 import { SpectatorBar } from './SpectatorBar';
-import { DeckStatsPanel } from './DeckStatsPanel';
+import { DeckPanel } from './DeckPanel';
 import { RoomState } from '../hooks/useSocket';
 import { ChoiceModalV2 as ChoiceModal } from './ChoiceModalV2';
 import './BoardLayout.css';
@@ -174,7 +175,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
 
     // Rewind Selection State
     const [showKingdomModal, setShowKingdomModal] = useState(false);
-    const [isDeckStatsVisible, setIsDeckStatsVisible] = useState(false);
+    const [showDeck, setShowDeck] = useState(false);
 
     // Card changes of this game (Charlatan, Enlightenment…) and of the player whose turn it is (Inheritance),
     // applied to every card shown and to what can be played — as the server does
@@ -740,7 +741,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                 </div>
                 <div className="zone-8-profile-area">
                     <div className="opponent-score-item my-profile-item">
-                        <div className="profile-main-info" onClick={() => setIsDeckStatsVisible(!isDeckStatsVisible)} style={{ cursor: 'pointer' }}>
+                        <div className="profile-main-info" onClick={() => { if (priv?.owned) setShowDeck(true); }} style={{ cursor: priv?.owned ? 'pointer' : 'default' }} title={priv?.owned ? 'Voir votre deck' : undefined}>
                             {myPlayer && <PlayerArms id={myPlayer.id} name={myPlayer.name} size={26} />}
                             <span className="player-name-tag" data-seat={myPlayer ? pub.players.indexOf(myPlayer) : 0} style={{ color: myPlayer?.color }}>{myPlayer?.name}</span>
                             <VpTokens player={myPlayer} />
@@ -750,10 +751,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                         </div>
                     </div>
 
-                    <DeckStatsPanel
-                        stats={(myPlayer as any)?.deckStats}
-                        isVisible={isDeckStatsVisible}
-                    />
+                    {showDeck && priv?.owned && <DeckPanel owned={priv.owned} onClose={() => setShowDeck(false)} />}
 
                     <div className="profile-piles">
                         {/* Deck (Zone 9) */}
@@ -977,7 +975,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                                                         const isOld = c.turnPlayed !== undefined ? c.turnPlayed < pub.turnNumber : true;
                                                         return isDuration && (!c.isResolved || (c.durationTurns !== undefined && c.durationTurns > 0)) && isOld;
                                                     });
-                                                    const title = targetPlayer.id === playerId ? `Vos Effets Durables` : `Effets Durables - ${targetPlayer.name}`;
+                                                    const title = targetPlayer.id === playerId ? `Vos effets durables` : `Effets durables : ${targetPlayer.name}`;
                                                     return (
                                                         <DraggableWindow
                                                             key="duration"
@@ -1012,7 +1010,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                                                 return (
                                                     <DraggableWindow
                                                         key="setaside"
-                                                        title="Cartes Mises de Côté"
+                                                        title="Cartes mises de côté"
                                                         initialX={window.innerWidth / 2 - 250}
                                                         initialY={window.innerHeight / 2 - 150}
                                                         initialWidth={500}
@@ -1021,7 +1019,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                                                     >
                                                         <UniversalOverlay
                                                             mode="GRID"
-                                                            title="Cartes Mises de Côté"
+                                                            title="Cartes mises de côté"
                                                             cards={setAsideCards as any[]}
                                                         />
                                                     </DraggableWindow>
@@ -1273,7 +1271,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                         </div>
                     )}
                     {pub.phase === 'PREGAME' && !myPlayer?.isReady && (
-                        <button className="ready-btn-medieval" onClick={onToggleReady}>PRÊT</button>
+                        <button className="ready-btn-medieval" onClick={onToggleReady}>Prêt</button>
                     )}
                     <AnimatePresence>
                         {(() => {
@@ -1794,49 +1792,30 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                 gameState={gameState.public}
             />
 
-            {/* Custom Quit Confirmation Modal (High Z-Index) */}
-            <AnimatePresence>
-                {showQuitConfirm && (
-                    <div className="custom-modal-overlay" style={{ zIndex: 10000 }}>
-                        <div className="custom-modal-content medieval">
-                            <h2 style={{ color: '#e74c3c', marginTop: 0 }}>
-                                {isHost ? "ARRÊTER LA PARTIE ?" : "QUITTER LA PARTIE ?"}
-                            </h2>
-                            <p style={{ margin: '20px 0', fontSize: '1.1rem', lineHeight: '1.6' }}>
-                                {isHost
-                                    ? "En tant qu'hôte, cette action mettra fin à la partie pour TOUS les joueurs et fermera la salle."
-                                    : "Vous ne pourrez plus revenir dans cette partie."}
-                            </p>
-                            <p style={{ fontStyle: 'italic', marginBottom: '30px', opacity: 0.8 }}>
-                                Êtes-vous sûr de vouloir continuer ?
-                            </p>
-                            <div className="modal-actions" style={{ display: 'flex', gap: '20px', justifyContent: 'center' }}>
-                                <button
-                                    onClick={() => setShowQuitConfirm(false)}
-                                    className="menu-btn-medieval"
-                                    style={{ padding: '12px 30px', fontSize: '1rem', border: '1px solid #888', color: '#ccc' }}
-                                >
-                                    Annuler
-                                </button>
-                                <button
-                                    onClick={() => {
-                                        setShowQuitConfirm(false);
-                                        if (isHost) {
-                                            onForceEndGame();
-                                        } else {
-                                            onLeaveGame();
-                                        }
-                                    }}
-                                    className="quit-btn"
-                                    style={{ padding: '12px 30px', fontSize: '1rem', background: '#c0392b', color: 'white', border: 'none', fontWeight: 'bold' }}
-                                >
-                                    CONFIRMER
-                                </button>
-                            </div>
+            {/* Quit confirmation: on the page itself, the scaled board would not let it cover the whole screen */}
+            {showQuitConfirm && createPortal(
+                <div className="custom-modal-overlay quit-overlay" onClick={() => setShowQuitConfirm(false)}>
+                    <div className="custom-modal-content medieval" role="dialog" aria-label="Quitter la partie" onClick={e => e.stopPropagation()}>
+                        <h2>{isHost ? "Arrêter la partie ?" : "Quitter la partie ?"}</h2>
+                        <p>
+                            {isHost
+                                ? "En tant qu'hôte, cette action mettra fin à la partie pour tous les joueurs et fermera la salle."
+                                : "Vous ne pourrez plus revenir dans cette partie."}
+                        </p>
+                        <div className="modal-actions">
+                            <button className="menu-btn-medieval" onClick={() => setShowQuitConfirm(false)}>Annuler</button>
+                            <button
+                                className="quit-btn"
+                                onClick={() => {
+                                    setShowQuitConfirm(false);
+                                    if (isHost) onForceEndGame(); else onLeaveGame();
+                                }}
+                            >
+                                {isHost ? 'Arrêter la partie' : 'Quitter la partie'}
+                            </button>
                         </div>
                     </div>
-                )}
-            </AnimatePresence>
+                </div>, document.body)}
         </div >
     );
 };

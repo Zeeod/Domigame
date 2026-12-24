@@ -34,7 +34,7 @@
 }
 
 .window-title {
-    font-family: 'Cinzel', serif;
+    font-family: var(--font-label, 'Cinzel'), serif;
     font-size: 14px;
     font-weight: 700;
     color: #e0e0e0;

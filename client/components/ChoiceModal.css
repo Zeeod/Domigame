@@ -35,7 +35,7 @@
 .choice-modal h2 {
     color: #ffd700;
     margin: 0;
-    font-family: 'Cinzel', serif;
+    font-family: var(--font-label, 'Cinzel'), serif;
     font-size: 1.8rem;
     text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
     letter-spacing: 1px;
@@ -82,7 +82,7 @@
     border: 1px solid rgba(255, 215, 0, 0.3);
     border-radius: 4px;
     color: #ffd700;
-    font-family: 'Cinzel', serif;
+    font-family: var(--font-label, 'Cinzel'), serif;
     font-size: 1.1rem;
     font-weight: 600;
     cursor: pointer;
@@ -218,7 +218,7 @@
 }
 
 .order-badge {
-    font-family: 'Cinzel', serif;
+    font-family: var(--font-label, 'Cinzel'), serif;
     font-weight: bold;
     color: #ffd700;
     font-size: 1.2rem;
@@ -440,7 +440,7 @@
     border-radius: 8px;
     color: white;
     font-size: 1.2rem;
-    font-family: 'Cinzel', serif;
+    font-family: var(--font-label, 'Cinzel'), serif;
     outline: none;
     box-sizing: border-box;
     transition: border-color 0.2s;
@@ -490,7 +490,7 @@
 
 .name-card-suggestion-item span {
     color: #ffd700;
-    font-family: 'Cinzel', serif;
+    font-family: var(--font-label, 'Cinzel'), serif;
     font-size: 1rem;
 }
 /* Several options to choose (Pawn): the picked ones stay lit, then "Valider" */

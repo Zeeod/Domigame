@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { CardRegistry } from '../../shared/cards/index';
 import { getCardExpansion } from '../../shared/cards/expansions';
 import { CardFrame } from './CardFrame';
@@ -152,11 +153,11 @@ export const CardLibrary: React.FC<CardLibraryProps> = ({ onClose }) => {
         return { expansions, categorizedCards: sortedCategories.map(cat => ({ key: cat, title: getCategoryDisplayName(cat), cards: groups[cat] })) };
     }, [selectedSet, search]);
 
-    return (
+    return createPortal(
         <div className="card-library-overlay">
             <div className="library-sidebar">
                 <div className="library-header">
-                    <h2>Cartes du Jeu</h2>
+                    <h2>Les cartes</h2>
                     <button className="close-btn" onClick={onClose}>Fermer</button>
                 </div>
 
@@ -213,6 +214,5 @@ export const CardLibrary: React.FC<CardLibraryProps> = ({ onClose }) => {
                     )}
                 </div>
             </div>
-        </div>
-    );
+        </div>, document.body);
 };

@@ -2,6 +2,7 @@
  * Coming in (invitation, device link), inviting friends, and the owner's list of players.
  */
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { api, LinkLook, Member, MemberInfo } from '../hooks/useMember';
 import { copyText, Link, linkUrl } from '../utils/links';
 import { safeStorage } from '../utils/safeStorage';
@@ -180,7 +181,7 @@ export const FriendsWindow: React.FC<{ me: Member; onRename: (name: string) => P
         window.addEventListener('keydown', onKey);
         return () => window.removeEventListener('keydown', onKey);
     }, [onClose]);
-    return (
+    return createPortal(
         <div className="friends-overlay" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
             <div className={`friends ${me.owner ? 'owner' : ''}`} role="dialog" aria-label="Amis et appareils">
                 <button className="friends-close" onClick={onClose} aria-label="Fermer">✕</button>
@@ -208,6 +209,5 @@ export const FriendsWindow: React.FC<{ me: Member; onRename: (name: string) => P
                 </div>
                 {me.owner && <Players me={me} />}
             </div>
-        </div>
-    );
+        </div>, document.body);
 };

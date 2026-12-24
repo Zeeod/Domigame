@@ -1,5 +1,6 @@
 import { isPhone } from '../utils/device';
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { RecommendedSetsModal, BannedCardsModal } from './KingdomExtras';
 import { KeptKingdomsModal, type KeptKingdom } from './Souvenirs';
 import type { RecommendedSet } from '../../shared/cards/recommendedSets';
@@ -582,7 +583,7 @@ export const LobbyKingdomSelector: React.FC<LobbyKingdomSelectorProps> = ({
 
             {/* Modal Picker */}
             {
-                (activeSlot !== null || pickerType) && (
+                (activeSlot !== null || pickerType) && createPortal(
                     <div className="picker-overlay" onClick={() => { setActiveSlot(null); setPickerType(null); }}>
                         <div className="picker-modal" onClick={e => e.stopPropagation()}>
                             <div className="picker-header">
@@ -689,8 +690,7 @@ export const LobbyKingdomSelector: React.FC<LobbyKingdomSelectorProps> = ({
                                 ))}
                             </div>
                         </div>
-                    </div>
-                )
+                    </div>, document.body)
             }
         </div >
     );

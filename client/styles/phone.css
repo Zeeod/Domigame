@@ -750,16 +750,6 @@ html.phone .profile-pile-item > * {
     zoom: 0.667;
 }
 
-html.phone .zone-8-profile-area .deck-stats-panel {
-    position: absolute;
-    left: 0;
-    bottom: 100%;
-    z-index: 400;
-    width: 330px;
-    max-height: 330px;
-    overflow-y: auto;
-}
-
 /* --- Hand: the cards overlap when they are many --- */
 html.phone .zone-14-hand {
     grid-area: hand;

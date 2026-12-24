@@ -22,6 +22,7 @@
     opacity: 0.85;
 }
 .bl-preview .join-primary {
+    flex: none;
     padding: 11px 18px;
     border-radius: 10px;
     border: none;

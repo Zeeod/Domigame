@@ -52,6 +52,7 @@ export const RichLogEntry: React.FC<RichLogEntryProps> = ({ entry, players, isRe
                 <span
                     className="log-card-link"
                     onMouseEnter={(e) => setHovered(cardId, e.clientX, e.clientY)}
+                    onMouseMove={(e) => setHovered(cardId, e.clientX, e.clientY)}
                     onMouseLeave={clearHovered}
                 >
                     <div className="log-card-micro-icon">

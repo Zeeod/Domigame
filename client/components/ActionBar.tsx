@@ -300,21 +300,21 @@ export const ActionBar: React.FC<ActionBarProps> = ({
                                     whileHover="hover"
                                     whileTap="tap"
                                 >
-                                    REMBOURSER ({Math.min(coins, debt)})
+                                    Rembourser ({Math.min(coins, debt)})
                                 </motion.button>
                             )}
                             {isMyTurn && !isWaiting && phase === 'ACTION' && villagers > 0 && onSpendVillagers && (
                                 <motion.button className="indicator-btn btn-villager" title="Dépenser un Villageois : +1 Action" onClick={() => { playSound('click', 0.4); onSpendVillagers(1); }} variants={btnVariants} whileHover="hover" whileTap="tap">
-                                    VILLAGEOIS ({villagers}) : +1 ACTION
+                                    Villageois ({villagers}) : +1 Action
                                 </motion.button>
                             )}
                             {isMyTurn && !isWaiting && phase === 'BUY' && coffers > 0 && onSpendCoffers && (
                                 <motion.button className="indicator-btn btn-coffers" title="Dépenser un Coffre : +1 pièce" onClick={() => { playSound('coins', 0.4); onSpendCoffers(1); }} variants={btnVariants} whileHover="hover" whileTap="tap">
-                                    COFFRES ({coffers}) : +1 <Icone name="piece" />
+                                    Coffres ({coffers}) : +1 <Icone name="piece" />
                                 </motion.button>
                             )}
                             {isMyTurn && !isWaiting && phase === 'BUY' && onPlayTreasures && (
-                                <motion.button className="indicator-btn btn-treasure" onClick={() => { onPlayTreasures(); }} variants={btnVariants} whileHover="hover" whileTap="tap"><Icone name="piece" /> TOUT JOUER</motion.button>
+                                <motion.button className="indicator-btn btn-treasure" onClick={() => { onPlayTreasures(); }} variants={btnVariants} whileHover="hover" whileTap="tap"><Icone name="piece" /> Tout jouer</motion.button>
                             )}
                             {isMyTurn && !isWaiting && (
                                 <span className="phase-end-wrap">
@@ -322,7 +322,7 @@ export const ActionBar: React.FC<ActionBarProps> = ({
                                         <span className="phase-end-warning" role="alert">{endPhaseWarning}</span>
                                     )}
                                     <motion.button className={`indicator-btn btn-phase-end ${endArmed ? 'armed' : ''}`} onClick={handleEndPhaseClick} title={endPhaseWarning} variants={btnVariants} whileHover="hover" whileTap="tap">
-                                        {endArmed ? 'CONFIRMER ?' : phase === 'ACTION' ? 'PASSER AUX ACHATS' : 'FIN DU TOUR'}
+                                        {endArmed ? 'Confirmer ?' : phase === 'ACTION' ? 'Passer aux achats' : 'Fin du tour'}
                                     </motion.button>
                                 </span>
                             )}

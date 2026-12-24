@@ -29,7 +29,7 @@
     border-left: 4px solid var(--accent);
     box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
     color: #ece6d8;
-    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-family: var(--font-label, 'Segoe UI'), system-ui, sans-serif;
     text-align: left;
 }
 
@@ -38,7 +38,7 @@
 }
 
 .persona-name {
-    font-family: 'Cinzel', Georgia, serif;
+    font-family: var(--font-label, 'Cinzel'), Georgia, serif;
     font-size: 1.15rem;
     font-weight: 800;
     color: #f3d27a;

@@ -11,7 +11,7 @@ import { Icone } from './Icone';
 export interface ReactionSeen { key: number; playerId: string; id?: string; /** What a bot says (server/BotTalk.ts) */ text?: string }
 
 export const ReactionButton: React.FC<{ onReact: (id: string) => void }> = ({ onReact }) => {
-    const [at, setAt] = useState<{ left: number; bottom: number } | null>(null);
+    const [at, setAt] = useState<{ left: number; bottom?: number; top?: number } | null>(null);
     const ref = useRef<HTMLButtonElement>(null);
     // Phone: the row of my name is too short, the button goes on the board itself
     const phone = useDevice() !== 'desktop';
@@ -26,6 +26,8 @@ export const ReactionButton: React.FC<{ onReact: (id: string) => void }> = ({ on
     const toggle = (e: React.MouseEvent) => {
         e.stopPropagation();
         const r = ref.current!.getBoundingClientRect();
+        // On a phone there is no room above the button: beside it
+        if (phone) return setAt(a => (a ? null : { left: r.right + 8, top: 8 }));
         setAt(a => (a ? null : { left: Math.max(8, Math.min(r.left - 20, window.innerWidth - 300)), bottom: window.innerHeight - r.top + 8 }));
     };
     const button = (

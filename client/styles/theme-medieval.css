@@ -24,6 +24,7 @@
     --m-font-title: 'Alegreya Sans', 'Segoe UI', sans-serif;
     --m-font-body: 'Alegreya Sans', 'Segoe UI', sans-serif;
     --font-flavour: 'Alegreya Sans', 'Segoe UI';
+    --font-label: 'Alegreya Sans', 'Segoe UI';
 
     /* Une seule matière : un verre fumé couleur d'ardoise ; un seul trait : un filet champagne très fin */
     --t-panel: linear-gradient(180deg, rgba(43, 42, 51, 0.97), rgba(28, 27, 35, 0.985));
@@ -132,15 +133,8 @@
     padding: 0 9px;
 }
 
-:root[data-theme="medieval"] .board-layout h1,
-:root[data-theme="medieval"] .board-layout h2,
-:root[data-theme="medieval"] .board-layout h3,
-:root[data-theme="medieval"] .window-title,
-:root[data-theme="medieval"] .options-title,
-:root[data-theme="medieval"] .kingdom-modal-content h2,
-:root[data-theme="medieval"] .custom-modal-content.medieval h2 {
-    font-family: var(--m-font-display);
-    letter-spacing: 0.03em;
+:root[data-theme="medieval"] .board-layout :is(h1, h2, h3) {
+    font-family: var(--m-font-title);
 }
 
 /* Pastilles de ressources : cuir sombre, chiffre bien lisible */

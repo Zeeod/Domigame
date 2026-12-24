@@ -13,7 +13,7 @@
     border: 2px solid #d9b45a;
     box-shadow: 0 14px 44px rgba(0, 0, 0, 0.6), 0 0 26px rgba(217, 180, 90, 0.45);
     color: #f7e9c6;
-    font-family: Georgia, serif;
+    font-family: var(--font-label, Georgia), serif;
     pointer-events: none;
 }
 .exploit-toast b {

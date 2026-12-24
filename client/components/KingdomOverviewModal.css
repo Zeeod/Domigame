@@ -50,7 +50,8 @@
 }
 
 .kingdom-modal-title {
-    font-family: 'Cinzel', serif;
+    text-transform: uppercase;
+    font-family: var(--font-label, 'Cinzel'), serif;
     font-size: 2rem;
     color: #d4af37;
     margin: 0;
@@ -101,7 +102,7 @@
 }
 
 .section-title {
-    font-family: 'Cinzel', serif;
+    font-family: var(--font-label, 'Cinzel'), serif;
     font-size: 1.5rem;
     color: #8d6e63;
     margin: 0;
@@ -143,11 +144,12 @@
 }
 
 .kingdom-footer-close-btn {
+    text-transform: uppercase;
     background: linear-gradient(to bottom, #5d4037, #3e2723);
     border: 1px solid #8d6e63;
     color: #d7ccc8;
     padding: 10px 40px;
-    font-family: 'Cinzel', serif;
+    font-family: var(--font-label, 'Cinzel'), serif;
     font-size: 1.1rem;
     border-radius: 4px;
     cursor: pointer;
@@ -259,7 +261,7 @@
     border: 1px solid rgba(141, 110, 99, 0.7);
     background: rgba(255, 255, 255, 0.04);
     color: #d7ccc8;
-    font-family: 'Cinzel', serif;
+    font-family: var(--font-label, 'Cinzel'), serif;
     font-size: 0.85rem;
     cursor: pointer;
 }

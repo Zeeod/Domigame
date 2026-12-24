@@ -4,7 +4,7 @@
     height: 100%;
     width: 100%;
     color: #f0f6fc;
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: var(--font-label, 'Inter'), system-ui, -apple-system, sans-serif;
     overflow: hidden;
     background: rgba(13, 17, 23, 0.4);
     border-radius: 8px;

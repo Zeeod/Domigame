@@ -34,7 +34,7 @@
     border-radius: 9px;
     background: rgba(255, 240, 210, 0.07);
     color: #f3e6c8;
-    font: 600 13px/1.15 var(--font-heading, Georgia), Georgia, serif;
+    font: 600 13px/1.15 var(--font-label, var(--font-heading, Georgia)), Georgia, serif;
     text-align: left;
     cursor: pointer;
 }
@@ -61,7 +61,7 @@
     background: linear-gradient(180deg, #fdf3d9, #ead6a6);
     border: 2px solid #8a6522;
     color: #33220f;
-    font: 700 15px/1.2 Georgia, serif;
+    font: 700 15px/1.2 var(--font-label, Georgia), serif;
     white-space: nowrap;
     box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
 }

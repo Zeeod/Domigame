@@ -1,0 +1,12 @@
+.deck-panel { min-height: 0; padding-top: 16px; overflow-y: auto; }
+.deck-bar { display: flex; gap: 3px; height: 10px; margin-bottom: 18px; }
+.deck-bar i { flex-basis: 0; border-radius: 5px; background: var(--kind); }
+.deck-groups { display: flex; flex-wrap: wrap; gap: 18px 34px; }
+.deck-groups h4 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; color: #fff; font-size: 1.05rem; }
+.deck-groups h4 i { width: 11px; height: 11px; border-radius: 50%; background: var(--kind); }
+.deck-cards { display: flex; flex-wrap: wrap; gap: 14px 12px; padding: 6px 0 0 6px; }
+.deck-action { --kind: #d9d4c8; }
+.deck-treasure { --kind: #e0ab2e; }
+.deck-victory { --kind: #3f9a56; }
+.deck-curse { --kind: #8648a8; }
+.deck-other { --kind: #7d8794; }

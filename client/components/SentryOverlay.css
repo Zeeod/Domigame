@@ -50,7 +50,7 @@
 }
 
 .zone-label {
-    font-family: 'Cinzel', serif;
+    font-family: var(--font-label, 'Cinzel'), serif;
     font-size: 1.1rem;
     color: #ffd700;
     margin-bottom: 10px;
@@ -153,7 +153,7 @@
 
 .bulk-btn {
     padding: 8px 16px;
-    font-family: 'Cinzel', serif;
+    font-family: var(--font-label, 'Cinzel'), serif;
     font-weight: bold;
     border-radius: 4px;
     cursor: pointer;
@@ -215,7 +215,7 @@
 }
 
 .order-number {
-    font-family: 'Cinzel', serif;
+    font-family: var(--font-label, 'Cinzel'), serif;
     font-weight: bold;
     color: #ffd700;
     min-width: 80px;

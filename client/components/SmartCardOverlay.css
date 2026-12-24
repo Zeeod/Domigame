@@ -11,7 +11,7 @@
     border-radius: 12px;
     box-shadow: 0 0 60px rgba(0, 0, 0, 0.9);
     color: #e0e0e0;
-    font-family: 'Cinzel', serif;
+    font-family: var(--font-label, 'Cinzel'), serif;
     position: relative;
     overflow: hidden;
 }
@@ -94,7 +94,7 @@
 }
 
 .zone-label {
-    font-family: 'Cinzel', serif;
+    font-family: var(--font-label, 'Cinzel'), serif;
     font-size: 1.2rem;
     color: #ffd700;
     margin-bottom: 20px;
@@ -224,7 +224,7 @@
     border: 2px solid #deb887;
     color: #ffd700;
     padding: 12px 40px;
-    font-family: 'Cinzel', serif;
+    font-family: var(--font-label, 'Cinzel'), serif;
     font-weight: bold;
     font-size: 1.2rem;
     border-radius: 4px;

@@ -1,5 +1,5 @@
 import { isTouch } from '../utils/device';
-import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useCallback, ReactNode, useEffect, useRef } from 'react';
 
 type CardInspectContextType = CardInspectState & CardInspectActions;
 
@@ -42,7 +42,9 @@ export const CardInspectProvider: React.FC<{ children: ReactNode }> = ({ childre
 
     const [zoomedAction, setZoomedAction] = useState<ZoomAction | null>(null);
 
+    const movedOnCard = useRef(false);
     const setHovered = useCallback((cardId: string, x: number, y: number, instanceId?: string) => {
+        movedOnCard.current = true;
         if (isTouch()) return; // no pointer to hover with: a tooltip would stay on the screen
         setHoveredCardId(cardId);
         setHoveredInstanceId(instanceId || null);
@@ -53,6 +55,17 @@ export const CardInspectProvider: React.FC<{ children: ReactNode }> = ({ childre
         setHoveredCardId(null);
         setHoveredPosition(null);
     }, []);
+
+    // A card that vanishes under the mouse (played, bought, game left) never says that the mouse left it:
+    // the first movement that no card answers puts its tooltip away. React has already run the cards' handlers here.
+    useEffect(() => {
+        const onMove = () => {
+            if (!movedOnCard.current) clearHovered();
+            movedOnCard.current = false;
+        };
+        window.addEventListener('mousemove', onMove);
+        return () => window.removeEventListener('mousemove', onMove);
+    }, [clearHovered]);
 
     const setZoomed = useCallback((cardId: string, origin?: ZoomOrigin, action?: ZoomAction) => {
         setZoomedAction(action ?? null);
