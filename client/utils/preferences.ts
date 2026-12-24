@@ -14,8 +14,8 @@ export interface Preferences {
     animations: 'full' | 'reduced' | 'off';
     /** Look of the interface: the plain default one, or the medieval one (wood, parchment, iron) */
     theme: 'classic' | 'medieval';
-    /** Scenery behind the table: from the expansions of the game, always the same one (fx/scenes.ts), or plain */
-    table: 'auto' | 'none' | 'taverne' | 'port' | 'chateau' | 'foret' | 'crypte' | 'jardin';
+    /** Scenery behind the table (fx/scenes.ts): drawn by lot for each game, from its expansions, always the same one, or plain */
+    table: 'auto' | 'expansions' | 'none' | import('../fx/scenes').Scene;
     /** The little Kingdom that grows behind the played cards */
     village: boolean;
     /** The light goes from morning to night, with some rain or snow */
@@ -30,7 +30,7 @@ const DEFAULTS: Preferences = {
     animations: typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full',
     theme: 'classic',
     table: 'auto',
-    village: true,
+    village: false,
     timePasses: true,
     vibration: true,
 };

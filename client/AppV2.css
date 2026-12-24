@@ -1,6 +1,6 @@
 * {
     box-sizing: border-box;
-    font-family: 'MedievalSharp', serif;
+    font-family: var(--font-flavour, 'MedievalSharp'), serif;
     /* Medieval Font Global */
 }
 

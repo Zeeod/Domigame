@@ -660,7 +660,7 @@ body {
     background: linear-gradient(180deg, #2ecc71 0%, #27ae60 100%);
     border: 2px solid #daa520;
     color: #fff;
-    font-family: 'MedievalSharp', serif;
+    font-family: var(--font-flavour, 'MedievalSharp'), serif;
     text-transform: uppercase;
     font-weight: bold;
     font-size: 1.4rem;

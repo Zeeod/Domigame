@@ -93,6 +93,8 @@ export class StateSerializerV2 {
             scoreHistory: state.isGameOver ? state.scoreHistory : undefined,
             highlights: state.isGameOver ? state.highlights : undefined,
             challenge: state.challenge,
+            // Drawn by lot from the name of the game: the same place for everyone, whatever they reload
+            place: [...state.id].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261) >>> 7,
 
             supply: Object.fromEntries(
                 Object.entries(state.supply).map(([id, pile]) => [

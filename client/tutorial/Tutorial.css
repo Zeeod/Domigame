@@ -59,7 +59,7 @@
 
 .tg-body { min-height: 0; overflow-y: auto; animation: tg-in 0.3s ease-out; }
 @keyframes tg-in { from { opacity: 0; transform: translateY(6px); } }
-.tg-body h2 { margin: 8px 0; font-family: 'MedievalSharp', serif; font-size: 1.45rem; line-height: 1.15; color: #ffd700; }
+.tg-body h2 { margin: 8px 0; font-family: var(--font-flavour, 'MedievalSharp'), serif; font-size: 1.45rem; line-height: 1.15; color: #ffd700; }
 .tg-body p { margin: 0; font-size: 1.02rem; line-height: 1.5; }
 .tg-body b { color: #fff; }
 

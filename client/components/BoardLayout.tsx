@@ -32,7 +32,7 @@ import { TableScene } from './TableScene';
 import { VillageScene } from './VillageScene';
 import { PlayerArms } from './Blason';
 import { dayProgress, hourName, weatherOf } from '../fx/day';
-import { SCENES, sceneFor, type Scene } from '../fx/scenes';
+import { SCENES, randomScene, sceneFor, type Scene } from '../fx/scenes';
 import { canVibrate, vibrate } from '../utils/vibrate';
 import { PhoneHeader } from './PhoneHeader';
 import { keepScreenOn, useDevice } from '../utils/device';
@@ -160,9 +160,10 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
     const village = usePreference('village');
     const timePasses = usePreference('timePasses');
     const sceneCards = [...Object.keys(gameState.public.supply || {}), ...(gameState.public.landscapes || [])].join(',');
-    const autoScene = useMemo(() => sceneFor(sceneCards.split(',')), [sceneCards]);
-    const scene: Scene | null = table === 'none' ? null : table === 'auto' ? autoScene : table;
-    useEffect(() => { soundManager.setAmbience(scene ?? autoScene); }, [scene, autoScene]);
+    const place = gameState.public.place ?? 0;
+    const autoScene = useMemo(() => (table === 'expansions' ? sceneFor(sceneCards.split(',')) : randomScene(place)), [table, sceneCards, place]);
+    const scene: Scene | null = table === 'none' ? null : table !== 'auto' && table !== 'expansions' && SCENES[table] ? table : autoScene;
+    useEffect(() => { soundManager.setAmbience(SCENES[scene ?? autoScene].sound); }, [scene, autoScene]);
     const seats = gameState.public.players;
     const day = timePasses ? dayProgress(gameState.public.supply || {}, Math.max(1, ...seats.map(p => p.turnNumber || 0)), seats.length) : 0.3;
     const weather = timePasses ? weatherOf(sceneCards + seats.map(p => p.id).join()) : 'clair';
@@ -1752,9 +1753,10 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                             </div>
                         </div>
                         <label className="options-row options-anim">
-                            <span>Décor de la table<small>Automatique : selon les extensions de la partie, avec l'ambiance sonore du lieu.</small></span>
+                            <span>Décor de la table<small>Au hasard : un autre lieu à chaque partie, le même pour toute la table. Touchez les flammes et l'eau !</small></span>
                             <select className="options-select" value={table} onChange={e => setPreference('table', e.target.value as any)}>
-                                <option value="auto">Automatique ({SCENES[autoScene].name})</option>
+                                <option value="auto">Au hasard</option>
+                                <option value="expansions">Selon les extensions</option>
                                 {Object.entries(SCENES).map(([id, s]) => <option key={id} value={id}>{s.name}</option>)}
                                 <option value="none">Sans décor</option>
                             </select>

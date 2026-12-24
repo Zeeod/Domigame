@@ -163,6 +163,8 @@ export interface PublicGameState {
     highlights?: import('../engine/Highlights.js').Highlight[];
     /** A game of the challenge of the week */
     challenge?: string;
+    /** Draws the scenery of the table by lot (client/fx/scenes.ts) */
+    place?: number;
 
     revealedCards?: {
         cards: SerializedCard[];

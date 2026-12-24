@@ -129,7 +129,7 @@
     margin: 0;
     font-size: 1.2rem;
     color: #f1c40f;
-    font-family: 'MedievalSharp', serif;
+    font-family: var(--font-flavour, 'MedievalSharp'), serif;
     display: flex;
     gap: 0.5rem;
     align-items: center;
@@ -800,7 +800,8 @@
 
 .fill-random-container {
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: 6px;
 }
 

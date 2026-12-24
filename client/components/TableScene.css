@@ -18,7 +18,23 @@
     position: absolute;
     inset: 0;
     background:
-        radial-gradient(ellipse at 50% 45%, rgba(10, 9, 12, 0.5) 0%, rgba(8, 7, 10, 0.78) 80%);
+        radial-gradient(ellipse at 50% 45%, rgba(10, 9, 12, 0.18) 0%, rgba(8, 7, 10, 0.62) 85%);
+}
+/* Over the still picture, faded in once it is drawn */
+.scene-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.9s;
+}
+/* The living scenery darkens by itself at night: the tint only gives the colour of the hour */
+.scene-hour.lit {
+    opacity: 0.45;
+}
+.board-layout.on-flame {
+    cursor: pointer;
 }
 @keyframes table-scene-in {
     from { opacity: 0; }

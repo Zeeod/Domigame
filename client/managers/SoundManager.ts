@@ -190,6 +190,7 @@ class SoundManager {
 
     /** The sound of a card's world. Several cards at once: the first is heard, the next ones are quieter or skipped */
     public playWorld(id: string, volume = 0.45) {
+        this.listeners.forEach(l => l(id));
         if (this.isMuted || !this.ctx || this.ctx.state !== 'running') return;
         const now = performance.now(), since = now - this.lastWorld.at;
         if (since < 160 || (this.lastWorld.id === id && since < 500)) return;
@@ -327,7 +328,15 @@ class SoundManager {
         if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => undefined);
     }
 
+    private listeners = new Set<(effect: string) => void>();
+    /** Told of every sound of the game, heard or not (the scenery reacts to them); the function returned stops it */
+    public onEffect(listener: (effect: string) => void): () => void {
+        this.listeners.add(listener);
+        return () => { this.listeners.delete(listener); };
+    }
+
     public play(effect: SoundEffect, volume = 0.5) {
+        this.listeners.forEach(l => l(effect));
         if (this.isMuted || !this.ctx || !this.masterGain || this.ctx.state !== 'running') return;
         const now = performance.now();
         const minGap = effect === 'coins' || effect === 'card_draw' ? 45 : 70;

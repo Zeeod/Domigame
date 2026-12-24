@@ -250,7 +250,7 @@
     transition: all 0.2s ease;
     text-transform: uppercase;
     letter-spacing: 0.1rem;
-    font-family: 'MedievalSharp', serif;
+    font-family: var(--font-flavour, 'MedievalSharp'), serif;
 }
 
 .ready-button {
