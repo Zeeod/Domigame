@@ -15,6 +15,8 @@ export interface SceneSource {
     lights?: SceneLight[];
     /** Its waters: outlines in the picture, x and y one after the other (0..1) */
     water?: number[][];
+    /** Its open sky, outlined the same way: the clouds drift across it */
+    sky?: number[][];
     /** Filmed fire on black, for the great fires */
     fire?: string;
 }
@@ -89,6 +91,14 @@ void main() {
         ring += wave * wet;
     }
     vec3 c = texture(img, clamp(q + w, 0., 1.)).rgb;
+    // Clouds: two drifting copies of the sky, each faded out while it jumps back; what is not sky stays put
+    float sky = texture(pool, q).g;
+    if (sky > .01) {
+        vec2 a = vec2(fract(t * .055), 0.), b = vec2(fract(t * .055 + .5), 0.);
+        vec2 qa = q - (a - vec2(.5, 0.)) * .02, qb = q - (b - vec2(.5, 0.)) * .02;
+        vec3 ca = mix(c, texture(img, clamp(qa, 0., 1.)).rgb, texture(pool, qa).g), cb = mix(c, texture(img, clamp(qb, 0., 1.)).rgb, texture(pool, qb).g);
+        c = mix(c, mix(ca, cb, smoothstep(0., 1., abs(a.x * 2. - 1.))), sky);
+    }
 
     // Light: the place goes darker, its flames give it back
     float dark = clamp(lifeB.w + mood.z * .6, 0., 1.);
@@ -211,18 +221,25 @@ export class SceneStage {
         this.texture(0, img, true);
         this.texture(1, null, false);
 
-        // The waters, drawn as a soft-edged mask
+        // The waters (red) and the sky (green), drawn as a soft-edged mask
         const mask = document.createElement('canvas');
         const w = mask.width = 420, h = mask.height = Math.round(420 / this.own);
         const ctx = mask.getContext('2d', { willReadFrequently: true })!;
         ctx.fillRect(0, 0, w, h);
         ctx.filter = 'blur(1.5px)';
-        ctx.fillStyle = '#fff';
+        ctx.fillStyle = '#f00';
         for (const outline of source.water ?? []) {
             ctx.beginPath();
             for (let i = 0; i < outline.length; i += 2) ctx.lineTo(outline[i] * w, outline[i + 1] * h);
             ctx.fill();
             this.waterTop = Math.min(this.waterTop, ...outline.filter((_, i) => i % 2));
+        }
+        ctx.filter = 'blur(3px)';
+        ctx.fillStyle = '#0f0';
+        for (const outline of source.sky ?? []) {
+            ctx.beginPath();
+            for (let i = 0; i < outline.length; i += 2) ctx.lineTo(outline[i] * w, outline[i + 1] * h);
+            ctx.fill();
         }
         this.texture(2, mask, false);
         this.pool = { data: ctx.getImageData(0, 0, w, h).data, w, h };

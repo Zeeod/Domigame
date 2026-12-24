@@ -241,6 +241,7 @@ export const AppV2: React.FC = () => {
                 )}
 
                 {/* Lobby */}
+                {roomState && !isGameStarted && medieval && <HomeScene />}
                 {roomState && !isGameStarted && (
                     <Lobby
                         roomState={roomState}

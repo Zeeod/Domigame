@@ -26,7 +26,7 @@
         content: '';
         position: absolute;
         inset: 0;
-        background: linear-gradient(90deg, rgba(20, 12, 6, 0.5) 0%, rgba(20, 12, 6, 0.22) 32%, transparent 55%);
+        background: linear-gradient(90deg, rgba(14, 16, 26, 0.45) 0%, rgba(14, 16, 26, 0.18) 32%, transparent 55%);
     }
 }
 @keyframes home-scene-in {
@@ -37,7 +37,7 @@
 }
 
 .join-screen.has-scene {
-    background: #2a2018;
+    background: #1b2430;
 
     & > :not(.home-scene) {
         position: relative;
@@ -82,19 +82,31 @@ html:not(.phone) .join-screen.has-scene.is-home {
     & > .error-message { grid-area: 5 / 1; }
 }
 
+/* Smoked glass over the place */
+:root[data-theme="medieval"] .join-screen.is-home :is(.join-form, .open-rooms) {
+    background: var(--t-glass);
+    backdrop-filter: blur(16px);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+}
+
 /* The menu: one rhythm between the buttons, the main one stands out */
 :root[data-theme="medieval"]:not(.phone) .join-screen.is-home .join-form {
     gap: 10px;
 
+    & .join-me button { --btn: var(--btn-brun); }
+    & .join-me .join-arms { background: none; border: none; box-shadow: none; }
+    & button { text-transform: none; }
     & .secondary-btn, & .join-learn, & .home-pair { margin-top: 0; }
     & .home-pair, & .join-learn { gap: 10px; }
-    & .home-pair .secondary-btn, & .join-learn .secondary-btn { font-size: 0.92rem; }
+    & .secondary-btn, & .home-pair .secondary-btn, & .join-learn .secondary-btn { font-size: 1.02rem; }
     & .join-primary {
         margin: 6px 0;
         padding: 1.15rem;
         font-size: 1.35rem;
-        color: #ffe7a8;
-        box-shadow: 0 0 22px rgba(255, 196, 92, 0.28), 0 6px 16px rgba(0, 0, 0, 0.45);
+        --btn: var(--btn-or);
+        color: #2a2013;
+        text-shadow: none;
+        font-weight: 800;
     }
 }
 /* Small computer screens: everything stays in view */
@@ -139,4 +151,15 @@ html.phone-landscape .join-screen.is-home > h1 {
     align-self: flex-start;
     width: min(400px, 50%);
     text-align: center;
+}
+/* Phone, both ways: the same buttons as on a computer */
+:root[data-theme="medieval"].phone .join-screen.is-home .join-form {
+    & button { text-transform: none; }
+    & .join-me button { --btn: var(--btn-brun); }
+    & .join-me .join-arms { background: none; border: none; box-shadow: none; }
+    & .join-primary {
+        --btn: var(--btn-or);
+        color: #2a2013;
+        text-shadow: none;
+    }
 }
