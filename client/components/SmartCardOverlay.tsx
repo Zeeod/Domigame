@@ -228,7 +228,7 @@ export const SmartCardOverlay: React.FC<SmartOverlayProps> = ({
                 <CardFrame cardId={card.id} />
                 {isReorderable && (
                     <div className="reorder-badges">
-                        <span className="rank-badge">{idx === 0 ? 'TOP' : `#${idx + 1}`}</span>
+                        <span className="rank-badge">{idx === 0 ? 'Dessus' : `${idx + 1}e`}</span>
                         <div className="reorder-arrows">
                             <button className="arrow-btn" onClick={(e) => { e.stopPropagation(); moveWithinBucket(zoneId, idx, 'UP'); }} disabled={idx === 0}>▲</button>
                             <button className="arrow-btn" onClick={(e) => { e.stopPropagation(); moveWithinBucket(zoneId, idx, 'DOWN'); }} disabled={idx === (zoneId === 'center' ? centerCards.length : bucketStates[zoneId].length) - 1}>▼</button>

@@ -137,7 +137,6 @@
 :root[data-theme="medieval"] .board-layout h3,
 :root[data-theme="medieval"] .window-title,
 :root[data-theme="medieval"] .options-title,
-:root[data-theme="medieval"] .choice-modal h2,
 :root[data-theme="medieval"] .kingdom-modal-content h2,
 :root[data-theme="medieval"] .custom-modal-content.medieval h2 {
     font-family: var(--m-font-display);
@@ -290,9 +289,12 @@
 :root[data-theme="medieval"] .join-primary {
     --btn: var(--btn-vert);
 }
-:root[data-theme="medieval"] .btn-phase-end,
 :root[data-theme="medieval"] .confirm-btn-medieval,
 :root[data-theme="medieval"] .confirm-btn-universal.primary,
+:root[data-theme="medieval"] .option-button.option-confirm {
+    --btn: var(--btn-vert);
+}
+:root[data-theme="medieval"] .btn-phase-end,
 :root[data-theme="medieval"] .chat-send {
     --btn: var(--btn-bleu);
 }
@@ -547,6 +549,102 @@
 :root[data-theme="medieval"] .selection-tray-wrapper {
     background: rgba(9, 9, 10, 0.5);
     border-color: rgba(211, 184, 128, 0.25);
+}
+:root[data-theme="medieval"] {
+    /* Une question posée au joueur : une phrase nette, sans dorure */
+    .choice-modal h2, .selection-header h2 {
+        color: var(--m-text);
+        font-family: var(--m-font-title);
+        font-size: 1.6rem;
+        font-weight: 700;
+        letter-spacing: 0;
+        text-shadow: none;
+    }
+    .choice-modal { animation: m-rise 0.28s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+    .option-button, .option-button.medieval, .option-button.medieval.yes-btn, .option-button.medieval.no-btn,
+    .confirm-btn-medieval, .confirm-btn-universal {
+        text-transform: none;
+        letter-spacing: 0;
+        font-size: 1.12rem;
+        padding: 0.8rem 2rem;
+    }
+    .confirm-btn-medieval:disabled, .option-button:disabled { filter: grayscale(0.7); opacity: 0.5; }
+
+    /* Trier des cartes (Sentinelle) : des cases en verre, chacune sa couleur, sans cadre dans le cadre */
+    .smart-overlay-window, .sentry-overlay-window {
+        padding: 4px 6px;
+        background: none;
+        border: none;
+        box-shadow: none;
+        color: var(--m-text);
+        font-family: var(--m-font-body);
+    }
+    .smart-header, .sentry-header { border: none; margin: 0; padding: 0 0 4px; }
+    .smart-footer { border: none; padding-top: 8px; }
+    .validation-msg.success { color: #a9dcbc; background: none; border: none; }
+    .smart-zone, .sentry-side-zone {
+        --zone: 236, 210, 160;
+        border: 1px solid rgba(var(--zone), 0.32);
+        border-radius: 14px;
+        background: linear-gradient(180deg, rgba(var(--zone), 0.12), rgba(var(--zone), 0.03));
+        transition: border-color 0.2s, background 0.2s;
+        &:hover { border-color: rgba(var(--zone), 0.7); }
+        &.trash-zone { --zone: 226, 112, 92; }
+        &.discard-zone { --zone: 122, 168, 222; }
+        &.center-zone { --zone: 255, 255, 255; border-color: rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.035); }
+    }
+    .zone-label {
+        color: var(--m-text);
+        font-family: var(--m-font-title);
+        font-size: 1.15rem;
+        font-weight: 700;
+        text-transform: none;
+        letter-spacing: 0;
+        text-shadow: none;
+    }
+    .zone-placeholder { opacity: 0.22; }
+    .rank-badge { background: #2b2a33; border-color: var(--t-line); color: var(--m-text); border-radius: 999px; }
+    .arrow-btn, .reorder-controls button {
+        background: rgba(20, 19, 26, 0.85);
+        border-color: var(--t-line);
+        border-radius: 8px;
+        color: var(--m-gilt-light);
+        &:hover:not(:disabled) { background: var(--m-gilt); color: #1d1c22; }
+    }
+
+    /* Replacer dans la pioche, ranger des cartes */
+    .direction-indicators { opacity: 0.85; font-size: 0.95rem; letter-spacing: 0; }
+    .indicator.deep, .indicator.surface { color: var(--m-text-dim); }
+    .order-badge, .order-number { color: var(--m-gilt-light); font-family: var(--m-font-title); }
+    .reveal-progress-bar { background: var(--m-gilt); box-shadow: none; }
+    .name-card-suggestion-item span { color: var(--m-text); font-family: var(--m-font-title); }
+    .name-card-suggestion-item:hover { background: rgba(236, 210, 160, 0.12); }
+
+    /* Voies : la bulle au-dessus de la carte */
+    .way-picker {
+        background: var(--t-panel);
+        border-color: var(--t-line);
+        &::after { background: #1c1b23; border-color: var(--t-line); }
+    }
+    .way-picker-title { color: var(--m-text-dim); }
+    .way-picker-title strong, .way-picker-name { color: var(--m-gilt-light); }
+    .way-picker-normal { background: var(--btn-vert); border: 1px solid var(--btn-line); color: #fbf6ec; }
+    .way-picker-way {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: var(--t-line);
+        &:hover { background: rgba(236, 210, 160, 0.14); border-color: var(--m-gilt); }
+    }
+    .hand-way-chip { background: rgba(28, 27, 35, 0.94); border-color: var(--t-line); color: var(--m-text); }
+    .hand-way-chip:hover { background: var(--m-gilt); color: #1d1c22; }
+
+    /* Le film de la partie */
+    .film {
+        background: radial-gradient(ellipse at 50% 45%, #2c2d3c, #101118 75%);
+        color: var(--m-text);
+        font-family: var(--m-font-body);
+        h2 { font-family: var(--m-font-display); color: #fff4dc; }
+        .film-foot i.on { background: var(--m-gilt); }
+    }
 }
 :root[data-theme="medieval"] .inventory-badge {
     background: radial-gradient(circle at 38% 28%, #494755, #18171c);

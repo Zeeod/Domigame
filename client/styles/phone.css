@@ -1291,7 +1291,7 @@ html.phone .go-winner.long { font-size: 0.95rem; }
 html.phone .go-podium {
     grid-area: podium;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: flex-end;
     align-content: center;
     gap: 6px;
     overflow-y: auto;
@@ -1300,10 +1300,18 @@ html.phone .go-podium {
 html.phone .go-place,
 html.phone .go-place.winner {
     flex: 0 1 112px;
-    padding: 6px 8px;
+    padding: 0;
 }
 
-html.phone .go-rank { font-size: 1.1rem; }
+html.phone .go-place.winner .go-hero { margin-top: 18px; }
+html.phone .go-crown { bottom: calc(100% - 5px); }
+html.phone .go-rays { width: 150px; height: 150px; margin: -75px; }
+html.phone .go-place .go-quote { display: none; }
+html.phone .go-step { height: 22px; margin-top: 4px; gap: 6px; }
+html.phone .go-place.rank-1 .go-step { height: 40px; }
+html.phone .go-place.rank-2 .go-step { height: 30px; }
+html.phone .go-place.rank-3 .go-step { height: 26px; }
+html.phone .go-rank, html.phone .go-place.rank-1 .go-rank { font-size: 1rem; }
 html.phone .go-name { margin-top: 2px; font-size: 0.82rem; }
 html.phone .go-score,
 html.phone .go-place.winner .go-score { margin-top: 0; font-size: 1.5rem; }
@@ -1626,4 +1634,47 @@ html.phone .phone-chip-name .persona-trigger {
     overflow: hidden;
     text-overflow: ellipsis;
     vertical-align: bottom;
+}
+
+/* End of the game, medieval style: the castle stays behind, the details in their glass */
+:root[data-theme="medieval"].phone .game-over-screen {
+    & .game-over-modal {
+        justify-content: stretch;
+        gap: 4px 14px;
+        height: 100dvh;
+        padding: 10px max(14px, env(safe-area-inset-right)) 8px max(14px, env(safe-area-inset-left));
+    }
+    & .go-kicker { font-size: 0.8rem; }
+    & .go-winner.me { font-size: 1.5rem; }
+    & .go-details { padding: 2px 10px 8px; }
+    & .go-stats { font-size: 0.78rem; }
+    & .go-stats th { font-size: 0.7rem; }
+    & .btn-premium, & .go-film { min-height: 42px; padding: 4px 10px; font-size: 0.9rem; }
+}
+
+/* Up to three players: one podium, never on two lines; the buttons two by two */
+html.phone .go-podium:is(.count-1, .count-2, .count-3) {
+    flex-wrap: nowrap;
+    overflow: visible;
+    align-self: end;
+
+    & .go-place { flex: 1 1 0; }
+}
+html.phone .go-title { padding: 1px 7px; white-space: nowrap; }
+html.phone .go-name { max-width: 100%; }
+html.phone .game-over-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px 8px;
+}
+html.phone .game-over-actions > * { min-width: 0; }
+html.phone .game-over-actions > .bug-link,
+html.phone .game-over-actions > .keep-form,
+html.phone .game-over-actions > .keep-said { grid-column: 1 / -1; justify-self: center; }
+html.phone .game-over-actions .bug-link { min-height: 0; padding: 0; }
+:root[data-theme="medieval"].phone .game-over-actions :is(.btn-premium, .go-film) {
+    min-height: 38px;
+    padding: 2px 8px;
+    font-size: 0.86rem;
+    white-space: nowrap;
 }

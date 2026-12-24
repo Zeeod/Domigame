@@ -6,7 +6,9 @@ import { GameState } from '../hooks/useSocket';
 import { CardRegistry } from '../../shared/cards/index';
 import { CardStrip } from './CardFrame';
 import { soundManager } from '../managers/SoundManager';
-import { getPreferences } from '../utils/preferences';
+import { getPreferences, usePreference } from '../utils/preferences';
+import { isPhone } from '../utils/device';
+import { HomeScene } from './HomeScene';
 import { vibrate } from '../utils/vibrate';
 import { KeepKingdom } from './Souvenirs';
 import { GameFilm } from './GameFilm';
@@ -208,6 +210,7 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({ gameState, onRet
     const [revealed, setRevealed] = useState(0);
     const [showWinner, setShowWinner] = useState(false);
     const [film, setFilm] = useState(false);
+    const medieval = usePreference('theme') === 'medieval';
     const { highlights, challenge } = gameState.public;
     const isBot = (id: string) => !!players.find((p: any) => p.id === id)?.isBot;
     // "Fin de la partie", alone on the screen, before the scores
@@ -218,7 +221,7 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({ gameState, onRet
     const results: Result[] = gameResults?.length ? gameResults : players.map((p: any) => ({
         playerId: p.id, name: p.name, color: p.color, score: p.score, isWinner: p.id === winnerId,
     }));
-    const ranked = useMemo(() => [...results].sort((a, b) => b.score - a.score), [results]);
+    const ranked = useMemo(() => [...results].sort((a, b) => b.score - a.score || Number(!!b.isWinner) - Number(!!a.isWinner)), [results]);
     const winners = ranked.filter(r => r.isWinner);
     const iWon = winners.some(w => w.playerId === myPlayerId);
     const n = ranked.length;
@@ -278,7 +281,8 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({ gameState, onRet
         if (best('bestTurnVp') && s.bestTurnVp >= 9) return '💥 Le Coup d\'éclat';
         if (best('actions') && s.actions >= 10) return '⚡ Le Stratège';
         if (best('bought') && s.bought >= 15) return '🛒 Le Grand Acheteur';
-        if (countOf(r, id => hasType(id, 'TREASURE')) > 14) return '💰 Le Magnat';
+        const gold = (x: Result) => countOf(x, id => hasType(id, 'TREASURE'));
+        if (gold(r) > 14 && ranked.every(x => x === r || gold(r) > gold(x))) return '💰 Le Magnat';
         return null;
     };
 
@@ -289,11 +293,14 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({ gameState, onRet
     const winnerText = winners.length > 1
         ? (winners.length === n ? 'Égalité parfaite !' : `Victoire partagée : ${listNames(winners.map(w => w.name))}`)
         : iWon ? 'Victoire !' : `${winners[0]?.name ?? ranked[0]?.name} l'emporte`;
-    // Rank with ties: same score, same place (and same medal)
-    const rankOf = (score: number) => 1 + ranked.filter(x => x.score > score).length;
+    // Rank with ties: same score, same place (and same medal), but behind the winners when fewer turns decided
+    const rankOf = (r: Result) => 1 + ranked.filter(x => x.score > r.score || (x.score === r.score && x.isWinner && !r.isWinner)).length;
+    // On the podium: the first in the middle, the others in turn on each side
+    const podiumOrder = (i: number) => (n < 3 ? i : i % 2 ? -i : i);
 
     return (
-        <div className="game-over-screen" onClick={skip}>
+        <div className={`game-over-screen${medieval ? ' has-scene' : ''}${showWinner ? (iWon || !myPlayerId ? ' is-won' : ' is-lost') : ''}`} onClick={skip}>
+            {medieval && <div className="go-scene"><HomeScene /></div>}
             {showWinner && <ConfettiCanvas colors={winners.map(w => w.color)} />}
             <AnimatePresence>
                 {curtain && (
@@ -326,7 +333,7 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({ gameState, onRet
                                     animate={{ opacity: 1, scale: 1, letterSpacing: '0.04em' }}
                                     transition={{ type: 'spring', stiffness: 260, damping: 18 }}
                                 >
-                                    <Icone name="couronne" simple="🏆" /> {winnerText}
+                                    {winnerText}
                                 </motion.h1>
                             ) : (
                                 <motion.h1 key="wait" className="go-winner pending" exit={{ opacity: 0 }}>Décompte des points…</motion.h1>
@@ -340,32 +347,45 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({ gameState, onRet
                     {ranked.map((r, i) => {
                         const shown = isRevealed(i);
                         const title = titleOf(r);
+                        const rank = rankOf(r);
+                        const quote = showWinner && isBot(r.playerId) ? lineOf(r.name, r.isWinner ? 'gagne' : 'perd') : null;
+                        const small = isPhone();
                         return (
                             <motion.div
                                 key={r.playerId}
-                                className={`go-place ${r.isWinner ? 'winner' : ''} ${r.playerId === myPlayerId ? 'me' : ''}`}
-                                style={{ ['--pc' as any]: r.color }}
-                                initial={{ opacity: 0.25, y: 14 }}
-                                animate={shown ? { opacity: 1, y: 0 } : { opacity: 0.25, y: 14 }}
-                                transition={{ type: 'spring', stiffness: 260, damping: 22 }}
+                                className={`go-place rank-${Math.min(rank, 4)} ${r.isWinner ? 'winner' : ''} ${r.playerId === myPlayerId ? 'me' : ''}`}
+                                style={{ ['--pc' as any]: r.color, order: podiumOrder(i) }}
+                                initial={{ opacity: 0, y: 30 }}
+                                animate={shown ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
+                                transition={{ type: 'spring', stiffness: 240, damping: 22 }}
                             >
-                                <div className="go-rank">{withIcons(MEDALS[rankOf(r.score) - 1] ?? `#${rankOf(r.score)}`)}</div>
-                                <div className="go-name"><PlayerArms id={r.playerId} name={r.name} size={24} />{r.name}</div>
+                                <div className="go-hero">
+                                    {r.isWinner && showWinner && (
+                                        <>
+                                            <span className="go-rays" aria-hidden="true" />
+                                            <motion.span className="go-crown" initial={{ opacity: 0, y: -46, rotate: -14 }} animate={{ opacity: 1, y: 0, rotate: 0 }}
+                                                transition={{ type: 'spring', stiffness: 300, damping: 15, delay: 0.15 }}>
+                                                <Icone name="couronne" size={small ? 24 : 46} />
+                                            </motion.span>
+                                        </>
+                                    )}
+                                    <PlayerArms id={r.playerId} name={r.name} size={small ? (r.isWinner ? 38 : 30) : (r.isWinner ? 88 : 62)} />
+                                </div>
+                                <div className="go-name">{r.name}</div>
                                 <div className="go-score">
                                     {shown ? <CountUp to={r.score} start={shown} /> : '?'}
                                     <span>PV</span>
                                 </div>
-                                <div className="go-meta">
-                                    {r.turns ? `${r.turns} tour${r.turns > 1 ? 's' : ''}` : ''}
+                                {showWinner && title && (
+                                    <motion.div className="go-title" initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }}>
+                                        {withIcons(title)}
+                                    </motion.div>
+                                )}
+                                {quote && <div className="go-quote">« {quote} »</div>}
+                                <div className="go-step">
+                                    <span className="go-rank">{withIcons(MEDALS[rank - 1] ?? `${rank}e`)}</span>
+                                    {!!r.turns && <span className="go-meta">{r.turns} tour{r.turns > 1 ? 's' : ''}</span>}
                                 </div>
-                                <AnimatePresence>
-                                    {shown && showWinner && title && (
-                                        <motion.div className="go-title" initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }}>
-                                            {withIcons(title)}
-                                        </motion.div>
-                                    )}
-                                </AnimatePresence>
-                                {showWinner && isBot(r.playerId) && lineOf(r.name, r.isWinner ? 'gagne' : 'perd') && <div className="go-quote">« {lineOf(r.name, r.isWinner ? 'gagne' : 'perd')} »</div>}
                             </motion.div>
                         );
                     })}
@@ -386,7 +406,7 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({ gameState, onRet
 
                     <div className="go-tab-body">
                         {tab === 'summary' && (
-                            <div className="go-summary">
+                            <div className={`go-summary${scoreHistory && scoreHistory.length > 1 ? '' : ' alone'}`}>
                                 {scoreHistory && scoreHistory.length > 1 ? (
                                     <div className="go-panel">
                                         <div className="go-panel-title">Évolution du score</div>

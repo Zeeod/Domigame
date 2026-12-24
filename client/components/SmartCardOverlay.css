@@ -291,3 +291,14 @@
 .zone-label {
     margin-bottom: 10px;
 }
+/* The window already bears this title */
+.draggable-window .smart-title { display: none; }
+/* The zones of a side share its height, a little apart */
+html:not(.phone) .side-zone-container {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+html:not(.phone) .side-zone-container .side-zone {
+    flex: 1 1 auto;
+}

@@ -85,93 +85,159 @@
     50% { opacity: 0.45; }
 }
 
-/* --- Podium --- */
+/* --- Podium: each one on a step, the winner in the middle --- */
 .go-podium {
     display: flex;
     justify-content: center;
     align-items: flex-end;
-    gap: 14px;
+    gap: 10px;
+    flex-shrink: 0;
 }
 
 .go-place {
     position: relative;
     flex: 0 1 190px;
     min-width: 0;
-    padding: 14px 12px 12px;
-    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     text-align: center;
-    background: linear-gradient(180deg, color-mix(in srgb, var(--pc) 22%, transparent), rgba(255, 255, 255, 0.03));
-    border: 1px solid color-mix(in srgb, var(--pc) 55%, transparent);
 }
 
 .go-place.winner {
-    flex-basis: 220px;
-    padding-top: 22px;
-    padding-bottom: 18px;
-    border-color: #ffd54a;
-    box-shadow: 0 0 26px rgba(255, 213, 74, 0.35);
+    flex-basis: 230px;
+}
+
+.go-hero {
+    position: relative;
+    display: grid;
+    place-items: center;
+    filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.5));
+}
+
+.go-place.winner .go-hero {
+    margin-top: 34px;
+}
+
+.go-hero > .blason {
+    position: relative;
+    z-index: 1;
+}
+
+.go-crown {
+    position: absolute;
+    z-index: 2;
+    bottom: calc(100% - 8px);
+    line-height: 0;
+}
+
+/* A slow light turning behind the winner's arms */
+.go-rays {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 340px;
+    height: 340px;
+    margin: -170px;
+    background: repeating-conic-gradient(rgba(255, 226, 160, 0.34) 0deg 9deg, transparent 9deg 24deg);
+    -webkit-mask: radial-gradient(circle, #000 12%, transparent 66%);
+    mask: radial-gradient(circle, #000 12%, transparent 66%);
+    animation: go-turn 40s linear infinite, go-in 1s ease-out;
+    pointer-events: none;
+}
+
+@keyframes go-turn { to { rotate: 360deg; } }
+@keyframes go-in { from { opacity: 0; } }
+
+.go-name {
+    max-width: 100%;
+    margin-top: 10px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
 }
 
 .go-place.me .go-name::after {
     content: ' (vous)';
     font-weight: 500;
-    font-size: 0.75rem;
-    color: rgba(255, 255, 255, 0.55);
-}
-
-.go-rank {
-    font-size: 1.7rem;
-    line-height: 1;
-    color: rgba(255, 255, 255, 0.6);
-    font-weight: 800;
-}
-
-.go-name {
-    margin-top: 6px;
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: var(--pc);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    filter: brightness(1.25);
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.7);
 }
 
 .go-score {
-    margin-top: 4px;
-    font-size: 2.4rem;
+    font-size: 2.2rem;
+    line-height: 1.1;
     font-weight: 800;
     color: #fff;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: tabular-nums lining-nums;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
 }
 
 .go-place.winner .go-score {
-    font-size: 2.9rem;
-    color: #ffe48a;
+    font-size: 3rem;
+    color: #ffe9b8;
 }
 
 .go-score span {
-    margin-left: 4px;
-    font-size: 0.85rem;
+    margin-left: 5px;
+    font-size: 0.9rem;
     font-weight: 600;
-    color: rgba(255, 255, 255, 0.5);
-}
-
-.go-meta {
-    font-size: 0.75rem;
-    color: rgba(255, 255, 255, 0.45);
-    min-height: 1em;
+    color: rgba(255, 255, 255, 0.7);
 }
 
 .go-title {
-    margin-top: 8px;
-    display: inline-block;
-    padding: 3px 10px;
+    margin-top: 4px;
+    padding: 3px 11px;
     border-radius: 999px;
-    font-size: 0.75rem;
+    font-size: 0.82rem;
     font-weight: 700;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #fff;
+    background: rgba(12, 12, 18, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.go-place .go-quote {
+    margin-top: 5px;
+    font-size: 0.92rem;
+    color: #f1ece2;
+    text-wrap: balance;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+
+.go-step {
+    align-self: stretch;
+    margin-top: 10px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border-radius: 12px 12px 0 0;
+    border-top: 3px solid var(--pc);
+    background: linear-gradient(180deg, rgba(70, 69, 84, 0.95), rgba(34, 33, 42, 0.95));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+
+.go-place.rank-1 .go-step { height: 76px; }
+.go-place.rank-2 .go-step { height: 54px; }
+.go-place.rank-3 .go-step { height: 42px; }
+
+.go-rank {
+    font-size: 1.5rem;
+    line-height: 1;
+    font-weight: 800;
+    color: rgba(255, 255, 255, 0.75);
+}
+
+.go-place.rank-1 .go-rank { font-size: 2rem; }
+
+.go-meta {
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.72);
 }
 
 /* --- Tabs --- */
@@ -214,6 +280,8 @@
     min-height: 0;
     max-height: 38vh;
 }
+
+.go-summary.alone { grid-template-columns: 1fr !important; }
 
 .go-summary {
     display: grid;
@@ -408,15 +476,10 @@
 
 @media (max-width: 760px) {
     .go-summary { grid-template-columns: 1fr; }
-    .go-podium { flex-wrap: wrap; }
 }
 
 .go-winner.long {
     font-size: 1.5rem;
-}
-
-.go-rank {
-    font-size: 2rem;
 }
 
 /* "Fin de la partie", before the scores */
@@ -442,4 +505,136 @@
     margin: 10px 0 0;
     font-size: clamp(1rem, 2.4vw, 1.5rem);
     color: #f0dcb4;
+}
+
+/* ============================================================================
+   Medieval style: the podium stands in front of the castle, golden light for a victory, dusk for a defeat
+   ============================================================================ */
+.go-scene {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    transform-origin: 50% 30%;
+    animation: go-approach 26s ease-out both;
+}
+@keyframes go-approach {
+    from { transform: scale(1); }
+    to { transform: scale(1.07); }
+}
+.go-scene::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(16, 18, 30, 0.62), rgba(16, 18, 30, 0.42) 45%, rgba(12, 12, 20, 0.85));
+}
+/* Two lights, one over the other: only their opacity changes */
+.game-over-screen.has-scene::before,
+.game-over-screen.has-scene::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    opacity: 0;
+    transition: opacity 1.8s ease;
+    pointer-events: none;
+}
+.game-over-screen.has-scene::before {
+    background: radial-gradient(ellipse at 50% 34%, rgba(255, 200, 110, 0.42), rgba(255, 160, 80, 0.14) 45%, transparent 75%);
+    mix-blend-mode: screen;
+}
+.game-over-screen.has-scene::after {
+    background: linear-gradient(180deg, rgba(24, 32, 74, 0.5), rgba(20, 24, 50, 0.3));
+}
+.game-over-screen.has-scene.is-won::before,
+.game-over-screen.has-scene.is-lost::after {
+    opacity: 1;
+}
+
+:root[data-theme="medieval"] .game-over-screen {
+    background: #171a26;
+    backdrop-filter: none;
+
+    & .confetti-canvas { z-index: 1; }
+    & .game-over-modal {
+        height: 100%;
+        max-height: none;
+        justify-content: center;
+        gap: 14px;
+        padding: 22px 0 18px;
+        background: none;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+    }
+    & .go-kicker {
+        color: #f3ead8;
+        letter-spacing: 0.02em;
+        text-transform: none;
+        font-size: 1.05rem;
+        text-shadow: 0 1px 5px rgba(0, 0, 0, 0.8);
+    }
+    & .go-winner, & .go-winner.me {
+        font-family: var(--m-font-display);
+        color: #fff4dc;
+        text-shadow: 0 3px 16px rgba(0, 0, 0, 0.75);
+    }
+    & .go-winner.me { font-size: 3.2rem; }
+    & .go-winner.pending { font-family: var(--m-font-title); }
+    & .go-curtain {
+        color: #fff4dc;
+        font-family: var(--m-font-display);
+        text-shadow: 0 4px 22px rgba(0, 0, 0, 0.85);
+        & p { font-family: var(--m-font-body); color: #f3ead8; }
+    }
+    & .go-quote { font-family: var(--m-font-body); }
+
+    & .go-details {
+        flex: 0 1 auto;
+        padding: 6px 18px 16px;
+        border-radius: 16px;
+        border: 1px solid var(--t-line);
+        background: var(--t-glass);
+        backdrop-filter: blur(14px);
+        box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+    }
+    & .go-panel { background: none; border: none; padding: 4px 2px; }
+    & .go-panel-title { color: var(--m-gilt-light); text-transform: none; letter-spacing: 0; font-size: 1rem; }
+    & .go-stats { font-size: 0.98rem; }
+    & .go-stats th { font-size: 0.84rem; color: var(--m-text-dim); }
+    & .go-tabs button { font-family: var(--m-font-title); font-size: 1.05rem; background: none; border: none; border-bottom: 2px solid transparent; border-radius: 0; box-shadow: none; }
+    & .go-tabs button.active { color: var(--m-gilt-light); border-bottom-color: var(--m-gilt); }
+    & .btn-premium, & .go-film {
+        min-height: 48px;
+        padding: 10px 24px;
+        border-radius: 10px;
+        text-transform: none;
+        letter-spacing: 0;
+        font-size: 1.08rem;
+    }
+    & .go-film {
+        background: var(--btn-brun);
+        border: 1px solid var(--btn-line);
+        color: #fbf6ec;
+        font-family: var(--m-font-title);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 2px 8px rgba(0, 0, 0, 0.35);
+        transition: filter 0.18s;
+    }
+    & .go-film:hover { filter: brightness(1.14); }
+}
+
+/* Low screens: the podium gives way to the details */
+@media (max-height: 760px) {
+    html:not(.phone) .go-place.winner .go-score { font-size: 2.3rem; }
+    html:not(.phone) .go-place.rank-1 .go-step { height: 54px; }
+    html:not(.phone) .go-place.rank-2 .go-step { height: 42px; }
+    html:not(.phone) .go-place.rank-3 .go-step { height: 34px; }
+    html:not(.phone) .go-tab-body { max-height: 30vh; }
+}
+
+:root[data-motion="off"] .go-scene,
+:root[data-motion="off"] .go-rays { animation: none; }
+html:not(.phone) .score-chart svg { max-height: max(150px, 21vh); }
+@media (max-height: 760px) {
+    html:not(.phone) .go-place .go-quote { display: none; }
+    html:not(.phone) .go-tab-body { max-height: 34vh; }
 }

@@ -490,3 +490,5 @@
     .card-strip-label { color: #cdb88f; }
 }
 :root[data-theme="medieval"].phone .action-bar-v3 { background: var(--t-panel); }
+/* Les noms de cartes en liste : la même police nette que le reste */
+:root[data-theme="medieval"] .card-strip-name { font-family: var(--m-font-title) !important; font-variant: normal; letter-spacing: 0; }

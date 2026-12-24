@@ -147,7 +147,7 @@ export const SelectionOverlay: React.FC<SelectionOverlayProps> = ({
                                     exit={{ opacity: 0, x: 20 }}
                                 >
                                     <div className="reorder-card-row" style={{ borderLeft: `4px solid ${currentTheme.color}` }}>
-                                        <span className="order-badge">{idx === 0 ? 'TOP' : idx + 1}</span>
+                                        <span className="order-badge">{idx === 0 ? 'Dessus' : idx + 1}</span>
                                         <span className="card-name-large">{CardRegistry.get(card.id)?.name}</span>
                                         <span className="drag-handle">☰</span>
                                     </div>
@@ -176,7 +176,7 @@ export const SelectionOverlay: React.FC<SelectionOverlayProps> = ({
                         <span className="count-tag">
                             {selectedIds.length} / {max === Infinity ? '∞' : max}
                         </span>
-                        {min > 0 && <span className="min-tag">Min required: {min}</span>}
+                        {min > 0 && <span className="min-tag">Au moins {min}</span>}
                     </div>
                 </div>
 
