@@ -14,8 +14,8 @@ export interface Preferences {
     animations: 'full' | 'reduced' | 'off';
     /** Look of the interface: the plain default one, or the medieval one (wood, parchment, iron) */
     theme: 'classic' | 'medieval';
-    /** Small pictures of the interface: painted objects, or the plain symbols of the first versions */
-    icons: 'painted' | 'simple';
+    /** Small pictures of the interface: thin line drawings, painted objects, or the plain symbols of the first versions */
+    iconSet: 'line' | 'painted' | 'simple';
     /** Scenery behind the table (fx/scenes.ts): drawn by lot for each game, from its expansions, always the same one, or plain */
     table: 'auto' | 'expansions' | 'none' | import('../fx/scenes').Scene;
     /** The little Kingdom that grows behind the played cards */
@@ -31,7 +31,7 @@ const DEFAULTS: Preferences = {
     autoForcedChoices: true,
     animations: typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full',
     theme: 'classic',
-    icons: 'painted',
+    iconSet: 'line',
     table: 'auto',
     village: false,
     timePasses: true,
@@ -43,7 +43,11 @@ const listeners = new Set<() => void>();
 
 export function getPreferences(): Preferences {
     try {
-        return { ...DEFAULTS, ...JSON.parse(safeStorage.get(KEY) || '{}') };
+        const saved = JSON.parse(safeStorage.get(KEY) || '{}');
+        // The old setting (icons) was saved as "painted" along with any other option: only "simple" was a choice
+        if (!saved.iconSet && saved.icons === 'simple') saved.iconSet = 'simple';
+        delete saved.icons;
+        return { ...DEFAULTS, ...saved };
     } catch {
         return { ...DEFAULTS };
     }

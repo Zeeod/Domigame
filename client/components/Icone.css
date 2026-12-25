@@ -9,6 +9,15 @@
     user-select: none;
     filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.55));
 }
+/* Line drawings: the colour of the text around them, no shadow */
+.icone-trait {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: none;
+}
 /* First, second, third: a struck piece of gold, silver or copper */
 .rang {
     display: inline-grid;

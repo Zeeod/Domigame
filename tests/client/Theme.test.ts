@@ -48,9 +48,16 @@ describe('Thème de l’interface', () => {
         stop();
     });
 
-    it('garde les icônes peintes par défaut, et retient les simples', () => {
-        expect(getPreferences().icons).toBe('painted');
-        setPreference('icons', 'simple');
-        expect(getPreferences().icons).toBe('simple');
+    it('montre les icônes au trait par défaut, et retient un autre choix', () => {
+        expect(getPreferences().iconSet).toBe('line');
+        setPreference('iconSet', 'painted');
+        expect(getPreferences().iconSet).toBe('painted');
+    });
+
+    it('ancien réglage des icônes : « peintes » n’était que le défaut, « simples » était un choix', () => {
+        localStorage.setItem('dominion_preferences', JSON.stringify({ theme: 'medieval', icons: 'painted' }));
+        expect(getPreferences().iconSet).toBe('line');
+        localStorage.setItem('dominion_preferences', JSON.stringify({ icons: 'simple' }));
+        expect(getPreferences().iconSet).toBe('simple');
     });
 });

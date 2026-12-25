@@ -5,7 +5,7 @@ import { setPreference, usePreference } from '../utils/preferences';
 
 export const AppearanceSettings: React.FC = () => {
     const theme = usePreference('theme');
-    const icons = usePreference('icons');
+    const icons = usePreference('iconSet');
     return (
         <>
             <div className="options-row options-anim options-theme">
@@ -17,10 +17,10 @@ export const AppearanceSettings: React.FC = () => {
                 </div>
             </div>
             <div className="options-row options-anim options-icons">
-                <span>Icônes<small>Petits objets peints, ou symboles simples comme avant.</small></span>
+                <span>Icônes<small>Dessins au trait, objets peints, ou émojis comme avant.</small></span>
                 <div className="options-segmented">
-                    {([['simple', 'Simples'], ['painted', 'Peintes']] as const).map(([v, label]) => (
-                        <button key={v} className={icons === v ? 'active' : ''} aria-pressed={icons === v} onClick={() => setPreference('icons', v)}>{label}</button>
+                    {([['line', 'Épurées'], ['painted', 'Peintes'], ['simple', 'Émojis']] as const).map(([v, label]) => (
+                        <button key={v} className={icons === v ? 'active' : ''} aria-pressed={icons === v} onClick={() => setPreference('iconSet', v)}>{label}</button>
                     ))}
                 </div>
             </div>

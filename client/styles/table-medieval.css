@@ -37,19 +37,19 @@
         font-weight: 700;
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 1px 0 #e3c692;
     }
-    /* Type : bandeau sombre, filet d'or */
+    /* Type : la même couleur que le nom (elle vient du type de la carte) */
     .bottom-banner {
         margin: 0 4px 3px;
         width: auto;
         border-radius: 0 0 5px 5px;
-        background: linear-gradient(rgba(28, 27, 32, 0.97), rgba(9, 9, 11, 0.98)) !important;
-        border-top: 1px solid #e3c692;
-        color: #fbe9c2 !important;
-        text-shadow: 0 1px 2px #000 !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 -1px 0 rgba(20, 19, 26, 0.35);
         font-family: var(--m-font-title);
         font-weight: 700;
     }
-    .bottom-banner .card-type { color: #fbe9c2 !important; text-shadow: 0 1px 2px #000 !important; }
+
+    &.mini .bottom-banner { min-height: 17px; line-height: 1; }
+    /* Or : de l'encre plutôt que du blanc, qui s'y perdait */
+    .card-banner[style^="background: var(--card-banner-treasure)"] { color: #3d2803; text-shadow: 0 1px 0 rgba(255, 248, 210, 0.45); }
 
     /* L'illustration brille sous un vernis */
     .card-image-area {
@@ -492,3 +492,13 @@
 :root[data-theme="medieval"].phone .action-bar-v3 { background: var(--t-panel); }
 /* Les noms de cartes en liste : la même police nette que le reste */
 :root[data-theme="medieval"] .card-strip-name { font-family: var(--m-font-title) !important; font-variant: normal; letter-spacing: 0; }
+
+/* ============================================================================
+   ICÔNES AU TRAIT : plus petites que les objets peints, or doux, dans la même case
+   ============================================================================ */
+:root[data-theme="medieval"] {
+    .res-group .icone-trait, .zone-5-trash .icone-trait, .zone-17-menu .icone-trait, .stats-toggle-icon .icone-trait, .phone-tool .icone-trait { color: #e9d3a4; }
+    .res-group[data-res] .res-icon .icone-trait { padding: 6px; box-sizing: border-box; }
+    .zone-5-trash .icone-trait { padding: 5px; box-sizing: border-box; }
+    .zone-17-menu button .icone-trait { padding: 5px; box-sizing: border-box; }
+}
