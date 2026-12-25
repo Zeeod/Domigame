@@ -87,6 +87,9 @@
     /* Le blason est posé sur le tapis : les cartes jouées passent devant */
     .zone-12-play-area > :not(.play-area-arms):not(.play-area-owner):not(.turn-summary) { z-index: 1; }
 
+    /* Le bandeau reste sous les lianes ; ses bulles, elles, gardent leur propre rang et passent devant */
+    &:not(.phone) .action-bar-zone { z-index: auto; }
+    &:not(.phone) .phase-end-warning { z-index: 103; }
     .action-bar-v3 { box-shadow: inset 0 3px 0 var(--tour, transparent), 0 4px 14px rgba(0, 0, 0, 0.35); }
 
     /* Au changement de tour : le blason en grand */
