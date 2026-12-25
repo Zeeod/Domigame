@@ -98,7 +98,7 @@ export interface LiveTarget {
     img: HTMLImageElement;
     theme: Theme;
 }
-interface Live extends LiveTarget { ctx: CanvasRenderingContext2D; start: number; sized: number; crop: [number, number, number, number] }
+interface Live extends LiveTarget { ctx: CanvasRenderingContext2D; start: number; born: number; sized: number; crop: [number, number, number, number] }
 
 /** More than this many at once: the others stay still */
 const MAX = 10;
@@ -142,7 +142,7 @@ class Studio {
     add(target: LiveTarget): () => void {
         const ctx = target.canvas.getContext('2d');
         if (!ctx || this.live.size >= MAX) return () => undefined;
-        const l: Live = { ...target, ctx, start: performance.now() + Math.random() * -20000, sized: 0, crop: [0, 0, 1, 1] };
+        const l: Live = { ...target, ctx, start: performance.now() + Math.random() * -20000, born: performance.now(), sized: 0, crop: [0, 0, 1, 1] };
         this.live.add(l);
         if (!this.raf) this.raf = requestAnimationFrame(this.frame);
         return () => { this.live.delete(l); };
@@ -180,7 +180,8 @@ class Studio {
 
     /** Size on the screen (cards are scaled), and the part of the picture that object-fit: cover shows */
     private measure(l: Live, now: number) {
-        if (l.sized && now - l.sized < 400) return;
+        // A card just opened is still growing: followed at once, or its picture stays blurred for a moment
+        if (l.sized && now - l.sized < 400 && now - l.born > 1000) return;
         l.sized = now;
         const r = l.canvas.getBoundingClientRect();
         if (!r.width || !l.canvas.offsetHeight) return;

@@ -132,8 +132,8 @@ const DesktopCardView: React.FC<{ reportImage?: SendImageReport }> = ({ reportIm
             <style>
                 {`
                 @keyframes cardPopIn {
-                    from { transform: scale(1.0); opacity: 0; }
-                    to { transform: scale(var(--zoom, 3)); opacity: 1; }
+                    from { transform: scale(0.45); opacity: 0; }
+                    to { transform: none; opacity: 1; }
                 }
                 @keyframes relatedPopIn {
                     from { transform: scale(0.4); opacity: 0; }
@@ -246,7 +246,7 @@ const DesktopCardView: React.FC<{ reportImage?: SendImageReport }> = ({ reportIm
                 }
 
                 .inspect-expansion-badge {
-                    margin-top: 100px;
+                    margin-top: 22px;
                     display: flex;
                     align-items: center;
                     gap: 10px;
@@ -266,7 +266,7 @@ const DesktopCardView: React.FC<{ reportImage?: SendImageReport }> = ({ reportIm
                     background: rgba(0,0,0,0.8);
                     border-color: rgba(255,255,255,0.3);
                     color: #fff;
-                    transform: translateX(-50%) translateY(-5px);
+                    transform: translateY(-5px);
                     box-shadow: 0 10px 30px rgba(0,0,0,0.5);
                 }
                 .inspect-expansion-name {
@@ -307,21 +307,22 @@ const DesktopCardView: React.FC<{ reportImage?: SendImageReport }> = ({ reportIm
                     {/* Main Zoomed Card */}
                     <div
                         style={{
-                            transform: `scale(${zoom})`,
-                            ['--zoom' as any]: zoom,
                             filter: 'drop-shadow(0 50px 100px rgba(0,0,0,1))',
                             animation: 'cardPopIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.15)',
                         }}
                     >
-                        <TiltBox>
-                            <CardFrame
-                                cardId={zoomedCardId}
-                                variant="full"
-                                showCost={true}
-                                fitText={true}
-                                alive
-                                film={LOOKED_AT}
-                            />
+                        {/* Laid out at its big size (zoom), not stretched by a scale: tilted, a stretched card is blurred */}
+                        <TiltBox depth={900 * zoom}>
+                            <div style={{ zoom }}>
+                                <CardFrame
+                                    cardId={zoomedCardId}
+                                    variant="full"
+                                    showCost={true}
+                                    fitText={true}
+                                    alive
+                                    film={LOOKED_AT}
+                                />
+                            </div>
                         </TiltBox>
                     </div>
 

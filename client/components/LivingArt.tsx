@@ -15,17 +15,17 @@ export const LivingArt: React.FC<{ cardId?: string; theme?: Theme }> = ({ cardId
 };
 
 /** Leans towards the pointer, like a card held in the hand */
-export const TiltBox: React.FC<{ children: React.ReactNode; max?: number }> = ({ children, max = 9 }) => {
+export const TiltBox: React.FC<{ children: React.ReactNode; max?: number; /** Distance of the eye, in pixels */ depth?: number }> = ({ children, max = 9, depth = 900 }) => {
     const ref = useRef<HTMLDivElement>(null);
     useEffect(() => {
         const el = ref.current;
         if (!el) return;
         const onMove = (e: PointerEvent) => {
             const x = e.clientX / window.innerWidth * 2 - 1, y = e.clientY / window.innerHeight * 2 - 1;
-            el.style.transform = `perspective(900px) rotateY(${(x * max).toFixed(2)}deg) rotateX(${(-y * max).toFixed(2)}deg)`;
+            el.style.transform = `perspective(${depth}px) rotateY(${(x * max).toFixed(2)}deg) rotateX(${(-y * max).toFixed(2)}deg)`;
         };
         window.addEventListener('pointermove', onMove, { passive: true });
         return () => window.removeEventListener('pointermove', onMove);
-    }, [max]);
+    }, [max, depth]);
     return <div ref={ref} style={{ transition: 'transform 0.18s ease-out' }}>{children}</div>;
 };
