@@ -22,6 +22,8 @@ export interface Preferences {
     village: boolean;
     /** The light goes from morning to night, with some rain or snow */
     timePasses: boolean;
+    /** The light and the sounds become tense as the end comes closer */
+    suspense: boolean;
     /** Phones: a short vibration when it is one's turn, or under attack */
     vibration: boolean;
 }
@@ -35,6 +37,7 @@ const DEFAULTS: Preferences = {
     table: 'auto',
     village: false,
     timePasses: true,
+    suspense: true,
     vibration: true,
 };
 

@@ -17,7 +17,7 @@ export function useSound() {
     }, []);
 
     const [volumes, setVolumeState] = useState(soundManager.getVolumes());
-    const setVolumes = useCallback((v: { sfx?: number; music?: number }) => {
+    const setVolumes = useCallback((v: { sfx?: number; music?: number; voice?: number }) => {
         soundManager.setVolumes(v);
         setVolumeState(soundManager.getVolumes());
     }, []);

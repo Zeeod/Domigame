@@ -32,6 +32,7 @@ import { getPreferences } from '../utils/preferences';
 import { gainRecipients } from './gainRecipients';
 import { HeroCard, type Hero } from '../fx/HeroCard';
 import { preloadFilms } from '../fx/films';
+import { preloadVoices, voiceInPlay } from '../fx/voices';
 import { loadFx } from '../fx/fx';
 import { currentPace, recipeFor, schedule, slamDust, type Recipe } from '../fx/recipes';
 import { burn, gainGlint, themeEffect } from '../fx/effects';
@@ -240,8 +241,12 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
         });
         later(start + s.lift * 0.6, () => recipe.onHold?.(center(show), w, s.lift * 0.4 + s.hold + s.slam * 0.5));
         const film = recipe.film;
-        if (film && !film.hits.length) later(start + s.lift, () => soundManager.playWorld(film.sound || soundFor(cardId), 0.5));
-        else if (film?.sound) film.hits.forEach(at => later(start + s.lift + at, () => soundManager.play(film.sound as any, 0.6)));
+        if (film && !film.hits.length) later(start + s.lift, () => { if (!voiceInPlay(cardId)) soundManager.playWorld(film.sound || soundFor(cardId), 0.5); });
+        else if (film) {
+            // The blows are heard too, with the voice
+            later(start + s.lift, () => voiceInPlay(cardId));
+            if (film.sound) film.hits.forEach(at => later(start + s.lift + at, () => soundManager.play(film.sound as any, 0.6)));
+        }
         later(start + s.impact, () => {
             opts.waiting?.removeAttribute('data-fx-waiting');
             soundManager.play('fx_slam', 0.55);
@@ -327,6 +332,7 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
         later(450, () => { if (prev.current === now) remember(now); });
         const level = animationLevel();
         if (!before) preloadFilms(Object.values(now.supply).map(p => p.top));
+        if (!before) preloadVoices(Object.values(now.supply).map(p => p.top));
         if (!before) soundManager.preloadWorlds(new Set(['gold', ...Object.values(now.supply).map(p => soundFor(p.top))]));
         if (!before || gameState.public.isGameOver) return;
         const coins = now.res.coins - before.res.coins;
@@ -486,7 +492,7 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
                     pulse(el, 'fx-land', 380);
                     if (!windowOver(to)) themeEffect(themeFor(cardId), center(to), to.width);
                     soundManager.play('card_play', 0.35);
-                    soundManager.playWorld(soundFor(cardId), 0.4);
+                    if (!voiceInPlay(cardId)) soundManager.playWorld(soundFor(cardId), 0.4);
                 });
             });
             if (cards.length && !landings.length) soundManager.play('card_play', 0.35);

@@ -712,7 +712,7 @@
 :root[data-theme="medieval"] .options-row input { accent-color: var(--m-gilt); }
 :root[data-theme="medieval"] .options-row small,
 :root[data-theme="medieval"] .options-hint,
-:root[data-theme="medieval"] .options-row.options-volume span { color: var(--m-text-dim); }
+:root[data-theme="medieval"] .options-row.options-volume label { color: var(--m-text-dim); }
 :root[data-theme="medieval"] .options-segmented {
     border-color: rgba(255, 255, 255, 0.14);
     border-radius: 10px;

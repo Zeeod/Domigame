@@ -11,6 +11,7 @@ import { sourcesOf } from '../utils/gameCatalog';
 import { CardRegistry } from '../../shared/cards';
 import { EXPANSION_LABELS, getCardExpansion } from '../../shared/cards/expansions';
 import { ImageReport, SendImageReport } from './ImageReport';
+import { CardVoices } from './CardVoices';
 
 export const PhoneCardView: React.FC<{ reportImage?: SendImageReport }> = ({ reportImage }) => {
     const { zoomedCardId, zoomedOrigin, zoomedAction, setZoomed, clearZoomed } = useCardInspect();
@@ -46,6 +47,7 @@ export const PhoneCardView: React.FC<{ reportImage?: SendImageReport }> = ({ rep
                     )}
                 </div>
             </div>
+            <CardVoices cardId={zoomedCardId} folded key={`voix-${zoomedCardId}`} />
             <ImageReport cardId={zoomedCardId} send={reportImage} />
         </div>,
         document.body

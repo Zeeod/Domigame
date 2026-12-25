@@ -33,6 +33,7 @@ export default defineConfig({
             '/card-images': GAME_SERVER,
             '/card-image-versions': GAME_SERVER,
             '/sounds/gen': GAME_SERVER,
+            '/voices': GAME_SERVER,
             '/api': GAME_SERVER,
             '/socket.io': {
                 target: GAME_SERVER,

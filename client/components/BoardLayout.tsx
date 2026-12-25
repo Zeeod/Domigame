@@ -29,7 +29,9 @@ import { PlayerDurationZone } from './PlayerDurationZone';
 import { SetAsideZone } from './SetAsideZone';
 import { SideSupplyBar } from './SideSupplyBar';
 import { RoomChat } from './RoomChat';
-import { isFinale } from '../animations/moments';
+import { isFinale, suspenseOf } from '../animations/moments';
+import { Suspense } from './Suspense';
+import { SoundOptions } from './SoundOptions';
 import { ReactionButton } from './Reactions';
 import { TableScene } from './TableScene';
 import { VillageScene } from './VillageScene';
@@ -175,6 +177,9 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
     const seats = gameState.public.players;
     const day = timePasses ? dayProgress(gameState.public.supply || {}, Math.max(1, ...seats.map(p => p.turnNumber || 0)), seats.length) : 0.3;
     const weather = timePasses ? weatherOf(sceneCards + seats.map(p => p.id).join()) : 'clair';
+    const suspenseWanted = usePreference('suspense');
+    const suspense = suspenseWanted && gameState.public.phase !== 'GAME_OVER' ? suspenseOf(gameState.public.supply || {}, seats.length) : 0;
+    useEffect(() => { soundManager.setSuspense(suspense); }, [suspense]);
     const [showQuitConfirm, setShowQuitConfirm] = useState(false);
 
     // Rewind Selection State
@@ -696,7 +701,8 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
 
     return (
         <div className={`board-layout ${scene ? 'has-scene' : ''} ${isFinale(pub.supply) ? 'is-finale' : ''}`} style={shadeVars(currentPlayer?.color, 'tour')}>
-            {scene && <TableScene scene={scene} day={timePasses ? day : undefined} />}
+            {scene && <TableScene scene={scene} day={timePasses ? day : undefined} suspense={suspense} />}
+            {suspense > 0 && <Suspense level={suspense} />}
             {isSpectator && roomState && onConfigureSpectator && (
                 <SpectatorBar
                     gameState={gameState}
@@ -1734,19 +1740,11 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                             <input type="checkbox" checked={!isMuted} onChange={toggleMute} />
                             <span>Sons</span>
                         </label>
-                        <label className="options-row options-volume">
-                            <span>Effets</span>
-                            <input type="range" min={0} max={1} step={0.05} value={volumes.sfx} disabled={isMuted}
-                                onChange={e => setVolumes({ sfx: parseFloat(e.target.value) })}
-                                onPointerUp={() => playSound('coins', 0.4)} />
+                        <SoundOptions muted={isMuted} volumes={volumes} hasMusic={hasMusic} onChange={setVolumes} onTry={() => playSound('coins', 0.4)} />
+                        <label className="options-row">
+                            <input type="checkbox" checked={suspenseWanted} onChange={e => setPreference('suspense', e.target.checked)} />
+                            <span>La tension monte<small>Quand la fin approche, la lumière et les sons changent.</small></span>
                         </label>
-                        {hasMusic && (
-                            <label className="options-row options-volume">
-                                <span>Ambiance</span>
-                                <input type="range" min={0} max={1} step={0.05} value={volumes.music} disabled={isMuted}
-                                    onChange={e => setVolumes({ music: parseFloat(e.target.value) })} />
-                            </label>
-                        )}
                         <div className="options-row options-anim">
                             <span>Animations<small>Cartes qui volent, bannière de tour, effets d'attaque…</small></span>
                             <div className="options-segmented">
