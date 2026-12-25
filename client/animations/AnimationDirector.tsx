@@ -27,8 +27,9 @@ import { soundManager } from '../managers/SoundManager';
 import { getPreferences } from '../utils/preferences';
 import { gainRecipients } from './gainRecipients';
 import { HeroCard, type Hero } from '../fx/HeroCard';
+import { preloadFilms } from '../fx/films';
 import { loadFx } from '../fx/fx';
-import { currentPace, recipeFor, schedule, slamDust, type Recipe } from '../fx/recipes';
+import { currentPace, recipeFor, filmLoops, schedule, slamDust, type Recipe } from '../fx/recipes';
 import { burn, gainGlint, themeEffect } from '../fx/effects';
 import { vibrate } from '../utils/vibrate';
 import { endMoment } from './moments';
@@ -230,10 +231,13 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
         // An attribute, not a class or a style: React and framer-motion leave it alone
         opts.waiting?.setAttribute('data-fx-waiting', '');
         later(start, () => {
-            setHeroes(list => [...list.slice(-3), { id, cardId, from, show, to, glow: recipe.glow, lift: s.lift, hold: s.hold, slam: s.slam }]);
+            setHeroes(list => [...list.slice(-3), { id, cardId, from, show, to, glow: recipe.glow, lift: s.lift, hold: s.hold, slam: s.slam, film: recipe.film && { delay: s.lift, loops: filmLoops(pace), pace } }]);
             soundManager.play('fx_whoosh', 0.4);
         });
         later(start + s.lift * 0.6, () => recipe.onHold?.(center(show), w, s.lift * 0.4 + s.hold + s.slam * 0.5));
+        const film = recipe.film;
+        if (film?.sound) for (let n = 0; n < filmLoops(pace); n++) film.hits.forEach(at =>
+            later(start + s.lift + (n * film.ms + at) * pace, () => soundManager.play(film.sound as any, n ? 0.45 : 0.6)));
         later(start + s.impact, () => {
             opts.waiting?.removeAttribute('data-fx-waiting');
             soundManager.play('fx_slam', 0.55);
@@ -242,7 +246,7 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
             recipe.onImpact({ at: landing, width: to.width, targets: opts.targets ?? [], pace, later });
         });
         later(start + s.impact + 40, () => setHeroes(list => list.filter(x => x.id !== id)));
-        return { impact: start + s.impact, hit: start + s.hit };
+        return { impact: start + s.impact, felt: start + s.felt, hit: start + s.hit };
     };
 
     const remember = (s: Snapshot) => {
@@ -318,6 +322,7 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
         // Again once everything has slid into place
         later(450, () => { if (prev.current === now) remember(now); });
         const level = animationLevel();
+        if (!before) preloadFilms(Object.values(now.supply).map(p => p.top));
         if (!before) soundManager.preloadWorlds(new Set(['gold', ...Object.values(now.supply).map(p => soundFor(p.top))]));
         if (!before || gameState.public.isGameOver) return;
         const coins = now.res.coins - before.res.coins;
@@ -369,7 +374,7 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
             const alone = !inPlay.some(c => c.id === card.id && !isNew(c));
             const at = showHero(card.id, recipe, from, to, { waiting: alone ? el : null, targets });
             shown.add(card.instanceId || card.id);
-            landed = Math.max(landed, at.impact);
+            landed = Math.max(landed, at.felt);
             if (attack) spellHit = Math.max(spellHit, at.hit);
         }
 

@@ -9,8 +9,7 @@ import { soundManager } from '../managers/SoundManager';
 import { fx, rand } from '../fx/fx';
 import { usePreference } from '../utils/preferences';
 import { useDevice } from '../utils/device';
-import { Weather } from './Weather';
-import { tint, type Weather as Kind } from '../fx/day';
+import { tint } from '../fx/day';
 import './TableScene.css';
 
 /** What is heard in the game is felt in the place */
@@ -27,7 +26,7 @@ function bare(target: EventTarget | null, board: Element): boolean {
     return target instanceof Element && board.contains(target) && !target.closest(BUSY);
 }
 
-export const TableScene: React.FC<{ scene: Scene; day?: number; weather?: Kind }> = ({ scene, day, weather = 'clair' }) => {
+export const TableScene: React.FC<{ scene: Scene; day?: number }> = ({ scene, day }) => {
     const still = usePreference('animations') !== 'full';
     const phone = useDevice() !== 'desktop';
     const place = SCENES[scene];
@@ -98,7 +97,6 @@ export const TableScene: React.FC<{ scene: Scene; day?: number; weather?: Kind }
             <img src={place.image} alt="" draggable={false} />
             <div ref={holder} />
             {day !== undefined && <div className={`scene-hour${place.inside ? ' inside' : ''}${alive ? ' lit' : ''}`} style={{ backgroundColor: tint(day) }} />}
-            {!still && !phone && weather !== 'clair' && !place.inside && <Weather kind={weather} amount={0.8} />}
         </div>
     );
 };

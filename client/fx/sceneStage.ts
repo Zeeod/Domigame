@@ -1,13 +1,13 @@
 /**
  * The place behind the table, alive: one shader over a painted picture that never moves nor bends, as in a
- * fixed shot. Only what moves in the real world does: flames and the light they throw, water, mist, dust,
+ * fixed shot. Only what moves in the real world does: flames and the light they throw, water, mist,
  * embers. What is touched answers.
  * Its flames are pointed out by hand in fx/scenes.ts: walls lit by a fire look too much like fire.
  */
 export interface SceneLight { x: number; y: number; /** Half height of the flame, share of the picture's height */ size: number; big: boolean }
 export interface SceneLife {
     /** 0..1: how much of each */
-    mist?: number; rays?: number; dust?: number; embers?: number;
+    mist?: number; rays?: number; embers?: number;
 }
 export interface SceneSource {
     image: string;
@@ -37,7 +37,7 @@ uniform vec4 crop;           // part of the picture that is seen: offset, size
 uniform float t, ratio, own; // seconds, shape of the canvas, shape of the picture
 uniform vec4 has;            // light of the day, fire film, top of the water, number of lights
 uniform vec4 lifeA;          // -, -, mist, rays
-uniform vec4 lifeB;          // dust, embers, -, night
+uniform vec4 lifeB;          // -, embers, -, night
 uniform vec4 mood;           // flare, gust, dark, glory
 uniform vec4 L[${MAX_LIGHTS}];  // x, y, size, 0 candle / 1 great fire
 uniform float on[${MAX_LIGHTS}];
@@ -147,10 +147,7 @@ void main() {
     float beam = smoothstep(.4, .95, noise(vec2((q.x + q.y * .55) * 9. - t * .05, t * .09))) * (1. - q.y * .8);
     c += beam * (lifeA.w * (1. - dark) * .3 + mood.w * .5) * vec3(1., .88, .62) * (.25 + grey(c));
 
-    // In the air: dust caught by the light, embers over the fires
-    float lum = grey(s);
-    float m = specks(uv, 7., vec2(-.1, .07), .05, .32, 1.) + specks(uv, 12., vec2(.08, .1), .06, .32, 2.) * .7;
-    c += m * lifeB.x * (.1 + lum * .8 + glow * .5) * vec3(1., .9, .7) * .8;
+    // In the air: embers over the fires
     float up = 0.;
     for (int i = 0; i < n; i++) if (L[i].w > .5) {
         vec2 v = (q - L[i].xy) * vec2(own, 1.);
@@ -372,7 +369,7 @@ export class SceneStage {
         gl.uniform1f(this.at.own, this.own);
         gl.uniform4f(this.at.has, this.lights.length ? 0.76 : 0.95, ready(1), this.waterTop, this.lights.length);
         gl.uniform4f(this.at.lifeA, 0, 0, life.mist ?? 0, life.rays ?? 0);
-        gl.uniform4f(this.at.lifeB, life.dust ?? 0, life.embers ?? 0, 0, this.night);
+        gl.uniform4f(this.at.lifeB, 0, life.embers ?? 0, 0, this.night);
         gl.uniform4f(this.at.mood, m.flare, m.gust, m.dark, m.glory);
         gl.uniform4fv(this.at.L, L);
         gl.uniform1fv(this.at.on, on);

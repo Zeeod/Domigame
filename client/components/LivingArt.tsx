@@ -3,14 +3,14 @@ import React, { useEffect, useRef } from 'react';
 import { animateArt } from '../fx/livingArt';
 import { themeFor, type Theme } from '../fx/themes';
 
-export const LivingArt: React.FC<{ cardId?: string; theme?: Theme; follow?: boolean }> = ({ cardId = '', theme, follow = false }) => {
+export const LivingArt: React.FC<{ cardId?: string; theme?: Theme }> = ({ cardId = '', theme }) => {
     const ref = useRef<HTMLCanvasElement>(null);
     useEffect(() => {
         const canvas = ref.current, img = canvas?.previousElementSibling;
         if (!canvas || !(img instanceof HTMLImageElement)) return;
-        const stop = animateArt({ canvas, img, theme: theme ?? themeFor(cardId), follow });
+        const stop = animateArt({ canvas, img, theme: theme ?? themeFor(cardId) });
         return () => { stop(); canvas.style.opacity = '0'; };
-    }, [cardId, theme, follow]);
+    }, [cardId, theme]);
     return <canvas ref={ref} className="living-art" aria-hidden="true" />;
 };
 

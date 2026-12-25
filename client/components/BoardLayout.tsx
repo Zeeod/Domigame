@@ -349,7 +349,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
             // (a signature card is slammed on the table before that)
             const hero = missingCards.length === 1 && getPreferences().animations === 'full' && !document.hidden
                 ? recipeFor(missingCards[0].id, 'play') : undefined;
-            const wait = (hero ? schedule(hero, currentPace()).impact : FLIGHT_MS.play) + DRAW.afterLanding;
+            const wait = (hero ? schedule(hero, currentPace()).felt : FLIGHT_MS.play) + DRAW.afterLanding;
             const first = shuffleDelay + (missingCards.length > 0 && newCards.length < 5 ? wait : 0);
             const gap = newCards.length >= 5 ? DRAW.handGap : DRAW.gap;
             newCards.forEach((c, i) => {
@@ -691,7 +691,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
 
     return (
         <div className={`board-layout ${scene ? 'has-scene' : ''} ${isFinale(pub.supply) ? 'is-finale' : ''}`}>
-            {scene && <TableScene scene={scene} day={timePasses ? day : undefined} weather={weather} />}
+            {scene && <TableScene scene={scene} day={timePasses ? day : undefined} />}
             {isSpectator && roomState && onConfigureSpectator && (
                 <SpectatorBar
                     gameState={gameState}

@@ -9,6 +9,7 @@ import { dust, flash, hitEffect, projectile, sparks, themeEffect, type Point } f
 import { isBigPlay, soundFor, themeFor, THEME_COLOR, type Theme } from './themes';
 import { CardRegistry } from '../../shared/cards';
 import { THROW, WITCH } from '../../shared/rythme';
+import { filmOf, type Film } from './films';
 
 export interface Timing { lift: number; hold: number; slam: number }
 
@@ -34,6 +35,8 @@ export interface Recipe {
     hitAfter?: number;
     /** How hard the table shakes (px) */
     shake: number;
+    /** The card is held up while its little film plays */
+    film?: Film;
 }
 
 // ------------------------------------------------------------------------------------ building blocks
@@ -214,8 +217,25 @@ export const RECIPES: Record<string, Recipe> = {
     colony: { on: 'gain', glow: '#ffd54a', timing: { lift: 430, hold: 620, slam: 190 }, onHold: provinceRays, onImpact: provinceImpact, shake: 8 },
 };
 
+/** A card with its little film: it moves while it is held up. The film shows the blow, so the drawn one is left out */
+function filmed(cardId: string, film: Film, r?: Recipe): Recipe {
+    const color = THEME_COLOR[themeFor(cardId)];
+    return {
+        on: 'play',
+        glow: r?.glow ?? `#${color.toString(16).padStart(6, '0')}`,
+        timing: { lift: 240, hold: film.ms, slam: 120 },
+        shake: 3,
+        film,
+        // An attack still throws its spell at the others
+        hitAfter: r?.hitAfter,
+        onImpact: r?.hitAfter ? r.onImpact : () => undefined,
+    };
+}
+
 export const recipeFor = (cardId: string, on: Recipe['on']): Recipe | undefined => {
     const r = Object.hasOwn(RECIPES, cardId) ? RECIPES[cardId] : on === 'play' && isBigPlay(cardId) ? bigPlay(cardId) : undefined;
+    const film = on === 'play' ? filmOf(cardId) : undefined;
+    if (film) return filmed(cardId, film, r?.on === 'play' ? r : undefined);
     return r?.on === on ? r : undefined;
 };
 
@@ -235,10 +255,18 @@ export function currentPace(start = false): number {
     return pace;
 }
 
-/** When the card lands, and when its targets are hit, in ms from the start */
+/** Two blows when there is time to look, one when cards follow one another */
+export const filmLoops = (pace: number): number => (pace < 1 ? 1 : 2);
+
+/**
+ * When the card lands, and when its targets are hit, in ms from the start. `felt`: when what it gives comes, at
+ * the first blow of its film without waiting for the end, or else when it lands
+ */
 export function schedule(r: Recipe, pace: number) {
-    const { lift, hold, slam } = r.timing;
+    const { lift, slam } = r.timing;
+    const hold = r.timing.hold * (r.film ? filmLoops(pace) : 1);
     const t = { lift: lift * pace, hold: hold * pace, slam: slam * pace };
     const impact = t.lift + t.hold + t.slam;
-    return { ...t, impact, hit: impact + (r.hitAfter ?? 0) * pace };
+    const felt = r.film?.hits.length ? t.lift + r.film.hits[0] * pace : impact;
+    return { ...t, impact, felt, hit: impact + (r.hitAfter ?? 0) * pace };
 }

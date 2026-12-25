@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import ReactDOM from 'react-dom';
 import { useCardInspect } from '../context/CardInspectContext';
 import { CardFrame } from './CardFrame';
+import { LOOKED_AT } from './FilmArt';
 import { TiltBox } from './LivingArt';
 import { PhoneCardView } from './PhoneCardView';
 import { ImageReport, SendImageReport } from './ImageReport';
@@ -318,6 +319,7 @@ const DesktopCardView: React.FC<{ reportImage?: SendImageReport }> = ({ reportIm
                                 showCost={true}
                                 fitText={true}
                                 alive
+                                film={LOOKED_AT}
                             />
                         </TiltBox>
                     </div>

@@ -16,6 +16,8 @@ exit /b 1
 :copy
 robocopy "%SRC%" "%NAS_DIR%" *.jpg *.png /XO /NFL /NDL /NJH /NP
 if %ERRORLEVEL% GEQ 8 goto failed
+if exist "%SRC%\films" robocopy "%SRC%\films" "%NAS_DIR%\films" *.webp films.json /XO /NFL /NDL /NJH /NP
+if %ERRORLEVEL% GEQ 8 goto failed
 echo Images envoyees sur le NAS. Faites Ctrl+F5 dans le jeu pour les voir.
 pause
 exit /b 0

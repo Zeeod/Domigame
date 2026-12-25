@@ -30,6 +30,8 @@ import { useSound } from '../hooks/useSound';
 import { cardImageUrl, versionedImage } from '../utils/cardImage';
 import { getPreferences } from '../utils/preferences';
 import { LivingArt } from './LivingArt';
+import { FilmArt, type FilmPlay } from './FilmArt';
+import { hasFilm } from '../fx/films';
 import { CardRegistry } from '../../shared/cards/index';
 import { getCardExpansion } from '../../shared/cards/expansions';
 import './CardFrame.css';
@@ -69,6 +71,8 @@ export interface CardFrameProps {
     markers?: { label: string; color: string; title?: string }[];
     /** The picture moves (fire, water, smoke…). Full cards also do when the mouse is on them */
     alive?: boolean;
+    /** Plays the little film of the card, when it has one */
+    film?: FilmPlay;
 }
 
 // ============================================================================
@@ -435,7 +439,8 @@ export const CardFrame: React.FC<CardFrameProps> = ({
     children,
     selectionIndex,
     owners,
-    alive = false
+    alive = false,
+    film
 }) => {
     const { hoveredCardId, setHovered, clearHovered, setZoomed } = useCardInspect();
     const { playSound } = useSound();
@@ -509,6 +514,7 @@ export const CardFrame: React.FC<CardFrameProps> = ({
     const [imageError, setImageError] = useState(false);
     const [pointed, setPointed] = useState(false);
     const lives = (alive || pointed) && !imageError && getPreferences().animations === 'full';
+    const filmed = film && !imageError && hasFilm(cardId) && getPreferences().animations === 'full' ? film : undefined;
     const [extension, setExtension] = useState('jpg');
 
     useEffect(() => {
@@ -687,7 +693,7 @@ export const CardFrame: React.FC<CardFrameProps> = ({
                     {!imageError ? (
                         <>
                             <img draggable={false} src={imagePath} alt={data.name} onError={() => setImageError(true)} />
-                            {lives && <LivingArt cardId={cardId} follow />}
+                            {filmed ? <FilmArt cardId={cardId} play={filmed} /> : lives && <LivingArt cardId={cardId} />}
                         </>
                     ) : (
                         <div className="ls-art-placeholder"><Icone name="parchemin" /></div>
@@ -791,7 +797,7 @@ export const CardFrame: React.FC<CardFrameProps> = ({
                                                 onError={() => setImageError(true)}
                                                 style={(variant === 'mini' || variant === 'micro') ? { objectFit: 'cover', height: '100%' } : undefined}
                                             />
-                                            {lives && <LivingArt cardId={cardId} follow={!alive || showCost} />}
+                                            {filmed ? <FilmArt cardId={cardId} play={filmed} /> : lives && <LivingArt cardId={cardId} />}
                                         </>
                                         ) : (
                                             <div className="card-image-placeholder">

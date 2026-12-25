@@ -47,6 +47,9 @@
 }
 
 /* A picture that lives, over the still one */
+.film-art {
+    object-fit: cover;
+}
 .living-art {
     position: absolute;
     inset: 0;

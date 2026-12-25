@@ -5,6 +5,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { CardFrame } from '../components/CardFrame';
+import type { FilmPlay } from '../components/FilmArt';
 
 export interface Hero {
     id: string;
@@ -18,6 +19,8 @@ export interface Hero {
     lift: number;
     hold: number;
     slam: number;
+    /** Its little film, while it is held */
+    film?: FilmPlay;
 }
 
 export const HeroCard: React.FC<{ hero: Hero }> = ({ hero }) => {
@@ -43,7 +46,7 @@ export const HeroCard: React.FC<{ hero: Hero }> = ({ hero }) => {
                 animate={{ rotateX: [24, 6, 0, 0], rotateY: [-28 * side, 8 * side, -5 * side, 0], rotateZ: [-5 * side, 2 * side, 0, 0] }}
                 transition={{ duration: total / 1000, times, ease }}
             >
-                <CardFrame cardId={hero.cardId} variant="full" showCost={false} alive />
+                <CardFrame cardId={hero.cardId} variant="full" showCost={false} alive film={hero.film} />
             </motion.div>
         </motion.div>
     );

@@ -19,7 +19,16 @@ describe('Signature cards (client/fx)', () => {
         for (const r of Object.values(RECIPES)) {
             if (r.on === 'play') expect(schedule(r, 1).impact).toBeLessThanOrEqual(600);
             expect(schedule(r, 0.5).impact).toBeCloseTo(schedule(r, 1).impact / 2);
+            expect(schedule(r, 1).felt).toBe(schedule(r, 1).impact);
             expect(schedule(r, 1).hit).toBeGreaterThanOrEqual(schedule(r, 1).impact);
         }
+    });
+
+    it('with a film give what they give at the first blow, and strike once when cards follow one another', () => {
+        const film = { frames: 26, cols: 5, ms: 1000, hits: [450], v: '1' };
+        const r = { ...RECIPES.smithy, film, timing: { lift: 240, hold: film.ms, slam: 120 } };
+        expect(schedule(r, 1).felt).toBe(690);
+        expect(schedule(r, 1).impact).toBe(2360);
+        expect(schedule(r, 0.5).impact).toBe(680);
     });
 });

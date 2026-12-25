@@ -5,6 +5,7 @@ import React from 'react';
 import ReactDOM from 'react-dom';
 import { useCardInspect } from '../context/CardInspectContext';
 import { CardFrame } from './CardFrame';
+import { LOOKED_AT } from './FilmArt';
 import { FitToBox } from './FitToBox';
 import { sourcesOf } from '../utils/gameCatalog';
 import { CardRegistry } from '../../shared/cards';
@@ -24,7 +25,7 @@ export const PhoneCardView: React.FC<{ reportImage?: SendImageReport }> = ({ rep
     return ReactDOM.createPortal(
         <div className="phone-card-view" onClick={clearZoomed} onContextMenu={e => e.preventDefault()}>
             <FitToBox className="phone-card-main" maxScale={3.4} key={zoomedCardId}>
-                <div onClick={e => e.stopPropagation()}><CardFrame cardId={zoomedCardId} variant="full" showCost fitText alive /></div>
+                <div onClick={e => e.stopPropagation()}><CardFrame cardId={zoomedCardId} variant="full" showCost fitText alive film={LOOKED_AT} /></div>
             </FitToBox>
             <div className="phone-card-side">
                 {def && <div className="phone-card-set">{EXPANSION_LABELS[getCardExpansion(def)]}</div>}
