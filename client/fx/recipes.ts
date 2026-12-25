@@ -9,7 +9,7 @@ import { dust, flash, hitEffect, projectile, sparks, themeEffect, type Point } f
 import { isBigPlay, soundFor, themeFor, THEME_COLOR, type Theme } from './themes';
 import { CardRegistry } from '../../shared/cards';
 import { THROW, WITCH } from '../../shared/rythme';
-import { filmOf, type Film } from './films';
+import { FILM_HOLD, FILM_LIFT, SCENE_FELT, filmOf, type Film } from './films';
 
 export interface Timing { lift: number; hold: number; slam: number }
 
@@ -195,7 +195,8 @@ function bigPlay(cardId: string): Recipe {
         shake: attack || theme === 'siege' ? 5 : 3,
         onImpact({ at, width, targets, pace, later }) {
             themeEffect(theme, at, width, 1.5);
-            soundManager.playWorld(soundFor(cardId), 0.5);
+            // (with a film, its world has been heard already)
+            if (!filmOf(cardId)) soundManager.playWorld(soundFor(cardId), 0.5);
             if (!targets.length) return;
             later(THROW_AFTER * pace, () => {
                 if (spell) soundManager.play('fx_orb', 0.4);
@@ -223,7 +224,7 @@ function filmed(cardId: string, film: Film, r?: Recipe): Recipe {
     return {
         on: 'play',
         glow: r?.glow ?? `#${color.toString(16).padStart(6, '0')}`,
-        timing: { lift: 240, hold: film.ms, slam: 120 },
+        timing: { lift: FILM_LIFT, hold: FILM_HOLD, slam: 120 },
         shake: 3,
         film,
         // An attack still throws its spell at the others
@@ -255,18 +256,14 @@ export function currentPace(start = false): number {
     return pace;
 }
 
-/** Two blows when there is time to look, one when cards follow one another */
-export const filmLoops = (pace: number): number => (pace < 1 ? 1 : 2);
-
 /**
  * When the card lands, and when its targets are hit, in ms from the start. `felt`: when what it gives comes, at
  * the first blow of its film without waiting for the end, or else when it lands
  */
 export function schedule(r: Recipe, pace: number) {
-    const { lift, slam } = r.timing;
-    const hold = r.timing.hold * (r.film ? filmLoops(pace) : 1);
+    const { lift, hold, slam } = r.timing;
     const t = { lift: lift * pace, hold: hold * pace, slam: slam * pace };
     const impact = t.lift + t.hold + t.slam;
-    const felt = r.film?.hits.length ? t.lift + r.film.hits[0] * pace : impact;
+    const felt = r.film ? Math.min(impact, t.lift + (r.film.hits[0] ?? SCENE_FELT)) : impact;
     return { ...t, impact, felt, hit: impact + (r.hitAfter ?? 0) * pace };
 }

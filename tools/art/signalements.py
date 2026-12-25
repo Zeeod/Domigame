@@ -19,6 +19,10 @@ PROBLEMS = {
     "period": "pas d'époque",
     "readability": "peu lisible ou trop terne",
     "other": "autre",
+    "film_drawing": "ANIMATION : le dessin se déforme",
+    "film_gesture": "ANIMATION : le geste ne va pas",
+    "film_sound": "ANIMATION : le bruit ne va pas",
+    "film_other": "ANIMATION : autre",
 }
 
 
@@ -46,8 +50,13 @@ def main():
         for r in reports:
             comment = f" : « {r['comment']} »" if r.get("comment") else ""
             print(f"  - {r['date'][:10]} {r.get('reporter', '?')}, {PROBLEMS.get(r['problem'], r['problem'])}{comment}")
-    print("\nPour les refaire avec un autre tirage (corrigez d'abord la description si besoin) :")
-    print(f"  python generate.py --only {','.join(by_card)} --force --seed 1")
+    films = [c for c, v in by_card.items() if any(r["problem"].startswith("film_") for r in v)]
+    images = [c for c, v in by_card.items() if any(not r["problem"].startswith("film_") for r in v)]
+    if images:
+        print("\nImages à refaire avec un autre tirage (corrigez d'abord la description si besoin) :")
+        print(f"  python generate.py --only {','.join(images)} --force --seed 1")
+    if films:
+        print(f"\nAnimations à refaire (tools/art/films) : {', '.join(films)}")
 
 
 if __name__ == "__main__":

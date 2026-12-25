@@ -21,6 +21,11 @@ describe('Signaler une image', () => {
         expect(lines[1]).toMatchObject({ cardId: 'gold', problem: 'mismatch', comment: '' });
     });
 
+    it("accepte aussi un défaut de l'animation, avec ce qu'il faudrait", () => {
+        expect(writeImageReport({ cardId: 'smithy', problem: 'film_gesture', comment: 'il faudrait un coup plus fort' }, 'Tom').success).toBe(true);
+        expect(JSON.parse(fs.readFileSync(file, 'utf8'))).toMatchObject({ cardId: 'smithy', problem: 'film_gesture', comment: 'il faudrait un coup plus fort' });
+    });
+
     it('refuse une carte ou un problème inconnus', () => {
         expect(writeImageReport({ cardId: 'pas_une_carte', problem: 'drawing' }, 'Tom').success).toBe(false);
         expect(writeImageReport({ cardId: 'village', problem: 'nimporte' }, 'Tom').success).toBe(false);

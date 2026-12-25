@@ -6,7 +6,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { CardRegistry } from '../shared/cards/index.js';
-import { IMAGE_PROBLEMS } from '../shared/imageProblems.js';
+import { FILM_PROBLEMS, IMAGE_PROBLEMS } from '../shared/imageProblems.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const MAX_BYTES = 2_000_000; // a few thousand reports: beyond, the oldest half is dropped
@@ -18,7 +18,7 @@ export function writeImageReport(data: any, reporter: string): { success: boolea
     const cardId = String(data?.cardId ?? '');
     const problem = String(data?.problem ?? '');
     if (!CardRegistry.get(cardId)) return { success: false, error: 'Carte inconnue.' };
-    if (!(problem in IMAGE_PROBLEMS)) return { success: false, error: 'Problème inconnu.' };
+    if (!Object.hasOwn(IMAGE_PROBLEMS, problem) && !Object.hasOwn(FILM_PROBLEMS, problem)) return { success: false, error: 'Problème inconnu.' };
     const comment = String(data?.comment ?? '').replace(/\s+/g, ' ').trim().slice(0, 500);
     const file = imageReportFile();
     fs.mkdirSync(path.dirname(file), { recursive: true });

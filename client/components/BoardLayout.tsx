@@ -23,6 +23,7 @@ import { soundManager } from '../managers/SoundManager';
 import { ParticleOverlay } from './ParticleOverlay';
 import { AnimationDirector } from '../animations/AnimationDirector';
 import { currentPace, recipeFor, schedule } from '../fx/recipes';
+import { onTable } from './FilmArt';
 import { DRAW, FLIGHT_MS } from '../../shared/rythme';
 import { PlayerDurationZone } from './PlayerDurationZone';
 import { SetAsideZone } from './SetAsideZone';
@@ -1318,6 +1319,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                                     showCount={group.instances.length > 1}
                                     count={group.instances.length}
                                     alive={!phone && i < 6}
+                                    film={i < 6 ? onTable(group.instances.length) : undefined}
                                 />
                             ));
                         })()}

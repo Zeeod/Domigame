@@ -120,6 +120,7 @@
     :is(.share-btn:not(.plain), .bug-send, .tg-next, .btn-approve) { --btn: var(--btn-vert); }
     :is(.friend-row button.danger, .btn-reject) { --btn: var(--btn-rouge); }
     :is(.share-btn.plain, .bug-cancel, .tg-prev, .tg-show, .image-report-panel button) { --btn: rgba(255, 255, 255, 0.07); }
+    .image-report-panel button:is(.selected, .send) { --btn: var(--btn-vert); }
     .image-report-flag { font-family: var(--m-font-body); }
 
     /* Pas de majuscules sur les boutons : on lit des mots, pas des enseignes */

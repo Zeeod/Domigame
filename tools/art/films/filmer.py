@@ -10,7 +10,7 @@ ph=lambda i:[{'cle':'domigame-films','nom':'Cartes animées','fait':i,'total':le
 try:
     while True:
         t.tour(ph(0),'prépare')
-        if psutil.virtual_memory().available>12e9: break
+        if psutil.virtual_memory().available>14e9: break
         t.dormir(20,'attend de la mémoire')
     import torch
     from PIL import Image,ImageOps
@@ -27,6 +27,7 @@ try:
     apply_group_offloading(tr,onload_device=torch.device('cuda'),offload_device=torch.device('cpu'),offload_type='block_level',num_blocks_per_group=4)
     vae.to('cuda');p.set_progress_bar_config(disable=True)
     for i,d in enumerate(L):
+        if os.path.exists(os.path.join(D,d['nom'],f"{d.get('n',49)-1:03}.jpg")): continue  # déjà fait
         t.verifier(d['nom']);t0=time.time()
         w,h=d.get('l',960),d.get('h',640)
         im=ImageOps.fit(Image.open(d['image']).convert('RGB'),(w,h),Image.LANCZOS)

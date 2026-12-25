@@ -9,11 +9,17 @@ export interface Film {
     cols: number;
     /** Once through, in ms; it can be played again without a jump */
     ms: number;
-    /** When something is struck, in ms: its sound comes then */
+    /** When something is struck, in ms: its sound comes then. None: a scene, heard from its first image */
     hits: number[];
+    /** An effect for a blow, a world (client/fx/themes.ts) for a scene; without one, the world of the card */
     sound?: string;
     v: string;
 }
+
+/** The big card is lifted, then its film starts (ms); how long it stays in front of the table */
+export const FILM_LIFT = 240, FILM_HOLD = 1100;
+/** A scene without a blow: what the card gives comes this long after it starts to move */
+export const SCENE_FELT = 260;
 
 let list: Record<string, Film> = {};
 const sheets = new Map<string, Promise<HTMLImageElement | null>>();

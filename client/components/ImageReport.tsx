@@ -3,7 +3,8 @@
  * problems (and an optional comment), sent to the server so that the image can be redone.
  */
 import React, { useEffect, useState } from 'react';
-import { IMAGE_PROBLEMS } from '../../shared/imageProblems';
+import { FILM_PROBLEMS, IMAGE_PROBLEMS } from '../../shared/imageProblems';
+import { hasFilm } from '../fx/films';
 import './ImageReport.css';
 
 export type SendImageReport = (data: { cardId: string; problem: string; comment: string }) => Promise<{ success: boolean; error?: string }>;
@@ -18,6 +19,9 @@ export const ImageReport: React.FC<{ cardId: string; send?: SendImageReport }> =
     useEffect(() => { setOpen(false); setProblem(null); setComment(''); setStatus('idle'); }, [cardId]);
 
     if (!send) return null;
+    const groups: [string, Record<string, string>][] = hasFilm(cardId)
+        ? [["L'image", IMAGE_PROBLEMS], ["L'animation", FILM_PROBLEMS]]
+        : [["Qu'est-ce qui ne va pas avec cette image ?", IMAGE_PROBLEMS]];
     const stop = (e: React.SyntheticEvent) => e.stopPropagation();
 
     const submit = async () => {
@@ -32,22 +36,26 @@ export const ImageReport: React.FC<{ cardId: string; send?: SendImageReport }> =
             {open && (
                 <div className="image-report-panel" role="dialog" aria-label="Signaler cette image">
                     {status === 'sent' ? (
-                        <div className="image-report-done">Merci, c'est noté : l'image sera revue.</div>
+                        <div className="image-report-done">Merci, c'est noté : {problem && Object.hasOwn(FILM_PROBLEMS, problem) ? "l'animation" : "l'image"} sera revue.</div>
                     ) : (
                         <>
-                            <div className="image-report-title">Qu'est-ce qui ne va pas avec cette image ?</div>
-                            <div className="image-report-problems">
-                                {Object.entries(IMAGE_PROBLEMS).map(([key, label]) => (
-                                    <button key={key} type="button" className={problem === key ? 'selected' : ''} onClick={() => setProblem(key)}>
-                                        {label}
-                                    </button>
-                                ))}
-                            </div>
+                            {groups.map(([title, problems]) => (
+                                <React.Fragment key={title}>
+                                    <div className="image-report-title">{title}</div>
+                                    <div className="image-report-problems">
+                                        {Object.entries(problems).map(([key, label]) => (
+                                            <button key={key} type="button" className={problem === key ? 'selected' : ''} onClick={() => setProblem(key)}>
+                                                {label}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </React.Fragment>
+                            ))}
                             <textarea
                                 value={comment}
                                 maxLength={500}
                                 rows={2}
-                                placeholder="Précisez si vous voulez (facultatif)"
+                                placeholder={problem && Object.hasOwn(FILM_PROBLEMS, problem) ? 'Que faudrait-il ? Par exemple : « le marteau doit taper plus fort »' : 'Précisez si vous voulez (facultatif)'}
                                 onChange={e => setComment(e.target.value)}
                             />
                             <div className="image-report-actions">
@@ -62,7 +70,7 @@ export const ImageReport: React.FC<{ cardId: string; send?: SendImageReport }> =
                 </div>
             )}
             <button type="button" className="image-report-flag" title="Signaler un problème avec l'image de cette carte" onClick={() => setOpen(o => !o)}>
-                ⚑ Signaler l'image
+                ⚑ {hasFilm(cardId) ? "Signaler l'image ou l'animation" : "Signaler l'image"}
             </button>
         </div>
     );

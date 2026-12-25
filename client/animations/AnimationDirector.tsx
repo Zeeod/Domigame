@@ -33,7 +33,7 @@ import { gainRecipients } from './gainRecipients';
 import { HeroCard, type Hero } from '../fx/HeroCard';
 import { preloadFilms } from '../fx/films';
 import { loadFx } from '../fx/fx';
-import { currentPace, recipeFor, filmLoops, schedule, slamDust, type Recipe } from '../fx/recipes';
+import { currentPace, recipeFor, schedule, slamDust, type Recipe } from '../fx/recipes';
 import { burn, gainGlint, themeEffect } from '../fx/effects';
 import { vibrate } from '../utils/vibrate';
 import { endMoment } from './moments';
@@ -235,13 +235,13 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
         // An attribute, not a class or a style: React and framer-motion leave it alone
         opts.waiting?.setAttribute('data-fx-waiting', '');
         later(start, () => {
-            setHeroes(list => [...list.slice(-3), { id, cardId, from, show, to, glow: recipe.glow, lift: s.lift, hold: s.hold, slam: s.slam, film: recipe.film && { delay: s.lift, loops: filmLoops(pace), pace } }]);
+            setHeroes(list => [...list.slice(-3), { id, cardId, from, show, to, glow: recipe.glow, lift: s.lift, hold: s.hold, slam: s.slam, film: recipe.film && { delay: s.lift, loops: Infinity } }]);
             soundManager.play('fx_whoosh', 0.4);
         });
         later(start + s.lift * 0.6, () => recipe.onHold?.(center(show), w, s.lift * 0.4 + s.hold + s.slam * 0.5));
         const film = recipe.film;
-        if (film?.sound) for (let n = 0; n < filmLoops(pace); n++) film.hits.forEach(at =>
-            later(start + s.lift + (n * film.ms + at) * pace, () => soundManager.play(film.sound as any, n ? 0.45 : 0.6)));
+        if (film && !film.hits.length) later(start + s.lift, () => soundManager.playWorld(film.sound || soundFor(cardId), 0.5));
+        else if (film?.sound) film.hits.forEach(at => later(start + s.lift + at, () => soundManager.play(film.sound as any, 0.6)));
         later(start + s.impact, () => {
             opts.waiting?.removeAttribute('data-fx-waiting');
             soundManager.play('fx_slam', 0.55);
