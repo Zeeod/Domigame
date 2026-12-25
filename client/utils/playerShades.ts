@@ -39,10 +39,11 @@ export function playerShades(color: string): [string, string] {
     if (h > 40 && h < 62) h = 36; else if (h >= 62 && h < 90) h = 92;
     // White and grey players: slate
     if (s < 0.3) { h = 215; s = 0.2; }
-    s = Math.min(s, 0.78);
+    // Large surfaces: a calm shade, the bright one stays for thin lines
+    s = Math.min(s, 0.52);
     l = Math.min(l, 0.6);
     while (l > 0.1 && contrastWithWhite(toHex(h, s, l)) < 4.6) l -= 0.01;
-    const shades: [string, string] = [toHex(h, s, l), toHex(h, s, l * 0.6)];
+    const shades: [string, string] = [toHex(h, s, l * 0.9), toHex(h, s, l * 0.55)];
     known.set(color, shades);
     return shades;
 }

@@ -2,27 +2,28 @@
    LA LUMIÈRE DU LIEU, thème médiéval — chargé après herald-medieval.css.
    Chaque lieu (data-lieu, posé par TableScene) teinte les panneaux et le voile de la table :
    on sait où l'on joue. Les cartes, les couleurs des joueurs et les boutons ne changent pas.
+   Une teinte discrète : les panneaux restent sombres et presque neutres, comme à l'accueil.
    --l1 à --l4 : des tons de panneau, du plus clair au plus sombre (assez sombres pour du texte blanc).
    --lueur : la lumière qui vient du lieu.
    ============================================================================ */
 :root[data-theme="medieval"] {
-    --l1: #24326b; --l2: #1a2553; --l3: #1b2759; --l4: #131b41;
+    --l1: #282f49; --l2: #1c2137; --l3: #1e243b; --l4: #141829;
     --lueur: 120, 150, 255;
     --t-panel: linear-gradient(180deg, var(--l1), var(--l2));
     --btn-brun: linear-gradient(180deg, color-mix(in srgb, var(--l1) 82%, #fff), color-mix(in srgb, var(--l1) 94%, #fff));
 
-    &[data-lieu="taverne"]      { --l1: #5e2749; --l2: #431b3a; --l3: #4a1e3e; --l4: #2f122c; --lueur: 255, 150, 60; }
-    &[data-lieu="forge"]        { --l1: #4a4650; --l2: #322f39; --l3: #393540; --l4: #211f27; --lueur: 255, 120, 40; }
-    &[data-lieu="bibliotheque"] { --l1: #44307c; --l2: #312260; --l3: #352568; --l4: #231949; --lueur: 255, 196, 110; }
-    &[data-lieu="chateau"]      { --l1: #83202c; --l2: #5b1524; --l3: #641827; --l4: #400f1c; --lueur: 255, 206, 110; }
-    &[data-lieu="crypte"]       { --l1: #3a3f6b; --l2: #282c50; --l3: #2d3158; --l4: #1b1e3b; --lueur: 120, 225, 230; }
-    &[data-lieu="port"]         { --l1: #135a68; --l2: #0f4150; --l3: #104857; --l4: #0b303e; --lueur: 255, 170, 110; }
-    &[data-lieu="navire"]       { --l1: #1c5290; --l2: #143c70; --l3: #16427a; --l4: #0f2c56; --lueur: 255, 200, 120; }
-    &[data-lieu="marche"]       { --l1: #30408c; --l2: #232f6c; --l3: #263474; --l4: #1a2352; --lueur: 255, 180, 120; }
-    &[data-lieu="remparts"]     { --l1: #41637a; --l2: #2e495c; --l3: #335064; --l4: #1f3442; --lueur: 255, 190, 110; }
-    &[data-lieu="campement"]    { --l1: #1f3f66; --l2: #162d4e; --l3: #183255; --l4: #10213c; --lueur: 255, 140, 50; }
-    &[data-lieu="foret"]        { --l1: #1c5a45; --l2: #144234; --l3: #164939; --l4: #0e3027; --lueur: 200, 240, 120; }
-    &[data-lieu="jardin"]       { --l1: #80345c; --l2: #5c2445; --l3: #65284b; --l4: #431833; --lueur: 255, 170, 200; }
+    &[data-lieu="taverne"]      { --l1: #402a3b; --l2: #2d1d2c; --l3: #322030; --l4: #1f1420; --lueur: 255, 150, 60; }
+    &[data-lieu="forge"]        { --l1: #38373e; --l2: #26252c; --l3: #2b2a31; --l4: #19191e; --lueur: 255, 120, 40; }
+    &[data-lieu="bibliotheque"] { --l1: #362e51; --l2: #25203c; --l3: #292342; --l4: #1a172d; --lueur: 255, 196, 110; }
+    &[data-lieu="chateau"]      { --l1: #50272f; --l2: #371a23; --l3: #3d1e26; --l4: #26121a; --lueur: 255, 206, 110; }
+    &[data-lieu="crypte"]       { --l1: #313449; --l2: #222435; --l3: #26283b; --l4: #171927; --lueur: 120, 225, 230; }
+    &[data-lieu="port"]         { --l1: #213f48; --l2: #172d35; --l3: #1a323b; --l4: #102028; --lueur: 255, 170, 110; }
+    &[data-lieu="navire"]       { --l1: #253c59; --l2: #192b43; --l3: #1c2f49; --l4: #121f32; --lueur: 255, 200, 120; }
+    &[data-lieu="marche"]       { --l1: #2d3457; --l2: #202541; --l3: #232a47; --l4: #171b30; --lueur: 255, 180, 120; }
+    &[data-lieu="remparts"]     { --l1: #344350; --l2: #24303a; --l3: #293540; --l4: #19222a; --lueur: 255, 190, 110; }
+    &[data-lieu="campement"]    { --l1: #263447; --l2: #1a2434; --l3: #1d293a; --l4: #121a27; --lueur: 255, 140, 50; }
+    &[data-lieu="foret"]        { --l1: #253f39; --l2: #192d2a; --l3: #1c322e; --l4: #11201e; --lueur: 200, 240, 120; }
+    &[data-lieu="jardin"]       { --l1: #4f2f43; --l2: #372131; --l3: #3e2536; --l4: #281623; --lueur: 255, 170, 200; }
 
     .table-scene { background: var(--l4); }
     /* Le lieu se voit : un voile léger au centre, plus dense vers les bords et sous la main */

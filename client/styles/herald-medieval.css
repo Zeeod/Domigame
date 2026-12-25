@@ -68,8 +68,8 @@
     }
 
     .zone-12-play-area {
-        background: var(--t-losange), radial-gradient(ellipse 75% 120% at 50% 45%, var(--tour1, #2f4590), var(--tour2, #1c2a5e)) !important;
-        border: 1px solid var(--tour, var(--t-line));
+        background: var(--t-losange), radial-gradient(ellipse 75% 120% at 50% 45%, color-mix(in srgb, var(--tour1, #2f4590) 38%, var(--l2)), color-mix(in srgb, var(--tour2, #1c2a5e) 30%, var(--l4))) !important;
+        border: 1px solid color-mix(in srgb, var(--tour, #aabeff) 50%, transparent);
     }
     .play-area-arms {
         display: grid;
@@ -81,6 +81,9 @@
         pointer-events: none;
         .blason { height: 100%; width: auto; }
     }
+    /* Une carte survolée passe devant tout ; le tapis, lui, reste sous les fleurs */
+    .zone-12-play-area:hover { z-index: auto; }
+    .zone-12-play-area > :not(.play-area-arms):not(.play-area-owner):not(.turn-summary):hover { z-index: 110 !important; }
     /* Le blason est posé sur le tapis : les cartes jouées passent devant */
     .zone-12-play-area > :not(.play-area-arms):not(.play-area-owner):not(.turn-summary) { z-index: 1; }
 
@@ -123,7 +126,7 @@
 
     /* Un listel posé sur le bord du tapis */
     .play-area-owner { top: -11px; left: 50%; translate: -50% 0; z-index: 57; font-size: 14px; }
-    .action-bar-v3, .action-bar-v3.active-turn { border-color: color-mix(in srgb, var(--tour, #aabeff) 80%, transparent); }
+    .action-bar-v3, .action-bar-v3.active-turn { border-color: color-mix(in srgb, var(--tour, #aabeff) 45%, transparent); }
     .action-bar-v3.active-turn { box-shadow: inset 0 3px 0 var(--tour, transparent), 0 4px 14px rgba(0, 0, 0, 0.35); }
     .action-bar-v3.decision-active { border-color: #fff; }
     .res-group[data-res] { border-color: var(--t-line); .res-label { color: #c9d3f7; } }
