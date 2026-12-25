@@ -1,0 +1,25 @@
+/* ============================================================================
+   HORS PARTIE, thème médiéval — accueil, salon et leurs fenêtres (data-accueil, posé par AppV2).
+   Les couleurs du style de base : panneaux noirs et neutres, filets d'or fins. La couleur vient
+   des ornements (flore/OrneAccueil) et du château, pas des panneaux.
+   ============================================================================ */
+:root[data-theme="medieval"][data-accueil] {
+    --l1: #2b2c31; --l2: #1d1e22; --l3: #212226; --l4: #141518;
+    --t-panel: linear-gradient(180deg, rgba(30, 31, 35, 0.97), rgba(18, 19, 22, 0.985));
+    --t-glass: linear-gradient(180deg, rgba(22, 23, 27, 0.8), rgba(13, 14, 17, 0.88));
+    --btn-brun: linear-gradient(180deg, #3a3b41, #2a2b30);
+    --bg-color: #131417;
+    --bg-primary: #131417;
+    --bg-secondary: #1b1c20;
+    --bg-tertiary: #26272c;
+    --border-color: #3d3e45;
+
+    .lobby-left-col { background: linear-gradient(rgba(10, 10, 12, 0.4), rgba(10, 10, 12, 0.55)); }
+    .player-row, .open-room { background: linear-gradient(180deg, rgba(43, 44, 49, 0.88), rgba(26, 27, 31, 0.92)); }
+    :is(.exp-toggle, .lobby-extra-btn, .lobby-timer-option):not(.active), .remove-bot-btn { background: linear-gradient(180deg, rgba(43, 44, 49, 0.92), rgba(26, 27, 31, 0.95)); }
+    .card-library-overlay { background: #17181b; }
+    .kingdom-selector-container { background: rgba(16, 17, 20, 0.5); }
+    .lobby-primary-actions { background: none; }
+    &.phone .lobby-primary-actions { background: #17181b; }
+    .picker-controls select option { background: #1b1c20; }
+}

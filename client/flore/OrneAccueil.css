@@ -1,0 +1,6 @@
+/* Over the panels, below every window */
+.orne-accueil { position: fixed; inset: 0; z-index: 55; overflow: hidden; pointer-events: none; animation: orne-accueil 0.8s 0.35s ease-out backwards; }
+.orne-accueil svg { overflow: visible; }
+.orne-banniere { position: absolute; top: -4px; width: 54px; height: 119px; }
+@keyframes orne-accueil { from { opacity: 0; } }
+:root[data-motion="off"] .orne-accueil { animation: none; }

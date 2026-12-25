@@ -1,5 +1,6 @@
 /** Medieval theme: the banners of the players, the bunting, the crossed lances of the turn banner, the illuminated initials */
 import React from 'react';
+import type { Blason } from '../../shared/blason';
 import { PlayerArms } from '../components/Blason';
 import { shadeVars } from '../utils/playerShades';
 import './Drapeaux.css';
@@ -9,7 +10,7 @@ export interface Bearer { id: string; name: string; color: string }
 const CLOTH = 'M8 9H56V116L48 130 40 116 32 136 24 116 16 130 8 116Z';
 
 /** A banner hanging from its rod, in the colours of a player, with their arms */
-export const Gonfanon: React.FC<{ player: Bearer; width: number }> = ({ player, width }) => (
+export const Gonfanon: React.FC<{ player: Bearer; arms?: Blason; width: number }> = ({ player, arms, width }) => (
     <div className="gonfanon" style={{ ...shadeVars(player.color), width, height: width * 2.2 }}>
         <svg viewBox="0 0 64 140" width="100%" height="100%">
             <path d={CLOTH} fill="var(--pc1)" />
@@ -22,7 +23,7 @@ export const Gonfanon: React.FC<{ player: Bearer; width: number }> = ({ player, 
             <path d="M3 7H61" stroke="#c08a2a" strokeWidth="4" strokeLinecap="round" />
             <circle cx="3.5" cy="7" r="3.5" fill="#f4cf6a" /><circle cx="60.5" cy="7" r="3.5" fill="#f4cf6a" />
         </svg>
-        <PlayerArms id={player.id} name={player.name} size={width * 0.72} />
+        <PlayerArms id={player.id} name={player.name} arms={arms} size={width * 0.72} />
     </div>
 );
 

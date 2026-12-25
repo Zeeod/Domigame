@@ -27,6 +27,7 @@ import type { Blason } from '../shared/blason';
 import { Icone } from './components/Icone';
 import { AppearanceModal } from './components/Appearance';
 import { HomeScene } from './components/HomeScene';
+import { OrneAccueil } from './flore/OrneAccueil';
 import { usePreference } from './utils/preferences';
 
 /** Loaded only when asked: it brings the rules of the game with it */
@@ -136,6 +137,14 @@ export const AppV2: React.FC = () => {
     /** A new device link is followed, or the device is nobody's */
     const welcoming = memberState === 'guest' || (memberState === 'member' && !!link.appareil);
 
+    /** Outside a game, the medieval style is that of the pages of the menu (styles/accueil-medieval.css) */
+    const outside = medieval && !showTutorial && !(roomState && isGameStarted);
+    useEffect(() => {
+        if (!outside) return;
+        document.documentElement.dataset.accueil = '';
+        return () => { delete document.documentElement.dataset.accueil; };
+    }, [outside]);
+
     // Handle leave (confirmation moved to button in BoardLayout)
     const handleLeaveGame = () => {
         leaveRoom('surrender');
@@ -146,6 +155,7 @@ export const AppV2: React.FC = () => {
         <ArmsContext.Provider value={arms}>
         <CardInspectProvider>
             <div className="app-container">
+                {outside && !showLibrary && <OrneAccueil name={member?.name} arms={myArms} page={`${!!roomState}-${memberState}-${isConnected}-${welcoming}`} />}
                 {/* Join screen */}
                 {!roomState && !showTutorial && (
                     <div className={`join-screen${medieval ? ' has-scene' : ''}${medieval && !showLibrary ? ' is-home' : ''}`}>
