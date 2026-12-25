@@ -1,0 +1,53 @@
+/* ============================================================================
+   LA LUMIÈRE DU LIEU, thème médiéval — chargé après herald-medieval.css.
+   Chaque lieu (data-lieu, posé par TableScene) teinte les panneaux et le voile de la table :
+   on sait où l'on joue. Les cartes, les couleurs des joueurs et les boutons ne changent pas.
+   --l1 à --l4 : des tons de panneau, du plus clair au plus sombre (assez sombres pour du texte blanc).
+   --lueur : la lumière qui vient du lieu.
+   ============================================================================ */
+:root[data-theme="medieval"] {
+    --l1: #24326b; --l2: #1a2553; --l3: #1b2759; --l4: #131b41;
+    --lueur: 120, 150, 255;
+    --t-panel: linear-gradient(180deg, var(--l1), var(--l2));
+    --btn-brun: linear-gradient(180deg, color-mix(in srgb, var(--l1) 82%, #fff), color-mix(in srgb, var(--l1) 94%, #fff));
+
+    &[data-lieu="taverne"]      { --l1: #5e2749; --l2: #431b3a; --l3: #4a1e3e; --l4: #2f122c; --lueur: 255, 150, 60; }
+    &[data-lieu="forge"]        { --l1: #4a4650; --l2: #322f39; --l3: #393540; --l4: #211f27; --lueur: 255, 120, 40; }
+    &[data-lieu="bibliotheque"] { --l1: #44307c; --l2: #312260; --l3: #352568; --l4: #231949; --lueur: 255, 196, 110; }
+    &[data-lieu="chateau"]      { --l1: #83202c; --l2: #5b1524; --l3: #641827; --l4: #400f1c; --lueur: 255, 206, 110; }
+    &[data-lieu="crypte"]       { --l1: #3a3f6b; --l2: #282c50; --l3: #2d3158; --l4: #1b1e3b; --lueur: 120, 225, 230; }
+    &[data-lieu="port"]         { --l1: #135a68; --l2: #0f4150; --l3: #104857; --l4: #0b303e; --lueur: 255, 170, 110; }
+    &[data-lieu="navire"]       { --l1: #1c5290; --l2: #143c70; --l3: #16427a; --l4: #0f2c56; --lueur: 255, 200, 120; }
+    &[data-lieu="marche"]       { --l1: #30408c; --l2: #232f6c; --l3: #263474; --l4: #1a2352; --lueur: 255, 180, 120; }
+    &[data-lieu="remparts"]     { --l1: #41637a; --l2: #2e495c; --l3: #335064; --l4: #1f3442; --lueur: 255, 190, 110; }
+    &[data-lieu="campement"]    { --l1: #1f3f66; --l2: #162d4e; --l3: #183255; --l4: #10213c; --lueur: 255, 140, 50; }
+    &[data-lieu="foret"]        { --l1: #1c5a45; --l2: #144234; --l3: #164939; --l4: #0e3027; --lueur: 200, 240, 120; }
+    &[data-lieu="jardin"]       { --l1: #80345c; --l2: #5c2445; --l3: #65284b; --l4: #431833; --lueur: 255, 170, 200; }
+
+    .table-scene { background: var(--l4); }
+    /* Le lieu se voit : un voile léger au centre, plus dense vers les bords et sous la main */
+    .table-scene::after {
+        background:
+            linear-gradient(180deg, color-mix(in srgb, var(--l4) 38%, transparent), color-mix(in srgb, var(--l4) 22%, transparent) 45%, color-mix(in srgb, var(--l4) 58%, transparent));
+    }
+}
+
+/* La lumière du lieu tombe sur les colonnes, depuis la table. Dans leur fond, et non dans un calque :
+   un calque isolerait la colonne, et ses fenêtres (options…) passeraient sous les lianes.
+   Quelques changements par seconde suffisent (steps) : la colonne n'est pas redessinée à chaque image. */
+@property --force { syntax: '<number>'; inherits: false; initial-value: 0.22; }
+:root[data-theme="medieval"][data-lieu]:not(.phone) .board-layout :is(.layout-col-left, .layout-col-right) {
+    --cote: 100%;
+    background:
+        radial-gradient(ellipse 100% 60% at var(--cote) 55%, rgba(var(--lueur), var(--force)), rgba(var(--lueur), calc(var(--force) * 0.3)) 55%, transparent 80%),
+        var(--t-losange), linear-gradient(180deg, var(--l3), var(--l4));
+}
+:root[data-theme="medieval"][data-lieu]:not(.phone) .board-layout .layout-col-right { --cote: 0%; }
+/* Un feu vacille ; le jour et l'eau respirent */
+:root[data-theme="medieval"][data-motion="full"][data-lieu] .board-layout :is(.layout-col-left, .layout-col-right) { animation: lueur-calme 9s steps(18) infinite; }
+:root[data-theme="medieval"][data-motion="full"]:is([data-lieu="taverne"], [data-lieu="forge"], [data-lieu="campement"], [data-lieu="chateau"], [data-lieu="remparts"], [data-lieu="crypte"], [data-lieu="bibliotheque"]) .board-layout :is(.layout-col-left, .layout-col-right) { animation: lueur-feu 3.7s steps(3) infinite; }
+@keyframes lueur-calme { 50% { --force: 0.32; } }
+@keyframes lueur-feu {
+    0%, 100% { --force: 0.24; } 9% { --force: 0.31; } 17% { --force: 0.21; } 28% { --force: 0.34; } 36% { --force: 0.26; }
+    49% { --force: 0.3; } 58% { --force: 0.2; } 71% { --force: 0.32; } 84% { --force: 0.24; }
+}

@@ -7,10 +7,8 @@
    Celles du joueur dont c'est le tour : --tour, --tour1, --tour2, posées sur le plateau.
    ============================================================================ */
 :root[data-theme="medieval"] {
-    --t-panel: linear-gradient(180deg, #24326b, #1a2553);
     --t-line: rgba(170, 190, 255, 0.22);
     --btn-line: rgba(255, 255, 255, 0.18);
-    --btn-brun: linear-gradient(180deg, #3a56a8, #2b4186);
     --btn-vert: linear-gradient(180deg, #24885a, #196b45);
     --t-losange:
         repeating-linear-gradient(60deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 22px),
@@ -61,7 +59,6 @@
    LA TABLE
    ============================================================================ */
 :root[data-theme="medieval"] {
-    .table-scene::after { background: linear-gradient(180deg, rgba(20, 30, 78, 0.5), rgba(16, 22, 56, 0.72)); }
 
     .zone-1-opponents .opponent-score-item, .my-profile-item {
         background: linear-gradient(100deg, var(--pc1, #2f4590), var(--pc2, #1c2a5e));
@@ -106,7 +103,7 @@
 
 :root[data-theme="medieval"]:not(.phone) {
     .layout-col-left, .layout-col-right {
-        background: var(--t-losange), linear-gradient(180deg, #1b2759, #131b41);
+        background: var(--t-losange), linear-gradient(180deg, var(--l3), var(--l4));
         border: none;
         box-shadow: none;
     }
@@ -138,7 +135,7 @@
    ============================================================================ */
 :root[data-theme="medieval"] {
     .zone-15-log, .room-chat {
-        background: linear-gradient(180deg, #22306a, #182150);
+        background: linear-gradient(180deg, var(--l1), var(--l3));
         border: 1px solid var(--t-line);
         border-radius: 14px;
     }
@@ -262,7 +259,7 @@
    ============================================================================ */
 :root[data-theme="medieval"].phone {
     .anim-banner { font-size: 25px; .blason { height: 84px; width: 70px; } &::after { inset: -50px -150px; } }
-    .layout-col-right { background: var(--t-losange), linear-gradient(180deg, #1b2759, #131b41); border-left: none; }
+    .layout-col-right { background: var(--t-losange), linear-gradient(180deg, var(--l3), var(--l4)); border-left: none; }
     .play-area-arms { opacity: 0.35; }
     .room-chat { height: auto; }
     .chat-input { font-size: 22px; }

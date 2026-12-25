@@ -91,6 +91,11 @@ export const TableScene: React.FC<{ scene: Scene; day?: number }> = ({ scene, da
         };
     }, [scene, still, phone]);
     useEffect(() => { if (stage.current) stage.current.night = night; }, [night]);
+    // The interface takes the colours of the place (styles/lieu-medieval.css), windows included
+    useEffect(() => {
+        document.documentElement.dataset.lieu = scene;
+        return () => { delete document.documentElement.dataset.lieu; };
+    }, [scene]);
 
     return (
         <div className={`table-scene is-${scene}`} aria-hidden="true">
