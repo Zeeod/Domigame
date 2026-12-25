@@ -20,4 +20,6 @@ export class Blasons {
         if (b) this.db.prepare('INSERT INTO member_blasons (member_id, blason) VALUES (?, ?) ON CONFLICT(member_id) DO UPDATE SET blason = excluded.blason').run(memberId, JSON.stringify(b));
         return b;
     }
+    /** Back to the one of their name */
+    forget(memberId: string) { this.db.prepare('DELETE FROM member_blasons WHERE member_id = ?').run(memberId); }
 }

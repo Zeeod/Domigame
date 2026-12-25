@@ -17,6 +17,7 @@
     .lobby-left-col { background: linear-gradient(rgba(10, 10, 12, 0.4), rgba(10, 10, 12, 0.55)); }
     .player-row, .open-room { background: linear-gradient(180deg, rgba(43, 44, 49, 0.88), rgba(26, 27, 31, 0.92)); }
     :is(.exp-toggle, .lobby-extra-btn, .lobby-timer-option):not(.active), .remove-bot-btn { background: linear-gradient(180deg, rgba(43, 44, 49, 0.92), rgba(26, 27, 31, 0.95)); }
+    .bl-ornament { background: linear-gradient(180deg, rgba(43, 44, 49, 0.92), rgba(26, 27, 31, 0.95)); }
     .card-library-overlay { background: #17181b; }
     .kingdom-selector-container { background: rgba(16, 17, 20, 0.5); }
     .lobby-primary-actions { background: none; }

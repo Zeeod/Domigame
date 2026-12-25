@@ -1,7 +1,7 @@
 /** The finished games, for the figures of the players (shared/stats.ts). Games stopped before their end do not count */
 import type { DatabaseSync } from 'node:sqlite';
 import type { GameState } from '../shared/engine/GameState.js';
-import type { StatGame, StatPlayer } from '../shared/stats.js';
+import { amongFriends, figures, type HomePlayer, type StatGame, type StatPlayer } from '../shared/stats.js';
 import { Blasons } from './Blasons.js';
 import type { Blason } from '../shared/blason.js';
 
@@ -33,6 +33,21 @@ export class Stats {
 
     /** The latest games; `me` is the key of the one who asks */
     games(memberId: string): { games: StatGame[]; me?: string } {
+        const { games, keys } = this.read();
+        return { games, me: keys.get(memberId) };
+    }
+
+    /** The members, for the home page: those who played with friends first, the best at the top */
+    players(memberId: string): HomePlayer[] {
+        const { games, keys } = this.read(), blasons = new Blasons(this.db);
+        const ranks = new Map(figures(amongFriends(games)).map((f, i) => [f.key, { rank: i, games: f.games, wins: f.wins }]));
+        return (this.db.prepare('SELECT id, name FROM members').all() as { id: string; name: string }[])
+            .map(m => ({ m, f: ranks.get(keys.get(m.id) ?? '') }))
+            .sort((a, b) => (a.f?.rank ?? Infinity) - (b.f?.rank ?? Infinity) || a.m.name.localeCompare(b.m.name, 'fr'))
+            .map(({ m, f }) => ({ name: m.name, blason: blasons.of(m.id), games: f?.games ?? 0, wins: f?.wins ?? 0, ...(m.id === memberId && { me: true }) }));
+    }
+
+    private read(): { games: StatGame[]; keys: Map<string, string> } {
         const rows = this.db.prepare(`SELECT r.*, m.name AS member_name FROM game_results r LEFT JOIN members m ON m.id = r.player_token
             WHERE r.game_id IN (SELECT game_id FROM game_results GROUP BY game_id ORDER BY MAX(id) DESC LIMIT ${MAX_GAMES}) ORDER BY r.id`).all() as any[];
         const keys = new Map<string, string>();
@@ -57,6 +72,6 @@ export class Stats {
                 }),
             });
         }
-        return { games, me: keys.get(memberId) };
+        return { games, keys };
     }
 }

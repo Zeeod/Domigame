@@ -55,6 +55,7 @@ app.use('/api', createApi({
     voiceHearts: new VoiceHearts(database.getDb()),
     ownerKey: ownerKey(path.join(__dirname, '../data/cle-proprietaire.txt')),
     onRemoved: id => io.in(`member:${id}`).disconnectSockets(true),
+    onChanged: id => io.in(`member:${id}`).emit('member_changed'),
 }));
 
 // Card images added on the server (data/card-images, the Docker volume) win over the ones built into the game

@@ -11,6 +11,8 @@ import { cleanName, DEVICE_LINK_MS, INVITE_MS, INVITE_USES, Members, nameKey } f
 import { COOKIE, createApi, ownerKey, tokenFromCookies } from '../../server/Api';
 import { setupSocketHandlers } from '../../server/SocketHandler';
 import { VoiceHearts } from '../../server/VoiceHearts';
+import { Blasons } from '../../server/Blasons';
+import { blasonFor } from '../../shared/blason';
 
 function database(legacy: string[] = []) {
     const db = new DatabaseSync(':memory:');
@@ -117,7 +119,7 @@ async function server(perMinute = 1000) {
     const http: HttpServer = createServer(app);
     const io = new Server(http);
     setupSocketHandlers(io, s => members.byToken(tokenFromCookies(s.handshake.headers.cookie)));
-    app.use('/api', createApi({ members, ownerKey: 'the-owner-key-of-the-test', perMinute, voiceHearts: new VoiceHearts(db), onRemoved: id => io.in(`member:${id}`).disconnectSockets(true) }));
+    app.use('/api', createApi({ members, ownerKey: 'the-owner-key-of-the-test', perMinute, voiceHearts: new VoiceHearts(db), blasons: new Blasons(db), onRemoved: id => io.in(`member:${id}`).disconnectSockets(true), onChanged: id => io.in(`member:${id}`).emit('member_changed') }));
     await new Promise<void>(r => http.listen(0, r));
     const url = `http://localhost:${(http.address() as any).port}`;
     open.push(() => { io.close(); http.close(); });
@@ -163,6 +165,36 @@ describe('API', () => {
         expect((await post('/enter', { name: 'Max' })).status).toBe(400);
         expect((await post('/enter', { name: 'Max', proprietaire: 'wrong' })).status).toBe(400);
         expect((await post('/enter', { name: 'Max', invitation: { $ne: 1 } })).status).toBe(400);
+    });
+
+    it('lets the owner, and nobody else, change the name and the coat of arms of a friend', async () => {
+        const { post, url, tom, friend, members, socket } = await server();
+        const lea = friend('Léa'), max = friend('Max'), arms = blasonFor('essai');
+        for (const [path, body] of [['/members/name', { name: 'Pirate' }], ['/members/blason', { blason: arms }], ['/members/blason', { blason: null }]] as const) {
+            expect((await post(path, { id: max.member.id, ...body })).status).toBe(401);
+            expect((await post(path, { id: max.member.id, ...body }, lea.token)).status).toBe(403);
+            expect((await post(path, { id: tom.member.id, ...body }, lea.token)).status).toBe(403);
+            expect((await post(path, { id: 'nobody', ...body }, tom.token)).status).toBe(404);
+        }
+        expect(members.byId(max.member.id)?.name).toBe('Max');
+
+        const s = socket(lea.token);
+        await next(s, 'connect');
+        const told = next(s, 'member_changed');
+        const r = await post('/members/name', { id: lea.member.id, name: 'Léonie' }, tom.token);
+        expect(r.status).toBe(200);
+        expect((await r.json()).members.map((m: any) => m.name)).toContain('Léonie');
+        await told;
+        expect(members.byToken(lea.token)?.name).toBe('Léonie'); // her device still opens her account
+        expect((await post('/members/name', { id: lea.member.id, name: 'max' }, tom.token)).status).toBe(400);
+
+        const blasonOf = async () => (await fetch(`${url}/api/blason`, { headers: { Cookie: `${COOKIE}=${lea.token}` } }).then(x => x.json())).blason;
+        expect((await post('/members/blason', { id: lea.member.id, blason: arms }, tom.token)).status).toBe(200);
+        expect(await blasonOf()).toEqual(arms);
+        expect((await post('/members/blason', { id: lea.member.id, blason: { ...arms, ornament: 'gloire' } }, tom.token)).status).toBe(400); // not earned
+        expect((await post('/members/blason', { id: lea.member.id }, tom.token)).status).toBe(400);
+        await post('/members/blason', { id: lea.member.id, blason: null }, tom.token);
+        expect(await blasonOf()).toBeNull();
     });
 
     it('keeps the list of players for the owner', async () => {

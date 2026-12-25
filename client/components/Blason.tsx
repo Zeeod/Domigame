@@ -92,25 +92,34 @@ export const PlayerArms: React.FC<{ id?: string; name: string; arms?: Arms; size
     return <Blason arms={arms ?? (id ? known[id] : undefined) ?? blasonFor(name)} size={size} title={`Blason de ${name}`} />;
 };
 
-export const BlasonWorkshop: React.FC<{ name: string; onClose: () => void; onSaved: (b: Arms) => void }> = ({ name, onClose, onSaved }) => {
-    const [arms, setArms] = useState<Arms | null>(null);
-    const [feats, setFeats] = useState(0);
+interface WorkshopProps {
+    name: string;
+    onClose: () => void;
+    onSaved?: (b: Arms) => void;
+    /** The owner of the game changes someone else's: null gives back the one of their name */
+    other?: { blason?: Arms; feats: number; save: (b: Arms | null) => Promise<void> };
+}
+export const BlasonWorkshop: React.FC<WorkshopProps> = ({ name, onClose, onSaved, other }) => {
+    const [arms, setArms] = useState<Arms | null>(other ? other.blason ?? blasonFor(name) : null);
+    const [feats, setFeats] = useState(other?.feats ?? 0);
     const [said, setSaid] = useState('');
-    useEffect(() => { api('/blason').then(r => { setArms(r.blason ?? blasonFor(name)); setFeats(r.feats); }).catch(e => setSaid(e.message)); }, [name]);
+    const mine = !other;
+    useEffect(() => { if (mine) api('/blason').then(r => { setArms(r.blason ?? blasonFor(name)); setFeats(r.feats); }).catch(e => setSaid(e.message)); }, [name, mine]);
     const set = (k: keyof Arms, v: string) => { setSaid(''); setArms(a => a && { ...a, [k]: v }); };
-    const save = () => arms && api('/blason', { blason: arms }).then(r => { onSaved(r.blason); onClose(); }).catch(e => setSaid(e.message));
+    const save = () => arms && (other ? other.save(arms) : api('/blason', { blason: arms }).then(r => onSaved?.(r.blason))).then(onClose).catch(e => setSaid(e.message));
     const colours = (k: 'c1' | 'c2' | 'metal', label: string) => arms && (
         <div className="bl-row"><span>{label}</span><div>{Object.entries(TINCTURES).map(([id, t]) => (
             <button key={id} className="bl-colour" style={{ background: t.hex }} aria-pressed={arms[k] === id} title={t.name} aria-label={`${label} : ${t.name}`} onClick={() => set(k, id)} />
         ))}</div></div>
     );
     return (
-        <Modal title="Votre blason" onClose={onClose}>
+        <Modal title={other ? `Blason de ${name}` : 'Votre blason'} onClose={onClose}>
             {arms && <div className="bl-workshop">
                 <div className="bl-preview">
                     <Blason arms={arms} size={210} />
                     <button className="join-primary" onClick={save}>Garder ce blason</button>
-                    <small>{said || 'Vos amis le verront à table et dans le classement.'}</small>
+                    {other?.blason && <button className="bl-reset" onClick={() => other.save(null).then(onClose).catch(e => setSaid(e.message))}>Remettre le blason de départ</button>}
+                    <small>{said || (other ? 'Il sera visible par tous à la prochaine salle.' : 'Vos amis le verront à table et dans le classement.')}</small>
                 </div>
                 <div className="bl-choices">
                     {colours('c1', 'Fond')}{colours('c2', 'Second fond')}

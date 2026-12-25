@@ -2,6 +2,7 @@
  * useSocket - React hook for Socket.IO connection
  */
 
+import { MEMBER_CHANGED } from './useMember';
 import { noteError } from '../utils/bugReport';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import type { ReactionSeen } from '../components/Reactions';
@@ -189,6 +190,8 @@ export function useSocket(enabled: boolean, onRefused: () => void, serverUrl: st
             withCredentials: true,
             autoConnect: true
         });
+        socket.on('member_changed', () => window.dispatchEvent(new Event(MEMBER_CHANGED)));
+
         socket.on('connect_error', (e: Error) => {
             if (e.message === 'unauthorized') onRefusedRef.current();
             else if (e.message === 'too_many') setError('Le jeu est ouvert dans trop d’onglets.');

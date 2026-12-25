@@ -10,6 +10,9 @@ export interface StatPlayer {
 }
 export interface StatGame { at: number; turns?: number; minutes?: number; players: StatPlayer[] }
 
+/** A member on the home page */
+export interface HomePlayer { name: string; blason?: Blason; games: number; wins: number; me?: boolean }
+
 export interface PlayerFigures {
     key: string; name: string; blason?: Blason; games: number; wins: number; rate: number; average: number; best: number; bestTurn: number;
     /** Wins in a row: now, and the longest */

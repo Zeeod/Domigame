@@ -58,11 +58,13 @@ export interface ApiOptions {
     voiceHearts?: VoiceHearts;
     /** The member was removed: their games are disconnected */
     onRemoved?: (id: string) => void;
+    /** The owner changed the name or the coat of arms of this member */
+    onChanged?: (id: string) => void;
     /** Requests that change something, per address and per minute */
     perMinute?: number;
 }
 
-export function createApi({ members, ownerKey: key, souvenirs, stats, blasons, challenge, voiceHearts, onRemoved, perMinute = 40 }: ApiOptions) {
+export function createApi({ members, ownerKey: key, souvenirs, stats, blasons, challenge, voiceHearts, onRemoved, onChanged, perMinute = 40 }: ApiOptions) {
     const api = express.Router();
     api.use(express.json({ limit: '10kb' }));
     api.use((_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
@@ -136,7 +138,10 @@ export function createApi({ members, ownerKey: key, souvenirs, stats, blasons, c
         res.json({ member: members.byId(me.id) });
     }));
 
-    if (stats) api.get('/stats', asMember((_req, res, me) => { res.json(stats.games(me.id)); }));
+    if (stats) {
+        api.get('/stats', asMember((_req, res, me) => { res.json(stats.games(me.id)); }));
+        api.get('/players', asMember((_req, res, me) => { res.json({ players: stats.players(me.id) }); }));
+    }
     if (challenge) api.get('/challenge', asMember((_req, res, me) => { res.json(challenge.view(me.id)); }));
     if (voiceHearts) {
         api.get('/voices', asMember((_req, res, me) => { res.json(voiceHearts.view(me.id)); }));
@@ -162,7 +167,24 @@ export function createApi({ members, ownerKey: key, souvenirs, stats, blasons, c
         api.get('/exploits', asMember((_req, res, me) => { res.json({ exploits: souvenirs.exploits(me.id) }); }));
     }
 
-    api.get('/members', asOwner((_req, res) => { res.json({ members: members.list() }); }));
+    const everyone = () => members.list().map(m => ({ ...m, blason: blasons?.of(m.id), feats: blasons?.feats(m.id) ?? 0 }));
+    api.get('/members', asOwner((_req, res) => { res.json({ members: everyone() }); }));
+    api.post('/members/name', asOwner((req, res) => {
+        const id = String(req.body?.id);
+        if (!members.byId(id)) { res.status(404).json({ error: 'Joueur introuvable.' }); return; }
+        const r = members.rename(id, req.body?.name);
+        if (!r.ok) { res.status(400).json({ error: r.error }); return; }
+        onChanged?.(id);
+        res.json({ members: everyone() });
+    }));
+    if (blasons) api.post('/members/blason', asOwner((req, res) => {
+        const id = String(req.body?.id);
+        if (!members.byId(id)) { res.status(404).json({ error: 'Joueur introuvable.' }); return; }
+        if (req.body?.blason === null) blasons.forget(id);
+        else if (!blasons.choose(id, req.body?.blason)) { res.status(400).json({ error: 'Ce blason n’est pas possible.' }); return; }
+        onChanged?.(id);
+        res.json({ members: everyone() });
+    }));
     api.post('/members/return-link', asOwner((req, res) => {
         if (!members.byId(String(req.body?.id))) { res.status(404).json({ error: 'Joueur introuvable.' }); return; }
         res.json({ code: members.deviceLink(String(req.body.id), RETURN_LINK_MS) });
@@ -171,7 +193,7 @@ export function createApi({ members, ownerKey: key, souvenirs, stats, blasons, c
         const id = String(req.body?.id);
         if (!members.remove(id)) { res.status(400).json({ error: 'Ce joueur ne peut pas être retiré.' }); return; }
         onRemoved?.(id);
-        res.json({ members: members.list() });
+        res.json({ members: everyone() });
     }));
     api.post('/members/cancel-invites', asOwner((_req, res) => { res.json({ cancelled: members.cancelInvites() }); }));
 

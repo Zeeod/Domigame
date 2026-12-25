@@ -2,11 +2,14 @@
  * Whose device this is. The server recognises it (a cookie this code cannot read): see server/Members.ts.
  */
 import { useCallback, useEffect, useState } from 'react';
+import type { Blason } from '../../shared/blason';
 import { safeStorage } from '../utils/safeStorage';
 import { keepLink, Link, takeLink } from '../utils/links';
 
 export interface Member { id: string; name: string; owner: boolean }
-export interface MemberInfo extends Member { invitedBy: string | null; createdAt: number; lastSeen: number; devices: number }
+export interface MemberInfo extends Member { invitedBy: string | null; createdAt: number; lastSeen: number; devices: number; blason?: Blason; feats: number }
+/** Window event: the owner of the game changed our name or our coat of arms */
+export const MEMBER_CHANGED = 'dominion-member-changed';
 /** What the link followed is worth */
 export interface LinkLook { invitedBy: string | null; device: string | null; known: boolean }
 
@@ -43,6 +46,10 @@ export function useMember() {
     }, []);
 
     useEffect(() => { refresh(); }, [refresh]);
+    useEffect(() => {
+        window.addEventListener(MEMBER_CHANGED, refresh);
+        return () => window.removeEventListener(MEMBER_CHANGED, refresh);
+    }, [refresh]);
     useEffect(() => {
         if (state !== 'offline') return;
         const t = setInterval(refresh, 3000);

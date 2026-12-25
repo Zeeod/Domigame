@@ -1,0 +1,27 @@
+/* Home: the open rooms, and under them the players */
+.home-side { width: 360px; display: flex; flex-direction: column; gap: 26px; }
+.home-side > .open-rooms { box-sizing: border-box; width: 100%; flex: none; }
+.home-players .open-rooms-title { display: flex; align-items: center; justify-content: space-between; }
+.home-players .open-rooms-title button { padding: 3px 9px; border: none; background: none; box-shadow: none; color: inherit; font: inherit; font-size: 0.85rem; letter-spacing: 0; text-transform: none; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; opacity: 0.8; }
+.home-players .open-rooms-title button:hover { opacity: 1; }
+.home-player { display: flex; align-items: center; gap: 9px; padding: 5px 8px; border-radius: 9px; text-align: left; }
+.home-player.me { background: rgba(255, 255, 255, 0.08); }
+.home-player b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home-player small { flex: none; text-align: right; font-size: 0.84rem; line-height: 1.25; }
+.home-player small i { display: block; font-style: normal; opacity: 0.6; }
+.home-rank { flex: none; width: 22px; text-align: center; font-weight: 700; }
+.home-guests { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 6px; margin-top: 8px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+.home-guests > div { width: 46px; display: grid; justify-items: center; gap: 3px; }
+.home-guests span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.74rem; opacity: 0.8; }
+
+html:not(.phone) .join-screen.has-scene.is-home .home-side { grid-area: 4 / 3; align-self: end; width: 100%; }
+html.phone .home-side { width: auto; flex: 1 1 0; min-width: 0; gap: 14px; }
+html.phone-portrait .home-side { flex: none; }
+html.phone-landscape .join-screen.is-home .home-side { flex: 0 1 270px; gap: 16px; }
+html.phone .home-side > .open-rooms { padding: 0.8rem; }
+html.phone .home-side .open-rooms-empty { padding: 0.2rem; }
+html.phone .home-players .open-rooms-title { margin-bottom: 0.3rem; }
+html.phone .home-player { padding: 3px 6px; }
+@media (max-width: 900px) { html:not(.phone) .join-screen.has-scene.is-home .home-side { grid-area: 5 / 1; margin-top: 16px; } }
+html.phone-landscape .join-screen.is-home .home-side > .open-rooms { flex: none; max-height: none; }
+html.phone-landscape .home-side .open-rooms-title { margin-bottom: 0.3rem; }

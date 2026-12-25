@@ -20,9 +20,10 @@ import { FriendsWindow, Welcome } from './components/Friends';
 import { ReactionBubbles } from './components/Reactions';
 import { ExploitToast, ExploitsModal } from './components/Souvenirs';
 import { StatsModal } from './components/Stats';
+import { HomePlayers } from './components/HomePlayers';
 import { ArmsContext, BlasonWorkshop, PlayerArms } from './components/Blason';
 import { ChallengeModal } from './components/Challenge';
-import { api } from './hooks/useMember';
+import { api, MEMBER_CHANGED } from './hooks/useMember';
 import type { Blason } from '../shared/blason';
 import { Icone } from './components/Icone';
 import { AppearanceModal } from './components/Appearance';
@@ -97,7 +98,13 @@ export const AppV2: React.FC = () => {
     const [showBlason, setShowBlason] = useState(false);
     const [showChallenge, setShowChallenge] = useState(false);
     const [myArms, setMyArms] = useState<Blason | undefined>();
-    useEffect(() => { if (memberState === 'member') api('/blason').then(r => setMyArms(r.blason ?? undefined)).catch(() => undefined); }, [memberState]);
+    useEffect(() => {
+        if (memberState !== 'member') return;
+        const read = () => { api('/blason').then(r => setMyArms(r.blason ?? undefined)).catch(() => undefined); };
+        read();
+        window.addEventListener(MEMBER_CHANGED, read);
+        return () => window.removeEventListener(MEMBER_CHANGED, read);
+    }, [memberState]);
     const roomPlayers = roomState?.players;
     const arms = useMemo(() => Object.fromEntries((roomPlayers ?? []).map(p => [p.id, p.blason])), [roomPlayers]);
     const [showLibrary, setShowLibrary] = useState(false);
@@ -187,6 +194,7 @@ export const AppV2: React.FC = () => {
                                 {learn}
                             </div>
 
+                            <div className="home-side">
                             {/* Rooms already open: join friends in one click */}
                             <div className="open-rooms">
                                 <div className="open-rooms-title">Salles ouvertes</div>
@@ -224,6 +232,8 @@ export const AppV2: React.FC = () => {
                                         })}
                                     </div>
                                 )}
+                            </div>
+                            <HomePlayers seen={`${member.name}-${showFriends}-${showBlason}`} onStats={() => setShowStats(true)} />
                             </div>
                             </div>
                         )}

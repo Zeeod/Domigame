@@ -32,6 +32,16 @@ describe('Statistiques', () => {
         expect(records(games).find(r => r.title === 'Plus large victoire')).toMatchObject({ who: 'Alice', value: '10 PV d’avance' });
     });
 
+    it('classe les membres pour l’accueil, avec ceux qui n’ont pas encore joué, sans les bots ni les identifiants', () => {
+        const { db, add } = base();
+        db.exec("INSERT INTO members VALUES ('p_c', 'Chloé')");
+        add('g1', 1, ['p_b', 'Bruno', 40], ['p_a', 'Alice', 30]);
+        add('g2', 2, ['p_c', 'Chloé', 40], ['bot_1', 'Clovis Ier', 10]);
+        const players = new Stats(db).players('p_a');
+        expect(players).toMatchObject([{ name: 'Bruno', games: 1, wins: 1 }, { name: 'Alice', games: 1, wins: 0, me: true }, { name: 'Chloé', games: 0, wins: 0 }]);
+        expect(JSON.stringify(players)).not.toMatch(/p_a|p_b|p_c|bot_1/);
+    });
+
     it('complète une partie finie, et ignore une partie arrêtée', () => {
         const { db, add } = base();
         const stats = new Stats(db);

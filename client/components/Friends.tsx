@@ -8,6 +8,7 @@ import { copyText, Link, linkUrl } from '../utils/links';
 import { safeStorage } from '../utils/safeStorage';
 import './Friends.css';
 import { Icone } from './Icone';
+import { BlasonWorkshop, PlayerArms } from './Blason';
 
 // ---------------------------------------------------------------------------- Coming in
 
@@ -133,14 +134,28 @@ const Players: React.FC<{ me: Member }> = ({ me }) => {
     const [asking, setAsking] = useState<string | null>(null);
     const [links, setLinks] = useState<Record<string, string>>({});
     const [note, setNote] = useState('');
+    const [naming, setNaming] = useState<{ id: string; name: string } | null>(null);
+    const [arming, setArming] = useState<MemberInfo | null>(null);
     const attempt = async (f: () => Promise<void>) => { try { setError(''); await f(); } catch (e: any) { setError(e.message); } };
     useEffect(() => { attempt(async () => setList((await api('/members')).members)); }, []);
     return (
         <section>
             <h3>Joueurs {list && <small>{list.length}</small>}</h3>
             {error && <div className="friends-error" role="alert">{error}</div>}
-            {(list || []).map(p => (
+            <p>Vous seul voyez cette liste. Touchez un blason pour le changer.</p>
+            {(list || []).map(p => naming?.id === p.id ? (
+                <form key={p.id} className="friend-row" onSubmit={e => {
+                    e.preventDefault();
+                    attempt(async () => { setList((await api('/members/name', naming)).members); setNaming(null); });
+                }}>
+                    <div className="friend-name"><input autoFocus value={naming.name} maxLength={20} onChange={e => setNaming({ id: p.id, name: e.target.value })} aria-label={`Nouveau nom de ${p.name}`} /></div>
+                    <button type="submit" disabled={naming.name.trim().length < 2 || naming.name.trim() === p.name}>Garder</button>
+                    <button type="button" onClick={() => { setNaming(null); setError(''); }}>Annuler</button>
+                </form>
+            ) : (
                 <div key={p.id} className="friend-row">
+                    {p.id === me.id ? <PlayerArms name={p.name} arms={p.blason} size={34} />
+                        : <button className="friend-arms" title="Changer son blason" aria-label={`Changer le blason de ${p.name}`} onClick={() => setArming(p)}><PlayerArms name={p.name} arms={p.blason} size={34} /></button>}
                     <div className="friend-name">
                         <b>{p.owner && <><Icone name="couronne" /> </>}{p.name}</b>
                         <small>vu {when(p.lastSeen)}{p.invitedBy ? ` · invité par ${p.invitedBy}` : ''} · {p.devices} appareil{p.devices > 1 ? 's' : ''}</small>
@@ -153,6 +168,7 @@ const Players: React.FC<{ me: Member }> = ({ me }) => {
                         </>
                     ) : (
                         <>
+                            <button onClick={() => { setError(''); setNaming({ id: p.id, name: p.name }); }}>Renommer</button>
                             <button title="À lui envoyer s’il a perdu l’accès à son nom (valable 2 jours, une fois)" onClick={() => attempt(async () => {
                                 const url = linkUrl({ appareil: (await api('/members/return-link', { id: p.id })).code });
                                 setLinks(l => ({ ...l, [p.id]: url }));
@@ -168,6 +184,10 @@ const Players: React.FC<{ me: Member }> = ({ me }) => {
                 setNote(cancelled ? `${cancelled} invitation${cancelled > 1 ? 's' : ''} annulée${cancelled > 1 ? 's' : ''}.` : 'Aucune invitation en cours.');
             })}>Annuler toutes les invitations</button>
             {note && <p>{note}</p>}
+            {arming && <BlasonWorkshop name={arming.name} onClose={() => setArming(null)} other={{
+                blason: arming.blason, feats: arming.feats,
+                save: async blason => setList((await api('/members/blason', { id: arming.id, blason })).members),
+            }} />}
         </section>
     );
 };
@@ -177,7 +197,7 @@ export const FriendsWindow: React.FC<{ me: Member; onRename: (name: string) => P
     const [error, setError] = useState('');
     const [saved, setSaved] = useState(false);
     useEffect(() => {
-        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('.bl-workshop')) onClose(); };
         window.addEventListener('keydown', onKey);
         return () => window.removeEventListener('keydown', onKey);
     }, [onClose]);
