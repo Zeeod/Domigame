@@ -29,6 +29,7 @@ import { PlayerDurationZone } from './PlayerDurationZone';
 import { SetAsideZone } from './SetAsideZone';
 import { SideSupplyBar } from './SideSupplyBar';
 import { RoomChat } from './RoomChat';
+import { Surprises, SurprisesRow } from '../surprises/Surprises';
 import { isFinale } from '../animations/moments';
 import { ReactionButton } from './Reactions';
 import { TableScene } from './TableScene';
@@ -707,6 +708,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                 />
             )}
 
+            <Surprises />
             {medieval && !phone && (
                 <Lianes
                     turn={`${pub.turnNumber}-${pub.currentPlayerIndex}`}
@@ -1779,6 +1781,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                                 <span>Vibrer<small>Quand c'est votre tour, qu'on vous attaque ou qu'un choix vous attend.</small></span>
                             </label>
                         )}
+                        <SurprisesRow />
                         <div className="options-hint">Ces options sont gardées dans ce navigateur.</div>
                     </div>
                 )}

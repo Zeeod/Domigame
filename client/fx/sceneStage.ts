@@ -314,6 +314,15 @@ export class SceneStage {
         return 'air';
     }
 
+    /** Where the fire of the place is on the screen, even when a panel hides it */
+    get hearth(): { x: number; y: number } | null {
+        const l = this.lights.find(one => one.big), r = this.canvas.getBoundingClientRect(), c = this.crop();
+        return l ? { x: r.left + (l.x - c[0]) / c[2] * r.width, y: r.top + (l.y - c[1]) / c[3] * r.height } : null;
+    }
+
+    /** Candles blown out by hand */
+    get candlesOut(): number { return this.lights.filter(l => !l.big && !l.wanted && !l.back).length; }
+
     /** What happens in the game is felt in the room */
     feel(event: SceneEvent) {
         const now = performance.now();

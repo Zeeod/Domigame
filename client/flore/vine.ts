@@ -58,10 +58,10 @@ const tendril = (x: number, y: number, angle: number, size: number, side: number
 /** The rose of the heralds: five petals, five sepals, a golden heart */
 function rose(x: number, y: number, radius: number, turn: number, [light, dark]: string[]) {
     const five = (f: (a: number) => string) => [0, 72, 144, 216, 288].map(f).join('');
-    return `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(turn)}) scale(${(radius / 10).toFixed(2)})">`
+    return `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(turn)}) scale(${(radius / 10).toFixed(2)})"><g class="rose">`
         + five(a => `<path transform="rotate(${a + 36})" d="M0-4 2.4-10.5 0-13-2.4-10.5Z" fill="#3a8f62"/>`)
         + five(a => `<g transform="rotate(${a})"><path d="M0 0C-7-3-6.5-11-1.8-10.8-.8-10.7-.3-10.2 0-9.6.3-10.2.8-10.7 1.8-10.8 6.5-11 7-3 0 0Z" fill="${light}" stroke="${dark}" stroke-width=".7"/><path d="M0-2V-6.5" stroke="${dark}" stroke-width=".9" stroke-linecap="round"/></g>`)
-        + '<circle r="3" fill="#f4b942" stroke="#b87a16" stroke-width=".7"/></g>';
+        + '<circle r="3" fill="#f4b942" stroke="#b87a16" stroke-width=".7"/></g></g>';
 }
 
 export function vine(points: Point[], { seed = 1, stem = 3, leaf = 16, fade, roses = [] }: VineOptions = {}): Vine {

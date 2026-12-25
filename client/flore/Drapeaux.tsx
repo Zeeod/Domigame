@@ -40,7 +40,7 @@ export function bunting(from: number, to: number, y: number, first = 0): string 
             const t = (i + 0.5) / n, x = x0 + w * t, dy = sag * 4 * t * (1 - t), tilt = Math.atan2(sag * 4 * (1 - 2 * t), w) * 180 / Math.PI;
             const [field, charge] = FLAGS[(first + s * n + i) % FLAGS.length];
             const shape = i % 2 ? 'M-8 0H8V20L0 14-8 20Z' : 'M-8 0H8L0 21Z';
-            out += `<g transform="translate(${x.toFixed(1)} ${(y + dy).toFixed(1)}) rotate(${tilt.toFixed(1)})"><path d="${shape}" fill="${field}"/><path d="${i % 2 ? 'M-8 4.5H8V8H-8Z' : 'M0 2.5 3 6.5 0 10.5-3 6.5Z'}" fill="${charge}"/></g>`;
+            out += `<g transform="translate(${x.toFixed(1)} ${(y + dy).toFixed(1)}) rotate(${tilt.toFixed(1)})"><g class="fanion" data-couleur="${(first + s * n + i) % FLAGS.length}"><path d="${shape}" fill="${field}"/><path d="${i % 2 ? 'M-8 4.5H8V8H-8Z' : 'M0 2.5 3 6.5 0 10.5-3 6.5Z'}" fill="${charge}"/></g></g>`;
         }
     }
     for (let s = 0; s <= swags; s++) out += `<circle cx="${(from + s * w).toFixed(1)}" cy="${y}" r="3" fill="#f4cf6a" stroke="#a8761f"/>`;

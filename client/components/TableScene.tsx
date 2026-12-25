@@ -10,6 +10,7 @@ import { fx, rand } from '../fx/fx';
 import { usePreference } from '../utils/preferences';
 import { useDevice } from '../utils/device';
 import { tint } from '../fx/day';
+import { bare, sceneTouched } from '../surprises/decor';
 import './TableScene.css';
 
 /** What is heard in the game is felt in the place */
@@ -18,19 +19,12 @@ const FEELS: Record<string, SceneEvent | undefined> = {
     curse: 'dark', ghost: 'dark', shadow: 'dark', dark: 'dark', sea: 'wave',
     province: 'glory', victory: 'glory', exploit: 'glory', holy: 'glory', royal: 'glory',
 };
-/** Whatever is not the bare table */
-const BUSY = 'button, a, input, select, textarea, label, img, [role="button"], [data-card-id], [data-instance-id], .layout-col-left, .layout-col-right, '
-    + '.action-bar-zone, [class*="card"], [class*="modal"], [class*="overlay"], [class*="popup"], [class*="window"]';
-
-function bare(target: EventTarget | null, board: Element): boolean {
-    return target instanceof Element && board.contains(target) && !target.closest(BUSY);
-}
-
 export const TableScene: React.FC<{ scene: Scene; day?: number }> = ({ scene, day }) => {
     const still = usePreference('animations') !== 'full';
     const phone = useDevice() !== 'desktop';
     const place = SCENES[scene];
     const holder = useRef<HTMLDivElement>(null);
+    const creatures = useRef<HTMLDivElement>(null);
     const stage = useRef<SceneStage | null>(null);
     const [alive, setAlive] = useState(false);
     const night = Math.max(0, ((day ?? 0.3) - 0.5) * 2) * (place.inside ? 0.45 : 0.8);
@@ -66,6 +60,7 @@ export const TableScene: React.FC<{ scene: Scene; day?: number }> = ({ scene, da
                 fx.emit('smoke', 7, i => ({ x: p.clientX + rand(-2, 2), y: p.clientY, vx: rand(-9, 9), vy: rand(-46, -24), life: rand(1300, 2300), wait: i * 110, size: 7, sizeEnd: 38, color: 0xb8b8c0, alpha: 0.2, fadeIn: 0.2 }));
             } else if (what === 'candle-lit') soundManager.play('fx_orb', 0.12);
             else if (what === 'water') soundManager.playWorld('sea', 0.12);
+            if (creatures.current) sceneTouched(scene, what, creatures.current, p.clientX, p.clientY, stage.current);
         };
         // A flame under the pointer: the hand shows that it can be touched
         const onMove = (e: Event) => {
@@ -102,6 +97,7 @@ export const TableScene: React.FC<{ scene: Scene; day?: number }> = ({ scene, da
             <img src={place.image} alt="" draggable={false} />
             <div ref={holder} />
             {day !== undefined && <div className={`scene-hour${place.inside ? ' inside' : ''}${alive ? ' lit' : ''}`} style={{ backgroundColor: tint(day) }} />}
+            <div className="surprise-decor" ref={creatures} />
         </div>
     );
 };
