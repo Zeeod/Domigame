@@ -165,6 +165,13 @@ html.phone .lobby-left-col {
     background: none;
 }
 
+/* The page itself scrolls: the blocks of the column come one after the other */
+html.phone .lobby-body, html.phone .lobby-settings, html.phone .lobby-leave-row { display: contents; }
+html.phone .lobby-settings h3 { display: none; }
+html.phone .lobby-main { overflow: visible; }
+html.phone .resume-open { min-height: 48px; margin: 0 0 10px; }
+html.phone .lobby-main .lobby-chat { min-height: 128px; }
+
 html.phone .lobby-controls-row {
     margin-bottom: 12px;
     gap: 10px;

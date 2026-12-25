@@ -15,7 +15,7 @@
     --border-color: #3d3e45;
 
     .lobby-left-col { background: linear-gradient(rgba(10, 10, 12, 0.4), rgba(10, 10, 12, 0.55)); }
-    .player-row, .open-room { background: linear-gradient(180deg, rgba(43, 44, 49, 0.88), rgba(26, 27, 31, 0.92)); }
+    .open-room { background: linear-gradient(180deg, rgba(43, 44, 49, 0.88), rgba(26, 27, 31, 0.92)); }
     :is(.exp-toggle, .lobby-extra-btn, .lobby-timer-option):not(.active), .remove-bot-btn { background: linear-gradient(180deg, rgba(43, 44, 49, 0.92), rgba(26, 27, 31, 0.95)); }
     .bl-ornament { background: linear-gradient(180deg, rgba(43, 44, 49, 0.92), rgba(26, 27, 31, 0.95)); }
     .card-library-overlay { background: #17181b; }
@@ -23,4 +23,17 @@
     .lobby-primary-actions { background: none; }
     &.phone .lobby-primary-actions { background: #17181b; }
     .picker-controls select option { background: #1b1c20; }
+
+    /* Le salon : la couleur vient des joueurs et des choix, sur un verre un peu plus clair */
+    &:not(.phone) .lobby-main { background: linear-gradient(180deg, rgba(44, 43, 46, 0.86), rgba(24, 24, 28, 0.9)); }
+    .lobby-main .player-row { background: linear-gradient(90deg, color-mix(in srgb, var(--pc, #888) 34%, #242529), rgba(48, 49, 55, 0.85) 65%); }
+    .lobby-settings, .lobby-chat { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(243, 224, 184, 0.13); }
+    .lobby-settings h3 { font-size: 1.1rem; }
+    .lobby-timer-label .icone, .resume-open .icone { color: #e9c583; }
+    .lobby-timer-option:not(.active) { background: none; border-color: transparent; }
+    .lobby-timer-option.active { background: linear-gradient(180deg, #f8e0b1, #c9a56a); border-color: transparent; color: #231c10; text-shadow: none; }
+    .start-button:disabled { opacity: 1; color: rgba(251, 246, 236, 0.6); border-color: rgba(255, 255, 255, 0.16); }
+    .resume-open { background: var(--btn-brun); border-color: rgba(243, 224, 184, 0.35); color: #fbf6ec; font-family: var(--m-font-title); &:hover { filter: brightness(1.2); } }
+    .saved-game-who b { font-family: var(--m-font-title); }
+    .lobby-main .lobby-chat-form button { --btn: var(--btn-vert); }
 }

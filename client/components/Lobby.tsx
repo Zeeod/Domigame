@@ -12,6 +12,7 @@ import './RoomChat.css';
 import './Lobby.css';
 
 import { SavedGameConfig } from '../hooks/useSocket';
+import { SavedGamesModal } from './SavedGames';
 
 interface LobbyProps {
     roomState: RoomState;
@@ -79,6 +80,7 @@ export const Lobby: React.FC<LobbyProps> = ({
     onSendChat
 }) => {
     const [showColorPicker, setShowColorPicker] = useState(false);
+    const [showSaved, setShowSaved] = useState(false);
 
     useEffect(() => {
         if (isHost && onListSavedGames) {
@@ -139,21 +141,12 @@ export const Lobby: React.FC<LobbyProps> = ({
 
                 {/* Right Column: Players & Controls */}
                 <div className="lobby-main">
+                    {/* This part scrolls when the screen is short; the chat and the main button never lie over it */}
+                    <div className="lobby-body">
 
                     {/* 1. Links to this room & Bot Button - Top of Right Column */}
                     <div className="lobby-controls-row">
                         <RoomLinks roomId={roomState.id} />
-
-                        {canAddBot && (
-                            <button
-                                className="add-bot-button"
-                                onClick={() => {
-                                    onAddBot('greedy');
-                                }}
-                            >
-                                Ajouter un Bot
-                            </button>
-                        )}
                     </div>
 
                     {/* 2. Players List */}
@@ -163,7 +156,7 @@ export const Lobby: React.FC<LobbyProps> = ({
                             <div
                                 key={player.id}
                                 className={`player-row ${player.id === playerId ? 'is-me' : ''} ${player.isBot ? 'is-bot' : ''}`}
-                                style={{ borderLeftColor: player.color }}
+                                style={{ borderLeftColor: player.color, ['--pc' as any]: player.color }}
                             >
                                 {/* Color Picker / Indicator */}
                                 <div className="player-color-container">
@@ -191,7 +184,7 @@ export const Lobby: React.FC<LobbyProps> = ({
                                     )}
                                 </div>
 
-                                <PlayerArms id={player.id} name={player.name} size={26} />
+                                <PlayerArms id={player.id} name={player.name} size={34} />
                                 <span className="player-name">
                                     {player.isBot ? <PersonaTooltip persona={personaFor(player.name)} color={player.color}>{player.name}</PersonaTooltip> : player.name}
                                     {player.isHost && <span className="host-badge"><Icone name="couronne" /></span>}
@@ -214,13 +207,16 @@ export const Lobby: React.FC<LobbyProps> = ({
                             </div>
                         ))}
 
-                        {roomState.players.length < 2 && (
-                            <div className="waiting-message">
-                                En attente d'autres joueurs...
+                        {!roomState.isStarted && roomState.players.length < 5 && (
+                            <div className="free-seat">
+                                <span>{roomState.players.length < 2 ? 'En attente d’un ami…' : 'Place libre'}</span>
+                                {canAddBot && <button className="add-bot-button" onClick={() => onAddBot('greedy')}>Ajouter un Bot</button>}
                             </div>
                         )}
                     </div>
 
+                    <div className="lobby-settings">
+                    <h3>Réglages</h3>
                     {/* Turn timer (host chooses, everyone sees it) */}
                     <div className="lobby-timer-row">
                         <span className="lobby-timer-label" title="Passé ce délai, le jeu joue à la place du joueur"><Icone name="sablier" simple="⏱️" /> Minuteur par tour</span>
@@ -289,43 +285,18 @@ export const Lobby: React.FC<LobbyProps> = ({
                         </div>
                     </div>
 
-                    {/* Parties Sauvegardées (Host Only) */}
+                    </div>
+
+                    {/* The Kingdom count (x/10) is shown above the cards */}
+                    {!isHost && !isRandomMode && <div className="lobby-host-note">L'hôte configure le Royaume…</div>}
+                    </div>
+
                     {isHost && savedGames.length > 0 && (
-                        <div className="saved-games-list" style={{
-                            marginTop: '4px', marginBottom: '1rem',
-                            background: 'rgba(0,0,0,0.2)',
-                            padding: '16px',
-                            borderRadius: '12px',
-                            border: '1px solid rgba(255,255,255,0.05)'
-                        }}>
-                            <h3 style={{ margin: '0 0 12px 0', fontSize: '1.1rem', color: '#f39c12' }}><Icone name="livre" simple="💾" /> Parties Sauvegardées</h3>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '200px', overflowY: 'auto' }}>
-                                {savedGames.map(game => (
-                                    <div key={game.id} style={{
-                                        display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                                        background: 'rgba(255,255,255,0.05)', padding: '10px 14px', borderRadius: '6px'
-                                    }}>
-                                        <div style={{ fontSize: '0.9rem' }}>
-                                            <div style={{ fontWeight: 'bold' }}>Tour {game.turnNumber} • {game.playerNames.join(' vs ')}</div>
-                                            <div style={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.8rem', marginTop: '4px' }}>
-                                                Sauvegardé le {new Date(game.updatedAt.replace(' ', 'T') + 'Z').toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}
-                                            </div>
-                                        </div>
-                                        <button
-                                            onClick={() => onResumeGame?.(game.id)}
-                                            style={{
-                                                background: '#2980b9', color: 'white', border: 'none',
-                                                padding: '6px 12px', borderRadius: '4px', cursor: 'pointer',
-                                                fontWeight: 'bold', fontSize: '0.85rem'
-                                            }}
-                                        >
-                                            Reprendre
-                                        </button>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
+                        <button className="resume-open" onClick={() => setShowSaved(true)}>
+                            <Icone name="livre" simple="💾" /> Reprendre une partie <b>{savedGames.length}</b>
+                        </button>
                     )}
+                    {showSaved && <SavedGamesModal games={savedGames} onClose={() => setShowSaved(false)} onResume={id => { setShowSaved(false); onResumeGame?.(id); }} />}
 
                     {/* Chat with the other players */}
                     {onSendChat && <LobbyChat messages={chatMessages} onSend={onSendChat} />}
@@ -360,24 +331,11 @@ export const Lobby: React.FC<LobbyProps> = ({
                                 Ajoutez un bot ou attendez un ami pour lancer la partie
                             </p>
                         )}
-                        <button className="leave-button" onClick={onLeave}>Quitter la salle</button>
-                        <button className="bug-link" onClick={openBugReport}>Signaler un bug</button>
-                    </div>
-
-                    {/* The Kingdom count (x/10) is shown above the cards */}
-                    {!isHost && !isRandomMode && (
-                        <div style={{
-                            marginTop: '15px',
-                            textAlign: 'center',
-                            padding: '10px',
-                            background: 'rgba(255, 215, 0, 0.1)',
-                            borderRadius: '4px',
-                            color: '#ffd700',
-                            fontSize: '0.9rem'
-                        }}>
-                            L'hôte configure le Royaume...
+                        <div className="lobby-leave-row">
+                            <button className="bug-link" onClick={openBugReport}>Signaler un bug</button>
+                            <button className="leave-button" onClick={onLeave}>Quitter la salle</button>
                         </div>
-                    )}
+                    </div>
                 </div>
             </div>
 

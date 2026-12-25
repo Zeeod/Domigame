@@ -1,0 +1,10 @@
+.saved-games { display: grid; gap: 10px; overflow-y: auto; min-height: 0; }
+.saved-game { display: flex; align-items: center; gap: 16px; padding: 12px 14px; border-radius: 12px; background: rgba(255, 255, 255, 0.055); transition: background 0.15s; }
+.saved-game:hover { background: rgba(255, 255, 255, 0.1); }
+.saved-game-who { flex: 1 1 200px; min-width: 0; text-align: left; }
+.saved-game-who b { display: block; font-size: 1.05rem; }
+.saved-game-who small { opacity: 0.7; font-size: 0.88rem; }
+.saved-game-cards { flex: none; display: flex; }
+.saved-game-cards img { width: 46px; height: 46px; margin-left: -8px; object-fit: cover; border-radius: 8px; border: 2px solid #17181b; }
+.saved-game .open-room-join { flex: none; }
+@media (max-width: 900px) { .saved-game { flex-wrap: wrap; gap: 8px 12px; } .saved-game-cards { order: 3; flex-basis: 100%; padding-left: 8px; } .saved-game-cards img { width: 34px; height: 34px; } }

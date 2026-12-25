@@ -67,14 +67,6 @@ html.phone-landscape .friends:not(.owner) { width: min(720px, 94vw); }
 html.phone-landscape .friends:not(.owner) .friends-main { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; flex: 1; }
 html.phone-landscape .friends:not(.owner) section + section { margin: 0; padding: 0; border: none; }
 
-/* Lobby on a computer: everything in the column without covering the chat */
-html:not(.phone) .lobby-main .players-list { margin-bottom: 0.8rem; }
-html:not(.phone) .lobby-main .lobby-timer-row { margin-bottom: 8px; padding-top: 7px; padding-bottom: 7px; }
-html:not(.phone) .lobby-primary-actions { gap: 0.55rem; margin-top: 0.5rem; padding: 0.8rem 0 0; }
-html:not(.phone) .lobby-primary-actions .waiting-ready { margin: 0; }
-html:not(.phone) .lobby-primary-actions .start-button,
-html:not(.phone) .lobby-primary-actions .ready-button { padding: 0.85rem; }
-
 /* The owner changes the names and the coats of arms of the others */
 .friends .friend-row .friend-arms { flex: none; display: grid; padding: 3px; border: none; background: none; box-shadow: none; }
 .friends .friend-row .friend-arms:hover { filter: brightness(1.2); }

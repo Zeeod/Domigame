@@ -872,12 +872,8 @@
 }
 :root[data-theme="medieval"] .player-badge,
 :root[data-theme="medieval"] .lobby-timer-row,
-:root[data-theme="medieval"] .saved-games-list,
 :root[data-theme="medieval"] .lobby-chat {
     border-radius: 5px !important;
-}
-:root[data-theme="medieval"] .saved-games-list h3 {
-    color: var(--m-gilt-light) !important;
 }
 :root[data-theme="medieval"] .lobby-main .lobby-primary-actions {
     background: none;

@@ -529,53 +529,44 @@
     color: #ff8a7a;
 }
 
-/* Right column: every block keeps its natural height (the player list was squeezed to nothing when
-   the saved games appeared); the column scrolls if it runs out of room */
-.lobby-main {
-    overflow-y: auto;
-}
+/* Right column, from top to bottom: what scrolls (players, settings), the chat, the main button.
+   Three blocks side by side, never one over another */
+.lobby-main { overflow: hidden; gap: 12px; padding: 1.25rem; }
+.lobby-body { flex: 0 1 auto; min-height: 90px; overflow-y: auto; margin-right: -0.6rem; padding-right: 0.6rem; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.28) transparent; }
+.lobby-main .lobby-controls-row { margin-bottom: 1rem; }
+.lobby-main .players-list { flex: none; margin-bottom: 14px; padding: 0; overflow: visible; }
+.lobby-main .players-list h2 { margin-bottom: 0.6rem; opacity: 1; }
+.lobby-main .player-row { gap: 0.7rem; padding: 0.55rem 0.8rem; margin-bottom: 0.45rem; background: linear-gradient(90deg, color-mix(in srgb, var(--pc, #888) 26%, transparent), rgba(255, 255, 255, 0.05) 70%); }
+.lobby-main .player-row .player-name { font-size: 1.08rem; }
+.lobby-main .player-color-container { margin-right: 0; }
+.lobby-main .player-row .ready { color: #a9e6b4; background: rgba(70, 170, 95, 0.2); }
+.free-seat { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; padding: 0.35rem 0.5rem 0.35rem 1rem; border: 1px dashed rgba(255, 255, 255, 0.24); border-radius: 10px; color: rgba(255, 255, 255, 0.72); }
+.free-seat .add-bot-button { flex: none; padding: 0.45rem 0.9rem; font-size: 0.88rem; }
 
-.lobby-main .players-list {
-    flex: 0 0 auto;
-    margin-bottom: 1rem;
-    overflow: visible;
-}
+.lobby-settings { padding: 10px 14px 6px; border-radius: 12px; background: rgba(255, 255, 255, 0.045); }
+.lobby-settings h3 { margin: 0 0 4px; font-size: 1.05rem; }
+.lobby-main .lobby-timer-row { margin: 0; padding: 4px 0; gap: 4px 10px; background: none; border: none; border-top: 1px solid rgba(255, 255, 255, 0.08); border-radius: 0; }
+.lobby-timer-label { display: inline-flex; align-items: center; gap: 7px; }
+/* One switch, not separate buttons */
+.lobby-main .lobby-timer-options { gap: 2px; padding: 3px; border-radius: 9px; background: rgba(0, 0, 0, 0.32); }
+.lobby-main .lobby-timer-option:not(.active) { border-color: transparent; background: none; }
 
-.lobby-main .saved-games-list,
-.lobby-main .lobby-chat,
-.lobby-main .lobby-timer-row {
-    flex-shrink: 0;
-}
+.resume-open { display: flex; align-items: center; justify-content: center; gap: 8px; flex: none; width: 100%; padding: 0.6rem; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 10px; background: rgba(255, 255, 255, 0.08); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.resume-open:hover { background: rgba(255, 255, 255, 0.15); }
+.resume-open b { min-width: 1.5em; padding: 1px 5px; border-radius: 99px; background: rgba(0, 0, 0, 0.35); font-size: 0.85em; }
+.lobby-host-note { margin-top: 12px; text-align: center; font-size: 0.92rem; opacity: 0.8; }
 
-.lobby-main .lobby-primary-actions {
-    margin-top: auto;
-}
+/* The chat takes the room that is left */
+.lobby-main .lobby-chat { flex: 1 0 128px; min-height: 0; margin: 0; }
+.lobby-main .lobby-chat-list { flex: 1; min-height: 0; max-height: none; font-size: 0.92rem; }
+.lobby-main .lobby-chat-form input { padding: 9px 12px; font-size: 0.95rem; }
+.lobby-main .lobby-chat-form input:focus { border-color: rgba(255, 255, 255, 0.5); }
 
-/* The start / ready button stays visible at the bottom of the column */
-.lobby-main .lobby-primary-actions {
-    position: sticky;
-    bottom: -1.5rem;
-    padding: 0.9rem 0 1.5rem;
-    margin-bottom: -1.5rem;
-    gap: 0.6rem;
-    background: linear-gradient(180deg, rgba(44, 62, 80, 0) 0%, rgb(44, 62, 80) 18%);
-    z-index: 5;
-}
-
-/* "Quitter la salle": discreet, under the start button, always inside the panel */
-.lobby-primary-actions .leave-button {
-    padding: 0.4rem 1rem;
-    font-size: 0.85rem;
-    background: transparent;
-    border-color: rgba(231, 76, 60, 0.35);
-}
-
-.lobby-primary-actions .waiting-ready {
-    margin: 0;
-    text-align: center;
-}
-
-.lobby-primary-actions {
-    gap: 0.7rem;
-    padding: 1rem 0 0.6rem;
-}
+.lobby-main .lobby-primary-actions { flex: none; margin: 0; padding: 0; gap: 8px; border: none; }
+.lobby-main .start-button, .lobby-main .ready-button { padding: 0.85rem; }
+.lobby-primary-actions .waiting-ready { margin: 0; text-align: center; color: rgba(255, 255, 255, 0.65); }
+.lobby-leave-row { width: 100%; display: flex; align-items: center; justify-content: space-between; }
+.lobby-leave-row .leave-button { padding: 0.45rem 1rem; font-size: 0.88rem; }
+/* A long name is cut, the icons after it stay whole */
+.lobby-main .player-row .player-name > :not(.host-badge):not(.bot-badge) { display: block; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-height: 720px) { html:not(.phone) .lobby-main { gap: 9px; } html:not(.phone) .lobby-main .lobby-chat { flex-basis: 100px; } }
