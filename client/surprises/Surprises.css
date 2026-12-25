@@ -1,7 +1,7 @@
 /* The creatures of the interface pass over the panels, below the choices and the windows; they take no click */
 .surprises { position: fixed; inset: 0; z-index: 58; overflow: hidden; pointer-events: none; }
 /* Those of the scenery, behind the cards */
-.surprise-decor { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.surprise-decor { position: absolute; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; }
 .bete { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
 .bete svg { position: absolute; left: 0; top: 0; overflow: visible; transform-origin: 0 0; }
 .bete .cornes { transition: opacity 0.2s; }
