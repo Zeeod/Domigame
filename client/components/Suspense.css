@@ -1,0 +1,10 @@
+/* Behind the cards, over the scenery: nothing to read is ever covered */
+.suspense { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.suspense i { position: absolute; inset: 0; opacity: var(--suspense); transition: opacity 3s; background:
+    radial-gradient(ellipse at 50% 42%, transparent 38%, rgba(150, 30, 12, 0.34) 78%, rgba(120, 16, 8, 0.62) 100%); }
+.suspense.is-near i { animation: suspense-beat 1.8s ease-in-out infinite; }
+@keyframes suspense-beat { 0%, 45%, 100% { transform: scale(1.12); } 12%, 32% { transform: scale(1); } 22% { transform: scale(1.06); } }
+.suspense b { position: absolute; bottom: -8px; width: 5px; height: 5px; border-radius: 50%; background: #ffb057; box-shadow: 0 0 9px 3px rgba(255, 110, 30, 0.6); opacity: 0; animation: suspense-ember 8s linear infinite; }
+@keyframes suspense-ember { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: 0.85; } 60% { opacity: 0.5; } 100% { transform: translate(38px, -92vh) scale(0.3); opacity: 0; } }
+:root:is([data-motion="off"], [data-motion="reduced"]) .suspense b { display: none; }
+:root:is([data-motion="off"], [data-motion="reduced"]) .suspense i { animation: none !important; }

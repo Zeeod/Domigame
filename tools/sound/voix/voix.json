@@ -1,0 +1,73 @@
+{
+ "_comment": "Les acteurs de chaque carte : clé, nom montré dans le jeu, hauteur visée (Hz), phrase, jeu d'acteur (en anglais, le modèle le suit mieux). Voix fabriquées par parler.py, mêlées au décor par monter_voix.py.",
+ "smithy": [
+  ["ogre","L'ogre",85,"Ça… c'est du solide.","A giant ogre-like old blacksmith, the lowest possible bass voice, huge chest, rumbling and gravelly, very slow. He never shouts, he growls with pride."],
+  ["forgeronne","La forgeronne",215,"Frappe tant que c'est chaud !","A strong confident woman blacksmith in her thirties, husky energetic female alto voice, cheerful and bossy, out of breath from the effort."],
+  ["apprenti","L'apprenti",290,"Aïe ! Mes doigts !","A clumsy teenage apprentice boy, thin high cracking voice, he just hit his own fingers with the hammer, yelping in pain, comical."],
+  ["ancien","Le vieux maître",140,"De mon temps… on savait forger.","A very old retired craftsman, thin trembling toothless old man's voice, wheezing, grumpy and nostalgic, comical."]],
+ "witch": [
+  ["grincante","La grinçante",290,"Hé hé hé… goûte-moi ça !","A very old wicked witch, extremely high creaky cracked nasal voice, cackling with delight, grotesque and playful like in a dark fairy tale."],
+  ["envoutante","L'envoûtante",185,"Approche, mon petit…","A young seductive sorceress, deep velvet female voice, breathy whisper very close to the ear, slow, dangerous and sweet."],
+  ["marais","La vieille du marais",125,"Encore un œil de crapaud…","A monstrous swamp hag, very low hoarse croaking guttural voice like a toad, almost not human, muttering over her cauldron, disgusted and greedy."],
+  ["novice","L'apprentie",310,"Oups… j'ai mis trop de poudre !","A little apprentice witch girl, bright high childish voice, giggling nervously because she made a mistake with a potion, very cute and comical."]],
+ "militia": [
+  ["capitaine","Le capitaine",110,"Au nom du roi… videz vos poches.","A cold cruel captain, deep dark bass voice, very calm, slow, articulate and threatening, he never shouts."],
+  ["brute","La brute",230,"Allez ! On donne tout !","A furious brutal soldier screaming orders in the street, hoarse torn shouting male voice, violent and impatient."],
+  ["fourbe","Le fourbe",190,"Une petite pièce… pour le soldat ?","A thin sneaky corrupt guard, nasal whiny sneering male voice, dragging his words with a mocking little laugh, sly and comical."],
+  ["sergente","La sergente",240,"Pas un geste, manants !","A fierce woman officer, sharp commanding female voice, loud, dry and proud, military."]],
+ "moneylender": [
+  ["avare","L'avare",200,"Mon or… mon précieux or !","An old miser, thin trembling nasal old man's voice, greedy and ecstatic, whispering to his gold coins, comical."],
+  ["banquier","Le banquier",105,"Tout se paie, mon ami.","A rich fat banker, deep smooth oily bass voice, slow and very sure of himself, smiling, polite and threatening."],
+  ["comptable","La comptable",250,"Avec les intérêts, bien sûr !","A strict middle-aged woman accountant, dry, fast, pinched high voice, very precise, comical."],
+  ["escroc","Le bonimenteur",170,"Signez là, et là, et là.","A smooth crook, medium-low male voice, speaking extremely quickly and quietly in one breath, confidential, with a fake smile, he never shouts."]],
+ "council_room": [
+  ["president","Le président",95,"Silence ! La séance est ouverte.","A solemn very old judge, deep majestic echoing bass voice, slow and pompous."],
+  ["endormi","Le conseiller endormi",140,"Hein ? Quoi ? Je suis pour !","An old counsellor who wakes up with a start, confused sleepy mumbling old man's voice, comical."],
+  ["noble","La duchesse",270,"Quelle idée ridicule !","A haughty aristocratic old lady, high affected snobbish voice, scandalised, very theatrical."],
+  ["conspirateur","Le conspirateur",130,"Pas un mot au roi…","A plotting nobleman whispering in the dark, breathy low male whisper, secretive and tense."]],
+ "harbinger": [
+  ["prophete","Le prophète",100,"Je l'ai vu… en rêve.","An ancient blind prophet, very deep hollow ghostly voice, slow, mystical and haunted."],
+  ["crieur","Le crieur",200,"Oyez, oyez, braves gens !","A medieval town crier shouting on the market square, loud bright tenor voice, singing the vowels, joyful."],
+  ["voyante","La voyante",220,"Les cartes ne mentent jamais.","A mysterious fortune teller woman, low smoky female voice, slow, rolling her r, intriguing."],
+  ["gamin","Le petit messager",320,"Une lettre ! Une lettre pour vous !","A little boy messenger, high childish voice, running and out of breath, very excited."]],
+ "sentry": [
+  ["veilleur","Le veilleur",95,"Rien à signaler… pour l'instant.","A tired night watchman, very low bored bass voice, slow, yawning a little, dry humour."],
+  ["nerveux","Le froussard",250,"Qui… qui va là ?","A terrified young guard, high trembling stammering male voice, scared to death, comical."],
+  ["sentinelle","La sentinelle",230,"Halte ! Personne ne passe.","A tough young woman guard, clear firm female voice, dry and alert."],
+  ["ivrogne","Le garde ivre",150,"Hic ! Passez… passez, mes amis.","A drunk guard, slurred thick mumbling male voice, hiccuping, cheerful and silly."]],
+ "poacher": [
+  ["ruse","Le rusé",125,"Chut… il arrive.","A poacher hiding in the bushes, very quiet low male whisper, tense, breath held."],
+  ["paysan","Le paysan",170,"J'ai rien fait, m'sieur l'garde !","A French peasant caught in the act, thick rustic country accent, false innocent whining male voice, comical."],
+  ["braconniere","La braconnière",210,"Bien visé, ma belle.","A wild forest woman hunter, rough low female voice, proud, smiling, speaking to herself."],
+  ["ours","L'homme des bois",80,"Ce soir… on mange.","A giant wild man of the woods, extremely low growling bass voice like a bear, slow, hungry."]],
+ "merchant": [
+  ["jovial","Le jovial",140,"Tout est frais, tout est beau.","A big jolly fat merchant with a very low round belly voice, deep warm baritone, chuckling softly, relaxed and friendly, he never shouts, southern French sunny accent."],
+  ["marchande","La poissonnière",280,"Il est beau, mon poisson !","A loud market woman selling fish, shrill powerful screaming female voice, cheeky and funny."],
+  ["oriental","Le voyageur",110,"Des soies… venues de très loin.","A mysterious travelling merchant, deep soft velvety male voice, slow, elegant and exotic, storyteller."],
+  ["radin","Le grippe-sou",210,"À ce prix-là, je me ruine !","A stingy old shopkeeper, high whining nasal old man's voice, complaining dramatically, comical."]],
+ "artisan": [
+  ["perfectionniste","Le perfectionniste",180,"Non, non… un poil plus à gauche.","A fussy delicate artist, light precise affected male voice, obsessed with details, sighing, comical."],
+  ["maitre","Le maître",95,"Voilà… un chef-d'œuvre.","An old master craftsman, deep warm grave voice, slow, moved by his own work."],
+  ["artiste","L'artiste",240,"Oh ! C'est magnifique !","An enthusiastic young woman artist, bright sparkling female voice, amazed and laughing with joy."],
+  ["grognon","Le grognon",120,"Touchez pas à ça !","A bad-tempered craftsman, rough hoarse growling male voice, irritated, barking briefly."]],
+ "bureaucrat": [
+  ["zele","Le zélé",230,"Il manque un tampon !","An annoying zealous clerk, high nasal pinched male voice, triumphant and petty, comical."],
+  ["las","Le blasé",100,"Revenez demain.","A totally bored office clerk, very low flat monotone lifeless voice, sighing deeply."],
+  ["secretaire","La secrétaire",255,"Formulaire B, en trois exemplaires !","A strict old secretary lady, sharp dry high female voice, speaking fast, severe."],
+  ["ministre","Le ministre",125,"Par ordre de Sa Majesté…","A pompous royal minister, rich theatrical baritone voice, rolling, full of himself."]],
+ "bandit": [
+  ["chef","Le chef",85,"La bourse… ou la vie.","A terrifying bandit chief, extremely deep rough bass voice, very slow and calm, smiling cruelly."],
+  ["hors_la_loi","La hors-la-loi",205,"Merci pour l'or, mon mignon.","A mocking woman outlaw, husky sensual low female voice, amused and insolent."],
+  ["maladroit","Le maladroit",240,"Haut les mains ! Euh… s'il vous plaît.","A shy beginner robber, high hesitant young male voice, stammering, too polite, comical."],
+  ["fou","Le fou",280,"Ha ha ha ! Tout est à moi !","A completely mad bandit, shrill hysterical male voice, laughing uncontrollably, frightening and funny."]],
+ "vassal": [
+  ["devoue","Le dévoué",130,"À vos ordres, Majesté.","A loyal knight, noble warm baritone voice, kneeling, sincere and grave."],
+  ["flatteur","Le flatteur",210,"Oh oui, sire ! Quelle merveille, sire !","A grovelling flatterer, high syrupy obsequious male voice, laughing falsely, comical."],
+  ["vassale","La chevaleresse",225,"Mon épée est à vous.","A brave young woman knight, clear strong solemn female voice, proud and emotional."],
+  ["rale","Le râleur",105,"Encore moi ? Pff… d'accord.","A lazy grumbling servant, low mumbling male voice, sighing, muttering between his teeth."]],
+ "throne_room": [
+  ["roi","Le roi",85,"Qu'on recommence.","An old powerful king with an extremely deep dark bass voice, very low pitch, slow and heavy. He never shouts: he orders calmly, close to the microphone, weary and majestic."],
+  ["reine","La reine",215,"Je n'aime pas attendre.","An icy queen, low cold elegant female voice, very slow, soft and threatening."],
+  ["enfant_roi","L'enfant roi",330,"Encore ! Encore ! Je veux encore !","A spoiled little boy king, very high childish voice, having a tantrum, demanding and capricious."],
+  ["bouffon","Le bouffon",270,"Hi hi ! Le roi est tout nu !","A crazy court jester, squeaky high singing male voice, giggling and mocking, jumping around."]]
+}

@@ -1489,14 +1489,19 @@ body {
     padding-top: 2px;
     border-top: none;
 }
-.options-row.options-volume span {
-    width: 62px;
+.options-row.options-volume label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 96px;
     padding-left: 26px;
+    cursor: pointer;
     font-size: 12px;
     color: rgba(255, 255, 255, 0.7);
 }
-.options-row.options-volume input {
+.options-row.options-volume input[type="range"] {
     width: auto;
+    min-width: 0;
     flex: 1;
     margin: 0;
 }

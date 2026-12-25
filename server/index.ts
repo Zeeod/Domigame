@@ -11,6 +11,7 @@ import { Souvenirs } from './Souvenirs.js';
 import { Stats } from './Stats.js';
 import { Blasons } from './Blasons.js';
 import { Challenge } from './Challenge.js';
+import { VoiceHearts } from './VoiceHearts.js';
 import { Members } from './Members.js';
 import { createApi, ownerKey, tokenFromCookies } from './Api.js';
 
@@ -51,6 +52,7 @@ app.use('/api', createApi({
     stats: new Stats(database.getDb()),
     blasons: new Blasons(database.getDb()),
     challenge: new Challenge(database.getDb()),
+    voiceHearts: new VoiceHearts(database.getDb()),
     ownerKey: ownerKey(path.join(__dirname, '../data/cle-proprietaire.txt')),
     onRemoved: id => io.in(`member:${id}`).disconnectSockets(true),
 }));
@@ -77,6 +79,9 @@ app.get('/card-image-versions', (_req, res) => {
 app.use('/card-images', express.static(userImagesPath));
 // The recorded sounds (made by tools/sound/mix.py) are only on the server: their licence forbids putting them in the public repository
 app.use('/sounds/gen', express.static(path.join(__dirname, '../data/sounds')));
+
+// The voices of the cards (tools/sound/voix) too
+app.use('/voices', express.static(path.join(__dirname, '../data/voices')));
 
 // Serve static files from 'dist' directory
 const distPath = path.join(__dirname, '../dist');

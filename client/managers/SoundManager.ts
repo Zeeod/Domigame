@@ -56,14 +56,19 @@ class SoundManager {
     /** Effects and music have their own volume (0..1), kept in this browser */
     private sfxVolume = 1;
     private musicVolume = 0.35;
+    private voiceVolume = 0.8;
     private sfxGain: GainNode | null = null;
     private musicGain: GainNode | null = null;
+    private voiceGain: GainNode | null = null;
     /** Recorded variants per sound (from manifest.json), their decoded audio, the last one played */
     private variants: Record<string, number> = {};
     private buffers = new Map<string, AudioBuffer | null>();
     private lastVariant: Record<string, number> = {};
     private music: { source: AudioBufferSourceNode; track: string; fade: GainNode } | null = null;
     private musicWanted = false;
+    /** The end of the game coming closer (0..1): a drone, then drums, over the sounds of the place */
+    private suspense = 0;
+    private tense: { source: AudioBufferSourceNode; gain: GainNode; from: number }[] = [];
     /** Track of the place where the game is played */
     private ambience = 'music_taverne';
     private worldsWanted = new Set<string>();
@@ -88,6 +93,8 @@ class SoundManager {
             this.sfxGain.connect(this.masterGain);
             this.musicGain = this.ctx.createGain();
             this.musicGain.connect(comp);
+            this.voiceGain = this.ctx.createGain();
+            this.voiceGain.connect(this.masterGain);
             // Small room: two short echoes, low-passed
             this.room = this.ctx.createGain();
             this.room.gain.value = 0.18;
@@ -114,6 +121,8 @@ class SoundManager {
         if (!Number.isNaN(sfx)) this.sfxVolume = sfx;
         const music = parseFloat(safeStorage.get('dominion_music_volume') ?? '');
         if (!Number.isNaN(music)) this.musicVolume = music;
+        const voice = parseFloat(safeStorage.get('dominion_voice_volume') ?? '');
+        if (!Number.isNaN(voice)) this.voiceVolume = voice;
         this.applyVolumes();
         this.loadManifest();
         // Browsers start audio only after a click or a key: wake it up on the first one
@@ -131,10 +140,14 @@ class SoundManager {
     }
 
     public getVolumes() {
-        return { sfx: this.sfxVolume, music: this.musicVolume };
+        return { sfx: this.sfxVolume, music: this.musicVolume, voice: this.voiceVolume };
     }
 
-    public setVolumes(v: { sfx?: number; music?: number }) {
+    public setVolumes(v: { sfx?: number; music?: number; voice?: number }) {
+        if (v.voice !== undefined) {
+            this.voiceVolume = Math.max(0, Math.min(1, v.voice));
+            safeStorage.set('dominion_voice_volume', String(this.voiceVolume));
+        }
         if (v.sfx !== undefined) {
             this.sfxVolume = Math.max(0, Math.min(1, v.sfx));
             safeStorage.set('dominion_sfx_volume', String(this.sfxVolume));
@@ -156,6 +169,7 @@ class SoundManager {
         if (!this.ctx || !this.sfxGain || !this.musicGain) return;
         const t = this.ctx.currentTime;
         this.sfxGain.gain.setTargetAtTime(this.isMuted ? 0 : this.sfxVolume, t, 0.05);
+        this.voiceGain?.gain.setTargetAtTime(this.isMuted ? 0 : this.voiceVolume * 1.8, t, 0.05);
         this.musicGain.gain.setTargetAtTime(this.isMuted ? 0 : this.musicVolume * 0.8, t, 0.3);
     }
 
@@ -259,6 +273,63 @@ class SoundManager {
         return true;
     }
 
+    // --- Voices of the cards (client/fx/voices.ts) ---
+
+    private voices = new Map<string, Promise<AudioBuffer | null>>();
+    private voicesReady = new Map<string, AudioBuffer>();
+    private speaking: { source: AudioBufferSourceNode; fade: GainNode; until: number } | null = null;
+    private asked = '';
+
+    public prepareVoice(url: string): Promise<AudioBuffer | null> {
+        let p = this.voices.get(url);
+        if (!p) {
+            const ctx = this.ctx;
+            p = !ctx ? Promise.resolve(null) : fetch(url).then(r => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+                .then(b => ctx.decodeAudioData(b)).then(b => { this.voicesReady.set(url, b); return b; })
+                .catch(() => { this.voices.delete(url); return null; });
+            this.voices.set(url, p);
+        }
+        return p;
+    }
+
+    /** Heard as soon as it is there, instead of the one that was speaking */
+    public async speak(url: string) {
+        this.hush();
+        this.asked = url;
+        const buf = await this.prepareVoice(url);
+        if (buf && this.asked === url) this.say(buf);
+    }
+
+    /** During the game: false when it is not ready, or when somebody is still speaking (never two at once) */
+    public speakNow(url: string): boolean {
+        const buf = this.voicesReady.get(url);
+        if (!buf) { this.prepareVoice(url); return false; }
+        if (this.speaking && this.ctx && this.speaking.until > this.ctx.currentTime) return false;
+        return this.say(buf);
+    }
+
+    /** The voice stops, softly */
+    public hush() {
+        this.asked = '';
+        if (!this.speaking || !this.ctx) return;
+        const { source, fade } = this.speaking, t = this.ctx.currentTime;
+        this.speaking = null;
+        fade.gain.setTargetAtTime(0, t, 0.04);
+        try { source.stop(t + 0.25); } catch { /* already over */ }
+    }
+
+    private say(buf: AudioBuffer): boolean {
+        if (this.isMuted || this.voiceVolume <= 0 || !this.ctx || !this.voiceGain || this.ctx.state !== 'running') return false;
+        const source = this.ctx.createBufferSource(), fade = this.ctx.createGain();
+        source.buffer = buf;
+        source.connect(fade);
+        fade.connect(this.voiceGain);
+        source.start();
+        this.speaking = { source, fade, until: this.ctx.currentTime + buf.duration - 0.3 };
+        this.duckMusic(buf.duration);
+        return true;
+    }
+
     // --- Music ---
 
     private musicTracks(): string[] {
@@ -286,6 +357,7 @@ class SoundManager {
         fade.connect(this.musicGain);
         src.start();
         this.music = { source: src, track, fade };
+        if (this.suspense > 0) this.setSuspense(this.suspense);
     }
 
     /** The sounds of the place (client/fx/scenes.ts): the former ones fade away */
@@ -299,6 +371,7 @@ class SoundManager {
 
     public stopMusic(seconds = 0.05) {
         this.musicWanted = false;
+        this.endSuspense(seconds);
         if (!this.music || !this.ctx || !this.musicGain) return;
         const { source, fade } = this.music;
         this.music = null;
@@ -307,6 +380,42 @@ class SoundManager {
         fade.gain.setValueAtTime(fade.gain.value, t);
         fade.gain.linearRampToValueAtTime(0.0001, t + seconds);
         try { source.stop(t + seconds); } catch { /* already stopped */ }
+    }
+
+    public async setSuspense(level: number) {
+        this.suspense = level;
+        if (level > 0 && this.musicWanted && !this.tense.length && this.ctx && this.musicGain) {
+            const bufs = await Promise.all(['suspense_a', 'suspense_b'].map(id => (this.variants[id] ? this.ready(`${id}_1`) : null)));
+            if (this.tense.length || !this.musicWanted) return;
+            bufs.forEach((buf, i) => {
+                if (!buf) return;
+                const source = this.ctx!.createBufferSource(), gain = this.ctx!.createGain();
+                source.buffer = buf;
+                source.loop = true;
+                gain.gain.value = 0;
+                source.connect(gain);
+                gain.connect(this.musicGain!);
+                source.start();
+                // The drums only join in when the end is near
+                this.tense.push({ source, gain, from: i ? 0.5 : 0 });
+            });
+        }
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime;
+        for (const { gain, from } of this.tense) gain.gain.setTargetAtTime(Math.max(0, (this.suspense - from) / (1 - from)) * 1.1, t, 2);
+        // The place itself grows quieter
+        this.music?.fade.gain.setTargetAtTime(1 - this.suspense * 0.4, t, 2);
+    }
+
+    private endSuspense(seconds: number) {
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime;
+        for (const { source, gain } of this.tense) {
+            gain.gain.cancelScheduledValues(t);
+            gain.gain.setTargetAtTime(0, t, seconds / 4);
+            try { source.stop(t + seconds); } catch { /* already stopped */ }
+        }
+        this.tense = [];
     }
 
     /** Music steps back while a fanfare plays */

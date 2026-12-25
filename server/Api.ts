@@ -12,6 +12,7 @@ import type { Souvenirs } from './Souvenirs.js';
 import type { Stats } from './Stats.js';
 import type { Blasons } from './Blasons.js';
 import type { Challenge } from './Challenge.js';
+import type { VoiceHearts } from './VoiceHearts.js';
 
 export const COOKIE = 'dominion_appareil';
 /** Browsers keep a cookie 400 days at most; each visit starts them again */
@@ -54,13 +55,14 @@ export interface ApiOptions {
     stats?: Stats;
     blasons?: Blasons;
     challenge?: Challenge;
+    voiceHearts?: VoiceHearts;
     /** The member was removed: their games are disconnected */
     onRemoved?: (id: string) => void;
     /** Requests that change something, per address and per minute */
     perMinute?: number;
 }
 
-export function createApi({ members, ownerKey: key, souvenirs, stats, blasons, challenge, onRemoved, perMinute = 40 }: ApiOptions) {
+export function createApi({ members, ownerKey: key, souvenirs, stats, blasons, challenge, voiceHearts, onRemoved, perMinute = 40 }: ApiOptions) {
     const api = express.Router();
     api.use(express.json({ limit: '10kb' }));
     api.use((_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
@@ -136,6 +138,13 @@ export function createApi({ members, ownerKey: key, souvenirs, stats, blasons, c
 
     if (stats) api.get('/stats', asMember((_req, res, me) => { res.json(stats.games(me.id)); }));
     if (challenge) api.get('/challenge', asMember((_req, res, me) => { res.json(challenge.view(me.id)); }));
+    if (voiceHearts) {
+        api.get('/voices', asMember((_req, res, me) => { res.json(voiceHearts.view(me.id)); }));
+        api.post('/voices/heart', asMember((req, res, me) => {
+            if (voiceHearts.set(me.id, req.body?.cardId, req.body?.voice, req.body?.on)) res.json(voiceHearts.view(me.id));
+            else res.status(400).json({ error: 'Cette voix n’est pas possible.' });
+        }));
+    }
     if (blasons) {
         api.get('/blason', asMember((_req, res, me) => { res.json({ blason: blasons.of(me.id) ?? null, feats: blasons.feats(me.id) }); }));
         api.post('/blason', asMember((req, res, me) => {

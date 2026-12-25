@@ -10,6 +10,7 @@ import { io as connect, Socket } from 'socket.io-client';
 import { cleanName, DEVICE_LINK_MS, INVITE_MS, INVITE_USES, Members, nameKey } from '../../server/Members';
 import { COOKIE, createApi, ownerKey, tokenFromCookies } from '../../server/Api';
 import { setupSocketHandlers } from '../../server/SocketHandler';
+import { VoiceHearts } from '../../server/VoiceHearts';
 
 function database(legacy: string[] = []) {
     const db = new DatabaseSync(':memory:');
@@ -111,12 +112,12 @@ const open: (() => void)[] = [];
 afterEach(() => { for (const f of open.splice(0)) f(); });
 
 async function server(perMinute = 1000) {
-    const { members, tom } = world();
+    const { members, tom, db } = world();
     const app = express();
     const http: HttpServer = createServer(app);
     const io = new Server(http);
     setupSocketHandlers(io, s => members.byToken(tokenFromCookies(s.handshake.headers.cookie)));
-    app.use('/api', createApi({ members, ownerKey: 'the-owner-key-of-the-test', perMinute, onRemoved: id => io.in(`member:${id}`).disconnectSockets(true) }));
+    app.use('/api', createApi({ members, ownerKey: 'the-owner-key-of-the-test', perMinute, voiceHearts: new VoiceHearts(db), onRemoved: id => io.in(`member:${id}`).disconnectSockets(true) }));
     await new Promise<void>(r => http.listen(0, r));
     const url = `http://localhost:${(http.address() as any).port}`;
     open.push(() => { io.close(); http.close(); });
@@ -141,6 +142,16 @@ const next = <T = any>(s: Socket, event: string): Promise<T> => new Promise((res
 });
 
 describe('API', () => {
+    it('shares the hearts given to the voices of the cards, for members only', async () => {
+        const { url, post, tom, friend } = await server();
+        const alix = friend('Alix'), heart = { cardId: 'witch', voice: 'novice', on: true };
+        expect((await post('/voices/heart', heart)).status).toBe(401);
+        expect((await post('/voices/heart', { ...heart, voice: '../x' }, tom.token)).status).toBe(400);
+        await post('/voices/heart', heart, tom.token);
+        const seen = await fetch(`${url}/api/voices`, { headers: { Cookie: `${COOKIE}=${alix.token}` } }).then(r => r.json());
+        expect(seen).toEqual({ mine: {}, all: { witch: { novice: 1 } } });
+    });
+
     it('gives a cookie scripts and other sites cannot use', async () => {
         const { post, members, tom } = await server();
         const r = await post('/enter', { name: 'Léa', invitation: members.invite(tom.member.id) });

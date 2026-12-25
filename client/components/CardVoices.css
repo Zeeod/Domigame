@@ -1,0 +1,19 @@
+/* The voices of the card seen big: bottom left, across from "Signaler l'image" */
+.card-voices { position: fixed; left: 18px; bottom: 18px; z-index: 20001; pointer-events: auto; display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 6px; }
+.card-voices button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.card-voices-panel { width: 292px; padding: 15px; border-radius: 12px; background: rgba(18, 20, 28, 0.88); border: 1px solid rgba(255, 255, 255, 0.14); color: #eee; font-size: 1.05rem; box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45); }
+.card-voices-title { font-weight: 700; margin-bottom: 8px; }
+.card-voice { display: flex; border-radius: 9px; background: rgba(255, 255, 255, 0.07); margin-bottom: 5px; overflow: hidden; }
+.card-voice:hover { background: rgba(255, 255, 255, 0.12); }
+.card-voices .card-voice-play { flex: 1; min-width: 0; text-align: left; padding: 10px 12px; }
+.card-voice-play i { font-style: normal; font-size: 0.65rem; margin-right: 9px; opacity: 0.65; }
+.card-voices .card-voice-heart { min-width: 52px; padding: 0 12px; font-size: 1.35rem; color: rgba(255, 255, 255, 0.55); white-space: nowrap; }
+.card-voices .card-voice-heart:hover, .card-voice.loved .card-voice-heart { color: #ff6b81; }
+.card-voice-heart small { font-size: 0.75rem; margin-left: 4px; }
+.card-voices button:focus-visible { outline: 2px solid #ffd98a; outline-offset: -2px; border-radius: 9px; }
+.card-voices-panel p { margin: 8px 0 0; font-size: 0.85rem; opacity: 0.75; }
+.card-voices .card-voices-toggle { padding: 8px 14px; border-radius: 16px; background: rgba(18, 20, 28, 0.85); border: 1px solid rgba(255, 255, 255, 0.2); color: #eee; font-size: 0.85rem; }
+@media (max-height: 500px) {
+    .card-voices { left: 10px; bottom: 10px; }
+    .card-voices-panel { width: 214px; padding: 8px; font-size: 0.82rem; }
+}

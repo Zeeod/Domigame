@@ -6,6 +6,7 @@ import { LOOKED_AT } from './FilmArt';
 import { TiltBox } from './LivingArt';
 import { PhoneCardView } from './PhoneCardView';
 import { ImageReport, SendImageReport } from './ImageReport';
+import { CardVoices } from './CardVoices';
 import { useDevice } from '../utils/device';
 import { sourcesOf } from '../utils/gameCatalog';
 import { CardRegistry } from '../../shared/cards';
@@ -362,6 +363,7 @@ const DesktopCardView: React.FC<{ reportImage?: SendImageReport }> = ({ reportIm
                     </div>
                 )}
 
+                <CardVoices cardId={zoomedCardId} />
                 <ImageReport cardId={zoomedCardId} send={reportImage} />
 
                 {/* Related Cards Grid */}

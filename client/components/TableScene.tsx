@@ -19,7 +19,8 @@ const FEELS: Record<string, SceneEvent | undefined> = {
     curse: 'dark', ghost: 'dark', shadow: 'dark', dark: 'dark', sea: 'wave',
     province: 'glory', victory: 'glory', exploit: 'glory', holy: 'glory', royal: 'glory',
 };
-export const TableScene: React.FC<{ scene: Scene; day?: number }> = ({ scene, day }) => {
+
+export const TableScene: React.FC<{ scene: Scene; day?: number; /** The end coming closer, 0..1 */ suspense?: number }> = ({ scene, day, suspense = 0 }) => {
     const still = usePreference('animations') !== 'full';
     const phone = useDevice() !== 'desktop';
     const place = SCENES[scene];
@@ -91,6 +92,13 @@ export const TableScene: React.FC<{ scene: Scene; day?: number }> = ({ scene, da
         document.documentElement.dataset.lieu = scene;
         return () => { delete document.documentElement.dataset.lieu; };
     }, [scene]);
+    // A draught makes the flames waver, more and more often
+    useEffect(() => {
+        if (!alive || suspense < 0.4) return;
+        let n = 0;
+        const t = setInterval(() => stage.current?.feel(n++ % 3 ? 'gust' : 'flare'), 14_000 - suspense * 8_000);
+        return () => clearInterval(t);
+    }, [alive, suspense]);
 
     return (
         <div className={`table-scene is-${scene}`} aria-hidden="true">

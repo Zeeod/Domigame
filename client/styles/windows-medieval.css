@@ -15,7 +15,7 @@
     }
 
     /* --- Panneau --- */
-    :is(.friends, .bug-box, .tg-bubble, .rewind-vote-panel, .image-report-panel, .reaction-menu, .persona-card, .turn-summary, .exploit-toast, .color-picker-popover, .picker-modal, .custom-modal-content.medieval, .kingdom-modal-content) {
+    :is(.friends, .bug-box, .tg-bubble, .rewind-vote-panel, .image-report-panel, .card-voices-panel, .reaction-menu, .persona-card, .turn-summary, .exploit-toast, .color-picker-popover, .picker-modal, .custom-modal-content.medieval, .kingdom-modal-content) {
         background: var(--t-panel);
         border: 1px solid var(--t-line);
         border-radius: 16px;
@@ -29,7 +29,7 @@
 
     /* --- Titres --- */
     :is(.picker-header h3, .friends h3, .bug-title, .tg-body h2, .rewind-header h3, .options-title, .window-title,
-        .kingdom-modal-title, .custom-modal-content.medieval h2, .persona-name, .image-report-title, .welcome h2) {
+        .kingdom-modal-title, .custom-modal-content.medieval h2, .persona-name, .image-report-title, .card-voices-title, .welcome h2) {
         color: #fbf3e2 !important;
         background: none;
         font-family: var(--m-font-title);
