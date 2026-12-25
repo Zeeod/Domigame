@@ -20,6 +20,10 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CardFrame } from '../components/CardFrame';
+import { PlayerArms } from '../components/Blason';
+import { Lances } from '../flore/Drapeaux';
+import { shadeVars } from '../utils/playerShades';
+import { tourDe } from '../utils/tourDe';
 import { FlightCard, type Flight } from './FlightCard';
 import { BANNER_MS, FLIGHT_MS, PLAY_GAP_MS } from '../../shared/rythme';
 import { CardRegistry } from '../../shared/cards';
@@ -45,7 +49,7 @@ interface Float { id: string; text: string; x: number; y: number; color: string;
 interface Cover { id: string; cardId: string; rect: DOMRect; count: number; mini: boolean }
 interface Card { id: string; iid: string }
 interface Burst { id: string; x: number; y: number; color: string }
-interface Banner { id: string; text: string; color: string; mine: boolean }
+interface Banner { id: string; text: string; color: string; mine: boolean; player?: { id: string; name: string } }
 
 interface Snapshot {
     supply: Record<string, { count: number; top: string }>;
@@ -581,7 +585,7 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
                 const p = nameOf(currentId || '');
                 if (!p || prev.current?.current !== now.current || prev.current.turn !== now.turn) return;
                 const mine = p.id === playerId;
-                showBanner({ text: mine ? 'À vous de jouer !' : `Tour de ${p.name}`, color: p.color, mine }, mine ? BANNER_MS.mine : BANNER_MS.other);
+                showBanner({ text: mine ? 'À vous de jouer !' : tourDe(p.name), color: p.color, mine, player: p }, mine ? BANNER_MS.mine : BANNER_MS.other);
                 soundManager.play(mine ? 'turn_start' : 'turn_other', 0.4);
                 pulse(mine ? anchors.myHand() : anchors.opponent(p.id), 'anim-turn-glow', 1200);
             };
@@ -606,13 +610,14 @@ export const AnimationDirector: React.FC<{ gameState: any; playerId: string | nu
                     <motion.div
                         key={banner.id}
                         className={`anim-banner ${banner.mine ? 'mine' : ''}`}
-                        style={{ ['--player-color' as any]: banner.color }}
+                        style={{ ['--player-color' as any]: banner.color, ...shadeVars(banner.color) }}
                         initial={{ opacity: 0, y: -24, scale: 0.96 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: -16, transition: { duration: 0.18 } }}
                         transition={{ duration: 0.22, ease: 'easeOut' }}
                     >
-                        {banner.text}
+                        {banner.player && <span className="banner-arms"><Lances /><PlayerArms id={banner.player.id} name={banner.player.name} size={150} /></span>}
+                        <span className="banner-text">{banner.text}</span>
                     </motion.div>
                 )}
             </AnimatePresence>

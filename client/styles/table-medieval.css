@@ -2,7 +2,7 @@
    LA TABLE, thème médiéval — panneaux lisses, filets d'or, boutons de bois et d'émail.
    Chargé après theme-medieval.css.
 
-   Règles communes : or clair #fce5b7, or #e3c692, bronze #6d4a17, ardoise #2b2a33 → #1c1b23 ;
+   Règles communes : or clair #fce5b7, or #e3c692, bronze #6d4a17, ardoise #202a57 → #161d3c ;
    grands titres en Cinzel, le reste en Alegreya Sans ; un objet cliquable s'éclaire et se soulève au survol.
    ============================================================================ */
 :root[data-theme="medieval"] {
@@ -15,7 +15,7 @@
 .card-rim { display: none; }
 
 :root[data-theme="medieval"] .card-frame:not(.ls-card):not(.empty-pile-outline) {
-    border-color: #131216;
+    border-color: #0f1328;
     border-radius: 8px;
 
 
@@ -26,7 +26,7 @@
         z-index: 60;
         pointer-events: none;
         border-radius: 8px;
-        box-shadow: inset 0 0 0 1px rgba(255, 246, 228, 0.5), inset 0 0 0 3px rgba(20, 19, 26, 0.55);
+        box-shadow: inset 0 0 0 1px rgba(255, 246, 228, 0.5), inset 0 0 0 3px rgba(16, 22, 45, 0.55);
     }
 
     /* Nom : une plaque d'émail bombée, la couleur vient du type */
@@ -42,7 +42,7 @@
         margin: 0 4px 3px;
         width: auto;
         border-radius: 0 0 5px 5px;
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 -1px 0 rgba(20, 19, 26, 0.35);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 -1px 0 rgba(16, 22, 45, 0.35);
         font-family: var(--m-font-title);
         font-weight: 700;
     }
@@ -72,7 +72,7 @@
         width: auto;
         border-top: 1px solid #c2a370;
         background: #f3e8cd;
-        color: #1e1d23;
+        color: #171e3d;
         font-family: var(--m-font-body);
         font-weight: 500;
     }
@@ -105,7 +105,7 @@
     &.mini .card-count-badge { width: 26px; height: 26px; font-size: 12.5px; }
 
     &.empty { filter: brightness(0.6) saturate(0.5); }
-    &.full.has-count::before, &.full.has-count::after { background: #1e1d23; border-color: #ae9061; }
+    &.full.has-count::before, &.full.has-count::after { background: #171e3d; border-color: #ae9061; }
 }
 
 /* Pièce frappée, partout où l'on compte des pièces */
@@ -121,13 +121,13 @@
 /* Paysages : le même vernis et le même bord */
 :root[data-theme="medieval"] .card-frame.ls-card {
     border-color: #e3c692 !important;
-    outline: 1px solid #34333d;
+    outline: 1px solid #273368;
     box-shadow: inset 0 0 0 2px var(--ls-color), 0 5px 12px rgba(0, 0, 0, 0.55);
     .ls-name { font-family: var(--m-font-title); }
     .ls-text {
         background: #f3e8cd;
         border-top: 1px solid #c2a370;
-        color: #1e1d23;
+        color: #171e3d;
         font-family: var(--m-font-body);
         font-weight: 500;
     }
@@ -163,20 +163,6 @@
     --hand-zoom: 1;
     --play-zoom: 0.74;
 
-    /* Le lieu reste visible, mais derrière : rien n'y dispute l'attention aux cartes */
-    .table-scene::after {
-        background:
-            radial-gradient(ellipse 70% 60% at 50% 34%, rgba(15, 14, 17, 0.34), rgba(12, 12, 14, 0.74) 100%);
-    }
-
-    .layout-col-left, .layout-col-right {
-        background: linear-gradient(180deg, rgba(36, 35, 42, 0.94), rgba(24, 24, 28, 0.97));
-        border: none;
-        box-shadow: 0 0 24px rgba(0, 0, 0, 0.45);
-    }
-    .layout-col-left { border-right: 1px solid var(--t-line); }
-    .layout-col-right { border-left: 1px solid var(--t-line); }
-
     .layout-col-center {
         overflow: visible;
         grid-template-rows: 80px minmax(0, 1fr) var(--play-h) var(--bar-h) var(--hand-h);
@@ -188,9 +174,8 @@
     .zone-11-kingdom { padding-top: 6px; }
 
     /* --- Joueurs --- */
+    .zone-5-trash { background: var(--t-panel); border: 1px solid var(--t-line); }
     .opponent-game-state, .zone-1-opponents .opponent-score-item, .zone-5-trash, .my-profile-item {
-        background: var(--t-panel);
-        border: 1px solid var(--t-line);
         border-radius: 10px;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
     }
@@ -226,7 +211,7 @@
     .sidebar-split:has(.sidebar-col > :nth-child(5)) .card-frame.mini { zoom: 0.79; }
     .side-supply-title { color: #fce5b7; font-family: var(--m-font-title); }
 
-    .zone-8-profile-area { background: none; border-top: 1px solid rgba(211, 184, 128, 0.22); padding: 8px 12px 10px; }
+    .zone-8-profile-area { background: none; border-top: none; padding: 8px 12px 10px; }
     .my-profile-item {
         padding: 6px 12px;
         font-family: var(--m-font-title);
@@ -237,8 +222,6 @@
 
     /* --- Cartes jouées --- */
     .zone-12-play-area {
-        background: linear-gradient(180deg, rgba(98, 30, 32, 0.84), rgba(66, 19, 23, 0.9)) !important;
-        border: 1px solid var(--t-line);
         border-radius: 10px;
         box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.28);
         padding: 24px 14px 8px;
@@ -296,16 +279,7 @@
 
     /* --- Colonne de droite --- */
     .layout-col-right { padding: 10px; gap: 10px; }
-    .zone-15-log, .room-chat {
-        margin: 0;
-        background: rgba(0, 0, 0, 0.22);
-        border: 1px solid rgba(211, 184, 128, 0.28);
-        border-radius: 10px;
-        box-shadow: none;
-    }
-    .zone-15-log { padding: 10px; }
-    .log-view { font-size: 15px; }
-    .room-chat { padding: 10px 12px; h3 { font: 600 13px / 1 var(--m-font-title); color: #fce5b7; } }
+    .zone-15-log, .room-chat { margin: 0; }
     .zone-17-menu {
         border: none;
         padding: 0;
@@ -426,18 +400,14 @@
    TÉLÉPHONE — la même matière, dans la disposition compacte
    ============================================================================ */
 :root[data-theme="medieval"].phone {
-    .zone-12-play-area {
-        background: linear-gradient(180deg, rgba(98, 30, 32, 0.84), rgba(66, 19, 23, 0.9));
-        box-shadow: inset 0 0 0 1px var(--t-line);
-    }
-    .play-area-owner { left: auto; right: 14px; color: #f6dc9c !important; }
+    .play-area-owner { left: auto; right: 14px; }
     .btn-phase-end:not(.armed) { --btn: var(--btn-vert); }
     .res-group .res-icon .icone { width: 30px; height: 30px; }
 }
 
 /* Pioche ou défausse vide : un creux dans le bois */
 :root[data-theme="medieval"] .card-frame.empty-pile-outline {
-    background: rgba(9, 9, 11, 0.72) !important;
+    background: rgba(8, 10, 23, 0.72) !important;
     border: 2px dashed rgba(227, 198, 146, 0.5) !important;
     box-shadow: inset 0 0 24px #000;
     &::before, &::after { display: none !important; }

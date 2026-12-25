@@ -10,7 +10,7 @@
 :root[data-theme="medieval"] {
     /* --- Voile --- */
     :is(.picker-overlay, .friends-overlay, .bug-overlay, .appearance-overlay, .custom-modal-overlay, .kingdom-modal-backdrop, .rewind-vote-overlay) {
-        background: rgba(10, 10, 14, 0.66);
+        background: rgba(9, 12, 27, 0.66);
         backdrop-filter: blur(7px);
     }
 
@@ -98,7 +98,7 @@
     }
     .picker-controls { background: none; padding: 14px 22px; }
     .picker-controls :is(input, select) { padding: 9px 14px; }
-    .picker-controls select option { background: #1e1d25; }
+    .picker-controls select option { background: #171f3f; }
     .kx-modal > :is(.kx-hint, .kx-banned-list, .kx-list, .kx-grid) { padding-left: 22px; padding-right: 22px; }
 
     /* --- Boutons des fenêtres --- */
@@ -144,7 +144,7 @@
         &:is(.active, [aria-selected="true"], [aria-pressed="true"]) {
             background: linear-gradient(180deg, #f0d9a8, #dec398);
             border-color: transparent;
-            color: #222127;
+            color: #192145;
         }
     }
 
@@ -165,7 +165,7 @@
     .ch-start { --btn: var(--btn-vert); }
 
     /* --- Tutoriel --- */
-    .tg-veil { background: rgba(10, 10, 14, 0.62); }
+    .tg-veil { background: rgba(9, 12, 27, 0.62); }
     .tg-chapters i { background: var(--m-gilt); }
     .tg-chapters button:hover em, .tg-chapters .active em { color: var(--m-gilt-light); }
     .tg-ring:not(.ask) { border-color: var(--m-gilt-light); box-shadow: 0 0 18px rgba(243, 224, 184, 0.3); }
@@ -186,7 +186,7 @@
     .exploit-toast b { color: var(--m-gilt-light); }
 
     /* --- Les cartes --- */
-    .card-library-overlay { background: #1a1920; font-family: var(--m-font-body); backdrop-filter: none; }
+    .card-library-overlay { background: #141b37; font-family: var(--m-font-body); backdrop-filter: none; }
     .library-sidebar { background: rgba(255, 255, 255, 0.03); border-right: 1px solid rgba(255, 255, 255, 0.08); box-shadow: none; }
     .library-header { margin-bottom: 1rem; }
     .library-header h2, .library-content-header h3 { color: #fbf3e2 !important; font-weight: 700; }
@@ -220,12 +220,12 @@
         font-weight: 700;
     }
     .room-chat h3 { color: var(--m-gilt-light); font-family: var(--m-font-title); font-size: 1.1rem; }
-    .random-choice:not([style]) { background: linear-gradient(180deg, #4a4856, #33323c); border: 1px solid var(--t-line); }
+    .random-choice:not([style]) { background: linear-gradient(180deg, #364691, #263266); border: 1px solid var(--t-line); }
 }
 
 /* Téléphone : la barre du salon est posée par-dessus la liste, elle doit la cacher */
 :root[data-theme="medieval"].phone .lobby-primary-actions {
-    background: #1f1e26;
+    background: #182041;
     border-top: 1px solid var(--t-line);
 }
 
@@ -239,7 +239,7 @@
 
 /* Barre du spectateur */
 :root[data-theme="medieval"] {
-    .spectator-bar { background: #1f1e26; border-bottom: 1px solid var(--t-line); font-family: var(--m-font-body); }
+    .spectator-bar { background: #182041; border-bottom: 1px solid var(--t-line); font-family: var(--m-font-body); }
     .spectator-badge { background: rgba(236, 210, 160, 0.14); border: 1px solid var(--t-line); border-radius: 10px; color: var(--m-gilt-light); }
     .control-label { color: var(--m-text-dim); text-transform: none; letter-spacing: 0; }
     .toggle-label input[type="checkbox"] { accent-color: #dec398; }

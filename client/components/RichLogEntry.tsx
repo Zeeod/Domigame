@@ -13,6 +13,10 @@ interface RichLogEntryProps {
     isRewindable?: boolean;
     isSelected?: boolean;
     onSelect?: () => void;
+    /** Medieval theme: the picture of the card in front of the line, what it gave as tags, no name in the player's own turn */
+    illustrated?: boolean;
+    gains?: string[];
+    hideName?: boolean;
 }
 
 const LOG_ICONS: Record<string, string> = {
@@ -32,7 +36,7 @@ const LOG_ICONS: Record<string, string> = {
     TEXT: '',
 };
 
-export const RichLogEntry: React.FC<RichLogEntryProps> = ({ entry, players, isRewindable, isSelected, onSelect }) => {
+export const RichLogEntry: React.FC<RichLogEntryProps> = ({ entry, players, isRewindable, isSelected, onSelect, illustrated, gains, hideName }) => {
     const { setHovered, clearHovered } = useCardInspect();
     const player = players.find(p => p.id === entry.playerId);
     const color = player?.color || '#ccc';
@@ -124,7 +128,10 @@ export const RichLogEntry: React.FC<RichLogEntryProps> = ({ entry, players, isRe
             case 'REACTION':
                 return <>révèle {payload.cardId && renderCard(payload.cardId)}</>;
             case 'PHASE_CHANGE':
-                return <span className="log-phase-header">{(entry as any).message || `--- ${payload.text || payload.choice || ''} ---`}</span>;
+                {
+                const text: string = (entry as any).message || `--- ${payload.text || payload.choice || ''} ---`;
+                return <span className="log-phase-header">{illustrated ? text.replace(/^[-\s]+|[-\s]+$/g, '') : text}</span>;
+            }
             case 'TURN_START':
                 return <span className="log-turn-header">Tour {payload.index || '?'} - {player?.name}</span>;
             case 'EFFECT_CHOICE':
@@ -141,12 +148,15 @@ export const RichLogEntry: React.FC<RichLogEntryProps> = ({ entry, players, isRe
 
     const isHeader = entry.type === 'PHASE_CHANGE' || entry.type === 'TURN_START';
     const icon = LOG_ICONS[entry.type] || '';
+    const pictured = illustrated && entry.payload?.cardId ? CardRegistry.get(entry.payload.cardId) : undefined;
+    const kind = pictured && ['CURSE', 'ATTACK', 'REACTION', 'TREASURE', 'VICTORY'].find(t => (pictured.types as string[]).includes(t));
 
     return (
         <motion.div
             initial={{ opacity: 0, x: -5 }}
             animate={{ opacity: 1, x: 0 }}
-            className={`journal-entry type-${entry.type} ${isRewindable ? 'rewindable' : ''} ${isSelected ? 'selected' : ''}`}
+            className={`journal-entry type-${entry.type} ${isRewindable ? 'rewindable' : ''} ${isSelected ? 'selected' : ''} ${pictured ? 'pictured' : ''}`}
+            data-kind={kind || undefined}
             style={{
                 borderLeftColor: isHeader ? 'transparent' : color,
                 borderLeftWidth: isHeader ? 0 : 3,
@@ -155,11 +165,13 @@ export const RichLogEntry: React.FC<RichLogEntryProps> = ({ entry, players, isRe
             onClick={isRewindable ? onSelect : undefined}
             title={isRewindable && !isSelected ? 'Cliquer pour proposer de revenir avant ce coup' : undefined}
         >
+            {pictured && <img className="log-thumb" src={cardImageUrl(pictured.id, 'jpg')} alt="" onError={e => { e.currentTarget.style.visibility = 'hidden'; }} />}
             <span className="entry-content">
                 {icon && <span className="log-icon" aria-hidden="true">{withIcons(icon)}</span>}
-                {!isHeader && player && <span className="player-name" style={{ color: color, marginRight: '4px', fontWeight: 'bold' }}>{player.name}</span>}
+                {!isHeader && !hideName && player && <span className="player-name" style={{ color: color, marginRight: '4px', fontWeight: 'bold' }}>{player.name}</span>}
                 {renderPayload(entry.payload || { text: (entry as any).message })}
             </span>
+            {!!gains?.length && <span className="log-gains">{gains.map((g, i) => <span key={i}>{withIcons(g)}</span>)}</span>}
         </motion.div>
     );
 };

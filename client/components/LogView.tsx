@@ -9,6 +9,11 @@ import { RichLogEntry } from './RichLogEntry';
 import { CardRegistry } from '../../shared/cards';
 import './LogView.css';
 import { Icone } from './Icone';
+import { PlayerArms } from './Blason';
+import { Lettrine } from '../flore/Drapeaux';
+import { usePreference } from '../utils/preferences';
+import { shadeVars } from '../utils/playerShades';
+import { logTurns, type LogLine } from '../utils/logTurns';
 
 interface LogViewProps {
     logs: LogEntry[];
@@ -22,6 +27,7 @@ interface LogViewProps {
 
 export const LogView: React.FC<LogViewProps> = ({ logs, history, players, canRewind, onRequestRewind }) => {
     const containerRef = useRef<HTMLDivElement>(null);
+    const medieval = usePreference('theme') === 'medieval';
     const [selectedLogId, setSelectedLogId] = useState<string | null>(null);
     useEffect(() => { if (!canRewind) setSelectedLogId(null); }, [canRewind]);
 
@@ -93,36 +99,59 @@ export const LogView: React.FC<LogViewProps> = ({ logs, history, players, canRew
         return grouped;
     }, [logs, history]);
 
+    /** Medieval theme: one block per turn, in the colour of its player */
+    const turns = useMemo(() => (medieval ? logTurns(allEntries) : []), [medieval, allEntries]);
+
+    const line = (entry: LogLine<(typeof allEntries)[number]>, key: React.Key, turnOf?: string) => (
+        <React.Fragment key={key}>
+            <RichLogEntry
+                entry={entry}
+                players={players}
+                illustrated={medieval}
+                gains={entry.gains}
+                hideName={!!turnOf && entry.playerId === turnOf}
+                isRewindable={!!canRewind && !!onRequestRewind && !!entry.isRewindable}
+                isSelected={selectedLogId === entry.id}
+                onSelect={() => entry.id && setSelectedLogId(prev => prev === entry.id ? null : entry.id!)}
+            />
+            {selectedLogId && selectedLogId === entry.id && (
+                <div className="log-rewind-confirm">
+                    <button
+                        className="log-rewind-go"
+                        onClick={() => { onRequestRewind?.(entry.id!); setSelectedLogId(null); }}
+                        title="Les autres joueurs devront accepter"
+                    >
+                        <Icone name="sablier" simple="⏪" /> Revenir avant ce coup
+                    </button>
+                    <button className="log-rewind-cancel" onClick={() => setSelectedLogId(null)}>Annuler</button>
+                </div>
+            )}
+        </React.Fragment>
+    );
+
     return (
         <div className="log-view">
             <div className="log-view-header">
-                <h3>Journal</h3>
+                <h3>{medieval ? <Lettrine word="Journal" /> : 'Journal'}</h3>
             </div>
 
             <div className="log-entries" ref={containerRef}>
-                    {allEntries.map((entry, i) => (
-                        <React.Fragment key={entry.id || i}>
-                            <RichLogEntry
-                                entry={entry}
-                                players={players}
-                                isRewindable={!!canRewind && !!onRequestRewind && !!entry.isRewindable}
-                                isSelected={selectedLogId === entry.id}
-                                onSelect={() => entry.id && setSelectedLogId(prev => prev === entry.id ? null : entry.id!)}
-                            />
-                            {selectedLogId && selectedLogId === entry.id && (
-                                <div className="log-rewind-confirm">
-                                    <button
-                                        className="log-rewind-go"
-                                        onClick={() => { onRequestRewind?.(entry.id!); setSelectedLogId(null); }}
-                                        title="Les autres joueurs devront accepter"
-                                    >
-                                        <Icone name="sablier" simple="⏪" /> Revenir avant ce coup
-                                    </button>
-                                    <button className="log-rewind-cancel" onClick={() => setSelectedLogId(null)}>Annuler</button>
-                                </div>
-                            )}
-                        </React.Fragment>
-                    ))}
+                    {!medieval && allEntries.map((entry, i) => line(entry, entry.id || i))}
+                    {turns.map((turn, t) => {
+                        const player = players.find(p => p.id === turn.start?.playerId);
+                        return (
+                            <section key={turn.key || t} className={`log-turn ${turn.start ? '' : 'before'}`} style={shadeVars(player?.color)}>
+                                {turn.start && (
+                                    <header className="log-turn-title">
+                                        {player && <PlayerArms id={player.id} name={player.name} size={27} />}
+                                        <span>{player?.name ?? turn.start.message}</span>
+                                        <small>Tour {turn.start.payload?.index ?? '?'}</small>
+                                    </header>
+                                )}
+                                <div className="log-turn-lines">{turn.lines.map((entry, i) => line(entry, entry.id || i, player?.id))}</div>
+                            </section>
+                        );
+                    })}
             </div>
         </div>
     );

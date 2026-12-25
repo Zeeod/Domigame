@@ -27,8 +27,8 @@
     --font-label: 'Alegreya Sans', 'Segoe UI';
 
     /* Une seule matière : un verre fumé couleur d'ardoise ; un seul trait : un filet champagne très fin */
-    --t-panel: linear-gradient(180deg, rgba(43, 42, 51, 0.97), rgba(28, 27, 35, 0.985));
-    --t-glass: linear-gradient(180deg, rgba(40, 39, 49, 0.78), rgba(24, 23, 31, 0.86));
+    --t-panel: linear-gradient(180deg, rgba(32, 42, 87, 0.97), rgba(22, 29, 60, 0.985));
+    --t-glass: linear-gradient(180deg, rgba(31, 40, 83, 0.78), rgba(19, 26, 53, 0.86));
     --t-line: rgba(236, 210, 160, 0.3);
     --m-leather: var(--t-panel);
     --m-wood: var(--t-panel);
@@ -48,13 +48,13 @@
     --btn-gris: rgba(255, 255, 255, 0.06);
     --btn: var(--btn-brun);
 
-    --bg-color: #16151b;
+    --bg-color: #11172f;
     --text-color: var(--m-text);
     --primary-accent: var(--m-gilt);
-    --border-color: #3b3944;
-    --bg-primary: #16151b;
-    --bg-secondary: #1e1d25;
-    --bg-tertiary: #292832;
+    --border-color: #2b3874;
+    --bg-primary: #11172f;
+    --bg-secondary: #171f3f;
+    --bg-tertiary: #1f2955;
     --accent-gold: var(--m-gilt-light);
     --text-primary: var(--m-text);
     --text-secondary: var(--m-text-dim);
@@ -72,7 +72,7 @@
 }
 
 :root[data-theme="medieval"] .board-layout {
-    background: radial-gradient(ellipse at 50% 40%, #26242c 0%, #151519 60%, #0b0b0d 100%);
+    background: radial-gradient(ellipse at 50% 40%, #1c254c 0%, #11162d 60%, #090c1b 100%);
     color: var(--m-text);
     font-family: var(--m-font-body);
 }
@@ -80,17 +80,17 @@
 /* Colonnes de chêne ciré, une moulure dorée côté plateau */
 :root[data-theme="medieval"] .layout-col-left {
     background: var(--m-rail) right top / 5px 100% no-repeat, var(--m-wood);
-    border-color: #080809;
+    border-color: #070914;
     box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.6), 6px 0 16px rgba(0, 0, 0, 0.5);
 }
 :root[data-theme="medieval"] .layout-col-right {
     background: var(--m-rail) left top / 5px 100% no-repeat, var(--m-wood);
-    border-color: #080809;
+    border-color: #070914;
     box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.6), -6px 0 16px rgba(0, 0, 0, 0.5);
 }
 
 :root[data-theme="medieval"] .center-header {
-    background: linear-gradient(rgba(9, 9, 10, 0.72), rgba(9, 9, 10, 0.38));
+    background: linear-gradient(rgba(7, 10, 22, 0.72), rgba(7, 10, 22, 0.38));
     border-color: rgba(211, 184, 128, 0.22);
     border-radius: 4px;
 }
@@ -98,28 +98,28 @@
 /* Zone de jeu : la table du lieu, à peine assombrie, sous un cadre fin */
 :root[data-theme="medieval"] .zone-12-play-area {
     isolation: isolate;
-    background: radial-gradient(ellipse at center, #201f25 0%, #111014 100%);
+    background: radial-gradient(ellipse at center, #182041 0%, #0e1225 100%);
     border: 1px solid rgba(211, 184, 128, 0.5);
     border-radius: 5px;
-    box-shadow: inset 0 0 0 2px rgba(6, 6, 7, 0.7), inset 0 0 0 3px rgba(211, 184, 128, 0.16), inset 0 0 34px rgba(0, 0, 0, 0.55), 0 4px 18px rgba(0, 0, 0, 0.35);
+    box-shadow: inset 0 0 0 2px rgba(5, 8, 16, 0.7), inset 0 0 0 3px rgba(211, 184, 128, 0.16), inset 0 0 34px rgba(0, 0, 0, 0.55), 0 4px 18px rgba(0, 0, 0, 0.35);
 }
 :root[data-theme="medieval"] .has-scene .zone-12-play-area {
-    background: radial-gradient(ellipse at center, rgba(9, 9, 10, 0.3) 0%, rgba(7, 7, 8, 0.62) 100%);
+    background: radial-gradient(ellipse at center, rgba(7, 10, 22, 0.3) 0%, rgba(6, 8, 18, 0.62) 100%);
 }
 
 :root[data-theme="medieval"] .action-bar-zone {
-    background: rgba(9, 9, 10, 0.55);
+    background: rgba(7, 10, 22, 0.55);
     border-top-color: rgba(211, 184, 128, 0.25);
     border-bottom-color: rgba(211, 184, 128, 0.25);
 }
 :root[data-theme="medieval"] .action-bar-v3 {
     background: var(--m-beam);
     font-family: var(--m-font-body);
-    box-shadow: inset 0 1px 0 #fce6ba, inset 0 2px 0 #7d5620, inset 0 -1px 0 #ae9061, inset 0 -2px 0 #2b2a32, inset 0 0 22px rgba(0, 0, 0, 0.6), 0 -4px 18px rgba(0, 0, 0, 0.5);
+    box-shadow: inset 0 1px 0 #fce6ba, inset 0 2px 0 #7d5620, inset 0 -1px 0 #ae9061, inset 0 -2px 0 #202a56, inset 0 0 22px rgba(0, 0, 0, 0.6), 0 -4px 18px rgba(0, 0, 0, 0.5);
 }
 
 :root[data-theme="medieval"] .zone-8-profile-area {
-    background: linear-gradient(rgba(6, 6, 7, 0.45), rgba(6, 6, 7, 0.2));
+    background: linear-gradient(rgba(5, 8, 16, 0.45), rgba(5, 8, 16, 0.2));
     border-top-color: rgba(211, 184, 128, 0.25);
 }
 :root[data-theme="medieval"] .zone-17-menu {
@@ -143,13 +143,13 @@
 :root[data-theme="medieval"] .phase-pill,
 :root[data-theme="medieval"] .status-badge,
 :root[data-theme="medieval"] .player-badge {
-    background: linear-gradient(180deg, rgba(26, 25, 30, 0.94), rgba(12, 12, 14, 0.96));
+    background: linear-gradient(180deg, rgba(20, 26, 53, 0.94), rgba(10, 13, 28, 0.96));
     border-color: rgba(211, 184, 128, 0.42);
     box-shadow: inset 0 1px 0 rgba(240, 214, 149, 0.14), inset 0 -8px 12px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.6);
 }
 :root[data-theme="medieval"] .res-group.coins,
 :root[data-theme="medieval"] .resource-pill.gold {
-    background: linear-gradient(180deg, rgba(122, 88, 28, 0.92), rgba(41, 40, 47, 0.96));
+    background: linear-gradient(180deg, rgba(122, 88, 28, 0.92), rgba(30, 40, 82, 0.96));
     border-color: rgba(240, 214, 149, 0.6);
 }
 
@@ -204,7 +204,7 @@
     background:
         var(--m-rule) center top / 480px 1px no-repeat,
         var(--m-rule) center bottom / 480px 1px no-repeat,
-        linear-gradient(90deg, transparent, rgba(7, 7, 8, 0.86) 28%, rgba(7, 7, 8, 0.86) 72%, transparent) center / 100% calc(100% - 13px) no-repeat;
+        linear-gradient(90deg, transparent, rgba(6, 8, 18, 0.86) 28%, rgba(6, 8, 18, 0.86) 72%, transparent) center / 100% calc(100% - 13px) no-repeat;
 }
 
 /* ============================================================================
@@ -296,7 +296,7 @@
 :root[data-theme="medieval"] .treasure-btn-central,
 :root[data-theme="medieval"] .btn-premium:not(.btn-secondary-premium) {
     --btn: var(--btn-or);
-    color: #1b1a20;
+    color: #151b38;
     text-shadow: 0 1px 0 rgba(255, 236, 180, 0.55);
 }
 :root[data-theme="medieval"] .btn-debt-payoff,
@@ -494,18 +494,18 @@
 }
 :root[data-theme="medieval"] .universal-overlay {
     font-family: var(--m-font-body);
-    background: rgba(10, 10, 12, 0.45);
+    background: rgba(8, 11, 25, 0.45);
 }
 :root[data-theme="medieval"] .overlay-footer,
 :root[data-theme="medieval"] .kingdom-modal-footer {
-    background: linear-gradient(rgba(4, 4, 5, 0.15), rgba(4, 4, 5, 0.5));
+    background: linear-gradient(rgba(4, 6, 13, 0.15), rgba(4, 6, 13, 0.5));
 }
 :root[data-theme="medieval"] .selection-counter,
 :root[data-theme="medieval"] .selection-badge,
 :root[data-theme="medieval"] .selection-stack-count {
     background: radial-gradient(circle at 38% 28%, #f0d695, #c2a26c 60%, #7a5519);
-    border-color: rgba(20, 19, 23, 0.8);
-    color: #1d1c22;
+    border-color: rgba(15, 20, 42, 0.8);
+    color: #161d3c;
 }
 :root[data-theme="medieval"] .highlight-target {
     border-color: var(--m-gilt-light);
@@ -514,16 +514,16 @@
 :root[data-theme="medieval"] .choice-modal-overlay,
 :root[data-theme="medieval"] .custom-modal-overlay,
 :root[data-theme="medieval"] .kingdom-modal-backdrop {
-    background: radial-gradient(ellipse at center, rgba(9, 9, 10, 0.66) 0%, rgba(2, 2, 3, 0.9) 100%);
+    background: radial-gradient(ellipse at center, rgba(7, 10, 22, 0.66) 0%, rgba(2, 2, 3, 0.9) 100%);
 }
 :root[data-theme="medieval"] .choice-option-btn {
-    background: linear-gradient(180deg, rgba(44, 43, 51, 0.95), rgba(19, 18, 22, 0.97));
+    background: linear-gradient(180deg, rgba(33, 43, 88, 0.95), rgba(15, 19, 40, 0.97));
     border-color: rgba(211, 184, 128, 0.42);
     font-family: var(--m-font-body);
     box-shadow: inset 0 1px 0 rgba(240, 214, 149, 0.16), 0 2px 5px rgba(0, 0, 0, 0.45);
 }
 :root[data-theme="medieval"] .choice-option-btn:hover {
-    background: linear-gradient(180deg, rgba(61, 59, 71, 0.96), rgba(30, 29, 34, 0.98));
+    background: linear-gradient(180deg, rgba(44, 58, 120, 0.96), rgba(22, 29, 61, 0.98));
     border-color: var(--m-gilt-light);
 }
 :root[data-theme="medieval"] .choice-option-btn.selected {
@@ -531,17 +531,17 @@
 }
 :root[data-theme="medieval"] .name-card-input,
 :root[data-theme="medieval"] .chat-input {
-    background: rgba(4, 4, 5, 0.45);
+    background: rgba(4, 6, 13, 0.45);
     border-color: rgba(211, 184, 128, 0.38);
     font-family: var(--m-font-body);
     color: var(--m-text);
 }
 :root[data-theme="medieval"] .name-card-suggestions {
-    background: #18171c;
+    background: #121832;
     border-color: rgba(211, 184, 128, 0.4);
 }
 :root[data-theme="medieval"] .selection-tray-wrapper {
-    background: rgba(9, 9, 10, 0.5);
+    background: rgba(7, 10, 22, 0.5);
     border-color: rgba(211, 184, 128, 0.25);
 }
 :root[data-theme="medieval"] {
@@ -597,13 +597,13 @@
         text-shadow: none;
     }
     .zone-placeholder { opacity: 0.22; }
-    .rank-badge { background: #2b2a33; border-color: var(--t-line); color: var(--m-text); border-radius: 999px; }
+    .rank-badge { background: #202a57; border-color: var(--t-line); color: var(--m-text); border-radius: 999px; }
     .arrow-btn, .reorder-controls button {
-        background: rgba(20, 19, 26, 0.85);
+        background: rgba(16, 22, 45, 0.85);
         border-color: var(--t-line);
         border-radius: 8px;
         color: var(--m-gilt-light);
-        &:hover:not(:disabled) { background: var(--m-gilt); color: #1d1c22; }
+        &:hover:not(:disabled) { background: var(--m-gilt); color: #161d3c; }
     }
 
     /* Replacer dans la pioche, ranger des cartes */
@@ -618,7 +618,7 @@
     .way-picker {
         background: var(--t-panel);
         border-color: var(--t-line);
-        &::after { background: #1c1b23; border-color: var(--t-line); }
+        &::after { background: #161d3c; border-color: var(--t-line); }
     }
     .way-picker-title { color: var(--m-text-dim); }
     .way-picker-title strong, .way-picker-name { color: var(--m-gilt-light); }
@@ -628,12 +628,12 @@
         border-color: var(--t-line);
         &:hover { background: rgba(236, 210, 160, 0.14); border-color: var(--m-gilt); }
     }
-    .hand-way-chip { background: rgba(28, 27, 35, 0.94); border-color: var(--t-line); color: var(--m-text); }
-    .hand-way-chip:hover { background: var(--m-gilt); color: #1d1c22; }
+    .hand-way-chip { background: rgba(22, 29, 60, 0.94); border-color: var(--t-line); color: var(--m-text); }
+    .hand-way-chip:hover { background: var(--m-gilt); color: #161d3c; }
 
     /* Le film de la partie */
     .film {
-        background: radial-gradient(ellipse at 50% 45%, #2c2d3c, #101118 75%);
+        background: radial-gradient(ellipse at 50% 45%, #242f61, #0f1328 75%);
         color: var(--m-text);
         font-family: var(--m-font-body);
         h2 { font-family: var(--m-font-display); color: #fff4dc; }
@@ -641,23 +641,23 @@
     }
 }
 :root[data-theme="medieval"] .inventory-badge {
-    background: radial-gradient(circle at 38% 28%, #494755, #18171c);
+    background: radial-gradient(circle at 38% 28%, #35468f, #121832);
     border-color: rgba(211, 184, 128, 0.5);
 }
 :root[data-theme="medieval"] .kingdom-tabs button {
-    background: linear-gradient(180deg, rgba(38, 37, 44, 0.95), rgba(18, 17, 20, 0.97));
+    background: linear-gradient(180deg, rgba(28, 37, 77, 0.95), rgba(14, 18, 37, 0.97));
     border-color: rgba(211, 184, 128, 0.38);
     font-family: var(--m-font-title);
 }
 :root[data-theme="medieval"] .kingdom-tabs button.active {
     background: linear-gradient(180deg, #f8e0b1, #b09261);
-    color: #1d1c22;
+    color: #161d3c;
 }
 :root[data-theme="medieval"] .header-decoration {
     background: var(--m-rule) center / 100% 1px no-repeat;
 }
 :root[data-theme="medieval"] .go-panel {
-    background: rgba(4, 4, 5, 0.35);
+    background: rgba(4, 6, 13, 0.35);
     border-color: rgba(211, 184, 128, 0.22);
 }
 
@@ -668,20 +668,20 @@
     font-family: var(--m-font-body);
 }
 :root[data-theme="medieval"] .view-toggle {
-    background: rgba(4, 4, 5, 0.5);
+    background: rgba(4, 6, 13, 0.5);
     box-shadow: inset 0 0 0 1px rgba(211, 184, 128, 0.25);
 }
 :root[data-theme="medieval"] .view-toggle button {
     font-family: var(--m-font-title);
 }
 :root[data-theme="medieval"] .view-toggle button.active {
-    background: linear-gradient(180deg, #464451, #26242c);
+    background: linear-gradient(180deg, #334389, #1c254c);
     color: var(--m-gilt-light);
     box-shadow: inset 0 0 0 1px rgba(211, 184, 128, 0.45);
 }
 :root[data-theme="medieval"] .journal-entry,
 :root[data-theme="medieval"] .log-entry {
-    background-color: rgba(4, 4, 5, 0.34);
+    background-color: rgba(4, 6, 13, 0.34);
     border-left-color: rgba(211, 184, 128, 0.32);
 }
 :root[data-theme="medieval"] .log-turn-header {
@@ -699,7 +699,7 @@
    ============================================================================ */
 :root[data-theme="medieval"] .options-panel,
 :root[data-theme="medieval"].phone .options-panel {
-    background: linear-gradient(180deg, #2b2a33, #1c1b23);
+    background: linear-gradient(180deg, #202a57, #161d3c);
     border: 1px solid var(--t-line);
     border-radius: 16px;
     color: var(--m-text);
@@ -726,7 +726,7 @@
 :root[data-theme="medieval"] .options-segmented button + button { border-left-color: rgba(255, 255, 255, 0.1); }
 :root[data-theme="medieval"] .options-segmented button.active {
     background: linear-gradient(180deg, #f0d9a8, #dec398);
-    color: #222127;
+    color: #192145;
 }
 :root[data-theme="medieval"] .options-select {
     background: rgba(0, 0, 0, 0.3);
@@ -741,20 +741,20 @@
     background: var(--m-beam);
 }
 :root[data-theme="medieval"] .phone-chip {
-    background: linear-gradient(180deg, rgba(26, 25, 30, 0.94), rgba(12, 12, 14, 0.96));
+    background: linear-gradient(180deg, rgba(20, 26, 53, 0.94), rgba(10, 13, 28, 0.96));
     box-shadow: inset 0 0 0 1px rgba(211, 184, 128, 0.35);
 }
 :root[data-theme="medieval"] .phone-chip.is-current {
-    background: linear-gradient(180deg, rgba(122, 88, 28, 0.85), rgba(41, 40, 47, 0.92));
+    background: linear-gradient(180deg, rgba(122, 88, 28, 0.85), rgba(30, 40, 82, 0.92));
     box-shadow: inset 0 0 0 1px var(--m-gilt-light);
 }
 
 /* Barres de défilement */
 :root[data-theme="medieval"] ::-webkit-scrollbar-track {
-    background: rgba(4, 4, 5, 0.4);
+    background: rgba(4, 6, 13, 0.4);
 }
 :root[data-theme="medieval"] ::-webkit-scrollbar-thumb {
-    background: linear-gradient(90deg, #8a6630, #454350);
+    background: linear-gradient(90deg, #8a6630, #324287);
     border-radius: 4px;
 }
 
@@ -790,11 +790,11 @@
     color: var(--m-gilt-light);
 }
 :root[data-theme="medieval"] .lobby-left-col {
-    background: linear-gradient(rgba(18, 17, 24, 0.5), rgba(18, 17, 24, 0.66));
+    background: linear-gradient(rgba(15, 20, 41, 0.5), rgba(15, 20, 41, 0.66));
 }
 :root[data-theme="medieval"] .player-row,
 :root[data-theme="medieval"] .open-room {
-    background: linear-gradient(180deg, rgba(37, 36, 43, 0.88), rgba(16, 16, 19, 0.92));
+    background: linear-gradient(180deg, rgba(28, 36, 75, 0.88), rgba(13, 17, 36, 0.92));
     border-color: rgba(211, 184, 128, 0.32);
 }
 
@@ -807,14 +807,14 @@
 :root[data-theme="medieval"] .stat-tabs button,
 :root[data-theme="medieval"] .stat-who button,
 :root[data-theme="medieval"] .bl-ornament {
-    background: linear-gradient(180deg, rgba(37, 36, 43, 0.92), rgba(16, 16, 19, 0.95));
+    background: linear-gradient(180deg, rgba(28, 36, 75, 0.92), rgba(13, 17, 36, 0.95));
     border-color: rgba(211, 184, 128, 0.32);
     border-radius: 5px;
 }
 :root[data-theme="medieval"] .stat-tabs [aria-selected="true"],
 :root[data-theme="medieval"] .stat-who [aria-pressed="true"] {
     background: linear-gradient(180deg, #f8e0b1, #b09261);
-    color: #1d1c22;
+    color: #161d3c;
 }
 :root[data-theme="medieval"] .card-library-overlay {
     background: var(--m-leather);
@@ -834,13 +834,13 @@
     border-left-color: var(--m-gilt);
 }
 :root[data-theme="medieval"] .search-box input {
-    background: rgba(4, 4, 5, 0.45);
+    background: rgba(4, 6, 13, 0.45);
     border-color: rgba(211, 184, 128, 0.38);
 }
 
 /* Choix du Royaume */
 :root[data-theme="medieval"] .kingdom-selector-container {
-    background: rgba(18, 17, 24, 0.4);
+    background: rgba(15, 20, 41, 0.4);
     border-color: var(--t-line);
     border-radius: 16px;
 }
@@ -852,7 +852,7 @@
 :root[data-theme="medieval"] .lobby-extra-btn,
 :root[data-theme="medieval"] .lobby-timer-option,
 :root[data-theme="medieval"] .remove-bot-btn {
-    background: linear-gradient(180deg, rgba(37, 36, 43, 0.92), rgba(16, 16, 19, 0.95));
+    background: linear-gradient(180deg, rgba(28, 36, 75, 0.92), rgba(13, 17, 36, 0.95));
     border: 1px solid rgba(211, 184, 128, 0.32);
     border-radius: 5px;
     color: var(--m-text-dim);

@@ -1,0 +1,12 @@
+.gonfanon { position: absolute; transform-origin: 50% 5%; filter: drop-shadow(0 4px 5px rgba(5, 8, 30, 0.45)); }
+.gonfanon > svg:first-child { position: absolute; inset: 0; }
+.gonfanon .blason { position: absolute; left: 50%; top: 21%; translate: -50% 0; }
+:root[data-motion="full"] .gonfanon { animation: gonfanon-vent 7s ease-in-out infinite alternate; will-change: transform; }
+@keyframes gonfanon-vent {
+    from { transform: rotate(-1.3deg); }
+    to { transform: rotate(1.3deg); }
+}
+.mot-enlumine { display: inline-flex; align-items: center; gap: 3px; }
+.lettrine { flex: none; width: 34px; height: 34px; }
+/* The whole word in the letters of the title (a general rule gives every span the font of the texts) */
+.mot-enlumine, .mot-enlumine > span { font-family: var(--m-font-display) !important; }

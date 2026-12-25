@@ -5,6 +5,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { ChatMessage } from '../hooks/useSocket';
 import './RoomChat.css';
+import { PlayerArms } from './Blason';
+import { Lettrine } from '../flore/Drapeaux';
+import { usePreference } from '../utils/preferences';
+import { shadeVars } from '../utils/playerShades';
 
 interface RoomChatProps {
     messages: ChatMessage[];
@@ -15,6 +19,7 @@ interface RoomChatProps {
 
 export const RoomChat: React.FC<RoomChatProps> = ({ messages, players, myPlayerId, onSend }) => {
     const [draft, setDraft] = useState('');
+    const medieval = usePreference('theme') === 'medieval';
     const listRef = useRef<HTMLDivElement>(null);
     const away = players.filter(p => !p.isBot && !p.isConnected && p.id !== myPlayerId);
 
@@ -31,7 +36,7 @@ export const RoomChat: React.FC<RoomChatProps> = ({ messages, players, myPlayerI
 
     return (
         <div className="room-chat">
-            <h3>Chat</h3>
+            <h3>{medieval ? <Lettrine word="Discussion" tint="gueules" /> : 'Chat'}</h3>
             {away.length > 0 && (
                 <div className="room-chat-away">⚠ {away.map(p => p.name).join(', ')} : déconnecté(e){away.length > 1 ? 's' : ''}</div>
             )}
@@ -40,7 +45,8 @@ export const RoomChat: React.FC<RoomChatProps> = ({ messages, players, myPlayerI
                 {messages.map(m => m.system ? (
                     <div key={m.id} className={`chat-system ${m.system}`}>{m.text}</div>
                 ) : (
-                    <div key={m.id} className="chat-entry">
+                    <div key={m.id} className={`chat-entry ${m.playerId === myPlayerId ? 'mine' : ''}`} style={shadeVars(m.color)}>
+                        {medieval && <PlayerArms id={m.playerId} name={m.name} size={26} />}
                         <span className="chat-author" style={{ color: m.color }}>{m.name}</span>
                         <span className="chat-text">{m.text}</span>
                     </div>

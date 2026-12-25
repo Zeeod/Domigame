@@ -33,6 +33,9 @@ import { ReactionButton } from './Reactions';
 import { TableScene } from './TableScene';
 import { VillageScene } from './VillageScene';
 import { PlayerArms } from './Blason';
+import { Lianes } from '../flore/Lianes';
+import { shadeVars } from '../utils/playerShades';
+import { tourDe } from '../utils/tourDe';
 import { dayProgress, hourName, weatherOf } from '../fx/day';
 import { SCENES, randomScene, sceneFor, type Scene } from '../fx/scenes';
 import { canVibrate, vibrate } from '../utils/vibrate';
@@ -416,6 +419,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
     const confirmEndPhase = usePreference('confirmEndPhase');
     const autoForcedChoices = usePreference('autoForcedChoices');
     const animations = usePreference('animations');
+    const medieval = usePreference('theme') === 'medieval';
     const [showOptions, setShowOptions] = useState(false);
     /** Grouped reveal (attack) closed by this player */
     const [dismissedReveal, setDismissedReveal] = useState<string | null>(null);
@@ -672,7 +676,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
         }
     }
     // 3. Instruction Text (Decision message or Phase instruction or Current Turn)
-    const instructionText = getInstructionText() || `Tour de ${currentPlayer?.name}` || '';
+    const instructionText = getInstructionText() || tourDe(currentPlayer?.name);
 
     // Calculate cards for the inspector (Deck search, Discard search, etc.)
     let inspectorCards: any[] = [];
@@ -690,7 +694,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
     const isSpectator = roomPlayer?.isSpectator || false;
 
     return (
-        <div className={`board-layout ${scene ? 'has-scene' : ''} ${isFinale(pub.supply) ? 'is-finale' : ''}`}>
+        <div className={`board-layout ${scene ? 'has-scene' : ''} ${isFinale(pub.supply) ? 'is-finale' : ''}`} style={shadeVars(currentPlayer?.color, 'tour')}>
             {scene && <TableScene scene={scene} day={timePasses ? day : undefined} />}
             {isSpectator && roomState && onConfigureSpectator && (
                 <SpectatorBar
@@ -702,6 +706,15 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                 />
             )}
 
+            {medieval && !phone && (
+                <Lianes
+                    turn={`${pub.turnNumber}-${pub.currentPlayerIndex}`}
+                    mine={currentPlayer?.id === playerId}
+                    layout={`${Object.keys(pub.supply).length}-${(pub.landscapes || []).length}-${!!onSendChat}-${pub.phase === 'PREGAME'}-${pub.players.length}`}
+                    bearers={[myPlayer ?? pub.players[0], currentPlayer && currentPlayer.id !== (myPlayer ?? pub.players[0])?.id ? currentPlayer : pub.players.find(p => p.id !== (myPlayer ?? pub.players[0])?.id)]}
+                />
+            )}
+
             {/* Zone 1, 6, 7, 8: LEFT COLUMN */}
             <div className="layout-col-left">
                 <div className="zone-1-opponents">
@@ -709,7 +722,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                         // Bots are named after historical figures: their card on hover (nothing for a human)
                         const persona = (p as any).isBot !== false ? personaFor(p.name) : undefined;
                         return (
-                            <div key={p.id} className="opponent-score-item">
+                            <div key={p.id} className="opponent-score-item" style={shadeVars(p.color)}>
                                 <PlayerArms id={p.id} name={p.name} size={20} />
                                 <PersonaTooltip persona={persona} color={p.color}>
                                     <span className="player-name-tag" data-seat={pub.players.indexOf(p)} style={{ color: p.color }}>
@@ -740,7 +753,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                     />
                 </div>
                 <div className="zone-8-profile-area">
-                    <div className="opponent-score-item my-profile-item">
+                    <div className="opponent-score-item my-profile-item" style={shadeVars(myPlayer?.color)}>
                         <div className="profile-main-info" onClick={() => { if (priv?.owned) setShowDeck(true); }} style={{ cursor: priv?.owned ? 'pointer' : 'default' }} title={priv?.owned ? 'Voir votre deck' : undefined}>
                             {myPlayer && <PlayerArms id={myPlayer.id} name={myPlayer.name} size={26} />}
                             <span className="player-name-tag" data-seat={myPlayer ? pub.players.indexOf(myPlayer) : 0} style={{ color: myPlayer?.color }}>{myPlayer?.name}</span>
@@ -797,7 +810,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                 {!phone && <div className="center-header">
                     <div className="opponents-hands-header">
                         {pub.players.filter(p => p.id !== playerId).map(p => (
-                            <div key={p.id} data-player-id={p.id} className={`opponent-game-state ${pub.players[pub.currentPlayerIndex]?.id === p.id ? 'is-current' : ''}`} style={{ ['--pc' as any]: p.color }}>
+                            <div key={p.id} data-player-id={p.id} className={`opponent-game-state ${pub.players[pub.currentPlayerIndex]?.id === p.id ? 'is-current' : ''}`} style={shadeVars(p.color)}>
                                 <div className="opponent-name-tag"><PlayerArms id={p.id} name={p.name} size={22} /><PersonaTooltip persona={personaFor(p.name)} color={p.color}>{p.name}</PersonaTooltip>{isAway(p.id) && <span className="away-badge">déconnecté(e)</span>}</div>
                                 {/* Deck & Discard to the left */}
                                 <div className="opponent-piles">
@@ -1263,11 +1276,12 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                 </div>
 
                 <div className="zone-12-play-area">
+                    {medieval && currentPlayer && <div className="play-area-arms" aria-hidden="true"><PlayerArms id={currentPlayer.id} name={currentPlayer.name} size={120} /></div>}
                     {village && (priv as any)?.owned && !isSpectator && <VillageScene owned={(priv as any).owned} day={day} weather={weather} colour={myPlayer?.color ?? '#b3202c'} />}
                     <TurnSummary logs={pub.logs as any} players={pub.players as any} myPlayerId={playerId} />
                     {pub.players[pub.currentPlayerIndex] && pub.phase !== 'PREGAME' && (
                         <div className="play-area-owner" style={{ color: pub.players[pub.currentPlayerIndex].color }}>
-                            <span key={`${pub.turnNumber}-${pub.currentPlayerIndex}`}>{pub.players[pub.currentPlayerIndex].id === playerId ? 'À vous de jouer' : `Tour de ${pub.players[pub.currentPlayerIndex].name}`} · Tour {pub.players[pub.currentPlayerIndex].turnNumber ?? 1}</span>
+                            <span key={`${pub.turnNumber}-${pub.currentPlayerIndex}`}>{pub.players[pub.currentPlayerIndex].id === playerId ? 'À vous de jouer' : tourDe(pub.players[pub.currentPlayerIndex].name)} · Tour {pub.players[pub.currentPlayerIndex].turnNumber ?? 1}</span>
                         </div>
                     )}
                     {pub.phase === 'PREGAME' && !myPlayer?.isReady && (

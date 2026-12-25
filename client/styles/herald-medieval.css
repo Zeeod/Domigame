@@ -1,0 +1,270 @@
+/* ============================================================================
+   HÉRALDIQUE, thème médiéval — chargé en dernier.
+   Fond bleu nuit, une couleur et un blason par joueur, un semis de losanges ton sur ton,
+   des lianes fleuries à la place des traits (flore/Lianes.tsx).
+
+   Couleurs d'un joueur (utils/playerShades.ts) : --pc vive, --pc1 et --pc2 assez sombres pour du texte blanc.
+   Celles du joueur dont c'est le tour : --tour, --tour1, --tour2, posées sur le plateau.
+   ============================================================================ */
+:root[data-theme="medieval"] {
+    --t-panel: linear-gradient(180deg, #24326b, #1a2553);
+    --t-line: rgba(170, 190, 255, 0.22);
+    --btn-line: rgba(255, 255, 255, 0.18);
+    --btn-brun: linear-gradient(180deg, #3a56a8, #2b4186);
+    --btn-vert: linear-gradient(180deg, #24885a, #196b45);
+    --t-losange:
+        repeating-linear-gradient(60deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 22px),
+        repeating-linear-gradient(-60deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 22px);
+}
+
+.banner-arms { display: none; }
+.play-area-arms { display: none; }
+
+/* ============================================================================
+   RUBANS — un listel clair aux bouts fendus et repliés
+   ============================================================================ */
+:root[data-theme="medieval"]:not(.phone) .play-area-owner, :root[data-theme="medieval"] .anim-banner .banner-text {
+    --pli: 8px;
+    position: relative;
+    isolation: isolate;
+    padding: 0.3em 1.1em;
+    background: linear-gradient(180deg, #fffaf0, #f3e3bf);
+    box-shadow: inset 0 1.5px 0 #e3b23c, inset 0 -1.5px 0 #e3b23c;
+    color: #1b2450 !important;
+    text-shadow: none;
+    opacity: 1;
+    filter: drop-shadow(0 2px 3px rgba(5, 8, 30, 0.4));
+    &::before, &::after {
+        content: '';
+        position: absolute;
+        z-index: -1;
+        top: 0.35em;
+        width: 1.7em;
+        height: 100%;
+        background: linear-gradient(180deg, #dcc48f, #c9ac70);
+    }
+    &::before { right: calc(100% - 0.6em); clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 35% 50%); }
+    &::after { left: calc(100% - 0.6em); clip-path: polygon(0 0, 100% 0, 65% 50%, 100% 100%, 0 100%); }
+}
+:root[data-theme="medieval"]:not(.phone) .play-area-owner { position: absolute; }
+:root[data-theme="medieval"] .anim-banner .banner-text { margin-top: -0.35em; }
+:root[data-theme="medieval"].phone .play-area-owner { color: #fff !important; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); }
+
+/* GALON — une tresse de losanges colorés, en haut des fenêtres */
+:root[data-theme="medieval"] :is(.picker-modal, .kingdom-modal-content, .custom-modal-content.medieval, .bug-box, .friends, .options-panel, .draggable-window) {
+    border-top: 8px solid transparent;
+    border-image: none;
+    background: url(../theme/galon.svg) 0 0 / 38px 8px repeat-x border-box, var(--t-panel) padding-box !important;
+}
+
+/* ============================================================================
+   LA TABLE
+   ============================================================================ */
+:root[data-theme="medieval"] {
+    .table-scene::after { background: linear-gradient(180deg, rgba(20, 30, 78, 0.5), rgba(16, 22, 56, 0.72)); }
+
+    .zone-1-opponents .opponent-score-item, .my-profile-item {
+        background: linear-gradient(100deg, var(--pc1, #2f4590), var(--pc2, #1c2a5e));
+        border: 1px solid color-mix(in srgb, var(--pc, #5a78d0) 75%, transparent);
+        color: #fff;
+        .player-name-tag, .opponent-vp-score { color: #fff !important; }
+    }
+
+    .zone-12-play-area {
+        background: var(--t-losange), radial-gradient(ellipse 75% 120% at 50% 45%, var(--tour1, #2f4590), var(--tour2, #1c2a5e)) !important;
+        border: 1px solid var(--tour, var(--t-line));
+    }
+    .play-area-arms {
+        display: grid;
+        place-items: center;
+        position: absolute;
+        inset: 18px 0 8px;
+        flex: none;
+        opacity: 0.5;
+        pointer-events: none;
+        .blason { height: 100%; width: auto; }
+    }
+    /* Le blason est posé sur le tapis : les cartes jouées passent devant */
+    .zone-12-play-area > :not(.play-area-arms):not(.play-area-owner):not(.turn-summary) { z-index: 1; }
+
+    .action-bar-v3 { box-shadow: inset 0 3px 0 var(--tour, transparent), 0 4px 14px rgba(0, 0, 0, 0.35); }
+
+    /* Au changement de tour : le blason en grand */
+    .anim-banner {
+        display: flex;
+        align-items: center;
+        flex-direction: column;
+        gap: 0;
+        font: 700 40px / 1 var(--m-font-title);
+        letter-spacing: 0;
+        color: #fff;
+        text-shadow: none;
+        &::after { inset: -90px -240px; background: radial-gradient(closest-side, rgba(12, 18, 48, 0.9), rgba(12, 18, 48, 0.6) 55%, transparent); }
+    }
+    .banner-arms { display: block; position: relative; .lances { position: absolute; left: 50%; top: 46%; width: 270%; translate: -50% -50%; overflow: visible; } .blason { display: block; position: relative; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5)); } }
+}
+
+:root[data-theme="medieval"]:not(.phone) {
+    .layout-col-left, .layout-col-right {
+        background: var(--t-losange), linear-gradient(180deg, #1b2759, #131b41);
+        border: none;
+        box-shadow: none;
+    }
+    .zone-1-opponents .blason, .my-profile-item .blason { height: 38px; width: 32px; }
+    /* Trois adversaires et plus : la colonne n'a pas la place, les blasons reprennent leur petite taille */
+    .zone-1-opponents:has(> :nth-child(3)) .blason { height: 20px; width: 17px; }
+    .layout-col-left:has(.zone-1-opponents > :nth-child(3)) .my-profile-item .blason { height: 26px; width: 22px; }
+
+    .center-header .opponent-game-state {
+        background: linear-gradient(100deg, var(--pc1), var(--pc2));
+        border-color: color-mix(in srgb, var(--pc) 75%, transparent);
+        &.is-current { border-color: #fff; box-shadow: 0 0 14px 1px color-mix(in srgb, var(--pc) 60%, transparent); }
+    }
+    /* Un Royaume large touche les lianes (z-index 55) : ses cartes passent devant */
+    .kingdom-fit { position: relative; z-index: 56; }
+    .opponent-name-tag, .opponent-name-tag * { color: #fff !important; }
+
+    /* Un listel posé sur le bord du tapis */
+    .play-area-owner { top: -11px; left: 50%; translate: -50% 0; z-index: 57; font-size: 14px; }
+    .action-bar-v3, .action-bar-v3.active-turn { border-color: color-mix(in srgb, var(--tour, #aabeff) 80%, transparent); }
+    .action-bar-v3.active-turn { box-shadow: inset 0 3px 0 var(--tour, transparent), 0 4px 14px rgba(0, 0, 0, 0.35); }
+    .action-bar-v3.decision-active { border-color: #fff; }
+    .res-group[data-res] { border-color: var(--t-line); .res-label { color: #c9d3f7; } }
+    .action-bar-v3 .turn-meta { color: #c9d3f7; }
+}
+
+/* ============================================================================
+   JOURNAL — un bloc par tour, à la couleur du joueur
+   ============================================================================ */
+:root[data-theme="medieval"] {
+    .zone-15-log, .room-chat {
+        background: linear-gradient(180deg, #22306a, #182150);
+        border: 1px solid var(--t-line);
+        border-radius: 14px;
+    }
+    .zone-15-log { padding: 0; }
+    .log-view { padding: 12px 6px 16px 12px; }
+    .log-view-header {
+        min-height: 44px;
+        margin: -6px 0 4px;
+        padding: 0;
+        border: none;
+        background: url(../theme/rameau.svg) right 2px top 4px / auto 35px no-repeat;
+    }
+    .log-view-header h3, .room-chat h3 {
+        padding: 0;
+        background: none;
+        color: #fff !important;
+        font: 700 20px / 1 var(--m-font-display);
+        letter-spacing: 0;
+        text-transform: none;
+    }
+    .log-entries { scrollbar-color: rgba(170, 190, 255, 0.35) transparent; }
+
+    .log-turn { margin-bottom: 12px; }
+    .log-turn-title {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 34px;
+        padding: 0 20px 0 6px;
+        border-radius: 17px 0 0 17px;
+        clip-path: polygon(0 0, 100% 0, calc(100% - 11px) 50%, 100% 100%, 0 100%);
+        box-shadow: inset 0 2px 0 #e3b23c, inset 0 -2px 0 #e3b23c;
+        background: linear-gradient(100deg, var(--pc1, #2f4590), var(--pc2, #1c2a5e));
+        color: #fff;
+        font: 700 16px / 1 var(--m-font-title);
+        small { margin-left: auto; font: 600 13px / 1 var(--m-font-title); white-space: nowrap; }
+    }
+    .log-turn-lines { padding: 8px 0 0 28px; min-height: 12px; background: url(../theme/tige.svg) 2px 0 / 22px 240px repeat-y; }
+    .log-turn.before .log-turn-lines { padding-left: 0; background: none; }
+
+    .journal-entry, .journal-entry[class*="type-"] {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 2px 8px;
+        margin: 0 0 7px;
+        padding: 0 4px 0 0 !important;
+        border: none;
+        border-radius: 8px;
+        background: none;
+        color: #e6eafb;
+        font: 500 15px / 1.25 var(--m-font-body);
+        text-align: left;
+        text-transform: none;
+        letter-spacing: 0;
+    }
+    .journal-entry.pictured { grid-template-columns: auto minmax(0, 1fr) auto; }
+    .journal-entry .log-card-name { color: #ffe3a0; font-weight: 700; }
+    .journal-entry.pictured .log-icon, .journal-entry.pictured .log-card-micro-icon { display: none; }
+    .log-thumb {
+        --kind: #f1f3fb;
+        grid-row: span 2;
+        width: 44px;
+        height: 32px;
+        object-fit: cover;
+        border-radius: 9px 4px 9px 4px;
+        box-shadow: 0 0 0 1.5px var(--kind);
+        margin: 2px;
+    }
+    [data-kind="TREASURE"] .log-thumb { --kind: #ffd700; }
+    [data-kind="VICTORY"] .log-thumb { --kind: #4caf50; }
+    [data-kind="ATTACK"] .log-thumb { --kind: #ef5350; }
+    [data-kind="REACTION"] .log-thumb { --kind: #42a5f5; }
+    [data-kind="CURSE"] .log-thumb { --kind: #ab6bd6; }
+    /* Une étiquette au bout de la ligne ; plusieurs, dessous */
+    .log-gains { display: flex; flex-wrap: wrap; gap: 4px; &:has(> :nth-child(2)) { grid-column: 2 / -1; } .icone, svg, img { height: 13px; width: 13px; vertical-align: -2px; } > span { padding: 2px 8px; border-radius: 10px; background: rgba(255, 255, 255, 0.13); color: #fff; font: 700 12.5px / 1.3 var(--m-font-title); white-space: nowrap; } }
+    .journal-entry.type-PHASE_CHANGE { opacity: 0.75; font-size: 13px; }
+    .journal-entry.rewindable:hover { background: rgba(255, 255, 255, 0.09); }
+    .journal-entry.selected { background: rgba(255, 255, 255, 0.16); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.4); }
+    .log-rewind-go { --btn: var(--btn-vert); }
+
+    /* --- Discussion --- */
+    .room-chat { height: clamp(210px, 31vh, 284px); padding: 14px 12px 10px; }
+    .room-chat h3 { margin-bottom: 6px; font-size: 18px; }
+    .room-chat-list { scrollbar-color: rgba(170, 190, 255, 0.35) transparent; }
+    .room-chat-empty { color: #aab6e6; font-size: 15px; }
+    .chat-entry {
+        display: grid;
+        grid-template: "arms name" "arms text" / 26px minmax(0, auto);
+        justify-content: start;
+        align-items: end;
+        column-gap: 7px;
+        margin: 0 0 8px;
+        padding: 0;
+        border: none;
+        background: none;
+        .blason { grid-area: arms; }
+        .chat-author { grid-area: name; margin: 0; color: #c9d3f7 !important; font: 600 12.5px / 1.3 var(--m-font-title); &::after { content: none; } }
+        .chat-text { grid-area: text; width: fit-content; max-width: 100%; box-sizing: border-box; padding: 6px 12px; border-radius: 14px 14px 14px 3px; background: linear-gradient(100deg, var(--pc1, #2f4590), var(--pc2, #1c2a5e)); color: #fff; font: 500 15px / 1.25 var(--m-font-body); overflow-wrap: anywhere; }
+    }
+    .chat-entry.mine {
+        grid-template: "text arms" / minmax(0, auto) 26px;
+        justify-content: end;
+        .chat-author { display: none; }
+        .chat-text { border-radius: 14px 14px 3px 14px; }
+    }
+    .chat-input-row { border: none; padding: 0; }
+    .chat-input { padding: 8px 14px; border-radius: 18px; border: 1px solid var(--t-line); background: rgba(6, 10, 32, 0.55); color: #fff; font: 500 15px / 1.2 var(--m-font-body); &::placeholder { color: #aab6e6; } }
+    .chat-send { flex: none; width: 36px; padding: 0; border-radius: 50%; --btn: var(--btn-vert); }
+}
+
+:root[data-theme="medieval"]:not(.phone) {
+    .zone-17-menu button { border-radius: 10px; }
+}
+
+/* ============================================================================
+   TÉLÉPHONE — les couleurs et le journal, sans les lianes : la place manque
+   ============================================================================ */
+:root[data-theme="medieval"].phone {
+    .anim-banner { font-size: 25px; .blason { height: 84px; width: 70px; } &::after { inset: -50px -150px; } }
+    .layout-col-right { background: var(--t-losange), linear-gradient(180deg, #1b2759, #131b41); border-left: none; }
+    .play-area-arms { opacity: 0.35; }
+    .room-chat { height: auto; }
+    .chat-input { font-size: 22px; }
+    .chat-send { width: 46px; }
+}

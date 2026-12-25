@@ -8,6 +8,7 @@ import './styles/phone.css';
 import './styles/theme-medieval.css';
 import './styles/table-medieval.css';
 import './styles/windows-medieval.css';
+import './styles/herald-medieval.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Root element not found');

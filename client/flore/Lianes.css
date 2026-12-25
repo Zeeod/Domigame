@@ -1,0 +1,32 @@
+/* Above the panels and the cards, below the choices, the windows and the menu (z-index 100 and more) */
+.lianes {
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    pointer-events: none;
+    overflow: hidden;
+}
+.lianes svg { overflow: visible; }
+.liane-fixe, .liane-roses { position: absolute; left: 0; top: 0; }
+.liane-fixe { filter: drop-shadow(0 2px 2px rgba(5, 8, 30, 0.45)); }
+.gonfanon-place { position: absolute; }
+.liane-pousse { position: absolute; width: 0; height: 0; }
+.liane-pousse svg { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+
+/* A breath of wind in the shoots, and the roses open when my turn starts */
+:root[data-motion="full"] .liane-pousse svg {
+    animation: liane-vent 6s ease-in-out infinite alternate;
+    will-change: transform;
+}
+:root:not([data-motion="off"]) .liane-roses.eclosion g[style] {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: liane-eclosion 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+@keyframes liane-vent {
+    from { transform: rotate(-2.5deg); }
+    to { transform: rotate(3deg); }
+}
+@keyframes liane-eclosion {
+    from { transform: scale(0.2) rotate(-50deg); }
+}
