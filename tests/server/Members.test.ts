@@ -151,7 +151,7 @@ describe('API', () => {
         expect((await post('/voices/heart', { ...heart, voice: '../x' }, tom.token)).status).toBe(400);
         await post('/voices/heart', heart, tom.token);
         const seen = await fetch(`${url}/api/voices`, { headers: { Cookie: `${COOKIE}=${alix.token}` } }).then(r => r.json());
-        expect(seen).toEqual({ mine: {}, all: { witch: { novice: 1 } } });
+        expect(seen).toEqual({ mine: {}, all: { witch: { novice: 1 } }, recorded: {} });
     });
 
     it('gives a cookie scripts and other sites cannot use', async () => {

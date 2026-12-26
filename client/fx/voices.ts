@@ -1,18 +1,21 @@
 /**
  * The voices of the cards: a character says a few words (the witch cackles), a place is heard, when the card is
  * played or looked at. Each card has several; the ones with a ♥ of the player are heard, or else the favourites
- * of everybody. They are on the server only (data/voices, made by tools/sound/voix).
+ * of everybody. They are on the server only (data/voices, made by tools/sound/voix), with those the players record
+ * themselves (server/RecordedVoices.ts), which everybody has at once.
  */
 import { useEffect, useState } from 'react';
 import { soundManager } from '../managers/SoundManager';
 import { api } from '../hooks/useMember';
 import type { Hearts } from '../../server/VoiceHearts';
+import type { RecordedVoice } from '../../shared/voiceRecording';
 
-export interface Voice { id: string; name: string; ms: number; v: string }
+export interface Voice { id: string; name: string; ms: number; v: string; /** Recorded by a player */ by?: string; removable?: boolean }
 export interface CardVoices { /** Somebody speaks, or the sounds of a place */ kind: 'voix' | 'lieu'; voices: Voice[] }
 
 let list: Record<string, CardVoices> = {};
-let hearts: Hearts = { mine: {}, all: {} };
+type Known = Hearts & { recorded: Record<string, RecordedVoice[]> };
+let hearts: Known = { mine: {}, all: {}, recorded: {} };
 const last = new Map<string, string>();
 const listeners = new Set<() => void>();
 const tell = () => listeners.forEach(l => l());
@@ -25,11 +28,29 @@ let asked = false;
 function loadHearts() {
     if (!live || asked) return;
     asked = true;
-    api<Hearts>('/voices').then(h => { hearts = h; tell(); }).catch(() => { asked = false; });
+    api<Known>('/voices').then(know).catch(() => { asked = false; });
+}
+let inGame: string[] = [];
+function know(h: Known) {
+    hearts = h;
+    inGame.forEach(id => h.recorded[id]?.forEach(v => soundManager.prepareVoice(recording(v.id))));
+    tell();
+}
+/** Somebody recorded a voice, or removed one */
+export function refreshVoices() {
+    if (!asked) return;
+    asked = false;
+    loadHearts();
 }
 
-export const voicesOf = (cardId: string): CardVoices | undefined => (Object.hasOwn(list, cardId) ? list[cardId] : undefined);
-const address = (cardId: string, v: Voice) => `/voices/${cardId}_${v.id}.mp3?v=${v.v}`;
+export function voicesOf(cardId: string): CardVoices | undefined {
+    const made = Object.hasOwn(list, cardId) ? list[cardId] : undefined;
+    const recorded = Object.hasOwn(hearts.recorded, cardId) ? hearts.recorded[cardId] : undefined;
+    if (!recorded?.length) return made;
+    return { kind: made?.kind ?? 'voix', voices: [...(made?.voices ?? []), ...recorded.map(r => ({ ...r, v: '' }))] };
+}
+const recording = (id: string) => `/api/voices/recorded/${id}`;
+const address = (cardId: string, v: Voice) => (v.by ? recording(v.id) : `/voices/${cardId}_${v.id}.mp3?v=${v.v}`);
 
 /** Which ones may be heard: those the player likes, else those liked the most, else all of them */
 export function candidates(ids: string[], mine: string[] = [], all: Record<string, number> = {}): string[] {
@@ -68,6 +89,7 @@ export function voiceInPlay(cardId: string): boolean {
 
 /** The cards of the game: their voices are fetched before they are needed */
 export function preloadVoices(cardIds: string[]) {
+    inGame = cardIds;
     loadHearts();
     listed.then(() => cardIds.forEach(id => voicesOf(id)?.voices.forEach(v => soundManager.prepareVoice(address(id, v)))));
 }
@@ -76,10 +98,18 @@ export async function setHeart(cardId: string, voiceId: string, on: boolean): Pr
     const before = hearts;
     const mine = (before.mine[cardId] ?? []).filter(id => id !== voiceId);
     const n = (before.all[cardId]?.[voiceId] ?? 0) + (on ? 1 : -1);
-    hearts = { mine: { ...before.mine, [cardId]: on ? [...mine, voiceId] : mine }, all: { ...before.all, [cardId]: { ...before.all[cardId], [voiceId]: Math.max(0, n) } } };
+    hearts = { ...before, mine: { ...before.mine, [cardId]: on ? [...mine, voiceId] : mine }, all: { ...before.all, [cardId]: { ...before.all[cardId], [voiceId]: Math.max(0, n) } } };
     tell();
-    try { hearts = await api<Hearts>('/voices/heart', { cardId, voice: voiceId, on }); } catch { hearts = before; }
+    try { hearts = await api<Known>('/voices/heart', { cardId, voice: voiceId, on }); } catch { hearts = before; }
     tell();
+}
+
+/** The recording of the player (a WAV file, base64): kept by the server, then heard by everybody */
+export async function sendRecording(cardId: string, name: string, sound: string): Promise<void> {
+    know(await api<Known>('/voices/record', { cardId, name, sound }));
+}
+export async function removeRecording(id: string): Promise<void> {
+    know(await api<Known>('/voices/remove', { id }));
 }
 
 export function useVoices(cardId: string | null) {
@@ -92,4 +122,4 @@ export function useVoices(cardId: string | null) {
     }, []);
     return { card: cardId ? voicesOf(cardId) : undefined, mine: (cardId && hearts.mine[cardId]) || [], all: (cardId && hearts.all[cardId]) || {} };
 }
-export const hasVoices = () => Object.keys(list).length > 0;
+export const hasVoices = () => Object.keys(list).length > 0 || Object.keys(hearts.recorded).length > 0;

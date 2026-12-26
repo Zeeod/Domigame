@@ -203,13 +203,22 @@ class SoundManager {
         return this.musicTracks().length > 0;
     }
 
+    /** Silence while the player records a voice: the microphone would hear the game */
+    public silence(on: boolean) {
+        this.silent = on;
+        if (on) this.hush();
+        this.applyVolumes();
+    }
+    private silent = false;
+
     private applyVolumes() {
         if (!this.ctx || !this.sfxGain || !this.musicGain) return;
         const t = this.ctx.currentTime;
-        this.sfxGain.gain.setTargetAtTime(this.isMuted ? 0 : this.sfxVolume, t, 0.05);
-        this.voiceGain?.gain.setTargetAtTime(this.isMuted ? 0 : this.voiceVolume * 1.8, t, 0.05);
-        this.musicGain.gain.setTargetAtTime(this.isMuted ? 0 : this.musicVolume * 0.8, t, 0.3);
-        this.tuneGain?.gain.setTargetAtTime(this.isMuted ? 0 : this.tuneVolume, t, 0.1);
+        const off = this.isMuted || this.silent;
+        this.sfxGain.gain.setTargetAtTime(off ? 0 : this.sfxVolume, t, 0.05);
+        this.voiceGain?.gain.setTargetAtTime(off ? 0 : this.voiceVolume * 1.8, t, 0.05);
+        this.musicGain.gain.setTargetAtTime(off ? 0 : this.musicVolume * 0.8, t, this.silent ? 0.05 : 0.3);
+        this.tuneGain?.gain.setTargetAtTime(off ? 0 : this.tuneVolume, t, 0.1);
     }
 
     // --- Recorded sounds ---
@@ -338,6 +347,16 @@ class SoundManager {
         const buf = await this.prepareVoice(url);
         if (buf && this.asked === url) this.say(buf);
     }
+
+    /** The recording of the player, before it is sent; false when the sound is off */
+    public tryVoice(samples: Float32Array<ArrayBuffer>, rate: number): boolean {
+        if (!this.ctx) return false;
+        this.hush();
+        const buf = this.ctx.createBuffer(1, samples.length, rate);
+        buf.copyToChannel(samples, 0);
+        return this.say(buf);
+    }
+    public decode(b: ArrayBuffer): Promise<AudioBuffer> { return this.ctx ? this.ctx.decodeAudioData(b) : Promise.reject(new Error('no audio')); }
 
     /** During the game: false when it is not ready, or when somebody is still speaking (never two at once) */
     public speakNow(url: string): boolean {

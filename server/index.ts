@@ -12,6 +12,7 @@ import { Stats } from './Stats.js';
 import { Blasons } from './Blasons.js';
 import { Challenge } from './Challenge.js';
 import { VoiceHearts } from './VoiceHearts.js';
+import { RecordedVoices } from './RecordedVoices.js';
 import { Members } from './Members.js';
 import { createApi, ownerKey, tokenFromCookies } from './Api.js';
 
@@ -53,6 +54,8 @@ app.use('/api', createApi({
     blasons: new Blasons(database.getDb()),
     challenge: new Challenge(database.getDb()),
     voiceHearts: new VoiceHearts(database.getDb()),
+    recordedVoices: new RecordedVoices(database.getDb(), process.env.RECORDED_VOICES_DIR || path.join(__dirname, '../data/voices-joueurs')),
+    onVoices: () => io.emit('voices_changed'),
     ownerKey: ownerKey(path.join(__dirname, '../data/cle-proprietaire.txt')),
     onRemoved: id => io.in(`member:${id}`).disconnectSockets(true),
     onChanged: id => io.in(`member:${id}`).emit('member_changed'),

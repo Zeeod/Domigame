@@ -13,6 +13,7 @@ import type { Stats } from './Stats.js';
 import type { Blasons } from './Blasons.js';
 import type { Challenge } from './Challenge.js';
 import type { VoiceHearts } from './VoiceHearts.js';
+import type { RecordedVoices } from './RecordedVoices.js';
 
 export const COOKIE = 'dominion_appareil';
 /** Browsers keep a cookie 400 days at most; each visit starts them again */
@@ -56,6 +57,9 @@ export interface ApiOptions {
     blasons?: Blasons;
     challenge?: Challenge;
     voiceHearts?: VoiceHearts;
+    recordedVoices?: RecordedVoices;
+    /** Somebody recorded a voice, or removed one: everybody has it at once */
+    onVoices?: () => void;
     /** The member was removed: their games are disconnected */
     onRemoved?: (id: string) => void;
     /** The owner changed the name or the coat of arms of this member */
@@ -64,8 +68,10 @@ export interface ApiOptions {
     perMinute?: number;
 }
 
-export function createApi({ members, ownerKey: key, souvenirs, stats, blasons, challenge, voiceHearts, onRemoved, onChanged, perMinute = 40 }: ApiOptions) {
+export function createApi({ members, ownerKey: key, souvenirs, stats, blasons, challenge, voiceHearts, recordedVoices, onVoices, onRemoved, onChanged, perMinute = 40 }: ApiOptions) {
     const api = express.Router();
+    // A recorded voice (8 s at most) is the only big thing a page sends
+    api.use('/voices/record', express.json({ limit: '600kb' }));
     api.use(express.json({ limit: '10kb' }));
     api.use((_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 
@@ -144,11 +150,32 @@ export function createApi({ members, ownerKey: key, souvenirs, stats, blasons, c
     }
     if (challenge) api.get('/challenge', asMember((_req, res, me) => { res.json(challenge.view(me.id)); }));
     if (voiceHearts) {
-        api.get('/voices', asMember((_req, res, me) => { res.json(voiceHearts.view(me.id)); }));
+        const voices = (me: Member) => ({ ...voiceHearts.view(me.id), recorded: recordedVoices?.view(me) ?? {} });
+        api.get('/voices', asMember((_req, res, me) => { res.json(voices(me)); }));
         api.post('/voices/heart', asMember((req, res, me) => {
-            if (voiceHearts.set(me.id, req.body?.cardId, req.body?.voice, req.body?.on)) res.json(voiceHearts.view(me.id));
+            if (voiceHearts.set(me.id, req.body?.cardId, req.body?.voice, req.body?.on)) res.json(voices(me));
             else res.status(400).json({ error: 'Cette voix n’est pas possible.' });
         }));
+        if (recordedVoices) {
+            api.post('/voices/record', asMember((req, res, me) => {
+                const r = recordedVoices.add(me, req.body?.cardId, req.body?.name, req.body?.sound);
+                if (!r.ok) { res.status(400).json({ error: r.error }); return; }
+                // Whoever records a voice wants to hear it in the game
+                voiceHearts.set(me.id, req.body.cardId, r.id, true);
+                res.json({ id: r.id, ...voices(me) });
+                onVoices?.();
+            }));
+            api.post('/voices/remove', asMember((req, res, me) => {
+                if (!recordedVoices.remove(me, req.body?.id)) { res.status(400).json({ error: 'Cette voix ne peut pas être supprimée.' }); return; }
+                res.json(voices(me));
+                onVoices?.();
+            }));
+            api.get('/voices/recorded/:id', asMember((req, res) => {
+                const file = recordedVoices.file(String(req.params.id));
+                if (!file) { res.status(404).json({ error: 'Voix introuvable.' }); return; }
+                res.sendFile(file, { cacheControl: false, headers: { 'Cache-Control': 'private, max-age=31536000, immutable' } }, e => { if (e && !res.headersSent) res.status(404).json({ error: 'Voix introuvable.' }); });
+            }));
+        }
     }
     if (blasons) {
         api.get('/blason', asMember((_req, res, me) => { res.json({ blason: blasons.of(me.id) ?? null, feats: blasons.feats(me.id) }); }));

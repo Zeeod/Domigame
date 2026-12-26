@@ -2,6 +2,7 @@
  * useSocket - React hook for Socket.IO connection
  */
 
+import { refreshVoices } from '../fx/voices';
 import { MEMBER_CHANGED } from './useMember';
 import { noteError } from '../utils/bugReport';
 import { useEffect, useState, useCallback, useRef } from 'react';
@@ -190,6 +191,7 @@ export function useSocket(enabled: boolean, onRefused: () => void, serverUrl: st
             withCredentials: true,
             autoConnect: true
         });
+        socket.on('voices_changed', () => refreshVoices());
         socket.on('member_changed', () => window.dispatchEvent(new Event(MEMBER_CHANGED)));
 
         socket.on('connect_error', (e: Error) => {
@@ -219,6 +221,8 @@ export function useSocket(enabled: boolean, onRefused: () => void, serverUrl: st
                 console.log('[Socket] Reconnected: rejoining room');
                 socket.emit('join_room', { roomId: savedRoomId, back: true, hidden: sessionStorage.getItem('dominion_room_hidden') === '1' });
             }
+            // A voice may have been recorded meanwhile
+            if (connectedBefore) refreshVoices();
             connectedBefore = true;
         });
 
