@@ -36,7 +36,8 @@ export const ReactionButton: React.FC<{ onReact: (id: string) => void }> = ({ on
     return <>
         {phone ? board && createPortal(button, board) : button}
         {at && createPortal(
-            <div className="reaction-menu" style={at} role="menu">
+            // Drawn elsewhere, but its clicks still go up to the row of my name, which opens my deck
+            <div className="reaction-menu" style={at} role="menu" onClick={e => e.stopPropagation()}>
                 {REACTIONS.map(r => (
                     <button key={r.id} role="menuitem" onClick={() => { onReact(r.id); setAt(null); }}><span>{r.emoji}</span>{r.text}</button>
                 ))}

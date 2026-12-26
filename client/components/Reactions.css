@@ -6,6 +6,13 @@
     line-height: 1;
     padding: 4px 8px;
     cursor: pointer;
+    position: relative;
+}
+/* A click just beside it is for it, not for the row (which opens the deck) */
+.reaction-button::after {
+    content: "";
+    position: absolute;
+    inset: -9px;
 }
 .reaction-button:hover,
 .reaction-button[aria-expanded="true"] {
