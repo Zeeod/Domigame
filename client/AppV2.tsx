@@ -30,6 +30,8 @@ import { AppearanceModal } from './components/Appearance';
 import { HomeScene } from './components/HomeScene';
 import { OrneAccueil } from './flore/OrneAccueil';
 import { usePreference } from './utils/preferences';
+import { setTunePlace } from './fx/tunes';
+import { TuneButton } from './components/TuneButton';
 
 /** Loaded only when asked: it brings the rules of the game with it */
 const Tutorial = lazy(() => import('./tutorial/Tutorial'));
@@ -151,6 +153,13 @@ export const AppV2: React.FC = () => {
         document.documentElement.dataset.accueil = '';
         return () => { delete document.documentElement.dataset.accueil; };
     }, [outside]);
+
+    const over = isGameStarted && gameState?.public.phase === 'GAME_OVER';
+    const inMenu = !roomState ? !showTutorial : !isGameStarted;
+    useEffect(() => {
+        setTunePlace(inMenu ? (roomState ? 'salon' : 'accueil') : over ? 'fin' : 'partie');
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [inMenu, !!roomState, over]);
 
     // Handle leave (confirmation moved to button in BoardLayout)
     const handleLeaveGame = () => {
@@ -331,6 +340,8 @@ export const AppV2: React.FC = () => {
                         )}
                     </>
                 )}
+
+                {(inMenu || over) && <TuneButton over={!inMenu} />}
 
                 {/* Rewind Voting */}
                 {roomState?.activeRewindRequest && (

@@ -1,0 +1,9 @@
+{
+ "_comment": "Les musiques du jeu (morceaux entiers) : fichier d'origine, nom montré, où on l'entend : accueil, salon, fin (de partie). En partie, le joueur choisit dans les options. Préparées par morceaux.py.",
+ "portes_1": ["Les Portes de Dominion.mp3", "Les Portes de Dominion", "accueil"],
+ "portes_2": ["Les Portes de Dominion (1).mp3", "Les Portes de Dominion II", "accueil"],
+ "herauts": ["Les Hérauts.mp3", "Les Hérauts", "salon"],
+ "fete": ["La Fête au Château.mp3", "La Fête au Château", "salon"],
+ "retour_1": ["Le Retour du Roi.mp3", "Le Retour du Roi", "fin"],
+ "retour_2": ["Le Retour du Roi (1).mp3", "Le Retour du Roi II", "fin"]
+}

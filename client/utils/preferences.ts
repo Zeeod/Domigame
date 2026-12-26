@@ -24,6 +24,8 @@ export interface Preferences {
     timePasses: boolean;
     /** The light and the sounds become tense as the end comes closer */
     suspense: boolean;
+    /** Tunes heard during a game (client/fx/tunes.ts) */
+    gameTunes: string[];
     /** Phones: a short vibration when it is one's turn, or under attack */
     vibration: boolean;
 }
@@ -38,6 +40,7 @@ const DEFAULTS: Preferences = {
     village: false,
     timePasses: true,
     suspense: true,
+    gameTunes: [],
     vibration: true,
 };
 

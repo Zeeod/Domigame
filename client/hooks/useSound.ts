@@ -3,6 +3,7 @@
  */
 import { useCallback, useState, useEffect } from 'react';
 import { soundManager, SoundEffect } from '../managers/SoundManager';
+import { safeStorage } from '../utils/safeStorage';
 
 export type { SoundEffect };
 
@@ -17,10 +18,17 @@ export function useSound() {
     }, []);
 
     const [volumes, setVolumeState] = useState(soundManager.getVolumes());
-    const setVolumes = useCallback((v: { sfx?: number; music?: number; voice?: number }) => {
+    const setVolumes = useCallback((v: { sfx?: number; music?: number; voice?: number; tune?: number }) => {
         soundManager.setVolumes(v);
         setVolumeState(soundManager.getVolumes());
     }, []);
+    /** The tunes, on or off; turned on, the sound of the game comes back too */
+    const setTune = useCallback((on: boolean) => {
+        if (on && soundManager.getMute()) { soundManager.setMute(false); setIsMuted(false); }
+        const { tune } = soundManager.getVolumes();
+        if (!on) safeStorage.set('dominion_tune_volume_before', String(tune));
+        setVolumes({ tune: !on ? 0 : tune || parseFloat(safeStorage.get('dominion_tune_volume_before') ?? '') || 0.4 });
+    }, [setVolumes]);
     // The list of recorded sounds arrives a moment after the page: check again shortly
     const [hasMusic, setHasMusic] = useState(soundManager.hasMusic());
     useEffect(() => {
@@ -37,5 +45,5 @@ export function useSound() {
         soundManager.playCardSound(cardId);
     }, []);
 
-    return { playSound, playCardSound, isMuted, toggleMute, volumes, setVolumes, hasMusic };
+    return { playSound, playCardSound, isMuted, toggleMute, volumes, setVolumes, setTune, hasMusic };
 }

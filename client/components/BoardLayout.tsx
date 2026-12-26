@@ -32,6 +32,7 @@ import { RoomChat } from './RoomChat';
 import { Surprises, SurprisesRow } from '../surprises/Surprises';
 import { isFinale, suspenseOf } from '../animations/moments';
 import { Suspense } from './Suspense';
+import { GameTunes } from './TuneButton';
 import { SoundOptions } from './SoundOptions';
 import { ReactionButton } from './Reactions';
 import { TableScene } from './TableScene';
@@ -179,6 +180,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
     const day = timePasses ? dayProgress(gameState.public.supply || {}, Math.max(1, ...seats.map(p => p.turnNumber || 0)), seats.length) : 0.3;
     const weather = timePasses ? weatherOf(sceneCards + seats.map(p => p.id).join()) : 'clair';
     const suspenseWanted = usePreference('suspense');
+    const gameTunes = usePreference('gameTunes');
     const suspense = suspenseWanted && gameState.public.phase !== 'GAME_OVER' ? suspenseOf(gameState.public.supply || {}, seats.length) : 0;
     useEffect(() => { soundManager.setSuspense(suspense); }, [suspense]);
     const [showQuitConfirm, setShowQuitConfirm] = useState(false);
@@ -1743,6 +1745,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                             <span>Sons</span>
                         </label>
                         <SoundOptions muted={isMuted} volumes={volumes} hasMusic={hasMusic} onChange={setVolumes} onTry={() => playSound('coins', 0.4)} />
+                        <GameTunes picked={gameTunes} onPick={ids => setPreference('gameTunes', ids)} />
                         <label className="options-row">
                             <input type="checkbox" checked={suspenseWanted} onChange={e => setPreference('suspense', e.target.checked)} />
                             <span>La tension monte<small>Quand la fin approche, la lumière et les sons changent.</small></span>

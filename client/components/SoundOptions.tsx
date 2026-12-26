@@ -1,16 +1,19 @@
 /** Options: effects, voices and ambience, each with its volume, and a box to do without it */
 import React from 'react';
 import { hasVoices, hearVoice } from '../fx/voices';
+import { useTunes } from '../fx/tunes';
 import { safeStorage } from '../utils/safeStorage';
 
-type Volumes = { sfx: number; voice: number; music: number };
-const USUAL: Volumes = { sfx: 1, voice: 0.8, music: 0.35 };
+type Volumes = { sfx: number; voice: number; music: number; tune: number };
+const USUAL: Volumes = { sfx: 1, voice: 0.8, music: 0.35, tune: 0.4 };
 
 export const SoundOptions: React.FC<{ muted: boolean; volumes: Volumes; hasMusic: boolean; onChange: (v: Partial<Volumes>) => void; onTry: () => void }> = ({ muted, volumes, hasMusic, onChange, onTry }) => {
+    const { tunes } = useTunes();
     const rows: { key: keyof Volumes; label: string; onTry?: () => void }[] = [
         { key: 'sfx', label: 'Effets', onTry },
         ...(hasVoices() ? [{ key: 'voice' as const, label: 'Voix', onTry: () => hearVoice('witch') }] : []),
         ...(hasMusic ? [{ key: 'music' as const, label: 'Ambiance' }] : []),
+        ...(tunes.length ? [{ key: 'tune' as const, label: 'Musique' }] : []),
     ];
     // Back to the volume it had
     const toggle = (key: keyof Volumes, on: boolean) => {

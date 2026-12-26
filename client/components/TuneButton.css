@@ -1,0 +1,19 @@
+.tune-button { position: fixed; left: 16px; bottom: 16px; z-index: 60; display: flex; align-items: center; height: 40px; border-radius: 20px; background: rgba(18, 22, 34, 0.78); border: 1px solid rgba(255, 255, 255, 0.18); color: #f3ead6; font-size: 0.9rem; overflow: hidden; }
+.tune-button button { height: 100%; margin: 0; padding: 0 12px; font: inherit; color: inherit; background: none; border: 0; border-radius: 0; box-shadow: none; cursor: pointer; white-space: nowrap; }
+.tune-button button:hover { background: rgba(255, 255, 255, 0.1); }
+.tune-button button:focus-visible { outline: 2px solid #ffd98a; outline-offset: -3px; border-radius: 18px; }
+.tune-button .tune-toggle { position: relative; width: 40px; padding: 0; font-size: 1.2rem; }
+.tune-button:not(.is-on) .tune-toggle { opacity: 0.6; }
+.tune-button:not(.is-on) .tune-toggle::after { content: ''; position: absolute; left: 10px; right: 10px; top: 19px; height: 2px; background: currentColor; transform: rotate(-45deg); }
+.tune-button .tune-name { padding: 0 6px 0 2px; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.tune-button input { width: 96px; margin: 0 6px; }
+.game-tunes { display: grid; gap: 2px; }
+.game-tunes label { display: flex; align-items: center; gap: 8px; padding: 5px 0; cursor: pointer; }
+/* The end of a game covers the page */
+.tune-button.is-over { z-index: 10001; }
+/* Phones: the note alone, in the corner that is free on the three pages */
+@media (max-height: 500px) {
+    .tune-button { left: auto; bottom: auto; right: 16px; top: 12px; height: 38px; }
+    .tune-button .tune-toggle { width: 38px; }
+    .tune-button :not(.tune-toggle) { display: none; }
+}

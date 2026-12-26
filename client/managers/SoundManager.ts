@@ -57,9 +57,12 @@ class SoundManager {
     private sfxVolume = 1;
     private musicVolume = 0.35;
     private voiceVolume = 0.8;
+    private tuneVolume = 0.4;
     private sfxGain: GainNode | null = null;
     private musicGain: GainNode | null = null;
     private voiceGain: GainNode | null = null;
+    private tuneGain: GainNode | null = null;
+    private tuneListener: () => void = () => undefined;
     /** Recorded variants per sound (from manifest.json), their decoded audio, the last one played */
     private variants: Record<string, number> = {};
     private buffers = new Map<string, AudioBuffer | null>();
@@ -93,6 +96,10 @@ class SoundManager {
             this.sfxGain.connect(this.masterGain);
             this.musicGain = this.ctx.createGain();
             this.musicGain.connect(comp);
+            this.tuneGain = this.ctx.createGain();
+            this.tuneGain.connect(comp);
+            // The first click of the player woke it up: the tune of the page can start
+            this.ctx.addEventListener('statechange', () => this.tuneListener());
             this.voiceGain = this.ctx.createGain();
             this.voiceGain.connect(this.masterGain);
             // Small room: two short echoes, low-passed
@@ -123,6 +130,8 @@ class SoundManager {
         if (!Number.isNaN(music)) this.musicVolume = music;
         const voice = parseFloat(safeStorage.get('dominion_voice_volume') ?? '');
         if (!Number.isNaN(voice)) this.voiceVolume = voice;
+        const tune = parseFloat(safeStorage.get('dominion_tune_volume') ?? '');
+        if (!Number.isNaN(tune)) this.tuneVolume = tune;
         this.applyVolumes();
         this.loadManifest();
         // Browsers start audio only after a click or a key: wake it up on the first one
@@ -137,13 +146,18 @@ class SoundManager {
         if (!muted) this.resume();
         this.applyVolumes();
         if (!muted && this.musicWanted) this.startMusic();
+        this.tuneListener();
     }
 
     public getVolumes() {
-        return { sfx: this.sfxVolume, music: this.musicVolume, voice: this.voiceVolume };
+        return { sfx: this.sfxVolume, music: this.musicVolume, voice: this.voiceVolume, tune: this.tuneVolume };
     }
 
-    public setVolumes(v: { sfx?: number; music?: number; voice?: number }) {
+    public setVolumes(v: { sfx?: number; music?: number; voice?: number; tune?: number }) {
+        if (v.tune !== undefined) {
+            this.tuneVolume = Math.max(0, Math.min(1, v.tune));
+            safeStorage.set('dominion_tune_volume', String(this.tuneVolume));
+        }
         if (v.voice !== undefined) {
             this.voiceVolume = Math.max(0, Math.min(1, v.voice));
             safeStorage.set('dominion_voice_volume', String(this.voiceVolume));
@@ -158,6 +172,30 @@ class SoundManager {
             if (this.musicVolume > 0 && this.musicWanted) this.startMusic();
         }
         this.applyVolumes();
+        if (v.tune !== undefined) this.tuneListener();
+    }
+
+    // --- Tunes (client/fx/tunes.ts chooses them) ---
+
+    public tuneOn(): boolean { return !this.isMuted && this.tuneVolume > 0; }
+    /** Browsers keep silent until the first click */
+    public awake(): boolean { return !this.ctx || this.ctx.state === 'running'; }
+    /** Told when a tune may have to start or stop */
+    public onTuneChange(listener: () => void) { this.tuneListener = listener; }
+    public connectTune(audio: HTMLAudioElement): GainNode | null {
+        if (!this.ctx || !this.tuneGain) return null;
+        const fade = this.ctx.createGain();
+        fade.gain.value = 0;
+        this.ctx.createMediaElementSource(audio).connect(fade);
+        fade.connect(this.tuneGain);
+        return fade;
+    }
+    public fadeTo(fade: GainNode | null, level: number, seconds: number) {
+        if (!fade || !this.ctx) return;
+        const t = this.ctx.currentTime;
+        fade.gain.cancelScheduledValues(t);
+        fade.gain.setValueAtTime(fade.gain.value, t);
+        fade.gain.linearRampToValueAtTime(level, t + seconds);
     }
 
     /** Whether recorded music exists (the music slider is shown only then) */
@@ -171,6 +209,7 @@ class SoundManager {
         this.sfxGain.gain.setTargetAtTime(this.isMuted ? 0 : this.sfxVolume, t, 0.05);
         this.voiceGain?.gain.setTargetAtTime(this.isMuted ? 0 : this.voiceVolume * 1.8, t, 0.05);
         this.musicGain.gain.setTargetAtTime(this.isMuted ? 0 : this.musicVolume * 0.8, t, 0.3);
+        this.tuneGain?.gain.setTargetAtTime(this.isMuted ? 0 : this.tuneVolume, t, 0.1);
     }
 
     // --- Recorded sounds ---
@@ -420,13 +459,14 @@ class SoundManager {
 
     /** Music steps back while a fanfare plays */
     private duckMusic(seconds: number) {
-        if (!this.ctx || !this.musicGain || !this.music) return;
-        const g = this.musicGain.gain;
+        if (!this.ctx || this.isMuted) return;
         const t = this.ctx.currentTime;
-        const full = this.isMuted ? 0 : this.musicVolume * 0.8;
-        g.cancelScheduledValues(t);
-        g.setTargetAtTime(full * 0.3, t, 0.08);
-        g.setTargetAtTime(full, t + seconds, 0.6);
+        for (const [g, full] of [[this.musicGain?.gain, this.musicVolume * 0.8], [this.tuneGain?.gain, this.tuneVolume]] as const) {
+            if (!g) continue;
+            g.cancelScheduledValues(t);
+            g.setTargetAtTime(full * 0.3, t, 0.08);
+            g.setTargetAtTime(full, t + seconds, 0.6);
+        }
     }
 
     public getMute(): boolean {
