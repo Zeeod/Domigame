@@ -11,7 +11,13 @@
 .game-tunes label { display: flex; align-items: center; gap: 8px; padding: 5px 0; cursor: pointer; }
 /* The end of a game covers the page */
 .tune-button.is-over { z-index: 10001; }
-/* Phones: the note alone, in the corner that is free on the three pages */
+/* Phones: the note alone, with a place of its own in the page: it covers nothing */
+.tune-button.is-inline { position: static; flex: none; height: 38px; }
+.tune-button.is-inline .tune-toggle { width: 38px; min-width: 0; min-height: 0; }
+html.phone .join-screen > .tune-button.is-inline { position: absolute; inset: 8px max(8px, env(safe-area-inset-right)) auto auto; }
+.go-tabs .tune-button.is-inline { margin-left: auto; }
+.go-tabs .tune-button.is-inline .tune-toggle { padding: 0; min-height: 0; border: 0; font-size: 1.2rem; }
+/* A very low window on a computer: the note alone too, at the top */
 @media (max-height: 500px) {
     .tune-button { left: auto; bottom: auto; right: 16px; top: 12px; height: 38px; }
     .tune-button .tune-toggle { width: 38px; }

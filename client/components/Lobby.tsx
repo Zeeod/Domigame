@@ -53,6 +53,8 @@ const COLOR_PALETTE = [
 
 import { LobbyKingdomSelector } from './LobbyKingdomSelector';
 import { Icone } from './Icone';
+import { TuneButton } from './TuneButton';
+import { useDevice } from '../utils/device';
 
 const TIMER_OPTIONS = [
     { ms: 0, label: 'Aucun' },
@@ -117,6 +119,8 @@ export const Lobby: React.FC<LobbyProps> = ({
         onStartGame(kingdomCardsToDisplay);
     };
 
+    const phone = useDevice() !== 'desktop';
+
     return (
         <div className="lobby">
             {/* Header removed as requested */}
@@ -147,6 +151,7 @@ export const Lobby: React.FC<LobbyProps> = ({
                     {/* 1. Links to this room & Bot Button - Top of Right Column */}
                     <div className="lobby-controls-row">
                         <RoomLinks roomId={roomState.id} />
+                        {phone && <TuneButton inline />}
                     </div>
 
                     {/* 2. Players List */}

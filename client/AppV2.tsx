@@ -179,6 +179,7 @@ export const AppV2: React.FC = () => {
                         {medieval && <HomeScene />}
                         {/* On a phone the home page scrolls: its vines are in it, and move with it */}
                         {device !== 'desktop' && ornaments}
+                        {device !== 'desktop' && !showLibrary && <TuneButton inline />}
                         <h1>Dominion</h1>
                         {!showLibrary && <p className="join-tagline">Bâtissez votre royaume, entre amis</p>}
                         {!showLibrary && (memberState === 'loading' || memberState === 'offline' || (memberState === 'member' && !isConnected && !welcoming)) && <p className="connecting">Connexion...</p>}
@@ -344,7 +345,7 @@ export const AppV2: React.FC = () => {
                     </>
                 )}
 
-                {(inMenu || over) && <TuneButton over={!inMenu} />}
+                {device === 'desktop' && (inMenu || over) && <TuneButton over={!inMenu} />}
 
                 {/* Rewind Voting */}
                 {roomState?.activeRewindRequest && (

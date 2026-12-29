@@ -4,18 +4,18 @@ import { nextTune, useTunes } from '../fx/tunes';
 import { useSound } from '../hooks/useSound';
 import './TuneButton.css';
 
-export const TuneButton: React.FC<{ over?: boolean }> = ({ over }) => {
+export const TuneButton: React.FC<{ over?: boolean; /** Phones: the note alone, laid in the page rather than over it */ inline?: boolean }> = ({ over, inline }) => {
     const { here, current } = useTunes();
     const { isMuted, volumes, setTune, setVolumes } = useSound();
     const [open, setOpen] = useState(false);
     if (!here.length) return null;
     const on = !isMuted && volumes.tune > 0;
     return (
-        <div className={`tune-button${over ? ' is-over' : ''}${on ? ' is-on' : ''}`}>
+        <div className={`tune-button${over ? ' is-over' : ''}${inline ? ' is-inline' : ''}${on ? ' is-on' : ''}`}>
             <button className="tune-toggle" aria-pressed={on} onClick={() => setTune(!on)} title={on ? 'Couper la musique' : 'Mettre la musique'} aria-label="Musique">♪</button>
-            {on && <button className="tune-name" onClick={() => setOpen(!open)} title="Volume de la musique" aria-expanded={open}>{current?.name ?? 'Musique'}</button>}
-            {on && open && <input type="range" min={0.05} max={1} step={0.05} value={volumes.tune} aria-label="Volume de la musique" onChange={e => setVolumes({ tune: parseFloat(e.target.value) })} />}
-            {on && here.length > 1 && <button className="tune-next" onClick={nextTune} title="Morceau suivant" aria-label="Morceau suivant">⏭︎</button>}
+            {on && !inline && <button className="tune-name" onClick={() => setOpen(!open)} title="Volume de la musique" aria-expanded={open}>{current?.name ?? 'Musique'}</button>}
+            {on && !inline && open && <input type="range" min={0.05} max={1} step={0.05} value={volumes.tune} aria-label="Volume de la musique" onChange={e => setVolumes({ tune: parseFloat(e.target.value) })} />}
+            {on && !inline && here.length > 1 && <button className="tune-next" onClick={nextTune} title="Morceau suivant" aria-label="Morceau suivant">⏭︎</button>}
         </div>
     );
 };

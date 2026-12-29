@@ -9,6 +9,7 @@ import { soundManager } from '../managers/SoundManager';
 import { getPreferences, usePreference } from '../utils/preferences';
 import { isPhone } from '../utils/device';
 import { HomeScene } from './HomeScene';
+import { TuneButton } from './TuneButton';
 import { vibrate } from '../utils/vibrate';
 import { KeepKingdom } from './Souvenirs';
 import { GameFilm } from './GameFilm';
@@ -402,6 +403,7 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({ gameState, onRet
                         {([['summary', 'Résumé'], ['points', 'Détail des points'], ['decks', 'Decks']] as const).map(([k, label]) => (
                             <button key={k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>{label}</button>
                         ))}
+                        {isPhone() && <TuneButton inline />}
                     </div>
 
                     <div className="go-tab-body">
