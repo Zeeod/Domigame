@@ -26,7 +26,7 @@ export const OrneAccueil: React.FC<{ name?: string; arms?: Blason; /** Changes w
     const [room, setRoom] = useState<{ w: number; panels: Panel[]; /** The lobby: its panel goes up to the top, the bunting stops before it */ end?: number }>({ w: 0, panels: [] });
 
     useEffect(() => {
-        let seen = '', timer: ReturnType<typeof setTimeout>;
+        let seen: number[] = [], timer: ReturnType<typeof setTimeout>;
         const look = () => {
             const own = layer.current?.getBoundingClientRect();
             if (!own?.width) return;
@@ -34,8 +34,10 @@ export const OrneAccueil: React.FC<{ name?: string; arms?: Blason; /** Changes w
             const k = own.width / layer.current!.offsetWidth;
             const panels = Array.from(document.querySelectorAll(phone ? '.join-screen .join-form, .join-screen .open-rooms' : PANELS), el => el.getBoundingClientRect()).filter(q => q.width)
                 .map(q => ({ l: Math.round((q.left - own.left) / k), t: Math.round((q.top - own.top) / k), r: Math.round((q.right - own.left) / k), b: Math.round((q.bottom - own.top) / k) }));
-            const next = { w: layer.current!.offsetWidth, panels, end: document.querySelector('.lobby-main') ? panels[0]?.l : undefined }, key = JSON.stringify(next);
-            if (key !== seen) { seen = key; setRoom(next); }
+            const next = { w: layer.current!.offsetWidth, panels, end: document.querySelector('.lobby-main') ? panels[0]?.l : undefined };
+            const key = [next.w, next.end ?? -99, ...panels.flatMap(p => [p.l, p.t, p.r, p.b])];
+            // One pixel is only a rounding, as after a scroll: not worth drawing again
+            if (key.length !== seen.length || key.some((v, i) => Math.abs(v - seen[i]) > 1)) { seen = key; setRoom(next); }
         };
         const soon = () => { clearTimeout(timer); timer = setTimeout(look, 60); };
         look();
@@ -46,15 +48,17 @@ export const OrneAccueil: React.FC<{ name?: string; arms?: Blason; /** Changes w
         const sizes = typeof ResizeObserver === 'function' ? new ResizeObserver(soon) : null;
         document.querySelectorAll(PANELS).forEach(el => sizes?.observe(el));
         window.addEventListener('resize', soon);
-        window.addEventListener('scroll', look, true);
+        // On a phone the layer scrolls with the page: nothing to do while the finger moves
+        if (!phone) window.addEventListener('scroll', look, true);
         return () => { clearTimeout(timer); clearTimeout(settled); clearInterval(again); sizes?.disconnect(); window.removeEventListener('resize', soon); window.removeEventListener('scroll', look, true); };
     }, [page, phone]);
 
-    const drawn = useMemo(() => room.w ? (phone ? '' : bunting(74, room.end ? room.end - 14 : room.w - 74, 6)) + room.panels.map((p, i) => corners(p, 3 + i * 9)).join('') : '', [room, phone]);
+    // The same object as long as nothing moves: a new one makes React paint the whole drawing again
+    const drawn = useMemo(() => ({ __html: room.w ? (phone ? '' : bunting(74, room.end ? room.end - 14 : room.w - 74, 6)) + room.panels.map((p, i) => corners(p, 3 + i * 9)).join('') : '' }), [room, phone]);
     const bearer = { id: '', name: name || 'Dominion', color: '#1f5fb8' };
     return (
-        <div className="orne-accueil" ref={layer} aria-hidden="true">
-            <svg className="liane-fixe" width="100%" height="100%" dangerouslySetInnerHTML={{ __html: drawn }} />
+        <div className={`orne-accueil${phone ? ' in-page' : ''}`} ref={layer} aria-hidden="true">
+            <svg className="liane-fixe" width="100%" height="100%" dangerouslySetInnerHTML={drawn} />
             {!phone && (['left', 'right'] as const).filter(side => side === 'left' || !room.end).map(side => <div key={side} className="orne-banniere" style={{ [side]: 14 }}><Gonfanon player={{ ...bearer, color: side === 'left' ? '#1f5fb8' : '#c62b3a' }} arms={arms} width={54} /></div>)}
         </div>
     );

@@ -148,6 +148,7 @@ export const AppV2: React.FC = () => {
 
     /** Outside a game, the medieval style is that of the pages of the menu (styles/accueil-medieval.css) */
     const outside = medieval && !showTutorial && !(roomState && isGameStarted);
+    const ornaments = outside && !showLibrary && <OrneAccueil name={member?.name} arms={myArms} page={`${!!roomState}-${memberState}-${isConnected}-${welcoming}`} />;
     useEffect(() => {
         if (!outside) return;
         document.documentElement.dataset.accueil = '';
@@ -171,11 +172,13 @@ export const AppV2: React.FC = () => {
         <ArmsContext.Provider value={arms}>
         <CardInspectProvider>
             <div className="app-container">
-                {outside && !showLibrary && <OrneAccueil name={member?.name} arms={myArms} page={`${!!roomState}-${memberState}-${isConnected}-${welcoming}`} />}
+                {device === 'desktop' && ornaments}
                 {/* Join screen */}
                 {!roomState && !showTutorial && (
                     <div className={`join-screen${medieval ? ' has-scene' : ''}${medieval && !showLibrary ? ' is-home' : ''}`}>
                         {medieval && <HomeScene />}
+                        {/* On a phone the home page scrolls: its vines are in it, and move with it */}
+                        {device !== 'desktop' && ornaments}
                         <h1>Dominion</h1>
                         {!showLibrary && <p className="join-tagline">Bâtissez votre royaume, entre amis</p>}
                         {!showLibrary && (memberState === 'loading' || memberState === 'offline' || (memberState === 'member' && !isConnected && !welcoming)) && <p className="connecting">Connexion...</p>}

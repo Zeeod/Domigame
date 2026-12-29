@@ -2,5 +2,10 @@
 .orne-accueil { position: fixed; inset: 0; z-index: 55; overflow: hidden; pointer-events: none; animation: orne-accueil 0.8s 0.35s ease-out backwards; }
 .orne-accueil svg { overflow: visible; }
 .orne-banniere { position: absolute; top: -4px; width: 54px; height: 119px; }
+/* Phone: laid on the page that scrolls; no height, the drawing goes down as far as the panels do */
+html.phone .join-screen { position: relative; overflow-x: hidden; }
+.join-screen.has-scene > .orne-accueil.in-page { position: absolute; inset: 0 0 auto; height: 0; overflow: visible; z-index: 55; }
+/* A drawing without height is not painted at all */
+.orne-accueil.in-page svg { display: block; height: 1px; }
 @keyframes orne-accueil { from { opacity: 0; } }
 :root[data-motion="off"] .orne-accueil { animation: none; }
