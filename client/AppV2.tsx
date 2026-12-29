@@ -2,7 +2,7 @@
  * AppV2 - Main application component (new multiplayer version)
  */
 
-import React, { Suspense, lazy, useMemo, useState, useEffect } from 'react';
+import React, { Suspense, lazy, useMemo, useState, useEffect, useSyncExternalStore } from 'react';
 import { CardRegistry } from '../shared/cards/index';
 import { useSocket } from './hooks/useSocket';
 import { Lobby } from './components/Lobby';
@@ -32,8 +32,10 @@ import { OrneAccueil } from './flore/OrneAccueil';
 import { usePreference } from './utils/preferences';
 import { setTunePlace } from './fx/tunes';
 import { TuneButton } from './components/TuneButton';
+import { asked as studioAsked, onStudio } from './components/voiceStudioWindow';
 
 /** Loaded only when asked: it brings the rules of the game with it */
+const VoiceStudio = lazy(() => import('./components/VoiceStudio'));
 const Tutorial = lazy(() => import('./tutorial/Tutorial'));
 
 /** A game is played with the phone held sideways */
@@ -95,6 +97,7 @@ export const AppV2: React.FC = () => {
     } = useSocket(memberState === 'member', refresh);
 
     const [showFriends, setShowFriends] = useState(false);
+    const studio = useSyncExternalStore(onStudio, studioAsked);
     const [showExploits, setShowExploits] = useState(false);
     const [showStats, setShowStats] = useState(false);
     const [showBlason, setShowBlason] = useState(false);
@@ -346,6 +349,8 @@ export const AppV2: React.FC = () => {
                 )}
 
                 {device === 'desktop' && (inMenu || over) && <TuneButton over={!inMenu} />}
+
+                {studio && <Suspense fallback={null}><VoiceStudio /></Suspense>}
 
                 {/* Rewind Voting */}
                 {roomState?.activeRewindRequest && (

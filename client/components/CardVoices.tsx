@@ -1,8 +1,8 @@
 /** A card seen big speaks; its other voices are listed there, to hear them, to give a ♥ to the best ones and to record new ones */
 import React, { useEffect, useState } from 'react';
-import { hearVoice, removeRecording, setHeart, useVoices } from '../fx/voices';
+import { hearVoice, removeRecording, setHeart, useMyRecordings, useVoices } from '../fx/voices';
 import { soundManager } from '../managers/SoundManager';
-import { VoiceRecorder } from './VoiceRecorder';
+import { openStudio } from './voiceStudioWindow';
 import './CardVoices.css';
 
 export const CardVoices: React.FC<{ cardId: string; /** Phone: only a button at first */ folded?: boolean }> = ({ cardId, folded }) => {
@@ -10,6 +10,7 @@ export const CardVoices: React.FC<{ cardId: string; /** Phone: only a button at 
     const [open, setOpen] = useState(!folded);
     /** The voice about to be removed: asked twice */
     const [removing, setRemoving] = useState('');
+    const recorded = useMyRecordings().length;
     const speaks = !!card;
     useEffect(() => {
         if (speaks) hearVoice(cardId);
@@ -29,6 +30,7 @@ export const CardVoices: React.FC<{ cardId: string; /** Phone: only a button at 
                             return (
                                 <div key={v.id} className={`card-voice ${loved ? 'loved' : ''}`}>
                                     <button type="button" className="card-voice-play" onClick={() => hearVoice(cardId, v.id)}><i aria-hidden="true">▶</i>{v.name}{v.by && v.by !== v.name && <small>{v.by}</small>}</button>
+                                    {v.own && <button type="button" className="card-voice-remove" onClick={() => openStudio(cardId, v.id)}>Retoucher</button>}
                                     {v.removable && (
                                         <button type="button" className={`card-voice-remove ${removing === v.id ? 'sure' : ''}`} aria-label={`Supprimer : ${v.name}`} title="Supprimer pour tout le monde"
                                             onBlur={() => setRemoving('')} onClick={() => { if (removing === v.id) removeRecording(v.id).catch(() => setRemoving('')); else setRemoving(v.id); }}>{removing === v.id ? 'Supprimer ?' : '✕'}</button>
@@ -41,7 +43,10 @@ export const CardVoices: React.FC<{ cardId: string; /** Phone: only a button at 
                         })}
                     </div>}
                     {card && <p>{mine.length ? 'En jeu, vous entendez vos ♥.' : 'Donnez un ♥ : vous l’entendrez en jeu.'}</p>}
-                    <VoiceRecorder key={cardId} cardId={cardId} />
+                    <div className="voice-recorder">
+                        <button type="button" className="voice-record" onClick={() => openStudio(cardId)}><i aria-hidden="true" />Créer une voix</button>
+                        {recorded > 0 && <button type="button" className="voice-mine" onClick={() => openStudio(cardId, undefined, true)}>Mes voix</button>}
+                    </div>
                 </div>
             )}
         </div>

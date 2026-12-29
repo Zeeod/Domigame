@@ -8,9 +8,9 @@ import { useEffect, useState } from 'react';
 import { soundManager } from '../managers/SoundManager';
 import { api } from '../hooks/useMember';
 import type { Hearts } from '../../server/VoiceHearts';
-import type { RecordedVoice } from '../../shared/voiceRecording';
+import type { RecordedVoice, VoiceLook } from '../../shared/voiceRecording';
 
-export interface Voice { id: string; name: string; ms: number; v: string; /** Recorded by a player */ by?: string; removable?: boolean }
+export interface Voice { id: string; name: string; ms: number; v: string; /** Recorded by a player */ by?: string; removable?: boolean; own?: boolean; look?: VoiceLook }
 export interface CardVoices { /** Somebody speaks, or the sounds of a place */ kind: 'voix' | 'lieu'; voices: Voice[] }
 
 let list: Record<string, CardVoices> = {};
@@ -105,8 +105,24 @@ export async function setHeart(cardId: string, voiceId: string, on: boolean): Pr
 }
 
 /** The recording of the player (a WAV file, base64): kept by the server, then heard by everybody */
-export async function sendRecording(cardId: string, name: string, sound: string): Promise<void> {
-    know(await api<Known>('/voices/record', { cardId, name, sound }));
+export async function sendRecording(v: { cardId: string; name: string; sound: string; source?: string; look?: VoiceLook; replaces?: string }): Promise<string> {
+    const r = await api<Known & { id: string }>('/voices/record', v);
+    know(r);
+    return r.id;
+}
+export async function copyRecording(id: string, cardId: string): Promise<void> {
+    know(await api<Known>('/voices/copy', { id, cardId }));
+}
+/** What the player said, before the studio */
+export async function originalOf(id: string): Promise<ArrayBuffer> {
+    const r = await fetch(`${recording(id)}/original`, { credentials: 'same-origin' });
+    if (!r.ok) throw new Error('Cette voix est introuvable.');
+    return r.arrayBuffer();
+}
+/** The voices of the player, on every card */
+export function useMyRecordings(): (RecordedVoice & { cardId: string })[] {
+    useVoices(null);
+    return Object.entries(hearts.recorded).flatMap(([cardId, l]) => l.filter(v => v.own).map(v => ({ ...v, cardId })));
 }
 export async function removeRecording(id: string): Promise<void> {
     know(await api<Known>('/voices/remove', { id }));

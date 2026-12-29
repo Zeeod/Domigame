@@ -1,0 +1,105 @@
+/* The studio of the voices, above the card seen big */
+.voice-studio { position: fixed; inset: 0; z-index: 20050; display: flex; align-items: center; justify-content: center; padding: 18px; background: rgba(6, 8, 14, 0.72); color: #eee; pointer-events: auto; }
+.vs-panel { display: flex; flex-direction: column; width: min(1020px, 100%); max-height: min(860px, 100%); overflow: hidden; border-radius: 16px; background: var(--t-panel, #1a1e2b); border: 1px solid var(--t-line, rgba(255, 255, 255, 0.14)); font-family: var(--m-font-body, inherit); font-size: 1rem; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6); outline: none; }
+.voice-studio button { min-width: 0; min-height: 38px; margin: 0; padding: 7px 14px; font: inherit; color: inherit; text-transform: none; letter-spacing: 0; text-shadow: none; white-space: nowrap; background: rgba(255, 255, 255, 0.09); border: 1px solid transparent; border-radius: 9px; box-shadow: none; cursor: pointer; }
+.voice-studio button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.17); }
+.voice-studio button:disabled { opacity: 0.45; cursor: default; }
+.voice-studio :is(button, .vs-chip, input):focus-visible { outline: 2px solid #ffd98a; outline-offset: 1px; }
+.voice-studio input:not([type='range']) { min-width: 0; min-height: 40px; box-sizing: border-box; padding: 6px 12px; font: inherit; color: #fff; background: rgba(0, 0, 0, 0.32); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 9px; }
+.vs-head { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+.vs-head h2 { flex: 1; min-width: 0; margin: 0; font-family: var(--m-font-title, inherit); font-size: 1.4rem; font-weight: 700; color: #fbf3e2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vs-head h2 small { margin-left: 8px; font-size: 0.95rem; font-weight: 400; opacity: 0.7; }
+.vs-tabs { display: flex; gap: 3px; padding: 3px; border-radius: 11px; background: rgba(0, 0, 0, 0.28); }
+.voice-studio .vs-tabs button { background: none; }
+.voice-studio .vs-tabs button[aria-pressed='true'] { background: rgba(255, 255, 255, 0.16); }
+.vs-tabs small { margin-left: 6px; opacity: 0.7; }
+.voice-studio .vs-close.sure, .voice-studio button.sure { background: #a32f3d; color: #fff; }
+.vs-tab { display: flex; flex-direction: column; min-height: 0; }
+.vs-tab[hidden] { display: none; }
+.vs-body { overflow-y: auto; padding: 16px 18px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-content: start; }
+.vs-body h3 { margin: 0 0 8px; font-size: 1.02rem; font-weight: 700; color: #fbf3e2; font-family: inherit; }
+.vs-body h3 small { margin-left: 8px; font-weight: 400; opacity: 0.65; }
+.vs-wait { margin: 0; padding: 60px 20px; text-align: center; opacity: 0.8; }
+
+/* Before anything: the microphone */
+.vs-mic { display: grid; justify-items: center; gap: 8px; padding: 42px 20px 50px; text-align: center; }
+.voice-studio .vs-mic > button { width: 104px; height: 104px; padding: 0; margin-bottom: 8px; border-radius: 50%; background: #c23b4b; }
+.voice-studio .vs-mic > button:hover:not(:disabled) { background: #d64a5b; }
+.vs-mic > button i { display: block; width: 34px; height: 34px; margin: auto; border-radius: 50%; background: #fff; transition: border-radius 0.2s; }
+.vs-mic > button.on i { border-radius: 7px; }
+.vs-mic strong { font-size: 1.25rem; }
+.vs-mic span { opacity: 0.75; }
+.vs-mic p { max-width: 460px; margin: 6px 0 0; color: #ffb9b0; }
+.vs-meter { width: 220px; height: 6px; margin-top: 8px; border-radius: 3px; background: #7fd6a5; transform: scaleX(0); }
+
+/* The sound, and what is heard when */
+.vs-listen { display: flex; gap: 14px; align-items: flex-start; }
+.voice-studio .vs-play { flex: none; width: 54px; height: 54px; padding: 0; border-radius: 50%; font-size: 1.1rem; background: #2c8a5c; }
+.voice-studio .vs-play:hover:not(:disabled) { background: #35a06c; }
+.vs-listen > .vs-play { margin-top: 5px; }
+.vs-listen > .vs-again { margin-top: 13px; }
+.vs-time { flex: 1; min-width: 0; }
+.vs-wave { position: relative; display: flex; align-items: center; gap: 2px; height: 64px; }
+.vs-wave i { flex: 1; min-width: 0; border-radius: 2px; background: #e6c98f; transition: height 0.18s; }
+.vs-time.waiting .vs-wave i { opacity: 0.4; }
+.vs-wave b { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; }
+.vs-track { position: relative; margin-top: 6px; }
+.vs-chip { position: absolute; display: flex; align-items: center; height: 26px; box-sizing: border-box; padding: 0 4px 0 10px; border-radius: 7px; background: #4a5f8c; font-size: 0.88rem; white-space: nowrap; cursor: grab; touch-action: none; user-select: none; }
+.vs-chip.voice { overflow: hidden; background: rgba(230, 201, 143, 0.28); }
+.vs-chip.held { cursor: grabbing; filter: brightness(1.25); z-index: 1; }
+.voice-studio .vs-chip button { min-height: 0; height: 22px; padding: 0 6px; margin-left: 4px; font-size: 0.75rem; background: none; }
+
+.vs-cards { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px; }
+.voice-studio .vs-cards button { display: grid; justify-items: stretch; gap: 5px; padding: 4px 4px 7px; font-size: 0.88rem; text-align: center; overflow: hidden; }
+.vs-cards i { display: block; height: 66px; border-radius: 6px; background: rgba(0, 0, 0, 0.25) center 25% / cover; }
+.vs-cards i.none { background: rgba(0, 0, 0, 0.25); }
+.voice-studio .vs-cards button[aria-pressed='true'] { background: rgba(255, 255, 255, 0.2); border-color: #fbf3e2; }
+.vs-sliders { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 34px; margin-top: 10px; }
+.vs-slider { display: grid; grid-template-columns: 72px minmax(0, 1fr) 78px; align-items: center; gap: 10px; min-height: 34px; }
+.vs-slider input { width: 100%; margin: 0; accent-color: #e6c98f; }
+.vs-slider output { text-align: right; font-size: 0.9rem; opacity: 0.75; font-variant-numeric: tabular-nums; }
+.vs-slider.off { opacity: 0.4; }
+.vs-noises { display: flex; flex-wrap: wrap; gap: 7px; }
+.voice-studio .vs-noises button::before { content: '+'; margin-right: 6px; opacity: 0.6; }
+
+.vs-foot { display: flex; flex-wrap: wrap; gap: 10px; padding: 12px 18px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+.vs-foot input { flex: 1; }
+.voice-studio .vs-foot button { min-height: 42px; }
+.voice-studio .vs-foot .send { padding: 7px 26px; font-weight: 700; background: #2c8a5c; }
+.voice-studio .vs-foot .send:hover:not(:disabled) { background: #35a06c; }
+.vs-foot p { flex-basis: 100%; margin: 0; color: #ffb9b0; }
+
+/* "Mes voix" */
+.vs-body.vs-mine { gap: 8px; }
+.vs-mine > p { margin: 0 0 4px; }
+.vs-voice { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 7px 10px 7px 7px; border-radius: 11px; background: rgba(255, 255, 255, 0.05); }
+.vs-voice > i { width: 62px; height: 48px; border-radius: 7px; background: rgba(0, 0, 0, 0.25) center 25% / cover; }
+.voice-studio .vs-voice .vs-play { width: 40px; height: 40px; font-size: 0.85rem; }
+.vs-voice > div:not(.vs-copy) { flex: 1; min-width: 130px; }
+.vs-voice small { display: block; opacity: 0.7; }
+.vs-copy { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 7px; }
+.vs-copy input { flex: 0 1 230px; }
+
+/* Phones: the whole screen; the portraits slide sideways */
+html.phone .voice-studio { padding: 0; }
+html.phone .vs-panel { width: 100%; height: 100%; max-height: none; border: 0; border-radius: 0; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); box-sizing: border-box; }
+html.phone .vs-tab:not([hidden]) { flex: 1; }
+html.phone .vs-body { flex: 1; padding: 10px 12px; gap: 14px; }
+html.phone .vs-head { padding: 7px 12px; gap: 8px; }
+html.phone .vs-head h2 { font-size: 1.1rem; }
+html.phone .vs-cards { display: flex; overflow-x: auto; padding-bottom: 4px; }
+html.phone .voice-studio .vs-cards button { flex: 0 0 92px; }
+html.phone .vs-cards i { height: 56px; }
+html.phone .vs-foot { padding: 7px 12px; gap: 7px; }
+html.phone .vs-mic { margin: auto; padding: 10px 20px; }
+html.phone .vs-listen { gap: 10px; }
+html.phone .vs-wave { height: 48px; }
+html.phone-portrait .vs-sliders { grid-template-columns: minmax(0, 1fr); }
+html.phone-portrait .vs-head h2 small { display: block; margin: 0; }
+html.phone-portrait .vs-listen { flex-wrap: wrap; }
+html.phone-portrait .vs-listen > .vs-again { order: -1; margin: 5px 0 0 auto; }
+html.phone-portrait .vs-listen > .vs-play { order: -2; }
+html.phone-portrait .vs-time { flex-basis: 100%; }
+html.phone-portrait .vs-foot input { order: -1; flex-basis: 100%; }
+html.phone-portrait .vs-foot button { flex: 1; }
+html.phone-portrait .vs-voice > div:not(.vs-copy) { flex-basis: 45%; }

@@ -10,7 +10,8 @@ import { COOKIE, createApi } from '../../server/Api';
 import { VoiceHearts } from '../../server/VoiceHearts';
 import { MAX_PER_PLAYER, RecordedVoices } from '../../server/RecordedVoices';
 import { tidy, toWav } from '../../client/utils/recording';
-import { RECORDING_RATE } from '../../shared/voiceRecording';
+import { cleanLook, PLAIN, RECORDING_RATE } from '../../shared/voiceRecording';
+import { shift } from '../../client/utils/voiceShift';
 
 const speech = (seconds: number, level = 0.3) => Float32Array.from({ length: seconds * RECORDING_RATE }, (_, i) => Math.sin(i / 20) * level);
 const open: (() => void)[] = [];
@@ -67,10 +68,66 @@ describe('Les voix enregistrées par les joueurs', () => {
         stereo.writeUInt16LE(2, 22);
         expect((await call('/voices/record', undefined, { cardId: 'witch', sound })).status).toBe(401);
         for (const body of [{ cardId: 'nope', sound }, { cardId: 'witch' }, { cardId: 'witch', sound: Buffer.from('<html>').toString('base64') }, { cardId: 'witch', sound: stereo.toString('base64') },
-            { cardId: 'witch', sound: toWav(speech(8.5)) }, { cardId: 'witch', sound: toWav(speech(0.1)) }]) expect((await call('/voices/record', tom.token, body)).status).toBe(400);
-        expect((await call('/voices/record', tom.token, { cardId: 'witch', sound: 'A'.repeat(700_000) })).status).toBe(413);
+            { cardId: 'witch', sound: toWav(speech(12.5)) }, { cardId: 'witch', sound: toWav(speech(0.1)) }]) expect((await call('/voices/record', tom.token, body)).status).toBe(400);
+        expect((await call('/voices/record', tom.token, { cardId: 'witch', sound: 'A'.repeat(1_500_000) })).status).toBe(413);
         expect(fs.readdirSync(folder)).toHaveLength(0);
         for (let i = 0; i <= MAX_PER_PLAYER; i++) expect((await call('/voices/record', tom.token, { cardId: 'witch', sound })).status).toBe(i < MAX_PER_PLAYER ? 200 : 400);
+    });
+
+    it('gardent l’original et les réglages pour leur auteur seul, qui peut les retoucher sans perdre les ♥', async () => {
+        const { tom, friend, call, folder } = await server();
+        const lea = friend('Léa'), source = toWav(speech(1)), look = { ...PLAIN, character: 'geant', pitch: -6, noises: [{ id: 'cloche', at: 1.2 }] };
+        const { id } = await (await call('/voices/record', lea.token, { cardId: 'witch', name: 'Géant', sound: toWav(speech(2)), source, look })).json();
+        expect(fs.readdirSync(folder)).toHaveLength(2);
+        await call('/voices/heart', tom.token, { cardId: 'witch', voice: id, on: true });
+        expect((await (await call('/voices', lea.token)).json()).recorded.witch[0]).toMatchObject({ own: true, look });
+        const other = (await (await call('/voices', tom.token)).json()).recorded.witch[0];
+        expect(other.look ?? other.own).toBeUndefined();
+        expect(Buffer.from(await (await call(`/voices/recorded/${id}/original`, lea.token)).arrayBuffer()).toString('base64')).toBe(source);
+        expect((await call(`/voices/recorded/${id}/original`, tom.token)).status).toBe(404);
+
+        const again = { cardId: 'witch', name: 'Lutin', sound: toWav(speech(1.5)), source, look: { ...look, pitch: 7 }, replaces: id };
+        expect((await call('/voices/record', tom.token, again)).status).toBe(400);
+        const changed = await (await call('/voices/record', lea.token, again)).json();
+        expect(changed.recorded.witch).toHaveLength(1);
+        expect(changed.all).toEqual({ witch: { [changed.id]: 2 } });
+        expect((await call(`/voices/recorded/${id}`, lea.token)).status).toBe(404);
+
+        expect((await call('/voices/copy', tom.token, { id: changed.id, cardId: 'copper' })).status).toBe(400);
+        const copied = await (await call('/voices/copy', lea.token, { id: changed.id, cardId: 'copper' })).json();
+        expect(copied.recorded.copper[0]).toMatchObject({ name: 'Lutin', look: { pitch: 7 } });
+        expect(fs.readdirSync(folder)).toHaveLength(4);
+        for (const v of [changed.id, copied.id]) await call('/voices/remove', lea.token, { id: v });
+        expect(fs.readdirSync(folder)).toHaveLength(0);
+    });
+
+    it('demandent l’original avec les réglages, et ne croient que des réglages possibles', async () => {
+        const { tom, call } = await server(), sound = toWav(speech(1)), look = { ...PLAIN, pitch: 5 };
+        expect((await call('/voices/record', tom.token, { cardId: 'witch', sound, look })).status).toBe(400);
+        expect((await call('/voices/record', tom.token, { cardId: 'witch', sound, source: toWav(speech(9)), look })).status).toBe(400);
+        expect(cleanLook('non')).toBeNull();
+        expect(cleanLook({ pitch: 99, speed: 'vite', place: '../x', evil: 1, noises: [{ id: 'cloche', at: -4 }, { id: '<b>', at: 1 }, null] })).toEqual({ ...PLAIN, pitch: 12, noises: [{ id: 'cloche', at: 0 }] });
+    });
+
+    it('changent de hauteur, de vitesse et de carrure séparément', () => {
+        // A voice at 120 Hz: pulses that ring, as in a throat
+        const voice = Float32Array.from({ length: RECORDING_RATE * 1.5 }, (_, i) => { const t = (i % 200) / RECORDING_RATE; return Math.exp(-t * 500) * Math.cos(2 * Math.PI * 800 * t) * 0.5; });
+        const period = (x: Float32Array) => {
+            let best = 0, at = 0;
+            for (let lag = 60; lag < 500; lag++) { let s = 0, e = 0; for (let i = 12000; i < 15000; i++) { s += x[i] * x[i + lag]; e += x[i + lag] ** 2; } const c = s / Math.sqrt(e); if (c > best * 1.02) { best = c; at = lag; } }
+            return at;
+        };
+        const s = { pitch: 0, size: 0, speed: 1 };
+        expect(period(shift(voice, RECORDING_RATE, s))).toBeCloseTo(200, -1);
+        for (const [pitch, wanted] of [[12, 100], [7, 133], [-7, 300]]) {
+            const y = shift(voice, RECORDING_RATE, { ...s, pitch });
+            expect(y).toHaveLength(voice.length);
+            expect(Math.abs(period(y) - wanted)).toBeLessThan(wanted * 0.04);
+        }
+        const slow = shift(voice, RECORDING_RATE, { ...s, speed: 0.75, size: 8 });
+        expect(slow).toHaveLength(voice.length / 0.75);
+        expect(Math.abs(period(slow) - 200)).toBeLessThan(8);
+        expect(slow.every(v => Number.isFinite(v) && Math.abs(v) <= 1)).toBe(true);
     });
 
     it('sont coupées autour des mots et mises au même niveau, fortes ou faibles', () => {

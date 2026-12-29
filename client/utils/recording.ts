@@ -42,8 +42,9 @@ export function toWav(x: Samples): string {
     return btoa(s);
 }
 
-async function samples(blob: Blob): Promise<Samples> {
-    const buf = await soundManager.decode(await blob.arrayBuffer());
+/** A sound file, one channel, at our rate */
+export async function samplesFrom(file: ArrayBuffer): Promise<Samples> {
+    const buf = await soundManager.decode(file);
     const off = new OfflineAudioContext(1, Math.max(1, Math.ceil(buf.duration * RECORDING_RATE)), RECORDING_RATE);
     const src = off.createBufferSource();
     src.buffer = buf;
@@ -79,7 +80,7 @@ export async function record(): Promise<Recorder> {
         };
         mic.start();
         return {
-            stop: async () => { await end(); return tidy(await samples(new Blob(parts, { type: mic.mimeType }))); },
+            stop: async () => { await end(); return tidy(await samplesFrom(await new Blob(parts, { type: mic.mimeType }).arrayBuffer())); },
             cancel: () => { end(); },
             level: () => { ear.getFloatTimeDomainData(wave); return Math.min(1, Math.sqrt(wave.reduce((n, v) => n + v * v, 0) / wave.length) * 6); },
         };

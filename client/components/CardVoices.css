@@ -18,19 +18,12 @@
 .card-voices .card-voice-remove { padding: 0 9px; font-size: 0.8rem; opacity: 0.5; white-space: nowrap; }
 .card-voices .card-voice-remove:hover, .card-voices .card-voice-remove.sure { opacity: 1; }
 .card-voices .card-voice-remove.sure { background: #a32f3d; color: #fff; }
-/* "Créer une voix" */
+/* "Créer une voix": opens the studio (VoiceStudio.tsx) */
+.voice-recorder { display: flex; gap: 6px; }
 .card-voices-list ~ .voice-recorder { margin-top: 11px; }
-.card-voices .voice-record { position: relative; width: 100%; min-height: 42px; padding: 9px 12px; border-radius: 9px; background: rgba(255, 255, 255, 0.12); font-weight: 600; overflow: hidden; }
-.card-voices .voice-record:hover { background: rgba(255, 255, 255, 0.2); }
-.card-voices .voice-record.on { background: #8f2532; font-variant-numeric: tabular-nums; }
+.card-voices .voice-record, .card-voices .voice-mine { flex: 1 0 auto; white-space: nowrap; min-height: 42px; padding: 9px 10px; border-radius: 9px; background: rgba(255, 255, 255, 0.12); font-weight: 600; overflow: hidden; }
+.card-voices .voice-record:hover, .card-voices .voice-mine:hover { background: rgba(255, 255, 255, 0.2); }
 .voice-record i { display: inline-block; width: 11px; height: 11px; margin-right: 9px; border-radius: 50%; background: #ff5b6b; }
-.voice-record.on i { background: #fff; animation: voice-on 1s ease-in-out infinite; }
-@keyframes voice-on { 50% { opacity: 0.25; } }
-.voice-meter { position: absolute; left: 0; bottom: 0; width: 100%; height: 4px; background: #fff; transform: scaleX(0); transform-origin: left; }
-.voice-recorder input { width: 100%; box-sizing: border-box; min-height: 38px; margin-bottom: 7px; padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(0, 0, 0, 0.35); color: #fff; font: inherit; font-size: 0.92rem; }
-.voice-choices { display: flex; gap: 6px; }
-.card-voices .voice-choices button { flex: 1; min-height: 40px; padding: 6px 4px; border-radius: 8px; background: rgba(255, 255, 255, 0.12); font-size: 0.92rem; white-space: nowrap; }
-.card-voices .voice-choices button.send { background: #2c8a5c; font-weight: 700; }
 .card-voices button:disabled { opacity: 0.6; cursor: default; }
 @media (max-height: 500px) {
     .card-voices { left: 10px; bottom: 10px; }
