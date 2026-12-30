@@ -8,12 +8,25 @@ import { CardRegistry } from '../../shared/cards/index';
 import { SentryOverlay } from './SentryOverlay';
 import './ChoiceModal.css';
 import { withIcons } from './Icone';
+import { ChoiceVeil } from './ChoiceVeil';
 
 // Reuse existing interfaces or define new ones compatible with GameState
 interface CardData {
     id: string;
     instanceId: string;
     name: string;
+}
+
+/** The card an option speaks of ("Complot"), when there is only one of that name: shown as a card */
+let byName: Map<string, string | null> | undefined;
+function cardOfOption(label: string): string | undefined {
+    if (CardRegistry.get(label)) return label;
+    if (!byName) {
+        byName = new Map();
+        for (const c of Object.values(CardRegistry.getAll()))
+            if (!c.types.some(t => ['EVENT', 'PROJECT', 'LANDMARK', 'WAY', 'TRAIT', 'PROPHECY', 'ALLY', 'BOON', 'HEX', 'STATE', 'ARTIFACT'].includes(t))) byName.set(c.name, byName.has(c.name) ? null : c.id);
+    }
+    return byName.get(label) ?? undefined;
 }
 
 interface PendingChoice {
@@ -172,7 +185,7 @@ export const ChoiceModalV2: React.FC<ChoiceModalProps> = ({
     // --- YES/NO (YES_NO prompt type) ---
     if (type === 'YES_NO') {
         return (
-            <div className="choice-modal-overlay">
+            <ChoiceVeil choiceId={choice.id} message={choice.message || 'Nommez une carte'}>
                 <div className="choice-modal yes-no-modal">
                     <div className="choice-header">
                         <h2>{withIcons(choice.message)}</h2>
@@ -192,14 +205,14 @@ export const ChoiceModalV2: React.FC<ChoiceModalProps> = ({
                         </button>
                     </div>
                 </div>
-            </div>
+            </ChoiceVeil>
         );
     }
 
     // --- CONFIRM (acknowledge) ---
     if (type === 'CONFIRM') {
         return (
-            <div className="choice-modal-overlay">
+            <ChoiceVeil choiceId={choice.id} message={choice.message || 'Nommez une carte'}>
                 <div className="choice-modal confirm-modal">
                     <div className="choice-header">
                         <h2>{withIcons(choice.message)}</h2>
@@ -213,7 +226,7 @@ export const ChoiceModalV2: React.FC<ChoiceModalProps> = ({
                         </button>
                     </div>
                 </div>
-            </div>
+            </ChoiceVeil>
         );
     }
 
@@ -254,7 +267,7 @@ export const ChoiceModalV2: React.FC<ChoiceModalProps> = ({
     const isOption = type === 'SELECT_OPTION' || choice.context?.specialAction === 'CHOOSE_OPTION';
     if (isOption) {
         return (
-            <div className="choice-modal-overlay">
+            <ChoiceVeil choiceId={choice.id} message={choice.message || 'Nommez une carte'}>
                 <div className="choice-modal option-selection-modal">
                     <div className="choice-header">
                         <h2>{withIcons(choice.message)}</h2>
@@ -262,14 +275,15 @@ export const ChoiceModalV2: React.FC<ChoiceModalProps> = ({
                     <div className="choice-options-list">
                         {(choice.options || []).map((opt: any, idx: number) => {
                             const label = typeof opt === 'string' ? opt : opt.label;
-                            const isCardOption = !!CardRegistry.get(label);
+                            const optionCard = cardOfOption(label);
 
                             return (
                                 <div key={idx} className="option-item" onClick={() => handleOption(idx)}>
-                                    {isCardOption ? (
+                                    {optionCard ? (
                                         <CardFrame
-                                            cardId={label}
+                                            cardId={optionCard}
                                             variant="mini"
+                                            selected={picked.includes(idx)}
                                             isSelectable={true}
                                         />
                                     ) : (
@@ -295,14 +309,14 @@ export const ChoiceModalV2: React.FC<ChoiceModalProps> = ({
                         </div>
                     )}
                 </div>
-            </div>
+            </ChoiceVeil>
         );
     }
 
     // --- SELECT_SUPPLY ---
     if (type === 'SELECT_SUPPLY') {
         return (
-            <div className="choice-modal-overlay">
+            <ChoiceVeil choiceId={choice.id} message={choice.message || 'Nommez une carte'}>
                 <div className="choice-modal supply-selection-modal">
                     <div className="choice-header">
                         <h2>{withIcons(choice.message)}</h2>
@@ -326,7 +340,7 @@ export const ChoiceModalV2: React.FC<ChoiceModalProps> = ({
                         }
                     </div>
                 </div>
-            </div>
+            </ChoiceVeil>
         );
     }
 
@@ -377,7 +391,7 @@ const NameCardModal: React.FC<{ choice: any; known: string[]; onChoose: (id: str
     };
 
     return (
-        <div className="choice-modal-overlay">
+        <ChoiceVeil choiceId={choice.id} message={choice.message || 'Nommez une carte'}>
             <div className="choice-modal name-card-modal">
                 <div className="choice-header">
                     <h2>{withIcons(choice.message || 'Nommez une carte')}</h2>
@@ -420,6 +434,6 @@ const NameCardModal: React.FC<{ choice: any; known: string[]; onChoose: (id: str
                     </div>
                 )}
             </div>
-        </div>
+        </ChoiceVeil>
     );
 };

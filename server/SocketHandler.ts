@@ -10,6 +10,10 @@ import { database } from './Database.js';
 import { journal } from './ConnectionJournal.js';
 import { writeImageReport } from './ImageReports.js';
 import type { Member } from './Members.js';
+import type { VotedVoice } from '../shared/voiceVote.js';
+
+/** The voices recorded by the players (RecordedVoices), for the votes */
+export interface VotableVoices { about: (id: unknown) => VotedVoice | null; /** For everybody, at once */ remove: (id: string) => void }
 
 /** Messages a player can send: at once, then per second (a hurried click is far below) */
 const BURST = 150, PER_SECOND = 40;
@@ -19,7 +23,7 @@ const MAX_SOCKETS = 10;
  * identify: whose device this is (a cookie; see Members). Nothing the browser says about who it is is believed.
  * Returns what to do before the server stops: save every game being played.
  */
-export function setupSocketHandlers(io: Server, identify: (socket: Socket) => Member | null): () => void {
+export function setupSocketHandlers(io: Server, identify: (socket: Socket) => Member | null, voices?: VotableVoices): () => void {
     const roomManager = new RoomManager(io);
 
     io.use((socket, next) => {
@@ -160,6 +164,18 @@ export function setupSocketHandlers(io: Server, identify: (socket: Socket) => Me
         on('react', (data: { id: string }) => {
             const result = currentRoomId ? roomManager.getRoom(currentRoomId)?.react(socket.id, data?.id) : undefined;
             if (result?.error) socket.emit(GameEvents.ACTION_ERROR, { error: result.error });
+        });
+
+        // "Proposer de supprimer": the players of the room decide
+        on('voice_vote_ask', (data: { id: string }, ack?: (r: { success: boolean; error?: string }) => void) => {
+            const room = currentRoomId ? roomManager.getRoom(currentRoomId) : undefined, voice = voices?.about(data?.id);
+            const r = !room ? { success: false, error: "Vous n'êtes pas dans une salle." }
+                : !voice ? { success: false, error: 'Cette voix n’existe plus.' }
+                : room.askVoiceVote(socket.id, voice, () => voices!.remove(voice.id));
+            if (typeof ack === 'function') ack(r);
+        });
+        on('voice_vote', (data: { yes: boolean }) => {
+            if (currentRoomId) roomManager.getRoom(currentRoomId)?.answerVoiceVote(socket.id, data?.yes === true);
         });
 
         on('keep_kingdom', (data: { name: string }, ack?: (r: { success: boolean; error?: string }) => void) => {

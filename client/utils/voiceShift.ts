@@ -4,7 +4,7 @@
  * apart (pitch), each one stretched or shrunk (body), some twice or none at all (speed): the method known as PSOLA.
  */
 export type Samples = Float32Array<ArrayBuffer>;
-export interface Shift { /** Half tones */ pitch: number; /** Half tones too, positive for a bigger body */ size: number; /** 1: as spoken */ speed: number; /** Trembling: depth in half tones, times per second */ tremble?: number; rate?: number }
+export interface Shift { /** Half tones */ pitch: number; /** Half tones too, positive for a bigger body */ size: number; /** 1: as spoken */ speed: number; /** Trembling: depth in half tones, times per second */ tremble?: number; rate?: number; /** 1: always the same note, like a machine */ flat?: number; /** Half tones climbed (or gone down) from the first word to the last */ climb?: number }
 export interface Pulses { /** Where each pulse is, and how long it lasts, in samples */ at: number[]; period: number[]; voiced: boolean[] }
 
 const DOWN = 4;
@@ -66,6 +66,8 @@ export function shift(x: Samples, rate: number, s: Shift, p: Pulses = pulses(x, 
     const y = new Float32Array(Math.max(1, Math.round(x.length / s.speed))), sum = new Float32Array(y.length);
     if (!p.at.length) return y;
     const body = 2 ** (-s.size / 24), higher = 2 ** (s.pitch / 12);
+    // The usual note of this voice
+    const notes = p.period.filter((_, k) => p.voiced[k]).sort((a, b) => a - b), usual = notes[notes.length >> 1] ?? 0, flat = s.flat ?? 0;
     let i = 0, last = -1, seed = 7;
     for (let t = 0; t < y.length;) {
         const want = t * s.speed;
@@ -81,8 +83,8 @@ export function shift(x: Samples, rate: number, s: Shift, p: Pulses = pulses(x, 
             if (j >= 0 && j + 1 < x.length) y[k] += w * (x[j] + (x[j + 1] - x[j]) * (at - j));
             sum[k] += w;
         }
-        const sway = s.tremble ? 2 ** (s.tremble * Math.sin(2 * Math.PI * (s.rate ?? 6) * t / rate) / 12) : 1;
-        t += Math.max(12, voiced ? period / (higher * sway) : period);
+        const sway = 2 ** (((s.tremble ?? 0) * Math.sin(2 * Math.PI * (s.rate ?? 6) * t / rate) + (s.climb ?? 0) * (t / y.length - 0.5)) / 12);
+        t += Math.max(12, voiced ? period * (flat ? (usual / period) ** flat : 1) / (higher * sway) : period);
     }
     for (let k = 0; k < y.length; k++) if (sum[k] > 1) y[k] /= sum[k];
     return y;

@@ -8,7 +8,8 @@ import fs from 'fs';
 import path from 'path';
 import type { DatabaseSync } from 'node:sqlite';
 import { CardRegistry } from '../shared/cards/index.js';
-import { cleanLook, isPlain, MAX_RECORDING_MS, MAX_VOICE_MS, MAX_VOICE_NAME, RECORDING_RATE, RecordedVoice } from '../shared/voiceRecording.js';
+import { cleanLook, isPlain, MAX_SOURCE_MS, MAX_VOICE_MS, MAX_VOICE_NAME, RECORDING_RATE, RecordedVoice } from '../shared/voiceRecording.js';
+import type { VotedVoice } from '../shared/voiceVote.js';
 import type { Member } from './Members.js';
 
 export const MAX_PER_PLAYER = 3;
@@ -54,7 +55,7 @@ export class RecordedVoices {
     add(me: Member, { cardId, name, sound, source, look: asked, replaces }: NewVoice): Done {
         if (typeof cardId !== 'string' || !CardRegistry.get(cardId)) return { ok: false, error: 'Carte inconnue.' };
         const samples = soundOf(sound), changed = cleanLook(asked), look = changed && !isPlain(changed) ? changed : null;
-        const said = look ? soundOf(source, MAX_RECORDING_MS) : null;
+        const said = look ? soundOf(source, MAX_SOURCE_MS) : null;
         if (!samples || (look && !said)) return { ok: false, error: 'Cet enregistrement n’est pas utilisable.' };
         const old = replaces === undefined ? undefined : this.mine(me, replaces);
         if (replaces !== undefined && old?.card_id !== cardId) return { ok: false, error: 'Cette voix n’existe plus.' };
@@ -104,6 +105,12 @@ export class RecordedVoices {
         this.forget(id);
         return true;
     }
+    about(id: unknown): VotedVoice | null {
+        const v = typeof id === 'string' ? this.db.prepare('SELECT v.*, COALESCE(m.name, v.author) AS who FROM recorded_voices v LEFT JOIN members m ON m.id = v.member_id WHERE v.id = ?').get(id) as any : null;
+        return v ? { id: v.id, cardId: v.card_id, name: v.name || v.who, by: v.who } : null;
+    }
+    /** The players of a game voted for it (server/VoiceVote.ts) */
+    removeByVote(id: string): void { this.forget(id); }
     file(id: string): string | null {
         return this.db.prepare('SELECT 1 FROM recorded_voices WHERE id = ?').get(id) ? path.resolve(this.where(id)) : null;
     }

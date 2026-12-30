@@ -46,7 +46,10 @@ const io = new Server(httpServer, {
 
 // Only members connect to the game: the device is recognised by its cookie
 const members = new Members(database.getDb());
-const saveGames = setupSocketHandlers(io, socket => members.byToken(tokenFromCookies(socket.handshake.headers.cookie)));
+const recordedVoices = new RecordedVoices(database.getDb(), process.env.RECORDED_VOICES_DIR || path.join(__dirname, '../data/voices-joueurs'));
+const onVoices = () => { io.emit('voices_changed'); };
+const saveGames = setupSocketHandlers(io, socket => members.byToken(tokenFromCookies(socket.handshake.headers.cookie)),
+    { about: id => recordedVoices.about(id), remove: id => { recordedVoices.removeByVote(id); onVoices(); } });
 app.use('/api', createApi({
     members,
     souvenirs: new Souvenirs(database.getDb()),
@@ -54,8 +57,8 @@ app.use('/api', createApi({
     blasons: new Blasons(database.getDb()),
     challenge: new Challenge(database.getDb()),
     voiceHearts: new VoiceHearts(database.getDb()),
-    recordedVoices: new RecordedVoices(database.getDb(), process.env.RECORDED_VOICES_DIR || path.join(__dirname, '../data/voices-joueurs')),
-    onVoices: () => io.emit('voices_changed'),
+    recordedVoices,
+    onVoices,
     ownerKey: ownerKey(path.join(__dirname, '../data/cle-proprietaire.txt')),
     onRemoved: id => io.in(`member:${id}`).disconnectSockets(true),
     onChanged: id => io.in(`member:${id}`).emit('member_changed'),

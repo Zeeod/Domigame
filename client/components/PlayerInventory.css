@@ -169,3 +169,7 @@ html:not(.phone) .player-inventory.is-me .inventory-chip-icon,
 html:not(.phone) .player-inventory.is-me .inventory-chip-value {
     font-size: 20px;
 }
+
+.inventory-artifact { display: inline-flex; align-items: center; gap: 4px; padding-right: 3px; font-size: 12px; font-weight: 700; line-height: 1; white-space: nowrap; }
+.inventory-artifact i { width: 20px; height: 20px; border-radius: 50%; background: center / cover; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.4); }
+html.phone .inventory-artifact { font-size: 14px; }

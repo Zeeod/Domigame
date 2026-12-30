@@ -1,9 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { CardRegistry } from '../../shared/cards/index';
 import { CardStrip } from './CardFrame';
+import { useCardInspect } from '../context/CardInspectContext';
 import { matLabel } from './ZoneContainer';
 import './PlayerInventory.css';
 import { withIcons } from './Icone';
+import { cardImageUrl } from '../utils/cardImage';
 
 /**
  * Everything a player has outside their deck, gathered behind one badge: tokens (Coffers, Villagers,
@@ -125,6 +127,7 @@ function grouped(cards: { id: string }[]): { id: string; count: number }[] {
 
 export const PlayerInventory: React.FC<PlayerInventoryProps> = ({ player, isMe = false, gameCardIds = [] }) => {
     const [open, setOpen] = useState(false);
+    const { setZoomed } = useCardInspect();
     const ref = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -141,14 +144,16 @@ export const PlayerInventory: React.FC<PlayerInventoryProps> = ({ player, isMe =
 
     if (!player) return null;
     const inv = buildInventory(player, isMe, gameCardIds);
-    const cardCount = inv.cardGroups.reduce((n, g) => n + g.ids.length, 0);
+    // The Artifacts are named on the badge: everybody sees who has the Key or the Flag
+    const artifacts = player.artifacts || [];
+    const cardCount = inv.cardGroups.reduce((n, g) => n + (g.key === 'artifacts' ? 0 : g.ids.length), 0);
     const matCount = inv.mats.reduce((n, m) => n + m.cards.length, 0);
-    if (!inv.numbers.length && !inv.notes.length && !cardCount && !matCount) return null;
+    if (!inv.numbers.length && !inv.notes.length && !cardCount && !matCount && !artifacts.length) return null;
 
     // Badge summary: token counts first, then how many cards/notes are behind it
     const summary: { key: string; icon: string; value?: number; title: string }[] = [
         ...inv.numbers.map(n => ({ key: n.key, icon: n.icon, value: n.count, title: n.label })),
-        ...(cardCount ? [{ key: 'cards', icon: '🏺', value: cardCount, title: 'Artefacts, Projets, Bienfaits, États' }] : []),
+        ...(cardCount ? [{ key: 'cards', icon: '🏺', value: cardCount, title: 'Projets, Bienfaits, Maléfices, États' }] : []),
         ...(matCount ? [{ key: 'mats', icon: '🗂️', value: matCount, title: 'Cartes sur les plateaux' }] : []),
         ...(inv.notes.length ? [{ key: 'notes', icon: '📍', value: inv.notes.length, title: 'Autres jetons' }] : []),
     ];
@@ -161,6 +166,11 @@ export const PlayerInventory: React.FC<PlayerInventoryProps> = ({ player, isMe =
                 onClick={(e) => { e.stopPropagation(); setOpen(o => !o); }}
                 title={isMe ? 'Mes jetons, Artefacts et plateaux' : `Jetons, Artefacts et plateaux de ${player.name}`}
             >
+                {artifacts.map(id => (
+                    <span key={id} className="inventory-artifact" title={`Artefact : ${cardName(id)}`} onContextMenu={e => { e.preventDefault(); e.stopPropagation(); setZoomed(id); }}>
+                        <i style={{ backgroundImage: `url(${cardImageUrl(id)})` }} aria-hidden="true" />{cardName(id)}
+                    </span>
+                ))}
                 {summary.map(s => (
                     <span key={s.key} className="inventory-chip" title={s.title}>
                         <span className="inventory-chip-icon">{withIcons(s.icon)}</span>

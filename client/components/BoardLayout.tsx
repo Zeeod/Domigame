@@ -430,6 +430,15 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
     const animations = usePreference('animations');
     const medieval = usePreference('theme') === 'medieval';
     const [showOptions, setShowOptions] = useState(false);
+    // A click anywhere else closes the options (not in a window opened from them, nor on their own button)
+    useEffect(() => {
+        if (!showOptions) return;
+        const down = (e: MouseEvent) => { if (!(e.target as Element | null)?.closest?.('.options-panel, .options-toggle, [role="dialog"], [class*="modal"]')) setShowOptions(false); };
+        const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setShowOptions(false); };
+        window.addEventListener('mousedown', down);
+        window.addEventListener('keydown', key);
+        return () => { window.removeEventListener('mousedown', down); window.removeEventListener('keydown', key); };
+    }, [showOptions]);
     /** Grouped reveal (attack) closed by this player */
     const [dismissedReveal, setDismissedReveal] = useState<string | null>(null);
 
@@ -1690,7 +1699,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
 
                 <div className="zone-17-menu">
                     <button
-                        className="volume-btn"
+                        className="volume-btn options-toggle"
                         onClick={() => setShowOptions(o => !o)}
                         title="Options"
                     >

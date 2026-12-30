@@ -81,6 +81,14 @@ describe('Blasons', () => {
         expect(b.choose('a', { ...mine, symbol: 'constructor' })).toBeNull();
         expect(b.of('b')).toBeUndefined();
     });
+    it('ceux d’avant ne changent pas ; les nouveaux choix sont vérifiés', () => {
+        expect(['Tom', 'Alice', 'Bruno'].map(blasonFor)).toEqual([{"partition":"bordure","c1":"gueules","c2":"sinople","symbol":"corbeau","metal":"or","ornament":"aucun"},{"partition":"parti","c1":"pourpre","c2":"gueules","symbol":"arbre","metal":"or","ornament":"aucun"},{"partition":"bordure","c1":"azur","c2":"sable","symbol":"soleil","metal":"or","ornament":"aucun"}]);
+        const old = blasonFor('Alice');
+        expect(readBlason({ ...old, shape: 'ecu', layout: 'un', rim: 'or', finish: 'satin' }, 0)).toEqual(old);
+        const rich = { ...old, partition: 'ondes', symbol: 'chat', c1: 'nuit', shape: 'rond', layout: 'seme', rim: 'fer', finish: 'damas' };
+        expect(readBlason(rich, 0)).toEqual(rich);
+        expect(readBlason({ ...old, shape: '<svg>' }, 0)).toBeNull();
+    });
 });
 
 describe('Défi de la semaine', () => {

@@ -626,3 +626,13 @@
     position: static;
     max-height: min(320px, 45vh);
 }
+
+/* The table can be read, and looked at, behind a choice */
+.choice-modal-overlay.see-through { flex-direction: column; gap: 10px; pointer-events: none; background: rgba(0, 0, 0, 0.45) !important; }
+.choice-modal-overlay.see-through > * { pointer-events: auto; }
+.choice-modal-overlay.see-through > .choice-modal { max-height: calc(100% - 76px); }
+.choice-look, .choice-away button { margin: 0; padding: 8px 18px; font: 600 1rem var(--m-font-body, inherit); color: #fff; text-transform: none; letter-spacing: 0; background: rgba(38, 42, 56, 0.96); border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 10px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); cursor: pointer; }
+.choice-look:hover, .choice-away button:hover { background: rgba(62, 68, 88, 0.98); }
+.choice-away { position: fixed; top: 12px; left: 50%; z-index: 170; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; box-sizing: border-box; width: max-content; max-width: min(620px, calc(100% - 20px)); padding: 9px 10px 9px 16px; border-radius: 14px; background: var(--t-panel, #1a1e2b); border: 1px solid var(--t-line, rgba(255, 255, 255, 0.16)); color: #eee; font: 1rem var(--m-font-body, inherit); box-shadow: 0 16px 44px rgba(0, 0, 0, 0.55); }
+.choice-away button { flex: none; background: #2f7d4f; }
+.choice-away button:hover { background: #389360; }

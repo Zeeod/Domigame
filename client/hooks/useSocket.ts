@@ -48,6 +48,7 @@ export interface RoomState {
     spectatorsSeeHands?: boolean;
     bannedCards?: string[];
     setupOverrides?: any;
+    voiceVote?: import('../../shared/voiceVote').VoiceVoteView | null;
     activeRewindRequest?: {
         requesterId: string;
         targetLogId: string;
@@ -137,6 +138,8 @@ export interface UseSocketReturn {
     reportBug: (data: { comment: string; client: unknown }) => Promise<{ success: boolean; error?: string }>;
     reportImage: (data: { cardId: string; problem: string; comment: string }) => Promise<{ success: boolean; error?: string }>;
     voteRewind: (approved: boolean) => void;
+    askVoiceVote: (id: string) => Promise<{ success: boolean; error?: string }>;
+    answerVoiceVote: (yes: boolean) => void;
     forceEndGame: () => void;
     returnToLobby: () => void;
     listSavedGames: () => void;
@@ -474,6 +477,13 @@ export function useSocket(enabled: boolean, onRefused: () => void, serverUrl: st
         socketRef.current?.emit('request_rewind', { targetLogId });
     }, []);
 
+    const askVoiceVote = useCallback((id: string) => new Promise<{ success: boolean; error?: string }>(resolve => {
+        const socket = socketRef.current;
+        if (!socket?.connected) { resolve({ success: false, error: 'Pas de connexion au serveur.' }); return; }
+        socket.timeout(8000).emit('voice_vote_ask', { id }, (err: Error | null, r?: { success: boolean; error?: string }) => resolve(err ? { success: false, error: 'Le serveur ne répond pas.' } : r ?? { success: false }));
+    }), []);
+    const answerVoiceVote = useCallback((yes: boolean) => { socketRef.current?.emit('voice_vote', { yes }); }, []);
+
     const voteRewind = useCallback((approved: boolean) => {
         socketRef.current?.emit('vote_rewind', { approved });
     }, []);
@@ -532,6 +542,8 @@ export function useSocket(enabled: boolean, onRefused: () => void, serverUrl: st
         changeSetup,
         requestRewind,
         voteRewind,
+        askVoiceVote,
+        answerVoiceVote,
         chatMessages,
         sendChat,
         lastReaction,

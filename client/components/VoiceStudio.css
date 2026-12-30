@@ -4,7 +4,7 @@
 .voice-studio button { min-width: 0; min-height: 38px; margin: 0; padding: 7px 14px; font: inherit; color: inherit; text-transform: none; letter-spacing: 0; text-shadow: none; white-space: nowrap; background: rgba(255, 255, 255, 0.09); border: 1px solid transparent; border-radius: 9px; box-shadow: none; cursor: pointer; }
 .voice-studio button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.17); }
 .voice-studio button:disabled { opacity: 0.45; cursor: default; }
-.voice-studio :is(button, .vs-chip, input):focus-visible { outline: 2px solid #ffd98a; outline-offset: 1px; }
+.voice-studio :is(button, .vs-chip, .vs-clip, input):focus-visible { outline: 2px solid #ffd98a; outline-offset: 1px; }
 .voice-studio input:not([type='range']) { min-width: 0; min-height: 40px; box-sizing: border-box; padding: 6px 12px; font: inherit; color: #fff; background: rgba(0, 0, 0, 0.32); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 9px; }
 .vs-head { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
 .vs-head h2 { flex: 1; min-width: 0; margin: 0; font-family: var(--m-font-title, inherit); font-size: 1.4rem; font-weight: 700; color: #fbf3e2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -23,8 +23,8 @@
 
 /* Before anything: the microphone */
 .vs-mic { display: grid; justify-items: center; gap: 8px; padding: 42px 20px 50px; text-align: center; }
-.voice-studio .vs-mic > button { width: 104px; height: 104px; padding: 0; margin-bottom: 8px; border-radius: 50%; background: #c23b4b; }
-.voice-studio .vs-mic > button:hover:not(:disabled) { background: #d64a5b; }
+.voice-studio .vs-mic > button:not(.vs-back) { width: 104px; height: 104px; padding: 0; margin-bottom: 8px; border-radius: 50%; background: #c23b4b; }
+.voice-studio .vs-mic > button:not(.vs-back):hover:not(:disabled) { background: #d64a5b; }
 .vs-mic > button i { display: block; width: 34px; height: 34px; margin: auto; border-radius: 50%; background: #fff; transition: border-radius 0.2s; }
 .vs-mic > button.on i { border-radius: 7px; }
 .vs-mic strong { font-size: 1.25rem; }
@@ -37,21 +37,43 @@
 .voice-studio .vs-play { flex: none; width: 54px; height: 54px; padding: 0; border-radius: 50%; font-size: 1.1rem; background: #2c8a5c; }
 .voice-studio .vs-play:hover:not(:disabled) { background: #35a06c; }
 .vs-listen > .vs-play { margin-top: 5px; }
-.vs-listen > .vs-again { margin-top: 13px; }
-.vs-time { flex: 1; min-width: 0; }
-.vs-wave { position: relative; display: flex; align-items: center; gap: 2px; height: 64px; }
+.vs-time { position: relative; flex: 1; min-width: 0; }
+.vs-wave { position: relative; cursor: pointer; display: flex; align-items: center; gap: 2px; height: 64px; }
 .vs-wave i { flex: 1; min-width: 0; border-radius: 2px; background: #e6c98f; transition: height 0.18s; }
 .vs-time.waiting .vs-wave i { opacity: 0.4; }
-.vs-wave b { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; }
-.vs-track { position: relative; margin-top: 6px; }
-.vs-chip { position: absolute; display: flex; align-items: center; height: 26px; box-sizing: border-box; padding: 0 4px 0 10px; border-radius: 7px; background: #4a5f8c; font-size: 0.88rem; white-space: nowrap; cursor: grab; touch-action: none; user-select: none; }
-.vs-chip.voice { overflow: hidden; background: rgba(230, 201, 143, 0.28); }
+.vs-line { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; pointer-events: none; }
+.vs-line.still { opacity: 0.7; }
+.vs-track { position: relative; margin-top: 4px; }
+.vs-second { position: absolute; top: 0; bottom: 0; padding-left: 4px; font-size: 0.72rem; line-height: 15px; opacity: 0.55; border-left: 1px solid rgba(255, 255, 255, 0.28); pointer-events: none; }
+/* A voice: its block has the shape of what is said */
+.vs-clip { position: absolute; height: 36px; box-sizing: border-box; overflow: hidden; border-radius: 8px; background: color-mix(in srgb, var(--v) 30%, #161a24); border: 1px solid color-mix(in srgb, var(--v) 45%, transparent); cursor: grab; touch-action: none; user-select: none; }
+.vs-clip.on span { left: 18px; right: 16px; }
+.vs-clip.on { border-color: var(--v); box-shadow: 0 0 0 1px var(--v); }
+.vs-clip.held { cursor: grabbing; filter: brightness(1.2); z-index: 2; }
+.vs-clip svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.vs-clip path { fill: var(--v); opacity: 0.55; }
+.vs-clip span { position: absolute; left: 12px; right: 12px; top: 2px; overflow: hidden; text-overflow: ellipsis; font-size: 0.8rem; font-weight: 600; white-space: nowrap; text-shadow: 0 1px 3px #000, 0 0 2px #000; pointer-events: none; }
+.vs-clip span b { margin-right: 6px; }
+.vs-clip em { font-style: normal; font-weight: 400; }
+.vs-clip > i { position: absolute; top: 0; bottom: 0; width: 11px; background: var(--v); cursor: ew-resize; touch-action: none; }
+.vs-clip > i.start { left: 0; }
+.vs-clip > i.end { right: 0; }
+.vs-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: -8px; }
+.voice-studio .vs-tools button { padding: 5px 12px; }
+.voice-studio .vs-tools .add { background: #2c8a5c; }
+.voice-studio .vs-tools .add:hover:not(:disabled) { background: #35a06c; }
+.voice-studio .vs-tools button[aria-pressed='true'], .voice-studio .vs-chips button[aria-pressed='true'] { background: rgba(255, 255, 255, 0.24); border-color: #fbf3e2; }
+.vs-tools .undo { margin-left: auto; }
+.vs-of { margin-left: 8px; font-weight: 600; }
+.vs-of::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; background: var(--v); }
+.vs-tools .vs-slider { grid-template-columns: auto 96px 46px; gap: 8px; }
+.vs-chip { position: absolute; display: flex; align-items: center; height: 26px; box-sizing: border-box; padding: 0 10px; border-radius: 7px; background: #4a5f8c; font-size: 0.88rem; white-space: nowrap; cursor: grab; touch-action: none; user-select: none; }
+.vs-chip.on { box-shadow: 0 0 0 2px #cfdaf5; }
 .vs-chip.held { cursor: grabbing; filter: brightness(1.25); z-index: 1; }
-.voice-studio .vs-chip button { min-height: 0; height: 22px; padding: 0 6px; margin-left: 4px; font-size: 0.75rem; background: none; }
 
-.vs-cards { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px; }
+.vs-cards { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
 .voice-studio .vs-cards button { display: grid; justify-items: stretch; gap: 5px; padding: 4px 4px 7px; font-size: 0.88rem; text-align: center; overflow: hidden; }
-.vs-cards i { display: block; height: 66px; border-radius: 6px; background: rgba(0, 0, 0, 0.25) center 25% / cover; }
+.vs-cards i { display: block; height: 54px; border-radius: 6px; background: rgba(0, 0, 0, 0.25) center 25% / cover; }
 .vs-cards i.none { background: rgba(0, 0, 0, 0.25); }
 .voice-studio .vs-cards button[aria-pressed='true'] { background: rgba(255, 255, 255, 0.2); border-color: #fbf3e2; }
 .vs-sliders { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 34px; margin-top: 10px; }
@@ -59,8 +81,13 @@
 .vs-slider input { width: 100%; margin: 0; accent-color: #e6c98f; }
 .vs-slider output { text-align: right; font-size: 0.9rem; opacity: 0.75; font-variant-numeric: tabular-nums; }
 .vs-slider.off { opacity: 0.4; }
-.vs-noises { display: flex; flex-wrap: wrap; gap: 7px; }
-.voice-studio .vs-noises button::before { content: '+'; margin-right: 6px; opacity: 0.6; }
+.vs-panels { width: fit-content; max-width: 100%; margin-bottom: 12px; }
+.vs-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.voice-studio .vs-chips.add button::before { content: '+'; margin-right: 6px; opacity: 0.6; }
+.vs-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 26px; }
+.vs-groups .vs-hint { grid-column: 1 / -1; }
+.vs-hint { margin: 10px 0 0; font-size: 0.9rem; opacity: 0.65; }
+.voice-studio .vs-mic .vs-back { margin-top: 12px; }
 
 .vs-foot { display: flex; flex-wrap: wrap; gap: 10px; padding: 12px 18px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
 .vs-foot input { flex: 1; }
@@ -96,10 +123,13 @@ html.phone .vs-listen { gap: 10px; }
 html.phone .vs-wave { height: 48px; }
 html.phone-portrait .vs-sliders { grid-template-columns: minmax(0, 1fr); }
 html.phone-portrait .vs-head h2 small { display: block; margin: 0; }
-html.phone-portrait .vs-listen { flex-wrap: wrap; }
-html.phone-portrait .vs-listen > .vs-again { order: -1; margin: 5px 0 0 auto; }
-html.phone-portrait .vs-listen > .vs-play { order: -2; }
-html.phone-portrait .vs-time { flex-basis: 100%; }
+html.phone-portrait .vs-listen > .vs-play { width: 42px; height: 42px; }
+html.phone .vs-panels { width: auto; overflow-x: auto; }
+html.phone .voice-studio .vs-panels button { padding: 7px 10px; }
+html.phone-portrait .vs-groups { grid-template-columns: minmax(0, 1fr); }
+html.phone-portrait .vs-tools .add { flex-basis: 100%; }
 html.phone-portrait .vs-foot input { order: -1; flex-basis: 100%; }
 html.phone-portrait .vs-foot button { flex: 1; }
 html.phone-portrait .vs-voice > div:not(.vs-copy) { flex-basis: 45%; }
+html.phone-landscape .vs-tools { flex-wrap: nowrap; overflow-x: auto; }
+html.phone-landscape .vs-tools > * { flex: none; }

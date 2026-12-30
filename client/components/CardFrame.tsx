@@ -34,6 +34,7 @@ import { FilmArt, type FilmPlay } from './FilmArt';
 import { hasFilm } from '../fx/films';
 import { CardRegistry } from '../../shared/cards/index';
 import { getCardExpansion } from '../../shared/cards/expansions';
+import { printedValue } from '../../shared/cards/printedValue';
 import './CardFrame.css';
 import { Icone, withIcons } from './Icone';
 
@@ -510,6 +511,8 @@ export const CardFrame: React.FC<CardFrameProps> = ({
     const isFullArt = isBasic || (variant === 'full' && (rawTypes.includes('event' as any) || rawTypes.includes('landmark' as any) || isProphecy));
 
 
+    const value = variant === 'mini' || (variant === 'full' && isBasic) ? printedValue(CardRegistry.get(cardId)) : {};
+
     // Image loading state
     const [imageError, setImageError] = useState(false);
     const [pointed, setPointed] = useState(false);
@@ -820,6 +823,14 @@ export const CardFrame: React.FC<CardFrameProps> = ({
                                         {isProphecy && tokens && tokens['sun'] !== undefined && tokens['sun'] > 0 && (
                                             <div className="prophecy-sun-overlay">
                                                 <SunSymbol value={tokens['sun']} size="lg" />
+                                            </div>
+                                        )}
+
+                                        {/* The other full cards say it in their text */}
+                                        {(value.coins || value.points) && (
+                                            <div className="card-value">
+                                                {value.coins && <span>+{value.coins}<Icone name="piece" /></span>}
+                                                {value.points && <span className={value.points < 0 ? 'curse' : 'points'}>{value.points < 0 ? '−' : ''}{Math.abs(value.points)}<small>PV</small></span>}
                                             </div>
                                         )}
 

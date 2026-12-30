@@ -11,6 +11,8 @@ import { CardInspectProvider } from './context/CardInspectContext';
 import { CardTooltip } from './components/CardTooltip';
 import { BigCardView } from './components/BigCardView';
 import { RewindVoteOverlay } from './components/RewindVoteOverlay';
+import { VoiceVote } from './components/VoiceVote';
+import { setVoteRoom } from './components/voiceVoteRoom';
 import { CardLibrary } from './components/CardLibrary';
 import { BugReport, CrashScreen } from './components/BugReport';
 import { canFullscreen, playFullscreen, useDevice } from './utils/device';
@@ -82,6 +84,8 @@ export const AppV2: React.FC = () => {
         reportBug,
         reportImage,
         voteRewind,
+        askVoiceVote,
+        answerVoiceVote,
         isReconnecting,
         forceEndGame,
         returnToLobby,
@@ -95,6 +99,10 @@ export const AppV2: React.FC = () => {
         createRoom,
         startChallenge
     } = useSocket(memberState === 'member', refresh);
+    // At least two players: the voices of the others can be put to the vote
+    const people = roomState?.players.filter(p => !p.isBot && !p.isSpectator && p.isConnected) ?? [];
+    const mayVote = people.length > 1 && people.some(p => p.id === playerId);
+    useEffect(() => { setVoteRoom(mayVote ? { ask: askVoiceVote } : null); return () => setVoteRoom(null); }, [mayVote, askVoiceVote]);
 
     const [showFriends, setShowFriends] = useState(false);
     const studio = useSyncExternalStore(onStudio, studioAsked);
@@ -259,7 +267,7 @@ export const AppV2: React.FC = () => {
                         {showStyle && <AppearanceModal onClose={() => setShowStyle(false)} />}
                         {showStats && <StatsModal onClose={() => setShowStats(false)} />}
                         {showChallenge && <ChallengeModal onStart={() => { setShowChallenge(false); startChallenge(); }} onClose={() => setShowChallenge(false)} />}
-                        {showBlason && member && <BlasonWorkshop name={member.name} onSaved={setMyArms} onClose={() => setShowBlason(false)} />}
+                        {showBlason && member && <BlasonWorkshop name={member.name} onRename={rename} onSaved={setMyArms} onClose={() => setShowBlason(false)} />}
                         {showExploits && <ExploitsModal onClose={() => setShowExploits(false)} />}
                         {showFriends && member && <FriendsWindow me={member} onRename={rename} onClose={() => setShowFriends(false)} />}
                         {error && (
@@ -351,6 +359,8 @@ export const AppV2: React.FC = () => {
                 {device === 'desktop' && (inMenu || over) && <TuneButton over={!inMenu} />}
 
                 {studio && <Suspense fallback={null}><VoiceStudio /></Suspense>}
+
+                {roomState?.voiceVote && <VoiceVote vote={roomState.voiceVote} players={roomState.players} me={playerId || ''} onVote={answerVoiceVote} />}
 
                 {/* Rewind Voting */}
                 {roomState?.activeRewindRequest && (

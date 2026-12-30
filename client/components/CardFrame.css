@@ -2226,3 +2226,15 @@
     opacity: 0.92;
 }
 .landscape-banner-sun { flex: none; }
+
+/* What a Treasure gives, what a Victory card is worth: over the picture, in its top right corner */
+.card-value { position: absolute; top: 4px; right: 4px; z-index: 6; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; pointer-events: none; }
+.card-value span { display: inline-flex; align-items: center; gap: 2px; padding: 2px 6px; border-radius: 9px; background: rgba(16, 18, 26, 0.8); color: #fff; font: 800 15px / 1.15 'Alegreya Sans', 'Segoe UI', sans-serif; font-variant-numeric: lining-nums; white-space: nowrap; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45); }
+.card-value small { font-size: 0.75em; font-weight: 700; }
+.card-value .icone { width: 14px; height: 14px; }
+.card-value .points { background: rgba(20, 74, 38, 0.88); }
+.card-value .curse { background: rgba(74, 24, 104, 0.88); }
+/* In a big hand the cards overlap: their left side stays in sight */
+.card-frame.full .card-value { right: auto; left: 13px; align-items: flex-start; }
+.card-frame.full .card-value span { font-size: 17px; }
+.card-value ~ .pile-marker-badges { top: 28px; }

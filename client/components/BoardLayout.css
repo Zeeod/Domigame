@@ -1142,10 +1142,25 @@ body {
     align-items: center;
     font-weight: 800;
     font-size: 15px;
-    margin-bottom: 8px;
+    margin: -12px -14px 8px;
+    padding: 10px 14px 8px;
+    /* The cross stays in reach while the options scroll */
+    position: sticky;
+    top: -12px;
+    z-index: 2;
+}
+
+.options-title::before {
+    content: "";
+    position: absolute;
+    inset: -20px 0 0;
+    z-index: -1;
+    background: var(--l1, #10131d);
 }
 
 .options-close {
+    min-width: 32px;
+    min-height: 32px;
     background: none;
     border: none;
     color: rgba(255, 255, 255, 0.6);

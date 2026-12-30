@@ -12,6 +12,7 @@ import { MAX_PER_PLAYER, RecordedVoices } from '../../server/RecordedVoices';
 import { tidy, toWav } from '../../client/utils/recording';
 import { cleanLook, PLAIN, RECORDING_RATE } from '../../shared/voiceRecording';
 import { shift } from '../../client/utils/voiceShift';
+import { clipsOf, isUntouched, newClip, recordMore } from '../../client/fx/voiceStudio';
 
 const speech = (seconds: number, level = 0.3) => Float32Array.from({ length: seconds * RECORDING_RATE }, (_, i) => Math.sin(i / 20) * level);
 const open: (() => void)[] = [];
@@ -68,8 +69,8 @@ describe('Les voix enregistrées par les joueurs', () => {
         stereo.writeUInt16LE(2, 22);
         expect((await call('/voices/record', undefined, { cardId: 'witch', sound })).status).toBe(401);
         for (const body of [{ cardId: 'nope', sound }, { cardId: 'witch' }, { cardId: 'witch', sound: Buffer.from('<html>').toString('base64') }, { cardId: 'witch', sound: stereo.toString('base64') },
-            { cardId: 'witch', sound: toWav(speech(12.5)) }, { cardId: 'witch', sound: toWav(speech(0.1)) }]) expect((await call('/voices/record', tom.token, body)).status).toBe(400);
-        expect((await call('/voices/record', tom.token, { cardId: 'witch', sound: 'A'.repeat(1_500_000) })).status).toBe(413);
+            { cardId: 'witch', sound: toWav(speech(15.5)) }, { cardId: 'witch', sound: toWav(speech(0.1)) }]) expect((await call('/voices/record', tom.token, body)).status).toBe(400);
+        expect((await call('/voices/record', tom.token, { cardId: 'witch', sound: 'A'.repeat(2_900_000) })).status).toBe(413);
         expect(fs.readdirSync(folder)).toHaveLength(0);
         for (let i = 0; i <= MAX_PER_PLAYER; i++) expect((await call('/voices/record', tom.token, { cardId: 'witch', sound })).status).toBe(i < MAX_PER_PLAYER ? 200 : 400);
     });
@@ -104,9 +105,35 @@ describe('Les voix enregistrées par les joueurs', () => {
     it('demandent l’original avec les réglages, et ne croient que des réglages possibles', async () => {
         const { tom, call } = await server(), sound = toWav(speech(1)), look = { ...PLAIN, pitch: 5 };
         expect((await call('/voices/record', tom.token, { cardId: 'witch', sound, look })).status).toBe(400);
-        expect((await call('/voices/record', tom.token, { cardId: 'witch', sound, source: toWav(speech(9)), look })).status).toBe(400);
+        expect((await call('/voices/record', tom.token, { cardId: 'witch', sound, source: toWav(speech(24.5)), look })).status).toBe(400);
         expect(cleanLook('non')).toBeNull();
         expect(cleanLook({ pitch: 99, speed: 'vite', place: '../x', evil: 1, noises: [{ id: 'cloche', at: -4 }, { id: '<b>', at: 1 }, null] })).toEqual({ ...PLAIN, pitch: 12, noises: [{ id: 'cloche', at: 0 }] });
+    });
+
+    it('gardent plusieurs voix, leurs effets et leur place, et la plus longue tient dans un envoi', async () => {
+        const { tom, call } = await server(), clip = { character: 'lutin', pitch: 7, size: -7, speed: 112, magic: 30, from: 0, to: 8, at: 0, volume: 120, effects: [{ id: 'echo', force: 60 }] };
+        const clips = [clip, { ...clip, character: 'geant', from: 8, to: 24, at: 7.5, back: true }], look = { ...PLAIN, clips, noises: [{ id: 'cloche', at: 1, volume: 40 }] };
+        const r = await call('/voices/record', tom.token, { cardId: 'witch', sound: toWav(speech(15)), source: toWav(speech(24)), look });
+        expect(r.status).toBe(200);
+        expect((await r.json()).recorded.witch[0].look).toEqual(look);
+        const odd = cleanLook({ ...PLAIN, clips: [{ ...clip, volume: 9999, at: -3, back: 'oui', effects: [{ id: '<b>' }, { id: 'eau', force: 400 }], evil: 1 }, { ...clip, from: 3, to: 2 }, 'non', ...Array(9).fill(clip)] })!;
+        expect(odd.clips![0]).toEqual({ ...clip, volume: 150, effects: [{ id: 'eau', force: 100 }] });
+        expect(odd.clips!.length).toBeLessThanOrEqual(6);
+        expect(cleanLook({ ...PLAIN, clips: [{ from: 1, to: 1 }] })).toEqual(PLAIN);
+    });
+
+    it('oublient ce qu’aucune voix ne dit plus quand la place manque', () => {
+        const source = Float32Array.from({ length: 24 * RECORDING_RATE }, (_, i) => i / RECORDING_RATE / 100), more = new Float32Array(5 * RECORDING_RATE);
+        const a = newClip(2, 6, 0), b = newClip(5, 10, 4), c = newClip(20, 23, 9);
+        const r = recordMore(source, [c, a, b], more)!;
+        expect([r.from, r.to]).toEqual([11, 16]);
+        // Each voice still says the same words
+        [c, a, b].forEach((was, i) => { const n = r.clips[i]; expect(n.to - n.from).toBeCloseTo(was.to - was.from); expect(r.source[Math.round((n.from + 1) * RECORDING_RATE)] * 100).toBeCloseTo(was.from + 1, 2); });
+        expect(recordMore(source, [newClip(0, 22, 0)], more)).toBeNull();
+        expect(recordMore(source.slice(0, 1000), [a], more)!.source).toHaveLength(1000 + more.length);
+        expect(clipsOf({ ...PLAIN, character: 'geant', pitch: -6, start: 1.5 }, 3)).toEqual([{ ...newClip(0, 3, 1.5), character: 'geant', pitch: -6 }]);
+        expect(isUntouched(PLAIN, 3)).toBe(true);
+        expect(isUntouched({ ...PLAIN, clips: [{ ...newClip(0, 3, 0), back: true }] }, 3)).toBe(false);
     });
 
     it('changent de hauteur, de vitesse et de carrure séparément', () => {
@@ -124,6 +151,9 @@ describe('Les voix enregistrées par les joueurs', () => {
             expect(y).toHaveLength(voice.length);
             expect(Math.abs(period(y) - wanted)).toBeLessThan(wanted * 0.04);
         }
+        // Climbing: lower at the start, higher at the end
+        const up = shift(voice, RECORDING_RATE, { ...s, climb: 12 });
+        expect(period(up.slice(0, 20000))).toBeGreaterThan(period(up.slice(16000)));
         const slow = shift(voice, RECORDING_RATE, { ...s, speed: 0.75, size: 8 });
         expect(slow).toHaveLength(voice.length / 0.75);
         expect(Math.abs(period(slow) - 200)).toBeLessThan(8);

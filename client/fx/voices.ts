@@ -77,6 +77,15 @@ export function hearVoice(cardId: string, voiceId?: string) {
     soundManager.speak(address(cardId, v));
 }
 
+/** What a card says in the retrospective: the voice heard last during the game, or one of the others */
+export function lineOfCard(cardId: string): { url: string; ms: number; name: string; by?: string; place: boolean } | undefined {
+    const card = voicesOf(cardId);
+    if (!card?.voices.length) return undefined;
+    const v = card.voices.find(x => x.id === last.get(cardId)) ?? choose(cardId, card.voices);
+    last.set(cardId, v.id);
+    return { url: address(cardId, v), ms: v.ms, name: v.name, by: v.by, place: card.kind === 'lieu' && !v.by };
+}
+
 /** The card is played; false when nothing will be heard: no voice, not loaded yet, or somebody is speaking */
 export function voiceInPlay(cardId: string): boolean {
     const card = voicesOf(cardId);

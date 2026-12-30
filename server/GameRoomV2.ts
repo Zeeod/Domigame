@@ -48,6 +48,8 @@ import type { Blason } from '../shared/blason.js';
 import { Stats } from './Stats.js';
 import { Souvenirs, kingdomOf } from './Souvenirs.js';
 import { reactionById } from '../shared/reactions.js';
+import { VOTE_MS, type VotedVoice } from '../shared/voiceVote.js';
+import { VoiceVote } from './VoiceVote.js';
 
 // ============================================================================
 // Room Types
@@ -1665,6 +1667,58 @@ export class GameRoomV2 {
         return { success: true };
     }
 
+    private voiceVote: VoiceVote | null = null;
+    private voiceVoteTimer: NodeJS.Timeout | null = null;
+    private voiceVotePassed: () => void = () => undefined;
+    /** Already refused here: not asked again and again */
+    private keptVoices = new Set<string>();
+
+    /** passed: what to do when the players agree to remove this voice */
+    askVoiceVote(socketId: string, voice: VotedVoice, passed: () => void): { success: boolean; error?: string } {
+        const id = this.getPlayerIdBySocket(socketId), voters = this.rewindVoters().map(p => p.id);
+        if (!id || !voters.includes(id)) return { success: false, error: 'Seuls les joueurs de la partie peuvent voter.' };
+        if (voters.length < 2) return { success: false, error: 'Il faut être au moins deux joueurs pour voter.' };
+        if (this.voiceVote) return { success: false, error: 'Un vote est déjà en cours.' };
+        if (this.keptVoices.has(voice.id)) return { success: false, error: 'Vous avez déjà voté pour garder cette voix.' };
+        this.voiceVote = new VoiceVote(voice, id, voters);
+        this.voiceVotePassed = passed;
+        this.waitForVoiceVote(() => { this.voiceVote?.close(); this.voiceVoteChanged(); }, VOTE_MS);
+        this.broadcastRoomState();
+        return { success: true };
+    }
+    answerVoiceVote(socketId: string, yes: boolean): void {
+        const id = this.getPlayerIdBySocket(socketId), vote = this.voiceVote;
+        if (!id || !vote || vote.result) return;
+        // Whoever asked and changes their mind calls it off
+        if (!yes && vote.view().requesterId === id) {
+            this.endVoiceVote();
+            return;
+        }
+        if (vote.answer(id, yes)) this.voiceVoteChanged();
+    }
+    private voiceVoteChanged(): void {
+        const vote = this.voiceVote;
+        if (!vote) return;
+        if (vote.result) {
+            if (vote.result === 'removed') this.voiceVotePassed();
+            else this.keptVoices.add(vote.voice.id);
+            // The result is read for a moment
+            this.waitForVoiceVote(() => this.endVoiceVote(), 5000);
+        }
+        this.broadcastRoomState();
+    }
+    private endVoiceVote(): void {
+        if (this.voiceVoteTimer) clearTimeout(this.voiceVoteTimer);
+        this.voiceVoteTimer = null;
+        this.voiceVote = null;
+        this.broadcastRoomState();
+    }
+    private waitForVoiceVote(then: () => void, ms: number): void {
+        if (this.voiceVoteTimer) clearTimeout(this.voiceVoteTimer);
+        this.voiceVoteTimer = setTimeout(then, ms);
+        this.voiceVoteTimer.unref?.();
+    }
+
     /** Keeps the Kingdom of this game for all the friends */
     keepKingdom(socketId: string, name: unknown): { success: boolean; error?: string } {
         const player = this.players.find(p => p.id === this.getPlayerIdBySocket(socketId));
@@ -2012,6 +2066,7 @@ export class GameRoomV2 {
                     votes: this.activeRewindRequest.votes,
                     voterIds: this.rewindVoters().map(p => p.id),
                 } : null,
+                voiceVote: this.voiceVote?.view() ?? null,
             };
 
             this.io.to(this.id).emit(GameEvents.ROOM_STATE, roomState);

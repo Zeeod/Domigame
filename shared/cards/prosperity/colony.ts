@@ -6,7 +6,7 @@ export const colony: CardDefinition = {
     cost: 11,
     types: ['VICTORY'],
     victoryPoints: 10,
-    description: '10 VP',
+    description: '10 PV',
     image: '/card-images/colony.jpg', // Placeholder image path
     expansion: 'prosperity'
 };

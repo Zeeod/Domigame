@@ -102,3 +102,26 @@
 .opponent-score-item > .blason + * {
     margin-right: auto;
 }
+.bl-choices { min-height: 330px; }
+.bl-tabs { display: flex; gap: 3px; width: fit-content; max-width: 100%; padding: 3px; border-radius: 11px; background: rgba(0, 0, 0, 0.28); }
+.bl-tabs button { min-height: 38px; padding: 6px 16px; border: 0; border-radius: 9px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.bl-tabs button[aria-pressed="true"] { background: rgba(255, 255, 255, 0.16); }
+.bl-tile.big { width: 58px; height: 62px; }
+.bl-name { display: grid; gap: 4px; width: 100%; text-align: left; }
+.bl-name span { font-weight: 600; font-size: 0.92rem; }
+.bl-name input { width: 100%; min-height: 42px; box-sizing: border-box; padding: 6px 12px; font: inherit; font-size: 1.1rem; color: #fff; background: rgba(0, 0, 0, 0.32); border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 9px; }
+.bl-said { margin: 0; color: #ffb9b0; }
+.bl-preview .join-primary { width: 100%; }
+.bl-preview .join-primary:disabled { opacity: 0.5; }
+/* Phones: the shield smaller, the labels above the choices */
+html.phone .bl-workshop { gap: 14px 18px; }
+html.phone .bl-choices { min-height: 0; }
+html.phone .bl-preview { width: 200px; gap: 9px; }
+html.phone .bl-preview > .blason { height: 130px; width: 112px; }
+html.phone .bl-row { flex-direction: column; gap: 5px; }
+html.phone .bl-row > span { width: auto; padding: 0; }
+html.phone .bl-row > span small { display: inline; margin-left: 8px; }
+html.phone .bl-tabs button { padding: 6px 12px; }
+html.phone-portrait .bl-workshop { flex-direction: column; }
+html.phone-portrait .bl-preview { width: 100%; }
+html.phone-portrait .bl-choices { flex: none; }

@@ -1,0 +1,20 @@
+/* Above the card seen big (20001), under the studio (20050) */
+.voice-vote { position: fixed; top: max(12px, env(safe-area-inset-top)); left: 50%; z-index: 20040; transform: translateX(-50%); display: flex; align-items: center; gap: 13px; width: max-content; max-width: min(640px, calc(100vw - 20px)); box-sizing: border-box; padding: 11px 14px; border-radius: 14px; background: var(--t-panel, #1a1e2b); border: 1px solid var(--t-line, rgba(255, 255, 255, 0.16)); color: #eee; font-family: var(--m-font-body, inherit); font-size: 1rem; box-shadow: 0 16px 44px rgba(0, 0, 0, 0.55); animation: voice-vote-in 0.25s ease-out; }
+@keyframes voice-vote-in { from { opacity: 0; transform: translate(-50%, -14px); } }
+.voice-vote button { min-width: 0; min-height: 40px; margin: 0; padding: 7px 15px; font: inherit; color: inherit; text-transform: none; letter-spacing: 0; text-shadow: none; white-space: nowrap; background: rgba(255, 255, 255, 0.11); border: 0; border-radius: 9px; box-shadow: none; cursor: pointer; }
+.voice-vote button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.2); }
+.voice-vote button:focus-visible { outline: 2px solid #ffd98a; outline-offset: 1px; }
+.voice-vote button:disabled { opacity: 0.4; cursor: default; }
+.voice-vote .voice-vote-play { flex: none; width: 42px; height: 42px; padding: 0; border-radius: 50%; }
+.voice-vote-text { min-width: 0; }
+.voice-vote-text strong, .voice-vote-text span { display: block; }
+.voice-vote-text strong { font-weight: 700; }
+.voice-vote-text span { margin-top: 2px; font-size: 0.88rem; opacity: 0.75; font-variant-numeric: tabular-nums; }
+.voice-vote-choice { display: flex; gap: 7px; }
+.voice-vote .remove { background: #a32f3d; color: #fff; }
+.voice-vote .remove:hover:not(:disabled) { background: #bb3d4c; }
+html.phone .voice-vote { padding: 7px 9px; gap: 9px; font-size: 0.92rem; }
+html.phone-portrait .voice-vote { flex-wrap: wrap; width: calc(100vw - 20px); }
+html.phone-portrait .voice-vote-text { flex: 1; }
+html.phone-portrait .voice-vote-choice { flex-basis: 100%; }
+html.phone-portrait .voice-vote-choice button { flex: 1; }

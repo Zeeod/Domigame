@@ -5,18 +5,18 @@
     display: grid;
     place-items: center;
     overflow: hidden;
-    background: radial-gradient(ellipse at 50% 45%, #2c1c10, #0b0705 75%);
+    background: radial-gradient(ellipse at 50% 45%, #262b38, #0b0d13 75%);
     border: solid #000;
     border-width: 7vh 0;
-    color: #f6e7c4;
-    font-family: Georgia, serif;
+    color: #f3efe7;
+    font-family: var(--m-font-body, inherit);
     cursor: pointer;
 }
 .film h2 {
     margin: 0;
     font-size: clamp(1.7rem, 4.6vw, 3.6rem);
     line-height: 1.1;
-    color: #ffdf8a;
+    color: #fff4dc;
     text-shadow: 0 3px 18px rgba(0, 0, 0, 0.8);
 }
 .film-title {
@@ -67,6 +67,18 @@
 .film-card .card-frame.full {
     zoom: 1.7;
 }
+.film-card { transition: filter 0.35s; }
+.film-cards:has(.speaks) .film-card:not(.speaks) { filter: brightness(0.55); }
+.film-card.speaks { z-index: 9 !important; filter: drop-shadow(0 0 26px color-mix(in srgb, var(--pc) 75%, #fff)); }
+/* Who is speaking, with three bars that dance */
+.film-line { min-height: 34px; margin-bottom: 12px; }
+.film-line > span { display: inline-flex; align-items: center; gap: 10px; padding: 5px 14px; border-radius: 17px; background: rgba(255, 255, 255, 0.12); font-size: 1.05rem; }
+.film-voice { display: flex; align-items: center; gap: 3px; height: 18px; }
+.film-voice b { width: 3px; height: 100%; border-radius: 2px; background: currentColor; animation: film-voice 0.7s ease-in-out infinite alternate; }
+.film-voice b:nth-child(2) { animation-delay: -0.35s; }
+.film-voice b:nth-child(3) { animation-delay: -0.55s; }
+@keyframes film-voice { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .film-voice b { animation: none; } }
 .film-turn {
     display: flex;
     align-items: center;
@@ -162,3 +174,13 @@
 }
 .go-film:hover { background: rgba(217, 180, 90, 0.32); }
 .go-name .blason { margin-right: 6px; }
+/* It begins by itself: the button fills up meanwhile */
+.go-film.soon { position: relative; overflow: hidden; }
+.go-film.soon::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #fff4dc; transform-origin: left; animation: film-soon 4.5s linear both; }
+@keyframes film-soon { from { transform: scaleX(0); } }
+/* Phone held upright: the cards above the words */
+html.phone-portrait .film-scene { grid-template-columns: minmax(0, 1fr); gap: 10px; width: 88vw; }
+html.phone-portrait .film-cards { height: 330px; }
+html.phone-portrait .film-card .card-frame.full { zoom: 1.2; }
+html.phone-portrait .film-card { margin-left: calc(var(--i) * 84px); }
+html.phone-portrait .film-scene::before { background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--pc) 42%, transparent), transparent 60%); }

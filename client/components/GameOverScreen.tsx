@@ -211,6 +211,8 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({ gameState, onRet
     const [revealed, setRevealed] = useState(0);
     const [showWinner, setShowWinner] = useState(false);
     const [film, setFilm] = useState(false);
+    /** The retrospective begins by itself after the winner, once per game, unless the player is already busy with the page */
+    const [soon, setSoon] = useState(false);
     const medieval = usePreference('theme') === 'medieval';
     const { highlights, challenge } = gameState.public;
     const isBot = (id: string) => !!players.find((p: any) => p.id === id)?.isBot;
@@ -258,6 +260,24 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({ gameState, onRet
         return () => timers.forEach(clearTimeout);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
+
+    const game = `dominion_film_${scoreHistory?.length ?? 0}_${ranked.map(r => `${r.playerId}${r.score}`).join('_')}`;
+    useEffect(() => {
+        if (!showWinner || !highlights?.length) return;
+        try { if (sessionStorage.getItem(game)) return; } catch { /* told again */ }
+        setSoon(true);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [showWinner]);
+    const startFilm = useCallback(() => {
+        try { sessionStorage.setItem(game, '1'); } catch { /* told again */ }
+        setSoon(false); setFilm(true);
+    }, [game]);
+    useEffect(() => {
+        if (!soon) return;
+        const t = setTimeout(startFilm, 4500);
+        return () => clearTimeout(t);
+    }, [soon, startFilm]);
+    const endFilm = useCallback(() => setFilm(false), []);
 
     // Clicking the screen during the reveal shows everything at once
     const skip = useCallback(() => {
@@ -312,7 +332,7 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({ gameState, onRet
                 )}
             </AnimatePresence>
 
-            {film && highlights && <GameFilm moments={highlights} onClose={() => setFilm(false)} players={ranked.map(r => ({ id: r.playerId, name: r.name, color: r.color, score: r.score, isWinner: r.isWinner }))} />}
+            {film && highlights && <GameFilm moments={highlights} onClose={endFilm} players={ranked.map(r => ({ id: r.playerId, name: r.name, color: r.color, score: r.score, isWinner: !!r.isWinner, favorite: r.stats?.favorite, deck: r.deck }))} />}
             <motion.div
                 className="game-over-modal"
                 initial={{ opacity: 0, scale: 0.94, y: 30 }}
@@ -397,6 +417,7 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({ gameState, onRet
                     initial={{ opacity: 0, y: 16 }}
                     animate={showWinner ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
                     transition={{ duration: 0.4, delay: 0.3 }}
+                    onPointerDown={() => setSoon(false)}
                     onClick={e => e.stopPropagation()}
                 >
                     <div className="go-tabs">
@@ -483,9 +504,10 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({ gameState, onRet
                     initial={{ opacity: 0, y: 12 }}
                     animate={showWinner ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
                     transition={{ delay: 0.5, duration: 0.35 }}
+                    onPointerDown={() => setSoon(false)}
                     onClick={e => e.stopPropagation()}
                 >
-                    {!!highlights?.length && <button className="go-film" onClick={() => setFilm(true)}><Icone name="livre" simple="🎬" /> Le film de la partie</button>}
+                    {!!highlights?.length && <button className={`go-film${soon ? ' soon' : ''}`} onClick={startFilm}><Icone name="livre" simple="🎬" /> Rétrospective</button>}
                     {onRematch && (
                         <motion.button className="btn-premium" onClick={onRematch} whileHover={{ scale: 1.05, y: -2 }} whileTap={{ scale: 0.97 }}
                             title={challenge ? 'Une nouvelle partie du défi de la semaine' : 'Retour au salon avec les mêmes joueurs et le même royaume'}>

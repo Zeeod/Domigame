@@ -70,8 +70,8 @@ export interface ApiOptions {
 
 export function createApi({ members, ownerKey: key, souvenirs, stats, blasons, challenge, voiceHearts, recordedVoices, onVoices, onRemoved, onChanged, perMinute = 40 }: ApiOptions) {
     const api = express.Router();
-    // A recorded voice (12 s at most, and the 8 s it is made from) is the only big thing a page sends
-    api.use('/voices/record', express.json({ limit: '1400kb' }));
+    // A recorded voice (15 s at most, and the 24 s it is made from) is the only big thing a page sends
+    api.use('/voices/record', express.json({ limit: '2700kb' }));
     api.use(express.json({ limit: '10kb' }));
     api.use((_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 
