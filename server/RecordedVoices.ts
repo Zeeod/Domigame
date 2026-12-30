@@ -46,24 +46,29 @@ export class RecordedVoices {
         const r: Record<string, RecordedVoice[]> = {};
         // The name of today, or the one of then when the player left
         for (const v of this.db.prepare('SELECT v.*, COALESCE(m.name, v.author) AS who FROM recorded_voices v LEFT JOIN members m ON m.id = v.member_id ORDER BY v.at, v.rowid').all() as any[])
-            (r[v.card_id] ??= []).push({ id: v.id, name: v.name || v.who, by: v.who, ms: Number(v.ms), removable: v.member_id === me.id || me.owner, ...(v.member_id === me.id ? { own: true, look: v.look ? JSON.parse(v.look) : undefined } : {}) });
+            (r[v.card_id] ??= []).push({ id: v.id, name: v.name || v.who, by: v.who, ms: Number(v.ms), removable: v.member_id === me.id || me.owner, ...(v.member_id === me.id ? { own: true } : {}), ...(v.look && (v.member_id === me.id || me.owner) ? { look: JSON.parse(v.look) } : {}) });
         return r;
     }
     private mine(me: Member, id: unknown): any {
         return typeof id === 'string' ? this.db.prepare('SELECT * FROM recorded_voices WHERE id = ? AND member_id = ?').get(id, me.id) : undefined;
     }
+    /** One's own; the owner of the game: any of them */
+    private changeable(me: Member, id: unknown): any {
+        return me.owner && typeof id === 'string' ? this.db.prepare('SELECT * FROM recorded_voices WHERE id = ?').get(id) : this.mine(me, id);
+    }
+    private count = (sql: string, ...p: string[]) => Number((this.db.prepare(`SELECT COUNT(*) AS n FROM recorded_voices WHERE ${sql}`).get(...p) as any).n);
+    private title = (name: unknown) => (typeof name === 'string' ? name.replace(/[\p{C}\s]+/gu, ' ').trim().slice(0, MAX_VOICE_NAME).trim() : '');
     private where = (id: string, said = false) => path.join(this.folder, `${id}${said ? '.brut' : ''}.wav`);
     add(me: Member, { cardId, name, sound, source, look: asked, replaces }: NewVoice): Done {
         if (typeof cardId !== 'string' || !CardRegistry.get(cardId)) return { ok: false, error: 'Carte inconnue.' };
         const samples = soundOf(sound), changed = cleanLook(asked), look = changed && !isPlain(changed) ? changed : null;
         const said = look ? soundOf(source, MAX_SOURCE_MS) : null;
         if (!samples || (look && !said)) return { ok: false, error: 'Cet enregistrement n’est pas utilisable.' };
-        const old = replaces === undefined ? undefined : this.mine(me, replaces);
+        const old = replaces === undefined ? undefined : this.changeable(me, replaces);
         if (replaces !== undefined && old?.card_id !== cardId) return { ok: false, error: 'Cette voix n’existe plus.' };
-        const count = (sql: string, ...p: string[]) => Number((this.db.prepare(`SELECT COUNT(*) AS n FROM recorded_voices WHERE ${sql}`).get(...p) as any).n);
-        if (!old && count('card_id = ? AND member_id = ?', cardId, me.id) >= MAX_PER_PLAYER) return { ok: false, error: `Vous avez déjà ${MAX_PER_PLAYER} voix sur cette carte : supprimez-en une.` };
-        if (!old && count('card_id = ?', cardId) >= MAX_ON_CARD) return { ok: false, error: 'Cette carte a déjà beaucoup de voix.' };
-        const title = typeof name === 'string' ? name.replace(/[\p{C}\s]+/gu, ' ').trim().slice(0, MAX_VOICE_NAME).trim() : '';
+        if (!old && !me.owner && this.count('card_id = ? AND member_id = ?', cardId, me.id) >= MAX_PER_PLAYER) return { ok: false, error: `Vous avez déjà ${MAX_PER_PLAYER} voix sur cette carte : supprimez-en une.` };
+        if (!old && this.count('card_id = ?', cardId) >= MAX_ON_CARD) return { ok: false, error: 'Cette carte a déjà beaucoup de voix.' };
+        const title = this.title(name);
         const id = `j${crypto.randomBytes(8).toString('hex')}`;
         try {
             fs.mkdirSync(this.folder, { recursive: true });
@@ -73,7 +78,7 @@ export class RecordedVoices {
             console.error('[VOICES]', e);
             return { ok: false, error: 'Le serveur n’a pas pu garder cette voix.' };
         }
-        this.db.prepare('INSERT INTO recorded_voices (id, card_id, member_id, name, author, ms, at, look) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(id, cardId, me.id, title, me.name, Math.round(samples.length / 2 / RECORDING_RATE * 1000), old ? Number(old.at) : Date.now(), look ? JSON.stringify(look) : null);
+        this.db.prepare('INSERT INTO recorded_voices (id, card_id, member_id, name, author, ms, at, look) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(id, cardId, old?.member_id ?? me.id, title, old?.author ?? me.name, Math.round(samples.length / 2 / RECORDING_RATE * 1000), old ? Number(old.at) : Date.now(), look ? JSON.stringify(look) : null);
         if (old) {
             // Browsers keep a sound for good: a changed voice is a new one, with the ♥ of the old one
             this.db.prepare('UPDATE voice_hearts SET voice = ? WHERE voice = ?').run(id, old.id);
@@ -98,6 +103,16 @@ export class RecordedVoices {
         return (this.db.prepare('SELECT v.*, COALESCE(m.name, v.author) AS who FROM recorded_voices v LEFT JOIN members m ON m.id = v.member_id ORDER BY v.at, v.rowid').all() as any[])
             .map(v => ({ id: v.id, cardId: v.card_id, name: v.name || v.who, by: v.who, ms: Number(v.ms), at: Number(v.at), bytes: weightOf(this.where(v.id)) + weightOf(this.where(v.id, true)) }));
     }
+    /** Another name, another card: the sound stays, with its ♥. For the owner of the game (VoiceShelf.ts); null: done */
+    change(id: string, name: unknown, cardId: unknown): string | null {
+        const v = this.db.prepare('SELECT card_id FROM recorded_voices WHERE id = ?').get(id) as any;
+        if (!v) return 'Cette voix n’existe plus.';
+        if (typeof cardId !== 'string' || !CardRegistry.get(cardId)) return 'Carte inconnue.';
+        if (cardId !== v.card_id && this.count('card_id = ?', cardId) >= MAX_ON_CARD) return 'Cette carte a déjà beaucoup de voix.';
+        this.db.prepare('UPDATE recorded_voices SET name = ?, card_id = ? WHERE id = ?').run(this.title(name), cardId, id);
+        this.db.prepare('UPDATE voice_hearts SET card_id = ? WHERE voice = ?').run(cardId, id);
+        return null;
+    }
     forget(id: string) {
         this.db.prepare('DELETE FROM recorded_voices WHERE id = ?').run(id);
         this.db.prepare('DELETE FROM voice_hearts WHERE voice = ?').run(id);
@@ -120,9 +135,9 @@ export class RecordedVoices {
     file(id: string): string | null {
         return this.db.prepare('SELECT 1 FROM recorded_voices WHERE id = ?').get(id) ? path.resolve(this.where(id)) : null;
     }
-    /** What was said, before the studio: for its author */
+    /** What was said, before the studio: for its author, and for the owner of the game */
     said(me: Member, id: string): string | null {
-        const v = this.mine(me, id);
+        const v = this.changeable(me, id);
         return v ? path.resolve(this.where(v.id, !!v.look)) : null;
     }
 }

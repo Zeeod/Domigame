@@ -130,10 +130,14 @@ export async function originalOf(id: string): Promise<ArrayBuffer> {
     if (!r.ok) throw new Error('Cette voix est introuvable.');
     return r.arrayBuffer();
 }
+/** The voices recorded by everybody: another object when something changed */
+export function useRecordings(): Record<string, RecordedVoice[]> {
+    useVoices(null);
+    return hearts.recorded;
+}
 /** The voices of the player, on every card */
 export function useMyRecordings(): (RecordedVoice & { cardId: string })[] {
-    useVoices(null);
-    return Object.entries(hearts.recorded).flatMap(([cardId, l]) => l.filter(v => v.own).map(v => ({ ...v, cardId })));
+    return Object.entries(useRecordings()).flatMap(([cardId, l]) => l.filter(v => v.own).map(v => ({ ...v, cardId })));
 }
 export async function removeRecording(id: string): Promise<void> {
     know(await api<Known>('/voices/remove', { id }));

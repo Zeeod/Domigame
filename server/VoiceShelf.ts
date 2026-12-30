@@ -26,6 +26,24 @@ export class VoiceShelf {
         try { const d = fs.statfsSync(path.dirname(this.folder)); free = d.bavail * d.bsize; } catch { /* not known on this disk */ }
         return { voices: [...players, ...made], free };
     }
+    private write(list: Listed) {
+        // Whole or not at all
+        const to = path.join(this.folder, 'voices.json');
+        fs.writeFileSync(`${to}.tmp`, JSON.stringify(list, null, 1));
+        fs.renameSync(`${to}.tmp`, to);
+    }
+    /** Another name, or another card for the voice of a player; null: done */
+    change(key: unknown, name: unknown, cardId: unknown): string | null {
+        if (typeof key !== 'string') return 'Cette voix n’existe plus.';
+        if (!key.includes('/')) return this.recorded.change(key, name, cardId);
+        const [card, id] = key.split('/'), list = this.list(), v = Object.hasOwn(list, card) ? list[card].voices.find(x => x.id === id) : undefined;
+        const title = typeof name === 'string' ? name.replace(/[\p{C}\s]+/gu, ' ').trim().slice(0, 40).trim() : '';
+        if (!v) return 'Cette voix n’existe plus.';
+        if (!title) return 'Il faut un nom.';
+        v.name = title;
+        this.write(list);
+        return null;
+    }
     /** For everybody and for good. How many are gone */
     remove(keys: unknown): number {
         if (!Array.isArray(keys)) return 0;
@@ -40,10 +58,8 @@ export class VoiceShelf {
             if (!c.voices.length) delete list[cardId];
         }
         if (gone.length) {
-            // The list first, and whole or not at all: no page asks for a sound that is gone
-            const to = path.join(this.folder, 'voices.json');
-            fs.writeFileSync(`${to}.tmp`, JSON.stringify(list, null, 1));
-            fs.renameSync(`${to}.tmp`, to);
+            // The list first: no page asks for a sound that is gone
+            this.write(list);
             for (const [cardId, id] of gone) { fs.rmSync(this.file(cardId, id), { force: true }); this.hearts.forget(cardId, id); n++; }
         }
         return n;

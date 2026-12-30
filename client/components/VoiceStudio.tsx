@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } fro
 import { createPortal } from 'react-dom';
 import { CardRegistry } from '../../shared/cards';
 import { MAX_CLIPS, MAX_EFFECTS, MAX_NOISES, MAX_RECORDING_MS, MAX_SOURCE_MS, MAX_VOICE_MS, MAX_VOICE_NAME, PLAIN, RECORDING_RATE, VoiceClip, VoiceLook } from '../../shared/voiceRecording';
-import { copyRecording, hearVoice, originalOf, removeRecording, sendRecording, useMyRecordings } from '../fx/voices';
+import { copyRecording, hearVoice, originalOf, removeRecording, sendRecording, useMyRecordings, useRecordings } from '../fx/voices';
 import { CHARACTERS, clipsOf, dress, EFFECTS, isUntouched, lasts, newClip, NOISE_GROUPS, NOISES, PLACES, recordMore } from '../fx/voiceStudio';
 import { soundManager } from '../managers/SoundManager';
 import { cardImageUrl } from '../utils/cardImage';
@@ -24,7 +24,7 @@ export const VoiceStudio: React.FC = () => {
 };
 
 const Studio: React.FC<{ cardId: string; voiceId?: string; mineFirst?: boolean }> = ({ cardId, voiceId, mineFirst }) => {
-    const mine = useMyRecordings();
+    const mine = useMyRecordings(), everyone = useRecordings();
     const [tab, setTab] = useState<'studio' | 'mine'>(mineFirst ? 'mine' : 'studio');
     /** A sound that nobody has yet: closing asks twice */
     const [unsent, setUnsent] = useState(false);
@@ -44,21 +44,23 @@ const Studio: React.FC<{ cardId: string; voiceId?: string; mineFirst?: boolean }
     }, []);
     useEffect(() => { if (!unsent) setSure(false); }, [unsent]);
     useEffect(() => { if (!sure) return; const t = setTimeout(() => setSure(false), 4000); return () => clearTimeout(t); }, [sure]);
-    const voice = voiceId ? mine.find(v => v.id === voiceId) : undefined;
+    const voice = voiceId ? everyone[cardId]?.find(v => v.id === voiceId) : undefined;
+    /** The owner of the game changes the voice of somebody else */
+    const others = !!voice && !voice.own;
 
     return (
         <div className="voice-studio" onClick={e => { e.stopPropagation(); if (e.target === e.currentTarget && !unsent) closeStudio(); }} onContextMenu={e => { e.preventDefault(); e.stopPropagation(); }} onKeyDown={e => e.stopPropagation()}>
             <div className="vs-panel" role="dialog" aria-modal="true" aria-label="Studio des voix" tabIndex={-1} ref={box}>
                 <header className="vs-head">
-                    <h2>Studio des voix <small>{cardName(cardId)}</small></h2>
-                    <div className="vs-tabs">
+                    <h2>Studio des voix <small>{cardName(cardId)}{others && ` · voix de ${voice.by}`}</small></h2>
+                    {!others && <div className="vs-tabs">
                         <button type="button" aria-pressed={tab === 'studio'} onClick={() => setTab('studio')}>Studio</button>
                         <button type="button" aria-pressed={tab === 'mine'} onClick={() => { soundManager.hush(); setTab('mine'); }}>Mes voix{mine.length > 0 && <small>{mine.length}</small>}</button>
-                    </div>
+                    </div>}
                     <button type="button" className={`vs-close ${sure ? 'sure' : ''}`} onClick={leave} aria-label={sure ? undefined : 'Fermer'}>{sure ? 'Fermer sans partager ?' : '✕'}</button>
                 </header>
                 {/* Kept while the list is looked at: a recording is not lost */}
-                <div className="vs-tab" hidden={tab !== 'studio'}><Workshop cardId={cardId} edited={voice} editedId={voiceId} onUnsent={setUnsent} onSent={() => setTab('mine')} shown={tab === 'studio'} /></div>
+                <div className="vs-tab" hidden={tab !== 'studio'}><Workshop cardId={cardId} edited={voice} editedId={voiceId} fromList={others} onUnsent={setUnsent} onSent={() => setTab('mine')} shown={tab === 'studio'} /></div>
                 {tab === 'mine' && <MyVoices blocked={unsent} />}
             </div>
         </div>
@@ -74,7 +76,7 @@ type Chosen = { kind: 'clip' | 'noise'; i: number };
 const MOST = MAX_VOICE_MS / 1000, COLOURS = ['#e6c98f', '#8fb8e6', '#a3d3a0', '#e2a3b7', '#bfa8e4', '#e3ae8c'];
 const tenth = (v: number) => Math.round(v * 100) / 100;
 
-const Workshop: React.FC<{ cardId: string; edited?: { name: string; by: string; look?: VoiceLook }; editedId?: string; shown: boolean; onUnsent: (on: boolean) => void; onSent: () => void }> = ({ cardId, edited, editedId, shown, onUnsent, onSent }) => {
+const Workshop: React.FC<{ cardId: string; edited?: { name: string; by: string; look?: VoiceLook }; editedId?: string; /** Opened from the list of the owner: back to it */ fromList?: boolean; shown: boolean; onUnsent: (on: boolean) => void; onSent: () => void }> = ({ cardId, edited, editedId, fromList, shown, onUnsent, onSent }) => {
     const [step, setStep] = useState<Step>(editedId ? 'loading' : 'idle');
     const [work, setWork] = useState<Work | null>(null);
     const [chosen, setChosen] = useState<Chosen>({ kind: 'clip', i: 0 });
@@ -236,7 +238,7 @@ const Workshop: React.FC<{ cardId: string; edited?: { name: string; by: string; 
             await sendRecording({ cardId, name, sound: toWav(sound), ...(same ? {} : { source: toWav(work.source), look: work.look }), ...(editedId ? { replaces: editedId } : {}) });
             if (gone.current) return;
             onUnsent(false); setWork(null); setMade(null); setBefore([]); setName(''); setStep('idle');
-            if (editedId) openStudio(cardId, undefined, true); else onSent();
+            if (fromList) closeStudio(); else if (editedId) openStudio(cardId, undefined, true); else onSent();
         } catch (e: any) { if (!gone.current) { setNote(e.message); setStep('ready'); } }
     };
 

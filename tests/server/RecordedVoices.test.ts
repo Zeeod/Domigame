@@ -93,38 +93,65 @@ describe('Les voix enregistrées par les joueurs', () => {
         expect((await (await call('/voices', lea.token)).json()).all).toEqual({});
     });
 
+    it('le propriétaire renomme, déplace et retouche celles des autres, qui restent à leur auteur', async () => {
+        const { tom, friend, call, made } = await server();
+        const lea = friend('Léa'), max = friend('Max'), sound = toWav(speech(1)), look = { ...PLAIN, pitch: 3 };
+        fs.writeFileSync(path.join(made, 'voices.json'), JSON.stringify({ witch: { kind: 'voix', voices: [{ id: 'novice', name: 'La novice', ms: 900, v: 'a' }] } }));
+        const { id } = await (await call('/voices/record', lea.token, { cardId: 'copper', name: 'Le pirate', sound, source: sound, look })).json();
+        const change = (token: string, body: unknown) => call('/voices/shelf/change', token, body);
+        expect((await change(max.token, { key: id, name: 'Non', cardId: 'copper' })).status).toBe(403);
+        expect((await change(tom.token, { key: id, name: 'Oui', cardId: 'inconnue' })).status).toBe(400);
+        const moved = await (await change(tom.token, { key: id, name: ' La  reine ', cardId: 'silver' })).json();
+        expect(moved.voices[0]).toMatchObject({ key: id, cardId: 'silver', name: 'La reine', by: 'Léa', hearts: 1 });
+        expect((await (await change(tom.token, { key: 'witch/novice', name: 'La jeune' })).json()).voices[1].name).toBe('La jeune');
+        expect((await change(tom.token, { key: 'witch/novice', name: ' ' })).status).toBe(400);
+
+        // In the studio: its original, then another sound in its place
+        expect((await call(`/voices/recorded/${id}/original`, max.token)).status).toBe(404);
+        expect((await call(`/voices/recorded/${id}/original`, tom.token)).status).toBe(200);
+        expect((await (await call('/voices', tom.token)).json()).recorded.silver[0].look.pitch).toBe(3);
+        expect((await (await call('/voices', max.token)).json()).recorded.silver[0].look).toBeUndefined();
+        expect((await call('/voices/record', max.token, { cardId: 'silver', sound, replaces: id })).status).toBe(400);
+        const next = await (await call('/voices/record', tom.token, { cardId: 'silver', name: 'La reine', sound: toWav(speech(2)), replaces: id })).json();
+        expect(next.recorded.silver).toEqual([{ id: next.id, name: 'La reine', by: 'Léa', ms: 2000, removable: true }]);
+        expect((await (await call('/voices', lea.token)).json()).recorded.silver[0].own).toBe(true);
+        expect(next.all).toEqual({ silver: { [next.id]: 1 } });
+    });
+
     it('refusent les inconnus, ce qui n’est pas un enregistrement, et l’excès', async () => {
-        const { tom, call, folder } = await server();
-        const sound = toWav(speech(1)), stereo = Buffer.from(sound, 'base64');
+        const { tom, friend, call, folder } = await server();
+        const lea = friend('Léa'), sound = toWav(speech(1)), stereo = Buffer.from(sound, 'base64');
         stereo.writeUInt16LE(2, 22);
         expect((await call('/voices/record', undefined, { cardId: 'witch', sound })).status).toBe(401);
         for (const body of [{ cardId: 'nope', sound }, { cardId: 'witch' }, { cardId: 'witch', sound: Buffer.from('<html>').toString('base64') }, { cardId: 'witch', sound: stereo.toString('base64') },
             { cardId: 'witch', sound: toWav(speech(15.5)) }, { cardId: 'witch', sound: toWav(speech(0.1)) }]) expect((await call('/voices/record', tom.token, body)).status).toBe(400);
         expect((await call('/voices/record', tom.token, { cardId: 'witch', sound: 'A'.repeat(2_900_000) })).status).toBe(413);
         expect(fs.readdirSync(folder)).toHaveLength(0);
-        for (let i = 0; i <= MAX_PER_PLAYER; i++) expect((await call('/voices/record', tom.token, { cardId: 'witch', sound })).status).toBe(i < MAX_PER_PLAYER ? 200 : 400);
+        for (let i = 0; i <= MAX_PER_PLAYER; i++) expect((await call('/voices/record', lea.token, { cardId: 'witch', sound })).status).toBe(i < MAX_PER_PLAYER ? 200 : 400);
+        // The owner of the game is not limited
+        for (let i = 0; i <= MAX_PER_PLAYER; i++) expect((await call('/voices/record', tom.token, { cardId: 'witch', sound })).status).toBe(200);
     });
 
-    it('gardent l’original et les réglages pour leur auteur seul, qui peut les retoucher sans perdre les ♥', async () => {
-        const { tom, friend, call, folder } = await server();
-        const lea = friend('Léa'), source = toWav(speech(1)), look = { ...PLAIN, character: 'geant', pitch: -6, noises: [{ id: 'cloche', at: 1.2 }] };
+    it('gardent l’original et les réglages pour leur auteur (et le propriétaire du jeu), qui peut les retoucher sans perdre les ♥', async () => {
+        const { friend, call, folder } = await server();
+        const lea = friend('Léa'), max = friend('Max'), source = toWav(speech(1)), look = { ...PLAIN, character: 'geant', pitch: -6, noises: [{ id: 'cloche', at: 1.2 }] };
         const { id } = await (await call('/voices/record', lea.token, { cardId: 'witch', name: 'Géant', sound: toWav(speech(2)), source, look })).json();
         expect(fs.readdirSync(folder)).toHaveLength(2);
-        await call('/voices/heart', tom.token, { cardId: 'witch', voice: id, on: true });
+        await call('/voices/heart', max.token, { cardId: 'witch', voice: id, on: true });
         expect((await (await call('/voices', lea.token)).json()).recorded.witch[0]).toMatchObject({ own: true, look });
-        const other = (await (await call('/voices', tom.token)).json()).recorded.witch[0];
+        const other = (await (await call('/voices', max.token)).json()).recorded.witch[0];
         expect(other.look ?? other.own).toBeUndefined();
         expect(Buffer.from(await (await call(`/voices/recorded/${id}/original`, lea.token)).arrayBuffer()).toString('base64')).toBe(source);
-        expect((await call(`/voices/recorded/${id}/original`, tom.token)).status).toBe(404);
+        expect((await call(`/voices/recorded/${id}/original`, max.token)).status).toBe(404);
 
         const again = { cardId: 'witch', name: 'Lutin', sound: toWav(speech(1.5)), source, look: { ...look, pitch: 7 }, replaces: id };
-        expect((await call('/voices/record', tom.token, again)).status).toBe(400);
+        expect((await call('/voices/record', max.token, again)).status).toBe(400);
         const changed = await (await call('/voices/record', lea.token, again)).json();
         expect(changed.recorded.witch).toHaveLength(1);
         expect(changed.all).toEqual({ witch: { [changed.id]: 2 } });
         expect((await call(`/voices/recorded/${id}`, lea.token)).status).toBe(404);
 
-        expect((await call('/voices/copy', tom.token, { id: changed.id, cardId: 'copper' })).status).toBe(400);
+        expect((await call('/voices/copy', max.token, { id: changed.id, cardId: 'copper' })).status).toBe(400);
         const copied = await (await call('/voices/copy', lea.token, { id: changed.id, cardId: 'copper' })).json();
         expect(copied.recorded.copper[0]).toMatchObject({ name: 'Lutin', look: { pitch: 7 } });
         expect(fs.readdirSync(folder)).toHaveLength(4);

@@ -192,6 +192,12 @@ export function createApi({ members, ownerKey: key, souvenirs, stats, blasons, c
     }
     if (voiceShelf) {
         api.get('/voices/shelf', asOwner((_req, res) => { res.json(voiceShelf.view()); }));
+        api.post('/voices/shelf/change', asOwner((req, res) => {
+            const no = voiceShelf.change(req.body?.key, req.body?.name, req.body?.cardId);
+            if (no) { res.status(400).json({ error: no }); return; }
+            res.json(voiceShelf.view());
+            onVoices?.();
+        }));
         api.post('/voices/shelf/remove', asOwner((req, res) => {
             const n = voiceShelf.remove(req.body?.keys);
             if (!n) { res.status(400).json({ error: 'Ces voix n’existent plus.' }); return; }

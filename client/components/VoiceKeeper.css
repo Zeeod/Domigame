@@ -20,8 +20,8 @@
 .vk-row small { font-size: 0.82rem; opacity: 0.7; }
 .vk-row em { flex: none; min-width: 44px; text-align: right; font-style: normal; font-size: 0.88rem; font-variant-numeric: tabular-nums; opacity: 0.85; white-space: nowrap; }
 .vk-row em:nth-of-type(3) { min-width: 58px; opacity: 1; }
-.vk-row > button { flex: none; min-height: 34px; padding: 4px 11px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.07); color: inherit; font-size: 0.86rem; }
-.vk-row > button:hover { background: rgba(255, 255, 255, 0.15); }
+.vk-row > button, .vk-add, .vk-edit button, .vk-pick button { flex: none; min-height: 34px; padding: 4px 11px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.07); color: inherit; font-size: 0.86rem; }
+.vk-row > button:hover, .vk-add:hover, .vk-edit button:hover, .vk-pick button:hover { background: rgba(255, 255, 255, 0.15); }
 .voice-keeper footer.friend-row { flex-wrap: wrap; border: 0; padding: 4px 0 0; }
 .voice-keeper footer > span { flex: 1 1 200px; font-size: 0.95rem; line-height: 1.35; }
 .voice-keeper footer button { min-height: 38px; }
@@ -30,4 +30,13 @@ html.phone .friends.voice-keeper { width: 100vw; height: 100dvh; border-radius: 
 html.phone .vk-row { gap: 9px; padding: 2px 4px; }
 html.phone-landscape .voice-keeper header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; }
 html.phone-landscape .vk-tools { flex: 1 1 100%; margin-top: 6px; }
+.friends.voice-keeper { width: min(760px, 94vw); }
+.vk-add { min-height: 38px !important; padding: 4px 16px !important; }
+.vk-edit { display: flex; flex-direction: column; gap: 10px; margin: 2px 0 8px; padding: 12px 14px; border-radius: 8px; background: rgba(255, 255, 255, 0.06); }
+.vk-edit > div, .vk-edit label, .vk-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.vk-pick { margin-top: 10px; }
+.vk-pick span { flex: 1 1 100%; }
+.friends .vk-edit input, .friends .vk-pick input { flex: 0 1 230px; min-width: 0; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(0, 0, 0, 0.4); color: #fff; font: inherit; }
+.vk-edit button.main { background: rgba(255, 255, 255, 0.22); font-weight: 700; }
+.vk-edit button:disabled { opacity: 0.4; cursor: default; }
 @media (max-width: 480px) { .vk-row em:nth-of-type(2) { display: none; } }
