@@ -1,0 +1,33 @@
+/* The voices on the server, for the owner: a list that scrolls between its title and its buttons */
+.friends.voice-keeper { flex-direction: column; gap: 12px; width: min(680px, 94vw); height: min(720px, 92dvh); overflow: hidden; }
+.friends.voice-keeper > * { flex: none; }
+.voice-keeper header { padding-right: 44px; }
+.voice-keeper header h3 { margin-bottom: 4px; }
+.voice-keeper header p { margin: 0; }
+.vk-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 12px -44px 0 0; }
+.vk-tools .options-segmented { flex: 1 1 320px; }
+.vk-tools .options-segmented button { flex: 1; min-height: 38px; }
+.vk-tools .options-segmented small { margin-left: 5px; font-size: 0.85em; opacity: 0.75; }
+.vk-tools .options-select { width: auto; min-height: 38px; }
+.friends.voice-keeper > .vk-list { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0 -8px; padding: 0 8px; }
+.vk-row { display: flex; align-items: center; gap: 12px; padding: 4px 8px; border-radius: 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+.vk-row:hover { background: rgba(255, 255, 255, 0.04); }
+.vk-row.picked { background: rgba(255, 255, 255, 0.09); }
+.vk-row label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 11px; min-height: 42px; cursor: pointer; }
+.vk-row label input { flex: none; width: 18px; height: 18px; margin: 0; color-scheme: dark; accent-color: #e3c48a; }
+.vk-row label span { min-width: 0; }
+.vk-row b, .vk-row small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vk-row small { font-size: 0.82rem; opacity: 0.7; }
+.vk-row em { flex: none; min-width: 44px; text-align: right; font-style: normal; font-size: 0.88rem; font-variant-numeric: tabular-nums; opacity: 0.85; white-space: nowrap; }
+.vk-row em:nth-of-type(3) { min-width: 58px; opacity: 1; }
+.vk-row > button { flex: none; min-height: 34px; padding: 4px 11px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.07); color: inherit; font-size: 0.86rem; }
+.vk-row > button:hover { background: rgba(255, 255, 255, 0.15); }
+.voice-keeper footer.friend-row { flex-wrap: wrap; border: 0; padding: 4px 0 0; }
+.voice-keeper footer > span { flex: 1 1 200px; font-size: 0.95rem; line-height: 1.35; }
+.voice-keeper footer button { min-height: 38px; }
+.voice-keeper footer button:disabled { opacity: 0.4; cursor: default; }
+html.phone .friends.voice-keeper { width: 100vw; height: 100dvh; border-radius: 0; gap: 8px; }
+html.phone .vk-row { gap: 9px; padding: 2px 4px; }
+html.phone-landscape .voice-keeper header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; }
+html.phone-landscape .vk-tools { flex: 1 1 100%; margin-top: 6px; }
+@media (max-width: 480px) { .vk-row em:nth-of-type(2) { display: none; } }

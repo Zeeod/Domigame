@@ -21,8 +21,9 @@ const listeners = new Set<() => void>();
 const tell = () => listeners.forEach(l => l());
 
 const live = typeof window !== 'undefined' && import.meta.env.MODE !== 'test';
-const listed: Promise<void> = !live ? Promise.resolve()
-    : fetch('/voices/voices.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : {})).then(l => { list = l; tell(); }).catch(() => undefined);
+const loadList = (): Promise<void> => (!live ? Promise.resolve()
+    : fetch('/voices/voices.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : {})).then(l => { list = l; tell(); }).catch(() => undefined));
+const listed = loadList();
 let asked = false;
 /** Once the player is known: an unknown device has no ♥ */
 function loadHearts() {
@@ -38,6 +39,7 @@ function know(h: Known) {
 }
 /** Somebody recorded a voice, or removed one */
 export function refreshVoices() {
+    void loadList();
     if (!asked) return;
     asked = false;
     loadHearts();

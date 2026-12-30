@@ -2,13 +2,14 @@
 import React from 'react';
 import { hasVoices, hearVoice } from '../fx/voices';
 import { useTunes } from '../fx/tunes';
+import { openKeeper, useKeeper } from './voiceKeeperWindow';
 import { safeStorage } from '../utils/safeStorage';
 
 type Volumes = { sfx: number; voice: number; music: number; tune: number };
 const USUAL: Volumes = { sfx: 1, voice: 0.8, music: 0.35, tune: 0.4 };
 
 export const SoundOptions: React.FC<{ muted: boolean; volumes: Volumes; hasMusic: boolean; onChange: (v: Partial<Volumes>) => void; onTry: () => void }> = ({ muted, volumes, hasMusic, onChange, onTry }) => {
-    const { tunes } = useTunes();
+    const { tunes } = useTunes(), { owner } = useKeeper();
     const rows: { key: keyof Volumes; label: string; onTry?: () => void }[] = [
         { key: 'sfx', label: 'Effets', onTry },
         ...(hasVoices() ? [{ key: 'voice' as const, label: 'Voix', onTry: () => hearVoice('witch') }] : []),
@@ -29,5 +30,9 @@ export const SoundOptions: React.FC<{ muted: boolean; volumes: Volumes; hasMusic
                     onChange={e => onChange({ [key]: parseFloat(e.target.value) })} onPointerUp={hear} />
             </div>
         ))}
+        {owner && <div className="options-row options-anim">
+            <span>Voix sur le serveur<small>Vous seul voyez ce réglage : les écouter, voir leur poids, en supprimer.</small></span>
+            <div className="options-segmented"><button type="button" onClick={openKeeper}>Gérer les voix</button></div>
+        </div>}
     </>;
 };

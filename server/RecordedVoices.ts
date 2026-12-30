@@ -11,6 +11,7 @@ import { CardRegistry } from '../shared/cards/index.js';
 import { cleanLook, isPlain, MAX_SOURCE_MS, MAX_VOICE_MS, MAX_VOICE_NAME, RECORDING_RATE, RecordedVoice } from '../shared/voiceRecording.js';
 import type { VotedVoice } from '../shared/voiceVote.js';
 import type { Member } from './Members.js';
+import { weightOf } from './VoiceShelf.js';
 
 export const MAX_PER_PLAYER = 3;
 export const MAX_ON_CARD = 20;
@@ -92,7 +93,12 @@ export class RecordedVoices {
             return { ok: false, error: 'Le serveur n’a pas pu copier cette voix.' };
         }
     }
-    private forget(id: string) {
+    /** For the owner (VoiceShelf.ts): each voice with what it weighs, its original included */
+    everything(): { id: string; cardId: string; name: string; by: string; ms: number; at: number; bytes: number }[] {
+        return (this.db.prepare('SELECT v.*, COALESCE(m.name, v.author) AS who FROM recorded_voices v LEFT JOIN members m ON m.id = v.member_id ORDER BY v.at, v.rowid').all() as any[])
+            .map(v => ({ id: v.id, cardId: v.card_id, name: v.name || v.who, by: v.who, ms: Number(v.ms), at: Number(v.at), bytes: weightOf(this.where(v.id)) + weightOf(this.where(v.id, true)) }));
+    }
+    forget(id: string) {
         this.db.prepare('DELETE FROM recorded_voices WHERE id = ?').run(id);
         this.db.prepare('DELETE FROM voice_hearts WHERE voice = ?').run(id);
         for (const said of [false, true]) fs.rmSync(this.where(id, said), { force: true });

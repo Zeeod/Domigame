@@ -22,6 +22,7 @@ export class VoiceHearts {
         }
         return r;
     }
+    forget(cardId: string, voice: string) { this.db.prepare('DELETE FROM voice_hearts WHERE card_id = ? AND voice = ?').run(cardId, voice); }
     set(memberId: string, cardId: unknown, voice: unknown, on: unknown): boolean {
         if (typeof cardId !== 'string' || !CardRegistry.get(cardId) || typeof voice !== 'string' || !/^[a-z0-9_]{1,30}$/.test(voice)) return false;
         if (!on) this.db.prepare('DELETE FROM voice_hearts WHERE member_id = ? AND card_id = ? AND voice = ?').run(memberId, cardId, voice);

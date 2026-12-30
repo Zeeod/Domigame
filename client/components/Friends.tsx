@@ -8,6 +8,7 @@ import { copyText, Link, linkUrl } from '../utils/links';
 import { safeStorage } from '../utils/safeStorage';
 import './Friends.css';
 import { Icone } from './Icone';
+import { openKeeper } from './voiceKeeperWindow';
 import { BlasonWorkshop, PlayerArms } from './Blason';
 
 // ---------------------------------------------------------------------------- Coming in
@@ -182,7 +183,8 @@ const Players: React.FC<{ me: Member }> = ({ me }) => {
             <button className="share-btn plain" onClick={() => attempt(async () => {
                 const { cancelled } = await api('/members/cancel-invites', {});
                 setNote(cancelled ? `${cancelled} invitation${cancelled > 1 ? 's' : ''} annulée${cancelled > 1 ? 's' : ''}.` : 'Aucune invitation en cours.');
-            })}>Annuler toutes les invitations</button>
+            })}>Annuler toutes les invitations</button>{' '}
+            <button className="share-btn plain" onClick={openKeeper}>Gérer les voix</button>
             {note && <p>{note}</p>}
             {arming && <BlasonWorkshop name={arming.name} onClose={() => setArming(null)} other={{
                 blason: arming.blason, feats: arming.feats,
@@ -197,7 +199,7 @@ export const FriendsWindow: React.FC<{ me: Member; onRename: (name: string) => P
     const [error, setError] = useState('');
     const [saved, setSaved] = useState(false);
     useEffect(() => {
-        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('.bl-workshop')) onClose(); };
+        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('.bl-workshop, .voice-keeper')) onClose(); };
         window.addEventListener('keydown', onKey);
         return () => window.removeEventListener('keydown', onKey);
     }, [onClose]);

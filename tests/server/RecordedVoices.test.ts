@@ -8,6 +8,7 @@ import path from 'path';
 import { Members } from '../../server/Members';
 import { COOKIE, createApi } from '../../server/Api';
 import { VoiceHearts } from '../../server/VoiceHearts';
+import { VoiceShelf } from '../../server/VoiceShelf';
 import { MAX_PER_PLAYER, RecordedVoices } from '../../server/RecordedVoices';
 import { tidy, toWav } from '../../client/utils/recording';
 import { cleanLook, PLAIN, RECORDING_RATE } from '../../shared/voiceRecording';
@@ -24,15 +25,16 @@ async function server() {
     const enter = (r: ReturnType<Members['enterAsOwner']>) => { if (!r.ok) throw new Error(r.error); return r.value; };
     const tom = enter(members.enterAsOwner('Tom'));
     const friend = (n: string) => enter(members.enterWithInvite(members.invite(tom.member.id), n));
+    const hearts = new VoiceHearts(db), recorded = new RecordedVoices(db, folder), made = fs.mkdtempSync(path.join(os.tmpdir(), 'voix-jeu-'));
     const app = express();
-    app.use('/api', createApi({ members, ownerKey: 'la-cle-de-l-essai', perMinute: 1000, voiceHearts: new VoiceHearts(db), recordedVoices: new RecordedVoices(db, folder), onVoices: () => { told.n++; } }));
+    app.use('/api', createApi({ members, ownerKey: 'la-cle-de-l-essai', perMinute: 1000, voiceHearts: hearts, recordedVoices: recorded, voiceShelf: new VoiceShelf(made, recorded, hearts), onVoices: () => { told.n++; } }));
     const http = createServer(app);
     await new Promise<void>(r => http.listen(0, r));
-    open.push(() => { http.close(); http.closeAllConnections(); fs.rmSync(folder, { recursive: true, force: true }); });
+    open.push(() => { http.close(); http.closeAllConnections(); fs.rmSync(folder, { recursive: true, force: true }); fs.rmSync(made, { recursive: true, force: true }); });
     const call = (p: string, token?: string, body?: unknown) => fetch(`http://localhost:${(http.address() as any).port}/api${p}`, {
         method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', ...(token ? { Cookie: `${COOKIE}=${token}` } : {}) }, body: body ? JSON.stringify(body) : undefined,
     });
-    return { tom, friend, call, folder, told };
+    return { tom, friend, call, folder, made, told };
 }
 
 describe('Les voix enregistrées par les joueurs', () => {
@@ -61,6 +63,34 @@ describe('Les voix enregistrées par les joueurs', () => {
             expect(await (await call('/voices/remove', by.token, { id })).json()).toEqual({ mine: {}, all: {}, recorded: {} });
             expect(fs.readdirSync(folder)).toHaveLength(0);
         }
+    });
+
+    it('sont toutes montrées au propriétaire, avec leur poids, et lui seul en supprime plusieurs', async () => {
+        const { tom, friend, call, folder, made, told } = await server();
+        const lea = friend('Léa'), sound = toWav(speech(1)), size = Buffer.from(sound, 'base64').length;
+        const voice = (id: string) => ({ id, name: id, ms: 1000, v: 'a' });
+        fs.writeFileSync(path.join(made, 'voices.json'), JSON.stringify({ witch: { kind: 'voix', voices: [voice('novice'), voice('vieille')] }, village: { kind: 'lieu', voices: [voice('place')] } }));
+        for (const f of ['witch_novice', 'witch_vieille', 'village_place']) fs.writeFileSync(path.join(made, `${f}.mp3`), 'x'.repeat(500));
+        await call('/voices/heart', lea.token, { cardId: 'witch', voice: 'novice', on: true });
+        const { id } = await (await call('/voices/record', lea.token, { cardId: 'copper', name: 'Le pirate', sound, source: sound, look: { ...PLAIN, pitch: 3 } })).json();
+        expect((await call('/voices/shelf')).status).toBe(401);
+        expect((await call('/voices/shelf', lea.token)).status).toBe(403);
+        expect((await call('/voices/shelf/remove', lea.token, { keys: [id] })).status).toBe(403);
+        const seen = await (await call('/voices/shelf', tom.token)).json();
+        expect(seen.free).toBeGreaterThan(0);
+        // With its original
+        expect(seen.voices[0]).toMatchObject({ key: id, cardId: 'copper', name: 'Le pirate', by: 'Léa', bytes: 2 * size, hearts: 1 });
+        expect(seen.voices.slice(1).map((v: any) => [v.key, v.bytes, v.hearts])).toEqual([['witch/novice', 500, 1], ['witch/vieille', 500, 0], ['village/place', 500, 0]]);
+
+        expect((await call('/voices/shelf/remove', tom.token, { keys: ['../dominion', 'witch/../x', 4] })).status).toBe(400);
+        expect(fs.readdirSync(made)).toHaveLength(4);
+        const before = told.n, left = await (await call('/voices/shelf/remove', tom.token, { keys: [id, 'witch/novice', 'village/place'] })).json();
+        expect(told.n).toBe(before + 1);
+        expect(left.voices.map((v: any) => v.key)).toEqual(['witch/vieille']);
+        expect(fs.readdirSync(folder)).toEqual([]);
+        expect(fs.readdirSync(made).sort()).toEqual(['voices.json', 'witch_vieille.mp3']);
+        expect(Object.keys(JSON.parse(fs.readFileSync(path.join(made, 'voices.json'), 'utf8')))).toEqual(['witch']);
+        expect((await (await call('/voices', lea.token)).json()).all).toEqual({});
     });
 
     it('refusent les inconnus, ce qui n’est pas un enregistrement, et l’excès', async () => {

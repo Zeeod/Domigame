@@ -13,6 +13,7 @@ import { BigCardView } from './components/BigCardView';
 import { RewindVoteOverlay } from './components/RewindVoteOverlay';
 import { VoiceVote } from './components/VoiceVote';
 import { setVoteRoom } from './components/voiceVoteRoom';
+import { setOwner, useKeeper } from './components/voiceKeeperWindow';
 import { setVillageRoom } from './village/store';
 import { CardLibrary } from './components/CardLibrary';
 import { BugReport, CrashScreen } from './components/BugReport';
@@ -38,6 +39,7 @@ import { TuneButton } from './components/TuneButton';
 import { asked as studioAsked, onStudio } from './components/voiceStudioWindow';
 
 /** Loaded only when asked: it brings the rules of the game with it */
+const VoiceKeeper = lazy(() => import('./components/VoiceKeeper'));
 const VoiceStudio = lazy(() => import('./components/VoiceStudio'));
 const Tutorial = lazy(() => import('./tutorial/Tutorial'));
 
@@ -106,6 +108,8 @@ export const AppV2: React.FC = () => {
     const mayVote = people.length > 1 && people.some(p => p.id === playerId);
     useEffect(() => { setVoteRoom(mayVote ? { ask: askVoiceVote } : null); return () => setVoteRoom(null); }, [mayVote, askVoiceVote]);
 
+    const keeper = useKeeper(), ownsGame = !!member?.owner;
+    useEffect(() => { setOwner(ownsGame); }, [ownsGame]);
     const [showFriends, setShowFriends] = useState(false);
     const studio = useSyncExternalStore(onStudio, studioAsked);
     const [showExploits, setShowExploits] = useState(false);
@@ -362,6 +366,7 @@ export const AppV2: React.FC = () => {
 
                 {device === 'desktop' && (inMenu || over) && <TuneButton over={!inMenu} />}
 
+                {keeper.owner && keeper.open && <Suspense fallback={null}><VoiceKeeper /></Suspense>}
                 {studio && <Suspense fallback={null}><VoiceStudio /></Suspense>}
 
                 {roomState?.voiceVote && <VoiceVote vote={roomState.voiceVote} players={roomState.players} me={playerId || ''} onVote={answerVoiceVote} />}

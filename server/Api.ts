@@ -14,6 +14,7 @@ import type { Blasons } from './Blasons.js';
 import type { Challenge } from './Challenge.js';
 import type { VoiceHearts } from './VoiceHearts.js';
 import type { RecordedVoices } from './RecordedVoices.js';
+import type { VoiceShelf } from './VoiceShelf.js';
 
 export const COOKIE = 'dominion_appareil';
 /** Browsers keep a cookie 400 days at most; each visit starts them again */
@@ -58,6 +59,8 @@ export interface ApiOptions {
     challenge?: Challenge;
     voiceHearts?: VoiceHearts;
     recordedVoices?: RecordedVoices;
+    /** All the voices of the server, for the owner */
+    voiceShelf?: VoiceShelf;
     /** Somebody recorded a voice, or removed one: everybody has it at once */
     onVoices?: () => void;
     /** The member was removed: their games are disconnected */
@@ -68,10 +71,11 @@ export interface ApiOptions {
     perMinute?: number;
 }
 
-export function createApi({ members, ownerKey: key, souvenirs, stats, blasons, challenge, voiceHearts, recordedVoices, onVoices, onRemoved, onChanged, perMinute = 40 }: ApiOptions) {
+export function createApi({ members, ownerKey: key, souvenirs, stats, blasons, challenge, voiceHearts, recordedVoices, voiceShelf, onVoices, onRemoved, onChanged, perMinute = 40 }: ApiOptions) {
     const api = express.Router();
     // A recorded voice (15 s at most, and the 24 s it is made from) is the only big thing a page sends
     api.use('/voices/record', express.json({ limit: '2700kb' }));
+    api.use('/voices/shelf', express.json({ limit: '100kb' }));
     api.use(express.json({ limit: '10kb' }));
     api.use((_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 
@@ -185,6 +189,16 @@ export function createApi({ members, ownerKey: key, souvenirs, stats, blasons, c
             api.get('/voices/recorded/:id', send(id => recordedVoices.file(id)));
             api.get('/voices/recorded/:id/original', send((id, me) => recordedVoices.said(me, id)));
         }
+    }
+    if (voiceShelf) {
+        api.get('/voices/shelf', asOwner((_req, res) => { res.json(voiceShelf.view()); }));
+        api.post('/voices/shelf/remove', asOwner((req, res) => {
+            const n = voiceShelf.remove(req.body?.keys);
+            if (!n) { res.status(400).json({ error: 'Ces voix n’existent plus.' }); return; }
+            console.log(`[VOICES] ${n} removed by the owner`);
+            res.json(voiceShelf.view());
+            onVoices?.();
+        }));
     }
     if (blasons) {
         api.get('/blason', asMember((_req, res, me) => { res.json({ blason: blasons.of(me.id) ?? null, feats: blasons.feats(me.id) }); }));

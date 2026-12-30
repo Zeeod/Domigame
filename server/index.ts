@@ -13,6 +13,7 @@ import { Blasons } from './Blasons.js';
 import { Challenge } from './Challenge.js';
 import { VoiceHearts } from './VoiceHearts.js';
 import { RecordedVoices } from './RecordedVoices.js';
+import { VoiceShelf } from './VoiceShelf.js';
 import { Members } from './Members.js';
 import { createApi, ownerKey, tokenFromCookies } from './Api.js';
 
@@ -47,6 +48,7 @@ const io = new Server(httpServer, {
 // Only members connect to the game: the device is recognised by its cookie
 const members = new Members(database.getDb());
 const recordedVoices = new RecordedVoices(database.getDb(), process.env.RECORDED_VOICES_DIR || path.join(__dirname, '../data/voices-joueurs'));
+const madeVoices = path.join(__dirname, '../data/voices'), voiceHearts = new VoiceHearts(database.getDb());
 const onVoices = () => { io.emit('voices_changed'); };
 const saveGames = setupSocketHandlers(io, socket => members.byToken(tokenFromCookies(socket.handshake.headers.cookie)),
     { about: id => recordedVoices.about(id), remove: id => { recordedVoices.removeByVote(id); onVoices(); } });
@@ -56,8 +58,9 @@ app.use('/api', createApi({
     stats: new Stats(database.getDb()),
     blasons: new Blasons(database.getDb()),
     challenge: new Challenge(database.getDb()),
-    voiceHearts: new VoiceHearts(database.getDb()),
+    voiceHearts,
     recordedVoices,
+    voiceShelf: new VoiceShelf(madeVoices, recordedVoices, voiceHearts),
     onVoices,
     ownerKey: ownerKey(path.join(__dirname, '../data/cle-proprietaire.txt')),
     onRemoved: id => io.in(`member:${id}`).disconnectSockets(true),
@@ -88,7 +91,7 @@ app.use('/card-images', express.static(userImagesPath));
 app.use('/sounds/gen', express.static(path.join(__dirname, '../data/sounds')));
 
 // The voices of the cards (tools/sound/voix) too
-app.use('/voices', express.static(path.join(__dirname, '../data/voices')));
+app.use('/voices', express.static(madeVoices));
 
 // Serve static files from 'dist' directory
 const distPath = path.join(__dirname, '../dist');
