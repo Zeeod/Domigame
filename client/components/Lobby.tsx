@@ -32,6 +32,7 @@ interface LobbyProps {
         landscapeInstructions?: string[],
         turnTimeoutMs?: number,
         hideScores?: boolean,
+        village?: boolean,
         isPublic?: boolean,
         spectatorsSeeHands?: boolean,
         bannedCards?: string[],
@@ -249,6 +250,23 @@ export const Lobby: React.FC<LobbyProps> = ({
                                     className={`lobby-timer-option ${!!roomState.hideScores === hide ? 'active' : ''}`}
                                     disabled={!isHost}
                                     onClick={() => isHost && onSetupChange?.({ hideScores: hide })}
+                                >
+                                    {label}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* The villages beside the game, or a serious game without them */}
+                    <div className="lobby-timer-row">
+                        <span className="lobby-timer-label" title="Avec : chacun fait vivre un village pendant le tour des autres. Sans : une partie plus sérieuse, rien que les cartes."><Icone name="chope" simple="🏡" /> Villages à côté du jeu</span>
+                        <div className="lobby-timer-options">
+                            {([[true, 'Avec'], [false, 'Sans']] as const).map(([on, label]) => (
+                                <button
+                                    key={label}
+                                    className={`lobby-timer-option ${(roomState.village !== false) === on ? 'active' : ''}`}
+                                    disabled={!isHost}
+                                    onClick={() => isHost && onSetupChange?.({ village: on })}
                                 >
                                     {label}
                                 </button>

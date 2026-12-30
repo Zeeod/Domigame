@@ -5,7 +5,9 @@
 import { refreshVoices } from '../fx/voices';
 import { MEMBER_CHANGED } from './useMember';
 import { noteError } from '../utils/bugReport';
-import { useEffect, useState, useCallback, useRef } from 'react';
+import { useEffect, useMemo, useState, useCallback, useRef } from 'react';
+import type { Gift, Loot, RaidAnswer, VillageShot } from '../../shared/village';
+import { gifted, invaded, raidOver } from '../village/store';
 import type { ReactionSeen } from '../components/Reactions';
 import type { ExploitSeen } from '../components/Souvenirs';
 import { io, Socket } from 'socket.io-client';
@@ -43,6 +45,7 @@ export interface RoomState {
     landscapeInstructions?: string[];
     turnTimeoutMs?: number;
     hideScores?: boolean;
+    village?: boolean;
     /** Listed on the home page */
     isPublic?: boolean;
     spectatorsSeeHands?: boolean;
@@ -121,6 +124,7 @@ export interface UseSocketReturn {
         landscapeInstructions?: string[],
         turnTimeoutMs?: number,
         hideScores?: boolean,
+        village?: boolean,
         isPublic?: boolean,
         spectatorsSeeHands?: boolean,
         bannedCards?: string[],
@@ -140,6 +144,8 @@ export interface UseSocketReturn {
     voteRewind: (approved: boolean) => void;
     askVoiceVote: (id: string) => Promise<{ success: boolean; error?: string }>;
     answerVoiceVote: (yes: boolean) => void;
+    /** The villages of the players (client/village) */
+    villages: import('../village/store').VillageRoom;
     forceEndGame: () => void;
     returnToLobby: () => void;
     listSavedGames: () => void;
@@ -194,6 +200,9 @@ export function useSocket(enabled: boolean, onRefused: () => void, serverUrl: st
             withCredentials: true,
             autoConnect: true
         });
+        socket.on('village_gift', (g: { from: string; gift: Gift }) => gifted(g.from, g.gift));
+        socket.on('village_raid', (r: { id: number; from: string; card: string }) => invaded(r.id, r.from, r.card));
+        socket.on('village_raid_over', (r: { from: string; card: string; loot: Loot | null }) => raidOver(r.from, r.card, r.loot));
         socket.on('voices_changed', () => refreshVoices());
         socket.on('member_changed', () => window.dispatchEvent(new Event(MEMBER_CHANGED)));
 
@@ -436,6 +445,7 @@ export function useSocket(enabled: boolean, onRefused: () => void, serverUrl: st
         enabledExpansions?: string[],
         landscapeInstructions?: string[],
         turnTimeoutMs?: number,
+        village?: boolean,
         hideScores?: boolean,
         isPublic?: boolean,
         spectatorsSeeHands?: boolean,
@@ -483,6 +493,21 @@ export function useSocket(enabled: boolean, onRefused: () => void, serverUrl: st
         socket.timeout(8000).emit('voice_vote_ask', { id }, (err: Error | null, r?: { success: boolean; error?: string }) => resolve(err ? { success: false, error: 'Le serveur ne répond pas.' } : r ?? { success: false }));
     }), []);
     const answerVoiceVote = useCallback((yes: boolean) => { socketRef.current?.emit('voice_vote', { yes }); }, []);
+
+    const villages = useMemo(() => {
+        const ask = <T,>(event: string, data?: unknown) => new Promise<T>((resolve, reject) => {
+            const socket = socketRef.current;
+            if (!socket?.connected) { reject(new Error('offline')); return; }
+            socket.timeout(8000).emit(event, data ?? {}, (err: Error | null, r?: T | null) => (err || !r ? reject(err ?? new Error('empty')) : resolve(r)));
+        });
+        return {
+            save: (v: VillageShot) => { socketRef.current?.emit('village_save', v); },
+            look: () => ask<Record<string, VillageShot>>('village_look'),
+            give: (to: string, gift: Gift) => ask<{ success: boolean; error?: string }>('village_gift', { to, gift }).catch(() => ({ success: false, error: 'Le serveur ne répond pas.' })),
+            raid: (to: string, card: string) => ask<RaidAnswer>('village_raid', { to, card }).catch(() => ({ success: false, error: 'Le serveur ne répond pas.' })),
+            raided: (id: number, loot: Loot | null) => { socketRef.current?.emit('village_raided', { id, loot }); },
+        };
+    }, []);
 
     const voteRewind = useCallback((approved: boolean) => {
         socketRef.current?.emit('vote_rewind', { approved });
@@ -544,6 +569,7 @@ export function useSocket(enabled: boolean, onRefused: () => void, serverUrl: st
         voteRewind,
         askVoiceVote,
         answerVoiceVote,
+        villages,
         chatMessages,
         sendChat,
         lastReaction,

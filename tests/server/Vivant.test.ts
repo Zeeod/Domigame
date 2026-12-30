@@ -14,7 +14,6 @@ import { lineOf, OCCASIONS, voicesKnown } from '../../shared/data/personaVoices.
 import { blasonFor, readBlason } from '../../shared/blason.js';
 import { CardRegistry } from '../../shared/cards/index.js';
 import { dayProgress, weatherOf } from '../../client/fx/day.js';
-import { villageOf } from '../../client/fx/village.js';
 
 const game = () => {
     const s = createGameState('g');
@@ -132,10 +131,8 @@ describe('Défi de la semaine', () => {
     });
 });
 
-describe('Le royaume et le temps', () => {
-    it('grandit avec les cartes, et la nuit tombe avec les Provinces', () => {
-        expect(villageOf({ copper: 7, estate: 3 })).toMatchObject({ houses: 1, farms: 3, castle: 0 });
-        expect(villageOf({ province: 2, colony: 1, smithy: 1, church: 1, village: 4 })).toMatchObject({ castle: 4, forge: 1, church: 1, houses: 4 });
+describe('Le temps qui passe', () => {
+    it('la nuit tombe avec les Provinces', () => {
         const sup = (n: number) => ({ province: { count: n }, silver: { count: 40 } });
         expect(dayProgress(sup(8), 1, 2)).toBe(0);
         expect(dayProgress(sup(4), 8, 2)).toBe(0.5);

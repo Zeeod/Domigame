@@ -1,9 +1,11 @@
 /**
- * The vines of the medieval table (computer): between the columns and the table, around the cards in play,
+ * The vines of the medieval table (computer), or what stands for them in the place (ornes.ts): chains, ropes, brambles…
+ * They run between the columns and the table, around the cards in play,
  * between the log and the chat; and the flags: the banners of the players beside the Kingdom, bunting above. They follow the real place of the zones, and never take a click.
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { vine, vineSvg, winding, type Point } from './vine';
+import { ORNES, type Look } from './ornes';
 import { bunting, Gonfanon, type Bearer } from './Drapeaux';
 import './Lianes.css';
 
@@ -41,7 +43,9 @@ export const Lianes: React.FC<{
     layout: string;
     /** Whose banners hang on the left and on the right */
     bearers: [Bearer?, Bearer?];
-}> = ({ turn, mine, layout, bearers }) => {
+    look?: Look;
+}> = ({ turn, mine, layout, bearers, look: place = 'fleuri' }) => {
+    const orne = ORNES[place];
     const layer = useRef<HTMLDivElement>(null);
     const [zones, setZones] = useState<Zones | null>(null);
 
@@ -70,7 +74,7 @@ export const Lianes: React.FC<{
         if (!zones) return null;
         const { h, left, right, play, bar, log, chat, kingdom, top } = zones;
         const still: string[] = [], roses: string[] = [];
-        const add = (points: Point[], options: Parameters<typeof vine>[1]) => still.push(vineSvg(vine(points, options)));
+        const add = (points: Point[], options: Parameters<typeof vine>[1]) => still.push(vineSvg(vine(points, { ...options, orne })));
 
         add(winding([left + 2, -10], [left + 2, h + 10], 52, 9, 7), { seed: 7, roses: [[0.3, 12], [0.64, 12]] });
         add(winding([right - 2, -10], [right - 2, h + 10], 52, 9, 12), { seed: 12, roses: [[0.13, 11], [0.44, 12], [0.83, 12]] });
@@ -78,8 +82,8 @@ export const Lianes: React.FC<{
         // Around the cards in play: from both sides, fading before the middle
         const reach = Math.min(262, play.width * 0.27), between = (play.bottom + bar.top) / 2;
         for (const [x, m, s] of [[left, 1, 21], [right, -1, 34]]) {
-            const below = vine(winding([x, between + 4], [x + reach * m, between], 52, 5, s), { seed: s, stem: 2.4, leaf: 13, fade: true, roses: [[0.16, 10]] });
-            const above = vine(winding([x, play.top - 2], [x + reach * 0.7 * m, play.top - 3], 46, 5, s + 1), { seed: s + 1, stem: 2.4, leaf: 13, fade: true, roses: [[0.36, 9]] });
+            const below = vine(winding([x, between + 4], [x + reach * m, between], 52, 5, s), { seed: s, stem: 2.4, leaf: 13, fade: true, roses: [[0.16, 10]], orne });
+            const above = vine(winding([x, play.top - 2], [x + reach * 0.7 * m, play.top - 3], 46, 5, s + 1), { seed: s + 1, stem: 2.4, leaf: 13, fade: true, roses: [[0.36, 9]], orne });
             for (const v of [below, above]) { still.push(v.stem + v.leaves); roses.push(...v.roses); }
         }
         if (log && chat && chat.top > log.bottom - 2)
@@ -91,7 +95,7 @@ export const Lianes: React.FC<{
         if (kingdom) for (const [x, m, room] of [[left, 1, kingdom.l - left], [right, -1, right - kingdom.r]]) {
             const k = Math.min(1, room / SHOOT_ROOM);
             if (k < 0.5) continue;
-            shoots.push({ x, m, k, y: kingdom.t + (kingdom.b - kingdom.t) * 0.92, svg: vineSvg(vine(SHOOT, { seed: m > 0 ? 40 : 47, leaf: 14, fade: true, roses: [[0.42, 10]] })) });
+            shoots.push({ x, m, k, y: kingdom.t + (kingdom.b - kingdom.t) * 0.92, svg: vineSvg(vine(SHOOT, { seed: m > 0 ? 40 : 47, leaf: 14, fade: true, roses: [[0.42, 10]], orne })) });
             // The vine takes a dozen pixels; the banner hangs in the middle of the rest
             const width = Math.min(58, room - 26, (kingdom.b - kingdom.t) * 0.24);
             if (width >= 36) banners.push({ side: m > 0 ? 0 : 1, x: x + m * (12 + (room - 12) / 2) - width / 2, y: kingdom.t + 2, width });
@@ -101,9 +105,11 @@ export const Lianes: React.FC<{
         const edges = [{ left: -Infinity, right: left + 14 }, ...top.taken.map(b => ({ left: b.left - 10, right: b.right + 10 })), { left: right - 14, right: Infinity }].sort((a, b) => a.left - b.left);
         let flags = '';
         for (let i = 1, end = edges[0].right; i < edges.length; end = Math.max(end, edges[i].right), i++)
-            if (edges[i].left - end >= 70) flags += bunting(end, edges[i].left, top.y + 6, i * 2);
+            if (edges[i].left - end >= 70) flags += bunting(end, edges[i].left, top.y + 6, i * 2, orne);
         return { still: still.join(''), roses, shoots, banners, flags };
-    }, [zones]);
+    }, [zones, orne]);
+    // The lanterns and the embers of the cord breathe, in small layers of their own (the big drawing is never painted again)
+    const lights = useMemo(() => (drawn && orne.glow ? [...drawn.flags.matchAll(/translate\(([-\d.]+) ([-\d.]+)\) rotate\([-\d.]+\)"><g class="fanion" data-couleur="(\d)"/g)].filter(m => orne.glow!.of.includes(+m[3])).map(m => ({ x: +m[1], y: +m[2] + orne.glow!.y })) : []), [drawn, orne]);
 
     return (
         <div className="lianes" aria-hidden="true" ref={layer}>
@@ -117,6 +123,7 @@ export const Lianes: React.FC<{
                 <div key={b.side} className="gonfanon-place" style={{ left: b.x, top: b.y }}><Gonfanon player={bearers[b.side]!} width={b.width} /></div>
             ))}
             <svg className="liane-fixe" width={zones.w} height={zones.h} dangerouslySetInnerHTML={{ __html: drawn.flags }} />
+            {lights.map((l, i) => <i key={i} className="orne-lueur" style={{ left: l.x, top: l.y, background: `radial-gradient(closest-side, rgba(${orne.glow!.colour}, 0.6), rgba(${orne.glow!.colour}, 0.16) 50%, transparent)`, animationDelay: `${-i * 0.9}s` }} />)}
             <svg className="liane-fixe" width={zones.w} height={zones.h} dangerouslySetInnerHTML={{ __html: drawn.still }} />
             <svg key={turn} className={`liane-roses ${mine ? 'eclosion' : ''}`} width={zones.w} height={zones.h}>
                 {drawn.roses.map((r, i) => <g key={i} style={{ animationDelay: `${i * 90}ms` }} dangerouslySetInnerHTML={{ __html: r }} />)}

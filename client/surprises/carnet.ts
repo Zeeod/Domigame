@@ -25,7 +25,12 @@ export const SURPRISES = {
     campement: { etoile: 'L’étoile filante', rodeur: 'Le rôdeur', veillee: 'Les histoires du soir' },
     foret: { hibou: 'Le hibou', grenouille: 'La grenouille', lucioles: 'Les lucioles' },
     jardin: { petales: 'La pluie de pétales', carpe: 'La carpe', soie: 'Le papillon de soie' },
-} as const satisfies Record<'interface' | Scene, Record<string, string>>;
+    village: {
+        oeuf_or: 'L’œuf d’or', baignade: 'Le plongeon', couronne: 'Roi d’un jour', serpent: 'Le monstre du lac', dragon: 'Le dragon de passage', moulin: 'Le moulin emballé',
+        voeu: 'Le vœu exaucé', fantome: 'Le fantôme du donjon', epouvantail: 'L’épouvantail danse', taupe: 'La taupe au chapeau', tresor: 'Le trésor sous l’arbre', sirene: 'La sirène', fees: 'La ronde des fées',
+        voleur: 'Au voleur !', serenade: 'La sérénade', chat_souris: 'Le chat et la souris', exorcisme: 'Va hanter ailleurs', recette: 'La mauvaise recette', course: 'La grande course',
+    },
+} as const satisfies Record<'interface' | 'village' | Scene, Record<string, string>>;
 
 export const NAMES: Record<string, string> = Object.assign({}, ...Object.values(SURPRISES));
 export const TOTAL = Object.keys(NAMES).length;

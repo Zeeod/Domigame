@@ -14,6 +14,6 @@ export const treasureMap: CardDefinition = {
         { type: 'TREASURE_MAP' } as any
     ],
     description: 'Écartez cette carte et une Carte aux trésors de votre main. Si vous avez écarté deux Cartes aux trésors, recevez 4 Ors que vous placez sur votre pioche.',
-    image: '/card-images/treasure-map.jpg',
+    image: '/card-images/treasure_map.jpg',
     expansion: 'seaside'
 };

@@ -18,8 +18,8 @@ export interface Preferences {
     iconSet: 'line' | 'painted' | 'simple';
     /** Scenery behind the table (fx/scenes.ts): drawn by lot for each game, from its expansions, always the same one, or plain */
     table: 'auto' | 'expansions' | 'none' | import('../fx/scenes').Scene;
-    /** The little Kingdom that grows behind the played cards */
-    village: boolean;
+    /** The village of the player (client/village): alive behind the played cards, only its button, or nowhere */
+    village: 'scene' | 'button' | 'none';
     /** The light goes from morning to night, with some rain or snow */
     timePasses: boolean;
     /** The light and the sounds become tense as the end comes closer */
@@ -37,7 +37,7 @@ const DEFAULTS: Preferences = {
     theme: 'classic',
     iconSet: 'line',
     table: 'auto',
-    village: false,
+    village: 'scene',
     timePasses: true,
     suspense: true,
     gameTunes: [],

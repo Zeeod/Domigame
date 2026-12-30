@@ -1,7 +1,9 @@
 /**
- * Flowering vines, drawn from a line of points: stem, leaves, tendrils and heraldic roses.
+ * The vines of the place, drawn from a line of points: stem, leaves, shoots and blooms (ornes.ts says which).
  * Always the same drawing for the same seed. Gives pieces of SVG.
  */
+import { ORNES, type Orne } from './ornes';
+
 export type Point = [number, number];
 export interface VineOptions {
     seed?: number;
@@ -12,11 +14,11 @@ export interface VineOptions {
     fade?: boolean;
     /** Place along the stem (0 to 1), radius */
     roses?: [number, number][];
+    /** What it is made of: the roses of the medieval style unless told otherwise */
+    orne?: Orne;
 }
 export interface Vine { stem: string; leaves: string; roses: string[] }
 
-const LEAVES = [['#58b57e', '#3a8f62'], ['#43a070', '#2c7b57'], ['#83c98b', '#55a46d']];
-const PETALS = [['#ea5b74', '#b9364f'], ['#fbeed2', '#dcc391'], ['#f4b942', '#cb8a1d']];
 const n = (v: number) => String(Math.round(v * 10) / 10);
 
 export function random(seed: number) {
@@ -49,33 +51,23 @@ function curve(p: Point[]) {
     return { d, length, point };
 }
 
-const leafAt = (x: number, y: number, angle: number, size: number, [light, dark]: string[]) =>
-    `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(angle)}) scale(${n(size)})"><path d="M0 0C.2-.42.68-.44 1.05-.1.8.34.3.36 0 0Z" fill="${light}"/><path d="M0 0C.35-.04.7-.08 1.05-.1.8.34.3.36 0 0Z" fill="${dark}"/></g>`;
+const put = (x: number, y: number, angle: number, size: number, drawing: string, side = 1) =>
+    `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(angle)}) scale(${n(size)}${side < 0 ? ` ${n(-size)}` : ''})">${drawing}</g>`;
 
-const tendril = (x: number, y: number, angle: number, size: number, side: number) =>
-    `<path transform="translate(${n(x)} ${n(y)}) rotate(${n(angle)}) scale(${n(size)} ${n(size * side)})" d="M0 0C.5-.1 1.1-.3 1.2-.8 1.25-1.2.75-1.3.65-.95.6-.75.85-.65.95-.8" fill="none" stroke="#43a070" stroke-width="1.8" vector-effect="non-scaling-stroke" stroke-linecap="round"/>`;
-
-/** The rose of the heralds: five petals, five sepals, a golden heart */
-function rose(x: number, y: number, radius: number, turn: number, [light, dark]: string[]) {
-    const five = (f: (a: number) => string) => [0, 72, 144, 216, 288].map(f).join('');
-    return `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(turn)}) scale(${(radius / 10).toFixed(2)})"><g class="rose">`
-        + five(a => `<path transform="rotate(${a + 36})" d="M0-4 2.4-10.5 0-13-2.4-10.5Z" fill="#3a8f62"/>`)
-        + five(a => `<g transform="rotate(${a})"><path d="M0 0C-7-3-6.5-11-1.8-10.8-.8-10.7-.3-10.2 0-9.6.3-10.2.8-10.7 1.8-10.8 6.5-11 7-3 0 0Z" fill="${light}" stroke="${dark}" stroke-width=".7"/><path d="M0-2V-6.5" stroke="${dark}" stroke-width=".9" stroke-linecap="round"/></g>`)
-        + '<circle r="3" fill="#f4b942" stroke="#b87a16" stroke-width=".7"/></g></g>';
-}
-
-export function vine(points: Point[], { seed = 1, stem = 3, leaf = 16, fade, roses = [] }: VineOptions = {}): Vine {
-    const rnd = random(seed), { d, length, point } = curve(points);
-    let stems = `<path d="${d}" fill="none" stroke="#2c7b57" stroke-width="${stem}" stroke-linecap="round"/>`, leaves = '', side = 1;
+export function vine(points: Point[], { seed = 1, stem = 3, leaf = 16, fade, roses = [], orne = ORNES.fleuri }: VineOptions = {}): Vine {
+    const rnd = random(seed), { d, length, point } = curve(points), { leaves: kinds, shoot, beat, gap = 1, blooms } = orne;
+    let stems = orne.stem(d, stem), leaves = '', side = 1;
+    if (beat) for (let s = beat.every / 2, i = 0; s < length; s += beat.every, i++) { const q = point(s); stems += put(q.x, q.y, q.angle, 1, beat.draw(i)); }
     for (let s = 6, i = 0; s < length - 4; i++, side = -side) {
         const q = point(s), k = fade ? 1 - 0.6 * s / length : 1;
-        if (i % 4 === 3) stems += tendril(q.x, q.y, q.angle + side * 35, leaf * 1.05 * k, side);
-        else leaves += leafAt(q.x, q.y, q.angle + side * (38 + rnd() * 30), leaf * k * (0.75 + rnd() * 0.5), LEAVES[Math.floor(rnd() * LEAVES.length)]);
-        s += leaf * (0.62 + rnd() * 0.3);
+        if (shoot && i % 4 === 3) stems += put(q.x, q.y, q.angle + side * 35, leaf * 1.05 * k, shoot, side);
+        else leaves += put(q.x, q.y, q.angle + side * (38 + rnd() * 30), leaf * k * (0.75 + rnd() * 0.5), kinds[Math.floor(rnd() * kinds.length)]);
+        s += leaf * gap * (0.62 + rnd() * 0.3);
     }
     return {
         stem: stems, leaves,
-        roses: roses.map(([u, r], i) => { const q = point(u * length); return rose(q.x, q.y, r, rnd() * 72, PETALS[(i + seed) % PETALS.length]); }),
+        // A rose may turn any way; a mug or an anchor stays upright, or nearly
+        roses: roses.map(([u, r], i) => { const q = point(u * length); return `<g transform="translate(${n(q.x)} ${n(q.y)}) rotate(${n(orne === ORNES.fleuri ? rnd() * 72 : rnd() * 24 - 12)}) scale(${(r / 10).toFixed(2)})"><g class="rose">${blooms[(i + seed) % blooms.length]}</g></g>`; }),
     };
 }
 

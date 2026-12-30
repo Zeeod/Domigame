@@ -27,7 +27,7 @@
     isolation: isolate;
     padding: 0.3em 1.1em;
     background: linear-gradient(180deg, #fffaf0, #f3e3bf);
-    box-shadow: inset 0 1.5px 0 #e3b23c, inset 0 -1.5px 0 #e3b23c;
+    box-shadow: inset 0 1.5px 0 var(--orne-or, #e3b23c), inset 0 -1.5px 0 var(--orne-or, #e3b23c);
     color: #1b2450 !important;
     text-shadow: none;
     opacity: 1;
@@ -52,7 +52,7 @@
 :root[data-theme="medieval"] :is(.picker-modal, .kingdom-modal-content, .custom-modal-content.medieval, .bug-box, .friends, .options-panel, .draggable-window) {
     border-top: 8px solid transparent;
     border-image: none;
-    background: url(../theme/galon.svg) 0 0 / 38px 8px repeat-x border-box, var(--t-panel) padding-box !important;
+    background: var(--galon, url(../theme/galon.svg)) 0 0 / 38px 8px repeat-x border-box, var(--t-panel) padding-box !important;
 }
 
 /* ============================================================================
@@ -152,7 +152,7 @@
         margin: -6px 0 4px;
         padding: 0;
         border: none;
-        background: url(../theme/rameau.svg) right 2px top 4px / auto 35px no-repeat;
+        background: var(--rameau, url(../theme/rameau.svg)) right 2px top 4px / auto 35px no-repeat;
     }
     .log-view-header h3, .room-chat h3 {
         padding: 0;
@@ -182,7 +182,7 @@
         font: 700 16px / 1 var(--m-font-title);
         small { margin-left: auto; font: 600 13px / 1 var(--m-font-title); white-space: nowrap; }
     }
-    .log-turn-lines { padding: 8px 0 0 28px; min-height: 12px; background: url(../theme/tige.svg) 2px 0 / 22px 240px repeat-y; }
+    .log-turn-lines { padding: 8px 0 0 28px; min-height: 12px; background: var(--tige, url(../theme/tige.svg)) 2px 0 / 22px 240px repeat-y; }
     .log-turn.before .log-turn-lines { padding-left: 0; background: none; }
 
     .journal-entry, .journal-entry[class*="type-"] {

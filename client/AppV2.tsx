@@ -13,6 +13,7 @@ import { BigCardView } from './components/BigCardView';
 import { RewindVoteOverlay } from './components/RewindVoteOverlay';
 import { VoiceVote } from './components/VoiceVote';
 import { setVoteRoom } from './components/voiceVoteRoom';
+import { setVillageRoom } from './village/store';
 import { CardLibrary } from './components/CardLibrary';
 import { BugReport, CrashScreen } from './components/BugReport';
 import { canFullscreen, playFullscreen, useDevice } from './utils/device';
@@ -86,6 +87,7 @@ export const AppV2: React.FC = () => {
         voteRewind,
         askVoiceVote,
         answerVoiceVote,
+        villages,
         isReconnecting,
         forceEndGame,
         returnToLobby,
@@ -168,6 +170,8 @@ export const AppV2: React.FC = () => {
 
     const over = isGameStarted && gameState?.public.phase === 'GAME_OVER';
     const inMenu = !roomState ? !showTutorial : !isGameStarted;
+    const playing = !!roomState && isGameStarted, withVillages = roomState?.village !== false;
+    useEffect(() => { setVillageRoom(playing && withVillages ? villages : null); }, [playing, withVillages, villages]);
     useEffect(() => {
         setTunePlace(inMenu ? (roomState ? 'salon' : 'accueil') : over ? 'fin' : 'partie');
         // eslint-disable-next-line react-hooks/exhaustive-deps

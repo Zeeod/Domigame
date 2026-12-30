@@ -10,7 +10,7 @@ describe('Surprises cachées', () => {
     });
 
     it('chaque lieu répond par les surprises de son carnet, et rien d’autre', () => {
-        for (const [place, names] of Object.entries(SURPRISES)) if (place !== 'interface') expect(answersOf(place as Scene).sort()).toEqual(Object.keys(names).sort());
+        for (const [place, names] of Object.entries(SURPRISES)) if (place !== 'interface' && place !== 'village') expect(answersOf(place as Scene).sort()).toEqual(Object.keys(names).sort());
     });
     it('aucun nom interne ne sert deux fois', () => {
         expect(Object.values(SURPRISES).flatMap(p => Object.keys(p)).length).toBe(TOTAL);

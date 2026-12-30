@@ -9,7 +9,7 @@ import { Modal } from '../components/Souvenirs';
 import { usePreference } from '../utils/preferences';
 import * as betes from './betes';
 import { ornamentAt } from './ornements';
-import { find, found, NAMES, onFound, SURPRISES, TOTAL, useFound } from './carnet';
+import { find, NAMES, onFound, SURPRISES, useFound } from './carnet';
 import './Surprises.css';
 
 const USEFUL = 'button, a, input, select, textarea, label, [role="button"], [data-card-id], [data-instance-id], .card-frame, .options-panel, .draggable-window, [class*="modal"], [class*="overlay"]';
@@ -29,14 +29,14 @@ const scatter = (x: number, y: number, n: number, colors: number[], size: [numbe
 export const Surprises: React.FC = () => {
     const still = usePreference('animations') === 'off';
     const layer = useRef<HTMLDivElement>(null);
-    const [note, setNote] = useState<{ id: string; n: number } | null>(null);
+    const [note, setNote] = useState<{ id: string } | null>(null);
 
     useEffect(() => {
         let timer: ReturnType<typeof setTimeout>;
         const off = onFound(id => {
             if (!id) return;
             void soundManager.playNamed('fx_orb', 0.12);
-            setNote({ id, n: found().length });
+            setNote({ id });
             clearTimeout(timer);
             timer = setTimeout(() => setNote(null), 3600);
         });
@@ -154,33 +154,35 @@ export const Surprises: React.FC = () => {
     return (
         <>
             <div className="surprises" ref={layer} aria-hidden="true" />
-            {note && <div className="surprise-note" key={note.id} role="status"><b>{NAMES[note.id]}</b><small>Surprise trouvée · {note.n} sur {TOTAL}</small></div>}
+            {note && <div className="surprise-note" key={note.id} role="status"><b>{NAMES[note.id]}</b><small>Une surprise de plus dans votre carnet</small></div>}
         </>
     );
 };
 
 const PLACES: Record<keyof typeof SURPRISES, string> = {
     interface: 'Autour de la table', taverne: 'Taverne', forge: 'Forge', bibliotheque: 'Bibliothèque', chateau: 'Château', crypte: 'Crypte', port: 'Port',
-    navire: 'Navire', marche: 'Marché', remparts: 'Remparts', campement: 'Campement', foret: 'Forêt', jardin: 'Jardin',
+    navire: 'Navire', marche: 'Marché', remparts: 'Remparts', campement: 'Campement', foret: 'Forêt', jardin: 'Jardin', village: 'Votre village',
 };
 
-/** In the options: how many were found, and which */
+/** In the options: those already found. Never how many are left, nor where: they are met by playing */
 export const SurprisesRow: React.FC = () => {
     const mine = useFound();
     const [open, setOpen] = useState(false);
     return (
         <div className="options-row surprises-row">
-            <span>Surprises trouvées : {mine.length} sur {TOTAL}<small>Le décor et l’interface en cachent. Touchez à tout !</small></span>
-            <button type="button" onClick={() => setOpen(true)}>Carnet</button>
+            <span>Carnet des surprises<small>Vos découvertes, au fil des parties.</small></span>
+            <button type="button" onClick={() => setOpen(true)}>Ouvrir</button>
             {open && (
                 <Modal title="Le carnet des surprises" onClose={() => setOpen(false)}>
+                    {!mine.length && <p className="surprise-none">Rien encore. Le royaume vous réserve quelques surprises.</p>}
                     <div className="surprise-book">
                         {(Object.keys(SURPRISES) as (keyof typeof SURPRISES)[]).map(place => {
-                            const ids = Object.keys(SURPRISES[place]);
+                            const ids = Object.keys(SURPRISES[place]).filter(id => mine.includes(id));
+                            if (!ids.length) return null;
                             return (
                                 <section key={place}>
-                                    <h4>{PLACES[place]} <small>{ids.filter(id => mine.includes(id)).length}/{ids.length}</small></h4>
-                                    <ul>{ids.map(id => <li key={id} className={mine.includes(id) ? 'trouvee' : ''}>{mine.includes(id) ? NAMES[id] : '?'}</li>)}</ul>
+                                    <h4>{PLACES[place]}</h4>
+                                    <ul>{ids.map(id => <li key={id}>{NAMES[id]}</li>)}</ul>
                                 </section>
                             );
                         })}

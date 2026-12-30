@@ -30,3 +30,7 @@
 @keyframes liane-eclosion {
     from { transform: scale(0.2) rotate(-50deg); }
 }
+
+.orne-lueur { position: absolute; width: 62px; height: 62px; margin: -31px 0 0 -31px; border-radius: 50%; opacity: 0.75; }
+:root[data-motion="full"] .orne-lueur { animation: orne-lueur 3.4s ease-in-out infinite; will-change: opacity; }
+@keyframes orne-lueur { 0%, 100% { opacity: 0.8; } 22% { opacity: 0.55; } 40% { opacity: 0.95; } 63% { opacity: 0.5; } 80% { opacity: 0.85; } }

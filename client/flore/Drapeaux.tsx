@@ -3,6 +3,7 @@ import React from 'react';
 import type { Blason } from '../../shared/blason';
 import { PlayerArms } from '../components/Blason';
 import { shadeVars } from '../utils/playerShades';
+import { ORNES, type Orne } from './ornes';
 import './Drapeaux.css';
 
 export interface Bearer { id: string; name: string; color: string }
@@ -27,24 +28,22 @@ export const Gonfanon: React.FC<{ player: Bearer; arms?: Blason; width: number }
     </div>
 );
 
-/** Field and charge of each little flag: the colours of heraldry, a metal on a colour */
-const FLAGS = [['#c62b3a', '#f3c74f'], ['#f3c74f', '#1f5fb8'], ['#1f5fb8', '#f6f1e2'], ['#f6f1e2', '#c62b3a'], ['#1f8a52', '#f3c74f'], ['#7a3a94', '#f6f1e2']];
-
-/** Little flags on a cord between two points, in swags of about 130 px */
-export function bunting(from: number, to: number, y: number, first = 0): string {
+/** What hangs on a cord between two points, in swags of about 130 px: little flags, or the things of the place */
+export function bunting(from: number, to: number, y: number, first = 0, { cord, hangings }: Orne = ORNES.fleuri): string {
     const swags = Math.max(1, Math.round((to - from) / 130)), w = (to - from) / swags, n = Math.max(3, Math.round(w / 23)), sag = 13;
     let out = '';
     for (let s = 0; s < swags; s++) {
         const x0 = from + s * w;
-        out += `<path d="M${x0.toFixed(1)} ${y}q${(w / 2).toFixed(1)} ${sag * 2} ${w.toFixed(1)} 0" fill="none" stroke="#e0b95a" stroke-width="1.6"/>`;
+        // A web or a net between the cord and its two ends
+        if (cord.web) out += [0.3, 0.62].map(k => `<path d="M${(x0 + w * 0.08 * k).toFixed(1)} ${y}q${(w * (0.5 - 0.08 * k)).toFixed(1)} ${(sag * 2 * (1 - k)).toFixed(1)} ${(w * (1 - 0.16 * k)).toFixed(1)} 0" fill="none" stroke="${cord.web}" stroke-width=".8" stroke-opacity=".6"/>`).join('')
+            + Array.from({ length: 7 }, (_, i) => { const t = (i + 1) / 8, x = x0 + w * t; return `<path d="M${x.toFixed(1)} ${(y + sag * 4 * t * (1 - t)).toFixed(1)}L${(x0 + w * (0.5 + (t - 0.5) * 0.86)).toFixed(1)} ${y}" stroke="${cord.web}" stroke-width=".8" stroke-opacity=".6"/>`; }).join('');
+        out += `<path d="M${x0.toFixed(1)} ${y}q${(w / 2).toFixed(1)} ${sag * 2} ${w.toFixed(1)} 0" fill="none" stroke="${cord.colour}" stroke-width="${cord.width ?? 1.6}"/>`;
         for (let i = 0; i < n; i++) {
-            const t = (i + 0.5) / n, x = x0 + w * t, dy = sag * 4 * t * (1 - t), tilt = Math.atan2(sag * 4 * (1 - 2 * t), w) * 180 / Math.PI;
-            const [field, charge] = FLAGS[(first + s * n + i) % FLAGS.length];
-            const shape = i % 2 ? 'M-8 0H8V20L0 14-8 20Z' : 'M-8 0H8L0 21Z';
-            out += `<g transform="translate(${x.toFixed(1)} ${(y + dy).toFixed(1)}) rotate(${tilt.toFixed(1)})"><g class="fanion" data-couleur="${(first + s * n + i) % FLAGS.length}"><path d="${shape}" fill="${field}"/><path d="${i % 2 ? 'M-8 4.5H8V8H-8Z' : 'M0 2.5 3 6.5 0 10.5-3 6.5Z'}" fill="${charge}"/></g></g>`;
+            const t = (i + 0.5) / n, x = x0 + w * t, dy = sag * 4 * t * (1 - t), tilt = Math.atan2(sag * 4 * (1 - 2 * t), w) * 180 / Math.PI, k = (first + s * n + i) % hangings.length;
+            out += `<g transform="translate(${x.toFixed(1)} ${(y + dy).toFixed(1)}) rotate(${tilt.toFixed(1)})"><g class="fanion" data-couleur="${k}">${hangings[k]}</g></g>`;
         }
     }
-    for (let s = 0; s <= swags; s++) out += `<circle cx="${(from + s * w).toFixed(1)}" cy="${y}" r="3" fill="#f4cf6a" stroke="#a8761f"/>`;
+    for (let s = 0; s <= swags; s++) out += `<circle cx="${(from + s * w).toFixed(1)}" cy="${y}" r="3" fill="${cord.knot[0]}" stroke="${cord.knot[1]}"/>`;
     return out;
 }
 
@@ -62,7 +61,7 @@ export const Lances: React.FC = () => (
     </svg>
 );
 
-const TINTS = { azur: ['#1f5fb8', '#c62b3a'], gueules: ['#c62b3a', '#1f8a52'] };
+const TINTS = { azur: ['var(--orne-1, #1f5fb8)', 'var(--orne-2, #c62b3a)'], gueules: ['var(--orne-2, #c62b3a)', 'var(--orne-3, #1f8a52)'] };
 
 /** An illuminated initial: gold leaf, two colours, white filigree. The word is read whole by screen readers */
 export const Lettrine: React.FC<{ word: string; tint?: keyof typeof TINTS }> = ({ word, tint = 'azur' }) => (

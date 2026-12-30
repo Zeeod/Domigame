@@ -50,6 +50,7 @@ import { Souvenirs, kingdomOf } from './Souvenirs.js';
 import { reactionById } from '../shared/reactions.js';
 import { VOTE_MS, type VotedVoice } from '../shared/voiceVote.js';
 import { VoiceVote } from './VoiceVote.js';
+import { cleanVillage, GIFTS, RAID_EVERY, RAID_LOOT, RAID_PEACE, RAID_START, RESOURCES, type Gift, type RaidAnswer, type VillageShot } from '../shared/village.js';
 
 // ============================================================================
 // Room Types
@@ -106,6 +107,8 @@ export interface RoomConfig {
     turnTimeoutMs?: number; // 0 for disabled
     /** Scores hidden until the end of the game (suspense) */
     hideScores?: boolean;
+    /** The villages to look after beside the game; false: a serious game, without them */
+    village?: boolean;
     /** Listed on the home page so friends can join in one click (default: yes) */
     isPublic?: boolean;
     /** May the people watching see the players' hands? (hidden by default: a player could be told) */
@@ -1013,6 +1016,7 @@ export class GameRoomV2 {
             this.logger.warn('GAME_START_FAILED', 'Game already started');
             return;
         }
+        this.villages.clear(); this.raids.clear(); this.raidTimes.clear(); this.peace.clear(); this.villagesSince = 0;
 
         // Apply custom kingdom if provided (even if partial)
         if (finalSelection && Array.isArray(finalSelection)) {
@@ -1667,6 +1671,57 @@ export class GameRoomV2 {
         return { success: true };
     }
 
+    /** The village of each player: kept for the page opened again and for the visits, never read by the game */
+    private villages = new Map<string, VillageShot>();
+    private giftTimes = new Map<string, number[]>();
+    keepVillage(socketId: string, raw: unknown): void {
+        if (this.config.village === false) return;
+        const id = this.getPlayerIdBySocket(socketId), shot = cleanVillage(raw);
+        if (id && shot && this.isStarted && this.players.find(p => p.id === id)?.isSpectator !== true && this.gameState.players.some(p => p.id === id)) { this.villages.set(id, shot); this.villagesSince ||= Date.now(); }
+    }
+    seeVillages(socketId: string): Record<string, VillageShot> | null {
+        return this.getPlayerIdBySocket(socketId) ? Object.fromEntries(this.villages) : null;
+    }
+    /** A villain sent to a neighbour: rarely, never twice in a row to the same one, and the browser of the raided one tells how it ends */
+    private raids = new Map<number, { by: string; to: string; card: string; at: number }>();
+    private raidTimes = new Map<string, number>();
+    private peace = new Map<string, number>();
+    private villagesSince = 0;
+    private raidCount = 0;
+    raidVillage(socketId: string, to: unknown, card: unknown): RaidAnswer {
+        const id = this.getPlayerIdBySocket(socketId), from = id ? this.players.find(p => p.id === id) : undefined, target = typeof to === 'string' ? this.players.find(p => p.id === to) : undefined, own = id ? this.villages.get(id) : undefined;
+        if (!id || !from || !target || to === id || !own || typeof card !== 'string' || !Object.hasOwn(own.owned, card) || !(own.owned[card] > 0)) return { success: false, error: 'Ce raid ne peut pas partir.' };
+        if (!this.villages.has(target.id) || !target.socketId) return { success: false, error: `${target.name} n’est pas là.` };
+        const now = Date.now(), left = (since: number | undefined, seconds: number) => (since ? Math.max(0, Math.ceil(seconds - (now - since) / 1000)) : 0);
+        const wait = Math.max(left(this.villagesSince, RAID_START), left(this.raidTimes.get(id), RAID_EVERY));
+        if (wait) return { success: false, error: 'Vos méchants se reposent encore un peu.', wait };
+        if (left(this.peace.get(target.id), RAID_PEACE)) return { success: false, error: `${target.name} vient d’être attaqué : laissez-lui un peu de répit.` };
+        this.raidTimes.set(id, now); this.peace.set(target.id, now);
+        const n = ++this.raidCount;
+        this.raids.set(n, { by: id, to: target.id, card, at: now });
+        this.io?.to(target.socketId).emit('village_raid', { id: n, from: from.name, card });
+        return { success: true };
+    }
+    endRaid(socketId: string, n: unknown, raw: unknown): void {
+        const id = this.getPlayerIdBySocket(socketId), raid = typeof n === 'number' ? this.raids.get(n) : undefined;
+        if (!raid || raid.to !== id) return;
+        this.raids.delete(n as number);
+        const by = this.players.find(p => p.id === raid.by), l = raw as { of?: unknown; n?: unknown } | null;
+        const loot = l && RESOURCES.includes(l.of as any) && typeof l.n === 'number' && l.n >= 1 ? { of: l.of, n: Math.min(RAID_LOOT, Math.floor(l.n)) } : null;
+        if (by?.socketId) this.io?.to(by.socketId).emit('village_raid_over', { from: this.players.find(p => p.id === id)?.name ?? '', card: raid.card, loot });
+    }
+    giveToVillage(socketId: string, to: unknown, gift: unknown): { success: boolean; error?: string } {
+        const id = this.getPlayerIdBySocket(socketId), from = id ? this.players.find(p => p.id === id) : undefined, target = typeof to === 'string' ? this.players.find(p => p.id === to) : undefined;
+        if (!id || !from || !target || to === id || !GIFTS.includes(gift as Gift) || !this.villages.has(id)) return { success: false, error: 'Ce cadeau ne peut pas partir.' };
+        if (!this.villages.has(target.id) || !target.socketId) return { success: false, error: `${target.name} n’est pas là pour le recevoir.` };
+        // At most 4 in 20 seconds
+        const now = Date.now(), recent = (this.giftTimes.get(id) || []).filter(t => now - t < 20000);
+        if (recent.length >= 4) return { success: false, error: 'Doucement : vos messagers sont déjà en route.' };
+        this.giftTimes.set(id, [...recent, now]);
+        this.io?.to(target.socketId).emit('village_gift', { from: from.name, gift });
+        return { success: true };
+    }
+
     private voiceVote: VoiceVote | null = null;
     private voiceVoteTimer: NodeJS.Timeout | null = null;
     private voiceVotePassed: () => void = () => undefined;
@@ -1992,6 +2047,7 @@ export class GameRoomV2 {
         bannedCards?: string[],
         setupOverrides?: SetupOverrides | null,
         hideScores?: boolean,
+        village?: boolean,
         isPublic?: boolean,
         spectatorsSeeHands?: boolean
     }): void {
@@ -2013,6 +2069,7 @@ export class GameRoomV2 {
             this.config.setupOverrides = o && Array.isArray(o.forCards) ? o : null;
         }
         if (typeof options.hideScores === "boolean") this.config.hideScores = options.hideScores;
+        if (typeof options.village === "boolean") this.config.village = options.village;
         if (typeof options.isPublic === "boolean") this.config.isPublic = options.isPublic;
         if (typeof options.spectatorsSeeHands === "boolean") this.config.spectatorsSeeHands = options.spectatorsSeeHands;
         if (typeof options.turnTimeoutMs === "number" && Number.isFinite(options.turnTimeoutMs)) {
@@ -2055,6 +2112,7 @@ export class GameRoomV2 {
                 landscapeInstructions: this.config.landscapeInstructions,
                 turnTimeoutMs: this.config.turnTimeoutMs || 0,
                 hideScores: !!this.config.hideScores,
+                village: this.config.village !== false,
                 isPublic: this.config.isPublic !== false,
                 spectatorsSeeHands: !!this.config.spectatorsSeeHands,
                 bannedCards: this.config.bannedCards || [],

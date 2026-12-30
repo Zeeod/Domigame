@@ -10,6 +10,7 @@ import { fx, rand } from '../fx/fx';
 import { usePreference } from '../utils/preferences';
 import { useDevice } from '../utils/device';
 import { tint } from '../fx/day';
+import { dress } from '../flore/lieu';
 import { bare, sceneTouched } from '../surprises/decor';
 import './TableScene.css';
 
@@ -90,7 +91,8 @@ export const TableScene: React.FC<{ scene: Scene; day?: number; /** The end comi
     // The interface takes the colours of the place (styles/lieu-medieval.css), windows included
     useEffect(() => {
         document.documentElement.dataset.lieu = scene;
-        return () => { delete document.documentElement.dataset.lieu; };
+        const undress = dress(scene);
+        return () => { undress(); delete document.documentElement.dataset.lieu; };
     }, [scene]);
     // A draught makes the flames waver, more and more often
     useEffect(() => {

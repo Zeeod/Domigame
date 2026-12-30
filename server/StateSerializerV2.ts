@@ -8,6 +8,7 @@
  * Each client receives a different payload.
  */
 
+import { VictoryChecker } from '../shared/engine/VictoryChecker.js';
 import { GameState } from '../shared/engine/GameState.js';
 import { deckShadows } from '../shared/engine/Shadows.js';
 import { PlayerState } from '../shared/engine/PlayerState.js';
@@ -484,7 +485,8 @@ export class StateSerializerV2 {
         return {
             hand: player.hand.map(c => this.serializeCard(c)),
             limbo: player.limbo.map(c => this.serializeCard(c)),
-            owned: (player as any).owned,
+            // The page opened again is sent the raw state, where nothing is counted yet
+            owned: (player as any).owned ?? Object.fromEntries(VictoryChecker.deckList(player).map(d => [d.cardId, d.count])),
             deckStats: {
                 score: DeckEvaluator.evaluateDeck(state, player),
                 wealthDensity: DeckEvaluator.calculateWealth(DeckEvaluator.getAllCards(player), DeckEvaluator.calculateActionEfficiency(DeckEvaluator.getAllCards(player))),

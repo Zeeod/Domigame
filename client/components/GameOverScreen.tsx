@@ -1,4 +1,6 @@
 import { openBugReport } from '../utils/bugReport';
+import { villageOfPlayer } from '../village/store';
+import { VillagesEnd } from '../village/VillagesEnd';
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { motion, AnimatePresence, animate } from 'framer-motion';
 import './GameOverScreen.css';
@@ -202,7 +204,7 @@ const ScoreChart: React.FC<{ history: Record<string, number>[]; players: { id: s
 const MEDALS = ['🥇', '🥈', '🥉'];
 const REVEAL_STEP = 0.75; // seconds between two players in the reveal
 
-type Tab = 'summary' | 'points' | 'decks';
+type Tab = 'summary' | 'points' | 'decks' | 'villages';
 
 export const GameOverScreen: React.FC<GameOverScreenProps> = ({ gameState, onReturnToMenu, onRematch, myPlayerId, onKeepKingdom }) => {
     const { players, gameResults, winnerId, supply } = gameState.public as any;
@@ -214,6 +216,7 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({ gameState, onRet
     /** The retrospective begins by itself after the winner, once per game, unless the player is already busy with the page */
     const [soon, setSoon] = useState(false);
     const medieval = usePreference('theme') === 'medieval';
+    const withVillages = usePreference('village') !== 'none';
     const { highlights, challenge } = gameState.public;
     const isBot = (id: string) => !!players.find((p: any) => p.id === id)?.isBot;
     // "Fin de la partie", alone on the screen, before the scores
@@ -421,7 +424,7 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({ gameState, onRet
                     onClick={e => e.stopPropagation()}
                 >
                     <div className="go-tabs">
-                        {([['summary', 'Résumé'], ['points', 'Détail des points'], ['decks', 'Decks']] as const).map(([k, label]) => (
+                        {([['summary', 'Résumé'], ['points', 'Détail des points'], ['decks', 'Decks'], ...(withVillages && ranked.some(r => villageOfPlayer(r.playerId)) ? [['villages', 'Villages'] as const] : [])] as const).map(([k, label]) => (
                             <button key={k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>{label}</button>
                         ))}
                         {isPhone() && <TuneButton inline />}
@@ -479,6 +482,7 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({ gameState, onRet
                             </div>
                         )}
 
+                        {tab === 'villages' && <VillagesEnd players={ranked.map(r => ({ id: r.playerId, name: r.name, color: r.color }))} />}
                         {tab === 'decks' && (
                             <div className="go-columns">
                                 {ranked.map(r => {

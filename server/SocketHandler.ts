@@ -178,6 +178,23 @@ export function setupSocketHandlers(io: Server, identify: (socket: Socket) => Me
             if (currentRoomId) roomManager.getRoom(currentRoomId)?.answerVoiceVote(socket.id, data?.yes === true);
         });
 
+        // The villages, a pastime apart from the game (client/village)
+        on('village_save', (data: unknown) => { if (currentRoomId) roomManager.getRoom(currentRoomId)?.keepVillage(socket.id, data); });
+        on('village_look', (_data: unknown, ack?: (r: unknown) => void) => {
+            if (typeof ack === 'function') ack((currentRoomId ? roomManager.getRoom(currentRoomId)?.seeVillages(socket.id) : undefined) ?? null);
+        });
+        on('village_raid', (data: { to: string; card: string }, ack?: (r: unknown) => void) => {
+            const r = (currentRoomId ? roomManager.getRoom(currentRoomId)?.raidVillage(socket.id, data?.to, data?.card) : undefined)
+                ?? { success: false, error: "Vous n'êtes pas dans une salle." };
+            if (typeof ack === 'function') ack(r);
+        });
+        on('village_raided', (data: { id: number; loot: unknown }) => { if (currentRoomId) roomManager.getRoom(currentRoomId)?.endRaid(socket.id, data?.id, data?.loot); });
+        on('village_gift', (data: { to: string; gift: string }, ack?: (r: { success: boolean; error?: string }) => void) => {
+            const r = (currentRoomId ? roomManager.getRoom(currentRoomId)?.giveToVillage(socket.id, data?.to, data?.gift) : undefined)
+                ?? { success: false, error: "Vous n'êtes pas dans une salle." };
+            if (typeof ack === 'function') ack(r);
+        });
+
         on('keep_kingdom', (data: { name: string }, ack?: (r: { success: boolean; error?: string }) => void) => {
             const r = (currentRoomId ? roomManager.getRoom(currentRoomId)?.keepKingdom(socket.id, data?.name) : undefined)
                 ?? { success: false, error: "Vous n'êtes pas dans une salle." };
@@ -226,6 +243,7 @@ export function setupSocketHandlers(io: Server, identify: (socket: Socket) => Me
             landscapeInstructions?: string[],
             turnTimeoutMs?: number,
             hideScores?: boolean,
+            village?: boolean,
             isPublic?: boolean,
             bannedCards?: string[],
             setupOverrides?: any

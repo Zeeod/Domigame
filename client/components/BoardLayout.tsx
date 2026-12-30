@@ -36,7 +36,8 @@ import { GameTunes } from './TuneButton';
 import { SoundOptions } from './SoundOptions';
 import { ReactionButton } from './Reactions';
 import { TableScene } from './TableScene';
-import { VillageScene } from './VillageScene';
+import { VillageScene } from '../village/VillageScene';
+import { connected } from '../village/store';
 import { PlayerArms } from './Blason';
 import { Lianes } from '../flore/Lianes';
 import { shadeVars } from '../utils/playerShades';
@@ -169,7 +170,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
     // The place where the game is played, seen and heard
     const table = usePreference('table');
     const vibration = usePreference('vibration');
-    const village = usePreference('village');
+    const village = usePreference('village'), villages = connected();
     const timePasses = usePreference('timePasses');
     const sceneCards = [...Object.keys(gameState.public.supply || {}), ...(gameState.public.landscapes || [])].join(',');
     const place = gameState.public.place ?? 0;
@@ -730,6 +731,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                 <Lianes
                     turn={`${pub.turnNumber}-${pub.currentPlayerIndex}`}
                     mine={currentPlayer?.id === playerId}
+                    look={scene ?? undefined}
                     layout={`${Object.keys(pub.supply).length}-${(pub.landscapes || []).length}-${!!onSendChat}-${pub.phase === 'PREGAME'}-${pub.players.length}`}
                     bearers={[myPlayer ?? pub.players[0], currentPlayer && currentPlayer.id !== (myPlayer ?? pub.players[0])?.id ? currentPlayer : pub.players.find(p => p.id !== (myPlayer ?? pub.players[0])?.id)]}
                 />
@@ -1297,7 +1299,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
 
                 <div className="zone-12-play-area">
                     {medieval && currentPlayer && <div className="play-area-arms" aria-hidden="true"><PlayerArms id={currentPlayer.id} name={currentPlayer.name} size={120} /></div>}
-                    {village && (priv as any)?.owned && !isSpectator && <VillageScene owned={(priv as any).owned} day={day} weather={weather} colour={myPlayer?.color ?? '#b3202c'} />}
+                    {(priv as any)?.owned && !isSpectator && playerId && pub.phase !== 'PREGAME' && village !== 'none' && <VillageScene me={playerId} game={sceneCards + (gameState.public.place ?? 0)} owned={(priv as any).owned} weather={weather} players={pub.players as any} awaited={awaited} behind={village === 'scene'} />}
                     <TurnSummary logs={pub.logs as any} players={pub.players as any} myPlayerId={playerId} />
                     {pub.players[pub.currentPlayerIndex] && pub.phase !== 'PREGAME' && (
                         <div className="play-area-owner" style={{ color: pub.players[pub.currentPlayerIndex].color }}>
@@ -1769,7 +1771,7 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                         </div>
                         <AppearanceSettings />
                         <label className="options-row options-anim">
-                            <span>Décor de la table<small>Au hasard : un autre lieu à chaque partie, le même pour toute la table. Touchez les flammes et l'eau !</small></span>
+                            <span>Décor de la table<small>Au hasard : un autre lieu à chaque partie, le même pour toute la table.</small></span>
                             <select className="options-select" value={table} onChange={e => setPreference('table', e.target.value as any)}>
                                 <option value="auto">Au hasard</option>
                                 <option value="expansions">Selon les extensions</option>
@@ -1777,9 +1779,13 @@ const BoardLayoutContent: React.FC<BoardLayoutProps> = ({
                                 <option value="none">Sans décor</option>
                             </select>
                         </label>
-                        <label className="options-row">
-                            <input type="checkbox" checked={village} onChange={e => setPreference('village', e.target.checked)} />
-                            <span>Royaume en construction<small>Un village grandit derrière les cartes jouées, selon celles que vous possédez.</small></span>
+                        <label className="options-row options-anim">
+                            <span>Mon village<small>{villages ? 'Un village à faire vivre pendant le tour des autres : derrière les cartes jouées, ou seulement par son bouton.' : 'L’hôte a choisi une partie sans villages.'}</small></span>
+                            <select className="options-select" value={village} disabled={!villages} onChange={e => setPreference('village', e.target.value as any)}>
+                                <option value="scene">Derrière les cartes</option>
+                                <option value="button">Bouton seulement</option>
+                                <option value="none">Caché</option>
+                            </select>
                         </label>
                         <label className="options-row">
                             <input type="checkbox" checked={timePasses} onChange={e => setPreference('timePasses', e.target.checked)} />

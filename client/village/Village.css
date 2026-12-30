@@ -1,0 +1,80 @@
+/* Behind the played cards, fading into the table on every side */
+.zone-12-play-area { position: relative; isolation: isolate; }
+.village-scene { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; border-radius: inherit; opacity: 0.62;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(180deg, transparent, #000 26%, #000 84%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(180deg, transparent, #000 26%, #000 84%, transparent);
+    -webkit-mask-composite: source-in; mask-composite: intersect; }
+.village-scene > canvas:first-child { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 29%; transition: object-position 3.2s cubic-bezier(0.45, 0, 0.3, 1); image-rendering: pixelated; }
+/* The arms of the player would hide the castle */
+.zone-12-play-area:has(> .village-scene) > .play-area-arms { display: none !important; }
+.weather { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.village-open { position: absolute; right: 8px; bottom: 6px; z-index: 3; padding: 5px 11px; border-radius: 8px; border: 1px solid var(--t-line, rgba(255, 255, 255, 0.18)); background: var(--t-panel, #1a1e2b); color: #e9e6df; font: 600 13px var(--m-font-body, inherit); cursor: pointer; opacity: 0.6; }
+.village-open.free, .village-open:hover, .village-open:focus-visible { opacity: 1; }
+.village-open:hover { background: #313642; }
+html.phone .village-open { font-size: 17px; padding: 7px 13px; }
+
+.vw-veil { position: fixed; inset: 0; z-index: 140; display: flex; align-items: center; justify-content: center; padding: 14px; box-sizing: border-box; background: rgba(8, 10, 16, 0.55); }
+.vw { display: flex; flex-direction: column; width: min(1240px, 100%, calc((100dvh - 150px) * 2)); max-height: 100%; border-radius: 14px; overflow: hidden; background: #171a21; border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6); color: #e9e6df; font: 15px/1.35 var(--m-font-body, system-ui, sans-serif); }
+.vw button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 5px 12px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.13); background: #262a33; color: inherit; font: inherit; cursor: pointer; white-space: nowrap; }
+.vw button:hover:not(:disabled) { background: #343a47; }
+.vw button:focus-visible, .village-open:focus-visible { outline: 2px solid #e9e6df; outline-offset: 1px; }
+.vw button.on { background: #e9e6df; color: #171a21; }
+.vw button:disabled, .vw button[aria-disabled="true"] { opacity: 0.45; }
+.vw button:disabled { cursor: default; }
+.vw-top, .vw-bar { display: flex; align-items: center; gap: 8px; padding: 9px 11px; }
+.vw-top nav { display: flex; gap: 6px; overflow-x: auto; flex: 1; min-width: 0; }
+.vw-top i { width: 9px; height: 9px; border-radius: 50%; }
+.vw-bar { min-height: 56px; box-sizing: border-box; overflow-x: auto; }
+.vw-hint { flex: 1 1 auto; min-width: 0; color: #bdbbb3; }
+.vw-hint b { color: #f3f0e8; font-weight: 600; }
+.vw-land { position: relative; aspect-ratio: 2; min-height: 0; background: #6f9c4d; }
+.vw-land > canvas { display: block; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; touch-action: none; cursor: pointer; }
+.vw-stock { position: absolute; left: 9px; top: 9px; display: flex; gap: 13px; padding: 5px 11px; border-radius: 8px; background: rgba(20, 22, 27, 0.8); font-variant-numeric: tabular-nums; pointer-events: none; }
+.vw-stock span, .vw-cost, .vw-cost span { display: inline-flex; align-items: center; gap: 5px; }
+.vw-res { width: 22px; height: 16px; image-rendering: pixelated; }
+.vw-note { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); max-width: 90%; padding: 7px 14px; border-radius: 9px; background: rgba(20, 22, 27, 0.88); pointer-events: none; text-align: center; }
+.vw-shop { position: absolute; right: 9px; bottom: 9px; top: 9px; width: min(430px, calc(100% - 18px)); overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; align-content: start; grid-auto-rows: max-content; gap: 7px; padding: 9px; box-sizing: border-box; border-radius: 10px; background: rgba(20, 22, 27, 0.92); }
+.vw .vw-shop button { flex-direction: column; align-items: flex-start; gap: 3px; min-height: 80px; padding: 8px 10px; line-height: 1.25; white-space: normal; text-align: left; }
+.vw-shop b { font-weight: 600; }
+.vw-shop small { color: #bdbbb3; font-size: 13px; }
+.vw-cost { gap: 10px; }
+.vw-cost .short { color: #f0a08c; }
+.vw-empty { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; background: #20242d; }
+/* Phone held sideways: the land takes the whole screen, the bars lie over it */
+html.phone .vw-veil { padding: 0; }
+html.phone-landscape .vw { position: relative; width: 100%; height: 100%; border: 0; border-radius: 0; }
+html.phone-landscape .vw-land { position: absolute; inset: 0; aspect-ratio: auto; }
+html.phone-landscape .vw-top, html.phone-landscape .vw-bar { position: relative; z-index: 1; padding: 6px max(10px, env(safe-area-inset-right)) 6px max(10px, env(safe-area-inset-left)); pointer-events: none; }
+html.phone-landscape .vw-top > *, html.phone-landscape .vw-bar > * { pointer-events: auto; }
+html.phone-landscape .vw-bar { margin-top: auto; min-height: 0; }
+html.phone-landscape .vw button { min-height: 38px; background: rgba(28, 31, 39, 0.92); }
+html.phone-landscape .vw button.on { background: #e9e6df; }
+html.phone-landscape .vw-hint { flex: 0 1 auto; padding: 5px 10px; border-radius: 8px; background: rgba(20, 22, 27, 0.85); }
+html.phone-landscape .vw-build { margin-left: auto; }
+html.phone-landscape .vw-stock { top: 54px; left: max(10px, env(safe-area-inset-left)); }
+html.phone-landscape .vw-note { bottom: 60px; }
+html.phone-landscape .vw-shop { top: 54px; bottom: 56px; }
+
+.villages-end { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 12px; }
+.villages-end figure { margin: 0; }
+.villages-end canvas, .villages-end .none { display: block; width: 100%; aspect-ratio: 2; border-radius: 8px; image-rendering: pixelated; }
+.villages-end .none { display: grid; place-items: center; background: rgba(255, 255, 255, 0.06); }
+.villages-end figcaption { display: flex; justify-content: space-between; gap: 10px; padding-top: 5px; }
+.villages-end span { opacity: 0.75; }
+
+/* A raider comes: short, beside the button of the village, never over the hand */
+.raid-note { position: absolute; right: 8px; bottom: 42px; z-index: 4; max-width: calc(100% - 16px); box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 10px; padding: 7px 8px 7px 13px; border-radius: 10px; background: rgba(20, 22, 27, 0.94); color: #f3f0e8; border: 1px solid rgba(255, 255, 255, 0.16); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45); font: 600 14px/1.3 var(--m-font-body, system-ui, sans-serif); }
+.raid-note.still { right: auto; left: 50%; top: 9px; bottom: auto; transform: translateX(-50%); z-index: 3; flex-wrap: nowrap; }
+.raid-note.coming { border-color: #d9674f; }
+.raid-note b { font-weight: 600; color: #a9d18a; padding-right: 6px; }
+.raid-note button, html .vw .raid-note.still button { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 5px 12px; border: 0; border-radius: 8px; background: #b5432f; color: #fff; font: inherit; cursor: pointer; white-space: nowrap; }
+.raid-note button:hover, html .vw .raid-note.still button:hover { background: #c9543e; }
+.raid-note button i { min-width: 1.4em; font-style: normal; font-variant-numeric: tabular-nums; opacity: 0.85; }
+html.phone-landscape .raid-note.still { top: 54px; bottom: auto; }
+html.phone .raid-note:not(.still) { bottom: 46px; }
+
+/* The way to the other bank, on the bridge */
+.vw .vw-cross { position: absolute; right: 9px; top: 52%; transform: translateY(-50%); background: rgba(20, 22, 27, 0.86); }
+.vw .vw-cross.back { right: auto; left: 9px; }
+.vw .vw-cross.waiting::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #ecc04c; }
+.vw-wild { position: absolute; left: 50%; top: 62%; transform: translateX(-50%); width: min(430px, 60%); margin: 0; padding: 10px 16px; border-radius: 10px; background: rgba(20, 22, 27, 0.86); text-align: center; pointer-events: none; }
